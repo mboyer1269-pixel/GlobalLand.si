@@ -1,0 +1,66 @@
+{
+  "status": "PRIVATE_REUSABLE_RUBRIC",
+  "source": "products/services/sqlite-join-fanout-control/execution.json",
+  "source_sha256": "9b16b0463dab5e05dce8cd6faece76b4f6eeae5d2d69e2cb469222918a508f77",
+  "source_task": "TASK-179589961900",
+  "observed_sqlite": "3.40.1",
+  "columns": [
+    "order_id",
+    "item_count",
+    "item_total",
+    "adjustment_total"
+  ],
+  "learner_prompt": "Explain how independently joining two one-to-many tables can multiply both totals. Repair the query to return one row per order, including orders without children.",
+  "acceptance": [
+    {
+      "check": "Reproduce the faulty join ordered by order ID",
+      "rows": [
+        [
+          1,
+          6,
+          300,
+          40
+        ],
+        [
+          2,
+          1,
+          70,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "check": "Repair by aggregating each child table by order ID before joining, and order the output by order ID",
+      "rows": [
+        [
+          1,
+          2,
+          100,
+          20
+        ],
+        [
+          2,
+          1,
+          70,
+          0
+        ],
+        [
+          3,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "check": "Explain why the order with no children must appear once with zero counts and totals"
+    }
+  ],
+  "scope": "Synthetic fixture. This action verifies the recorded outputs against the rubric. SQLite execution is evidenced by the source receipt. Prepared by autonomous AI agents."
+}

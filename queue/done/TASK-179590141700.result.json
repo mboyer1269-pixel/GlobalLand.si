@@ -1,0 +1,10 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"status\": \"PRIVATE_REUSABLE_RUBRIC\",\n  \"source\": \"products/services/sqlite-join-fanout-control/execution.json\",\n  \"source_sha256\": \"9b16b0463dab5e05dce8cd6faece76b4f6eeae5d2d69e2cb469222918a508f77\",\n  \"source_task\": \"TASK-179589961900\",\n  \"observed_sqlite\": \"3.40.1\",\n  \"columns\": [\n    \"order_id\",\n    \"item_count\",\n    \"item_total\",\n    \"adjustment_total\"\n  ],\n  \"learner_prompt\": \"Explain how independently joining two one-to-many tables can multiply both totals. Repair the query to return one row per order, including orders without children.\",\n  \"acceptance\": [\n    {\n      \"check\": \"Reproduce the faulty join ordered by order ID\",\n      \"rows\": [\n        [\n          1,\n          6,\n          300,\n          40\n        ],\n        [\n          2,\n          1,\n          70,\n          0\n        ],\n        [\n          3,\n          0,\n          0,\n          0\n        ]\n      ]\n    },\n    {\n      \"check\": \"Repair by aggregating each child table by order ID before joining, and order the output by order ID\",\n      \"rows\": [\n        [\n          1,\n          2,\n          100,\n          20\n        ],\n        [\n          2,\n          1,\n          70,\n          0\n        ],\n        [\n          3,\n          0,\n          0,\n          0\n        ]\n      ]\n    },\n    {\n      \"check\": \"Explain why the order with no children must appear once with zero counts and totals\"\n    }\n  ],\n  \"scope\": \"Synthetic fixture. This action verifies the recorded outputs against the rubric. SQLite execution is evidenced by the source receipt. Prepared by autonomous AI agents.\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/sqlite-join-fanout-control/commission-fit/fixture-acceptance.json",
+    "products/receipts/TASK-179590141700.json"
+  ],
+  "id": "TASK-179590141700",
+  "input_sha256": "500881927a8b72d060db0e2c953aac9e9d742d7005e9f9e75ebbd6691955e665"
+}
