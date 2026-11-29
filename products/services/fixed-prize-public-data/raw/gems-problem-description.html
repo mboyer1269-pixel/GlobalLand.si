@@ -1,0 +1,1094 @@
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>
+      Competition: The Geologic Enhanced Mapping System (GEMS) Prize Challenge
+    </title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="DrivenData" />
+    
+    <link rel="icon" href="https://drivendata-prod-public.s3.amazonaws.com/favicon.d9d9c8790050.ico">
+    
+    <meta property="og:site_name" content="DrivenData Competitions" />
+    
+  <meta name="description"
+        content="Data science competition for social good: The Geologic Enhanced Mapping System (GEMS) Prize Challenge. Join now and compete!">
+  <meta property="og:title" content="The Geologic Enhanced Mapping System (GEMS) Prize Challenge" />
+  <meta property="og:description"
+        content="Identify hidden geologic faults to discover new geothermal resources.
+" />
+  <meta property="og:image" content="https://drivendata-prod-public.s3.amazonaws.com/comp_images/Geo-GTO_GEMS_HeroX-FY26-DB-v1-noText_1_1.jpg" />
+
+    
+  
+      
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/dist/assets/app-CId6t1mQ.9e34094dbb76.css" rel="stylesheet">
+      
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/vendor/fontawesome/css/fontawesome.min.63ea6c496f8c.css"
+            rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/vendor/fontawesome/css/solid.min.a1961264a2c1.css"
+            rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/vendor/fontawesome/css/regular.min.c0ac0aef9cad.css"
+            rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/vendor/fontawesome/css/brands.min.d4c355f1930b.css"
+            rel="stylesheet">
+      
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/global.104a2af1ceff.css?v=3" rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/global_base.fab7c41c201f.css?v=2" rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/global_utils.6b7b89c57d9c.css?v=1" rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/global_components.ba7b851408ed.css?v=2" rel="stylesheet">
+      
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/project.2ad5b340868b.css?v=1" rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/accessible-colors.d41d8cd98f00.css?v=1" rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/homepage.f01af6bef058.css?v=1" rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/components.3b5994b7e938.css?v=1" rel="stylesheet">
+      <link href="https://drivendata-prod-public.s3.amazonaws.com/css/animations.20c827374947.css?v=1" rel="stylesheet">
+    
+  <style>
+figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 1.5em auto;
+}
+figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+figcaption {
+  text-align: center;
+  font-size: 0.875em;
+  font-style: italic;
+  margin-top: 0.5em;
+  color: #555;
+}
+.hidden { display: none; }
+div.mermaid {
+  display: flex;
+  justify-content: center;
+  margin: 1.5em auto;
+  max-width: 100%;
+  font-family: "Inter", system-ui, sans-serif;
+}
+div.mermaid svg text,
+div.mermaid svg tspan {
+  font-family: "Inter", system-ui, sans-serif !important;
+}
+div.mermaid svg foreignObject div,
+div.mermaid svg foreignObject span,
+div.mermaid svg foreignObject p {
+  font-family: "Inter", system-ui, sans-serif !important;
+}
+</style>
+
+
+
+
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/700.css">
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  function fontsReady() {
+    if (document.fonts && document.fonts.load) {
+      return document.fonts.load('400 16px "Inter"')
+        .then(function () { return document.fonts.load('700 16px "Inter"'); })
+        .then(function () { return document.fonts.ready; })
+        .catch(function () { return Promise.resolve(); });
+    }
+    return Promise.resolve();
+  }
+
+  function renderAll() {
+    if (!window.mermaid) return;
+    window.mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      theme: 'base',
+      look: 'classic',
+      fontFamily: '"Inter", system-ui, sans-serif',
+      themeVariables: {
+        fontFamily: '"Inter", system-ui, sans-serif',
+        primaryColor: '#037fce',
+        primaryTextColor: '#ffffff',
+        primaryBorderColor: '#003a6d',
+        lineColor: '#003a6d',
+        background: '#ffffff',
+        mainBkg: '#037fce',
+        nodeBorder: '#003a6d',
+        clusterBkg: '#e6f2fa',
+        clusterBorder: '#003a6d',
+        edgeLabelBackground: '#ffffff',
+        titleColor: '#003a6d',
+        tertiaryColor: '#e39300'
+      },
+      flowchart: {
+        curve: 'basis',
+        nodeSpacing: 50,
+        rankSpacing: 50,
+        padding: 15,
+        diagramPadding: 8,
+        subGraphTitleMargin: { top: 10, bottom: 20 }
+      }
+    });
+
+    fontsReady().then(function () {
+      try {
+        window.mermaid.run({ querySelector: 'div.mermaid' });
+        // Once rendered, hide any loading placeholders and reveal the diagrams
+        document.querySelectorAll('.mermaid-loading').forEach(function (el) {
+          el.classList.add('hidden');
+        });
+        document.querySelectorAll('div.mermaid.hidden').forEach(function (el) {
+          el.classList.remove('hidden');
+        });
+      } catch (e) {
+        console.error('Mermaid render failed:', e);
+        // On failure, show backup images and hide loading placeholders
+        document.querySelectorAll('.mermaid-loading').forEach(function (el) {
+          el.classList.add('hidden');
+        });
+        document.querySelectorAll('.mermaid-backup.hidden').forEach(function (el) {
+          el.classList.remove('hidden');
+        });
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderAll);
+  } else {
+    renderAll();
+  }
+})();
+</script>
+
+    
+<meta name="htmx-config" content='{"historyCacheSize": 0, "refreshOnHistoryMiss": true}'>
+
+    
+<script id="app-config" type="application/json">{"sentryDsn": "https://b6cf330367d97d356b38446834aa0b95@o15121.ingest.us.sentry.io/4511632688414720", "environment": "production", "release": "b3fa2526ae56422288c9ed027a9c17c5e0aae7ef", "gaKey": "G-Z4K0VQDRX2", "posthogToken": "", "posthogHost": "https://us.i.posthog.com", "user": null}</script>
+<script>window.__APP__ = JSON.parse(document.getElementById("app-config").textContent);</script>
+
+    
+    <script type="module" src="https://drivendata-prod-public.s3.amazonaws.com/dist/assets/sentry-cUn97kn2.a91543ccfcc1.js"></script>
+    
+      
+
+<script>
+  (function () {
+    var cfg = window.__APP__ || {};
+    if (!cfg.gaKey) return;
+    var tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(cfg.gaKey);
+    document.head.appendChild(tag);
+
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    window.gtag = gtag;
+    gtag("js", new Date());
+    gtag("config", cfg.gaKey, cfg.user && cfg.user.id ? { user_id: cfg.user.id } : {});
+  })();
+</script>
+
+
+
+
+    
+    
+    <script defer src="https://drivendata-prod-public.s3.amazonaws.com/js/alpine.3.15.12.min.422c7d8cfa8b.js"></script>
+    
+    <script defer src="https://drivendata-prod-public.s3.amazonaws.com/js/_hyperscript.0.9.91.min.61f8f97e7bb0.js"></script>
+  </head>
+  <body class="">
+    
+      
+
+
+<nav class="navbar navbar-expand-lg navbar-light navbar-default py-0 border-bottom bg-white"
+     aria-label="Primary"
+     _="on keydown[key=='Escape'] from window call bootstrap.Collapse.getOrCreateInstance(#navbarSupportedContent, {toggle: false}).hide()">
+  <div class="container-fluid">
+    <a class="skip-to-main-content-link"
+       href="#main-container">Skip to main content</a>
+    <a class="navbar-brand"
+       href="/"
+       aria-label="Go to DrivenData homepage"
+       aria-current="">
+      <img src="https://drivendata-prod-public.s3.amazonaws.com/images/drivendata-logo.58f94dd407ef.svg" height="24px" alt="" />
+    </a>
+    <div class="me-3"></div>
+    <button class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav mb-3 mb-lg-0 d-flex gap-2 gap-lg-4 align-items-lg-center w-100">
+        <li aria-current="page">
+          <a href="/competitions/">Competitions</a>
+        </li>
+        <li >
+          <a href="/partners/">Partner with us</a>
+        </li>
+        <li 
+            class="flex-grow-1">
+          <a href="/competitors/">How it works</a>
+        </li>
+        
+        <li>
+          <a href="https://drivendata.co/" target="_blank" rel="noopener">DrivenData<sup>LABS</sup></a>
+        </li>
+        <li>
+          <a href="https://drivendata.co/blog.html" target="_blank" rel="noopener">Blog</a>
+        </li>
+        
+          <li>
+            <a href="/accounts/login/?next=/competitions/306/competition-doe-gems/page/967/">Log in</a>
+          </li>
+          <li class="highlight sign-up">
+            <a href="/accounts/signup/?next=/competitions/306/competition-doe-gems/page/967/">Sign up</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+    
+    
+  <header>
+    
+      
+
+
+<div class="competition-header">
+  <hr class="my-0"
+      style="border-color: var(--color-accent);
+             border-width: 5px">
+  <div class="container-fluid">
+    <div class="d-flex align-items-stretch" style="width:100%; height:100%;">
+      <div class="w-100">
+        <div class="py-4 d-flex align-items-center h-100 gap-4">
+          <div class="w-100">
+            <div class="d-flex flex-column"  style="max-width: 100ch;">
+              <div class="pt-3"></div>
+              <div class="d-flex gap-3 align-items-center w-100">
+                <div class="d-flex gap-1 text-uppercase align-items-center">
+                  <a class="text-category text-sm font-body" href="/competitions/search/?category=energy">Energy</a>
+
+                </div>
+              </div>
+              <h1 class="text-3xl">The Geologic Enhanced Mapping System (GEMS) Prize Challenge</h1>
+              <div class="pt-1"></div>
+              <div>
+                <p class="text-muted m-0 text-sm">
+                  
+                  
+                  Identify hidden geologic faults to discover new geothermal resources.
+
+                  <span class="pe-1"></span>
+                  
+  <span class="d-none">
+    
+      <a href="/competitions/search/?type=energy"
+         class="rounded text-lowercase fw-bold text-body">#Energy</a>
+    
+      <a href="/competitions/search/?type=science"
+         class="rounded text-lowercase fw-bold text-body">#Science</a>
+    
+  </span>
+
+
+                </p>
+                <div class="pt-2"></div>
+              </div>
+              <div class="pt-3"></div>
+              <div class="d-flex flex-column-reverse flex-wrap-reverse flex-md-row gap-4">
+                
+                
+                <div class="d-flex gap-3 gap-lg-4 text-sm flex-column flex-md-row align-items-md-center">
+                  
+<div class="d-flex align-items-center gap-2">
+  
+    <div class="svg-icon-circle text-4xl text-primary">
+      <i class="fa-solid fa-fw fa-trophy"></i>
+    </div>
+  
+  <div>
+    
+      <span class="prize">
+        <strong>$300,000</strong>
+      </span>
+      <span>
+        
+          in prizes
+        
+      </span>
+    
+  </div>
+</div>
+
+                  
+<div class="d-flex align-items-center gap-2">
+  
+    <div class="svg-icon-circle text-4xl text-primary">
+      <i class="fa-solid fa-fw fa-calendar"></i>
+    </div>
+  
+  <div>
+    
+      <span class="end-date" title="Dec. 3, 2026, 10 p.m. UTC"><strong>4 days</strong> <span class="">left</span></span>
+    
+  </div>
+</div>
+
+                  
+<div class="d-flex align-items-center gap-2">
+  <div class="svg-icon-circle text-4xl text-primary">
+    <i class="fa-solid fa-fw fa-users"></i>
+  </div>
+  <div>
+    <span class="participants"
+          title="1,156 solo participants and 49 teams">
+      <strong>1,250</strong> joined
+    </span>
+  </div>
+</div>
+
+                </div>
+              </div>
+              <div class="pt-3"></div>
+            </div>
+          </div>
+          <div class="flex-shrink-0 d-none d-lg-block border"
+               style="width: 400px;
+                      aspect-ratio: 3/2;
+                      border-radius: 3px;
+                      background-size: cover;
+                      background-color: #ddd;
+                      position: relative;
+                      background-image: url(https://drivendata-prod-public.s3.amazonaws.com/comp_images/Geo-GTO_GEMS_HeroX-FY26-DB-v1-noText_1_1.jpg )">
+            <div class="position-absolute" style="right: 8px; bottom: 8px">
+              
+  <div class="panel-logo p-2 bg-white rounded border">
+    <img src="https://drivendata-prod-public.s3.amazonaws.com/hosts/american-made.png"
+         height="26px"
+         alt="Hosted by DOE" />
+  </div>
+
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <hr class="my-0">
+</div>
+
+    
+  </header>
+
+    <main class="main">
+      <div id="wrapper">
+        <div id="main-container">
+          
+          
+          <div class="container-fluid">
+            
+
+            
+  <div class="pt-5"></div>
+  <div class="d-flex justify-content-between gap-3 gap-lg-5 flex-wrap flex-lg-nowrap">
+    
+      <div class="sidebar sticky-lg-top align-self-start" style="top: 1rem;">
+        
+
+  
+    <div class="mb-3">
+      
+        <a class="btn btn-primary w-100 py-3"
+           href="/accounts/signup/?next=/competitions/306/competition-doe-gems/page/967/">
+          
+            Join competition
+          
+          <span class="opacity-50 ps-2">
+            <i class="fa-solid fa-fw fa-arrow-right"></i>
+          </span>
+        </a>
+      
+      
+    </div>
+  
+
+<div class="nav-subpages">
+  <h2 class="text-base">Navigation</h2>
+  <ul class="list-unstyled m-0" id="competition-sidebar-nav">
+  
+    <li>
+      <a href="/competitions/306/competition-doe-gems/page/966/"
+         >Home</a>
+    </li>
+  
+    <li>
+      <a href="/competitions/306/competition-doe-gems/page/967/"
+         aria-current="page">Problem description</a>
+    </li>
+  
+    <li>
+      <a href="/competitions/306/competition-doe-gems/page/968/"
+         >About</a>
+    </li>
+  
+  
+    
+    <li>
+      <a href="/competitions/306/competition-doe-gems/rules/"
+         
+         >
+        Official rules
+        
+      </a>
+    </li>
+  
+    
+    <li>
+      <a href="/competitions/306/competition-doe-gems/leaderboard/"
+         
+         >
+        Leaderboard
+        
+      </a>
+    </li>
+  
+</ul>
+
+</div>
+
+<div class="pt-5"></div>
+
+      </div>
+    
+    
+    <div class="d-flex flex-column flex-grow-1"
+         id="content-page"
+         style="min-width: 0">
+      <div class="js-messages">
+  
+  <div id="inline-messages"
+       class="d-flex flex-column messages-container gap-2">
+    
+  </div>
+  
+  <div id="toast-container"
+       class="toast-container position-fixed start-0 bottom-0 m-3">
+    
+  </div>
+  
+  <template id="toast-template">
+    
+<div class="toast animate-slide-in-left"
+     role="alert"
+     aria-live="assertive"
+     aria-atomic="true"
+     data-bs-delay="6000"
+     style="max-width: fit-content;
+            --bs-toast-max-width: 80ch;
+            --bs-toast-font-size: 1rem;
+            --bs-toast-border-width: 0">
+  <div data-toast-variant
+       class=" m-0 d-flex align-items-center gap-3 justify-content-between">
+    <div class="toast-message"></div>
+    <div>
+      <button type="button"
+              class="bg-transparent border-0 text-xl float-end text-current-color"
+              data-bs-dismiss="toast"
+              aria-label="Dismiss">×</button>
+    </div>
+  </div>
+</div>
+
+  </template>
+</div>
+
+      
+        <div class="prose">
+          <h1 id="problem-description">Problem description</h1>
+<p>For this challenge, your task is to <strong>develop models and algorithms that provide accurate information about the presence of structures that are indicative of geothermal resources—namely, geological faults</strong>. </p>
+<p>A unique feature of this challenge is that ground truth data for currently known faults is publicly available! While detailed, it is known that this set of faults is not complete and may even contain some inaccurate data. </p>
+<p>For this challenge, we have consulted with fault experts who have manually identified faults that are not contained within the current public USGS database. These new faults will comprise the test dataset for the initial prize round of the challenge. After the initial prize round, an expert panel will use submitted predictions to update fault labels for the full region. Submissions will then be rescored against the <em>entire</em> updated label set for the final round awards.</p>
+<div class="alert alert-info">
+  <p>
+    Looking for a starting point? This <a href="https://github.com/drivendataorg/gems-prize-reference-solution">reference solution</a> implements a simple approach.
+  </p>
+</div>
+
+<h2 id="competition-structure">Competition structure</h2>
+<hr />
+<p>This competition has a unique prize structure to address the challenge of incomplete and potentially inaccurate ground truth data, and to encourage participants to submit predictions for what they truly believe are faults in the region as opposed to simply optimizing for the existing labels.</p>
+<p>For this competition, the sponsors have compiled a set of newly identified faults in the GeoDAWN region that are not included in the existing USGS fault database. These new faults have been manually labeled by fault experts and comprise the test dataset for the competition. The GeoDAWN region is chunked and split into a public test set and a private test set. Competitors' performance against the public test set is shown on the public leaderboard during the competition.</p>
+<p>In the <strong>Initial Prize Round</strong>, submissions are evaluated by their performance on the private test set at the close of the competition. An expert panel then uses submitted predictions to update fault labels for the full region. Submissions are rescored against the <em>entire</em> updated label set for the <strong>Final Prize Round</strong> awards. Competitors must choose a <strong>single</strong> submission for scoring across both rounds before the deadline, without knowing their private test set performance.</p>
+<p>The diagram below illustrates how the same set of submissions flows through both rounds:</p>
+<figure>
+    <div class="mermaid-loading">Loading diagram...</div>
+    <div class="mermaid hidden" style="width:100%;">
+flowchart TB
+    subgraph subs ["&lt;b&gt;Solver-predicted faults&lt;/b&gt;&lt;br /&gt;one GeoTIFF per user/team"]
+      direction TB
+      S1["&lt;b&gt;User/Team 1&lt;/b&gt;&lt;br /&gt;&lt;i&gt;Selected predictions GeoTIFF&lt;/i&gt;"]
+      S2["&lt;b&gt;User/Team 2&lt;/b&gt;&lt;br /&gt;&lt;i&gt;Selected predictions GeoTIFF&lt;/i&gt;"]
+      Sd["..."]
+      SN["&lt;b&gt;User/Team N&lt;/b&gt;&lt;br /&gt;&lt;i&gt;Selected predictions GeoTIFF&lt;/i&gt;"]
+    end
+
+    P1["&lt;b&gt;Initial Prize Round scoring&lt;/b&gt;&lt;br/&gt;each submission scored against a &lt;i&gt;private&lt;/i&gt; set of new faults labeled by experts &lt;i&gt;before the competition&lt;/i&gt;"]
+    W1["&lt;b&gt;Top 5 → $50,000&lt;/b&gt;&lt;br/&gt;&lt;i&gt;$10K each&lt;/i&gt;"]
+
+    ER["&lt;b&gt;Expert review&lt;/b&gt;&lt;br/&gt;panel cross-references submitted faults for candidate new faults"]
+    EL["&lt;b&gt;Revised label set&lt;/b&gt;&lt;br/&gt;&lt;i&gt;faults added, removed, or changed based on expert review&lt;/i&gt;"]
+    P2["&lt;b&gt;Final Prize Round scoring&lt;/b&gt;&lt;br/&gt;same submissions re-scored against the revised labels"]
+    W2["&lt;b&gt;Top 5 → $250,000&lt;/b&gt;&lt;br/&gt;&lt;i&gt;$100K · $70K · $40K&lt;br/&gt;$25K · $15K&lt;/i&gt;"]
+
+    subs ==&gt; P1 ==&gt; W1
+    subs ==&gt; ER --&gt; EL --&gt; P2 ==&gt; W2
+    </div>
+</figure>
+
+<table style="width:100%; border-collapse:collapse; font-size:0.875em; line-height:1.5; margin:1em 0;">
+  <thead>
+    <tr style="background:#e6f2fa; color:#003a6d;">
+      <th style="padding:14px 18px; text-align:left; border:1px solid #003a6d;">Round</th>
+      <th style="padding:14px 18px; text-align:left; border:1px solid #003a6d;">Ground truth used for scoring</th>
+      <th style="padding:14px 18px; text-align:left; border:1px solid #003a6d;">How your submission contributes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td style="padding:14px 18px; border:1px solid #d0d7de; vertical-align:top;"><strong>Initial Prize Round &mdash; $50,000</strong></td>
+      <td style="padding:14px 18px; border:1px solid #d0d7de; vertical-align:top;">A <em>fixed</em> private set of new faults that the sponsor's experts labeled <strong>before</strong> the competition started</td>
+      <td style="padding:14px 18px; border:1px solid #d0d7de; vertical-align:top;">Each submission is scored independently. Top 5 each win $10,000.</td>
+    </tr>
+    <tr>
+      <td style="padding:14px 18px; border:1px solid #d0d7de; vertical-align:top;"><strong>Final Prize Round &mdash; $250,000</strong></td>
+      <td style="padding:14px 18px; border:1px solid #d0d7de; vertical-align:top;">A <strong>revised</strong> label set &mdash; Initial Prize Round labels updated by experts after reviewing <em>every team's</em> submission. Experts may add newly verified faults and remove or change existing labels.</td>
+      <td style="padding:14px 18px; border:1px solid #d0d7de; vertical-align:top;">Your submission is re-scored against the revised set. Predictions that helped experts identify previously-unmapped faults can score higher here than in the Initial Prize Round.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The Final Prize Round is where participants directly contribute new geological knowledge: faults that you flagged, that experts confirm, become part of the map of the region.</p>
+<h2 id="datasets">Datasets</h2>
+<hr />
+<p>The challenge focuses on the region covered by the GeoDAWN study. <a href="https://www.usgs.gov/data/geodawn-airborne-magnetic-and-radiometric-surveys-northwestern-great-basin-nevada-and">GeoDAWN</a> (Geoscience Data Acquisition for Western Nevada) consists of a set of high-resolution magnetic and radiometric surveys conducted to support geologic and geophysical mapping and modeling. A map of the areas covered by GeoDAWN is shown below:</p>
+<figure>
+    <a href="https://www.sciencebase.gov/catalog/item/657e1d85d34e23d3533209f7"><img src="https://drivendata-public-assets.s3.amazonaws.com/gems-geodawn-area.png" alt="A map of the GeoDAWN study area" /></a>
+    <figcaption>A map of the GeoDAWN study area (from <a href="https://www.sciencebase.gov/catalog/item/657e1d85d34e23d3533209f7">USGS</a>)</figcaption>
+</figure>
+
+<p>The datasets provided by this challenge come from the United States Geological Survey and from the Great Basin Center for Geothermal Energy’s <a href="https://gbcge.org/current-projects/ingenious/">INGENIOUS project</a>. We will provide some of the data for this challenge directly via the data download page, including data from the GeoDAWN study and the ground truth fault vector and raster data from the USGS. We will also provide a list of URLs where the high-resolution Digital Elevation Model (DEM) data can be downloaded.</p>
+<h3 id="provided-features">Provided features</h3>
+<p>On the data download page, you will find a GeoTIFF file called <code>training_features.tif</code>. This GeoTIFF is in a projected coordinate system for UTM zone 11N (<a href="https://epsg.io/32611">EPSG 32611</a>) at 100m resolution. The GeoTIFF has many layers:</p>
+<ul>
+<li>Surface conductivity and depth to conductive base surface  </li>
+<li>Detrended elevation and the slope of detrended elevation  </li>
+<li>Dilatation rate, shear strain rate, and the second invariant of the strain rate tensor  </li>
+<li>Isostatic gravity anomaly and the slope of the isostatic gravity anomaly  </li>
+<li>Magnetics including reduced-to-pole magnetic anomaly, total magnetic intensity, the vertical and horizontal slope of total magnetic intensity, and the top-of-crustal magnetic source depth estimate  </li>
+<li>Density of earthquakes</li>
+</ul>
+<figure>
+    <img src="https://drivendata-public-assets.s3.amazonaws.com/gems_tc_tmi.png" alt="Two side-by-side choropleth maps of the GeoDAWN region showing the total radiometric counts per second (left) and total magnetic intensity (right)" width="100%" /></a>
+    <figcaption>A visualization of some of the GeoDAWN features: radiometric (left) and magnetic (right) data.</figcaption>
+</figure>
+
+<p>In addition, you will find a CSV file called <code>1m_DEM_links.csv</code> that contains links where DEM data at 1m resolution can be downloaded.</p>
+<h3 id="labels">Labels</h3>
+<p>The labels for this challenge come from the USGS quaternary fault maps and from INGENIOUS. Labels are provided in both vector and raster formats on the data download page. </p>
+<h3 id="external-datasets">External datasets</h3>
+<p>Participants are allowed to use any additional data sources, provided that the participants possess a license that permits the data to be used in this challenge and shared with the sponsor for evaluation purposes. For more information, see the complete <a href="https://www.drivendata.org/competitions/306/competition-doe-gems/rules/">rules</a> document.</p>
+<h2 id="performance-metric">Performance metric</h2>
+<hr />
+<p>The performance metric for this competition is a <strong>distance-weighted Tversky index</strong>. The <a href="https://en.wikipedia.org/wiki/Tversky_index">Tversky index</a> is a similarity metric parameterized by coefficients alpha and beta representing the penalty term applied, respectively, to false positives and false negatives. </p>
+<p>For this challenge, you will submit a GeoTIFF raster with fault predictions represented as pixel-wise probabilities or confidence scores between 0 and 1. Rasterization is lossy and can induce off‑by‑one errors near pixel boundaries. In addition, portions of the existing fault data may be misaligned from the true location of the surface fault, which is the prediction target. To mitigate these effects, we weight the contributions of true positives, false negatives, and false positives by the distance to the nearest ground truth pixel using a linear (triangular) kernel with 300 m support.</p>
+<h3 id="mathematical-representation">Mathematical representation</h3>
+<p>Let |$p(x) \in [0,1]$| denote the predicted probability of a fault at pixel |$x$|, and let |$g(x)$| denote the ground truth label of pixel |$x$|.</p>
+<p>The Tversky index |$TI$| is defined as:</p>
+<p>$$
+\mathrm{TI}(\alpha,\beta)
+= \frac{\sum_x p(x) g(x)}{\sum_x p(x) g(x) + \alpha \sum_x p(x) (1-g(x)) + \beta \sum_x (1-p(x)) g(x)}
+$$</p>
+<p>where |$\alpha$| and |$\beta$| are non-negative parameters that control the penalty applied to false positives and false negatives, respectively.</p>
+<p>To compute a distance-weighted Tversky index, we define a triangular kernel |$k$| as
+$$
+k(d) = \bigl(1-d/R\bigr)_+ = \max\left(1-\frac{d}{R},\,0\right).
+$$</p>
+<p>where the range |$R$| is 300 meters (i.e., 3 pixels at 100m resolution). This kernel is linearly larger when distances are smaller and vice versa.</p>
+<p>For probabilistic predictions, we compute each term in the Tversky index in a distance-weighted manner:</p>
+<p>$$
+\text{distance-weighted true positive count}\,\mathrm{TP}_w = \sum_{g \in G} \max_{x\,:\,d(x,g)\leq R} p(x)\,k\bigl(d(x,g)\bigr)
+$$
+$$
+\text{distance-weighted false positive count}\,\mathrm{FP}_w = \sum_{x\,:\,p(x)&gt;0}p(x)\,\Bigl[1-\max_{g \in G}k\bigl(d(x,g)\bigr)\Bigr]
+$$
+$$
+\text{distance-weighted false negative count}\,\mathrm{FN}_w = \sum_{g \in G}\Bigl[1-\max_{x\,:\,d(x,g)\leq R}p(x)\,k\bigl(d(x,g)\bigr)\Bigr]
+$$</p>
+<p>and the distance-weighted Tversky index is given by</p>
+<p>$$
+\mathrm{DTI}(\alpha,\beta)
+= \frac{\mathrm{TP}_w}{\mathrm{TP}_w+\alpha\,\mathrm{FP}_w+\beta\,\mathrm{FN}_w + \epsilon}
+$$</p>
+<p>For this competition, we set |$\alpha = 0.2$| and |$\beta = 0.8$|, which reduces the penalty for false positive predictions and increases the penalty for false negative predictions.</p>
+<h3 id="scoring-example">Scoring example</h3>
+<p>Consider the following example of a ground truth raster. The ground truth is a single vertical line. We then apply a triangular kernel with |$R=3$| to determine the kernel weights.</p>
+<figure>
+    <img src="https://drivendata-public-assets.s3.amazonaws.com/gems_metric_1.png" alt="Schematic diagram showing a ground truth raster, a predicted raster, and pixel-level labels of predictions." />
+    <figcaption>Schematic diagram showing a triangular kernel applied to a ground truth raster.</figcaption>
+</figure>
+
+<p>To calculate the distance-weighted Tversky index, we compute the weighted true positive, false positive, and false negative counts according to the equations given above. The original and distance-weighted contributions from each pixel are shown below for clarity. Note that false positives that are closer to ground truth pixels have a lower penalty due to the distance weighting, and false negatives that are closer to high-confidence predictions also have a reduced penalty.</p>
+<figure>
+    <img src="https://drivendata-public-assets.s3.amazonaws.com/gems_metric_2.png" alt="Schematic diagram showing closest pixelwise distances between every pixel in the raster and the positive ground truth or predicted pixel." />
+    <figcaption>Illustration of the calculation of the components of the distance-weighted Tversky index.</figcaption>
+</figure>
+
+<p>We then select the values from the weights that correspond to pixels for that label criterion and sum them, weighting by the supplied values for |$\alpha$| and |$\beta$|.</p>
+<p>$$
+\mathrm{TP}_w = 3.00, \mathrm{FP}_w = 1.89, \mathrm{FN}_w = 2.00
+$$</p>
+<p>$$
+\mathrm{TI}_w (\alpha=0.2, \beta=0.8) = \frac{3.00}{3.00 + 0.2 \cdot 1.89 + 0.8 \cdot 2.00} = 0.60
+$$</p>
+<h2 id="submission-format">Submission format</h2>
+<hr />
+<p>For this competition, you will submit a GeoTIFF file containing your predictions for <strong>all</strong> faults in the region.</p>
+<p>Your submitted GeoTIFF should meet the following requirements:</p>
+<ul>
+<li>Your submission is in the same projected coordinate reference system as the training data (projected coordinate system for UTM zone 11N, EPSG 32611)  </li>
+<li>Your submission is at the same resolution as the training data (100m)  </li>
+<li>Your submission has the same bounds as the training data, and data outside the bounds is null or nan.  </li>
+<li>Your submission contains a single layer with datatype of 32-bit float (<code>float32</code>) with values between 0 and 1 indicating the confidence or probability of fault presence, with higher values indicating higher probability.</li>
+</ul>
+<p>A sample submission that predicts total fault absence is provided for your reference on the data download page. You can use this as a template to ensure that your submission is correctly formatted.</p>
+<h2 id="good-luck">Good luck!</h2>
+<hr />
+<p>Good luck and enjoy this problem! If you have any questions you can always visit the <a href="https://community.drivendata.org/c/gems-prize-challenge/111">user forum</a>!</p>
+        </div>
+      
+    </div>
+    
+      <div class="d-none d-xl-block"
+           style="position: sticky;
+                  top: 1rem;
+                  align-self: flex-start">
+        <div class="sidebar sidebar-toc">
+          <h2 class="text-base">On this page</h2>
+          <div class="toc">
+<ul>
+<li><a href="#competition-structure">Competition structure</a></li>
+<li><a href="#datasets">Datasets</a><ul>
+<li><a href="#provided-features">Provided features</a></li>
+<li><a href="#labels">Labels</a></li>
+<li><a href="#external-datasets">External datasets</a></li>
+</ul>
+</li>
+<li><a href="#performance-metric">Performance metric</a><ul>
+<li><a href="#mathematical-representation">Mathematical representation</a></li>
+<li><a href="#scoring-example">Scoring example</a></li>
+</ul>
+</li>
+<li><a href="#submission-format">Submission format</a></li>
+<li><a href="#good-luck">Good luck!</a></li>
+</ul>
+</div>
+
+        </div>
+      </div>
+    
+  </div>
+  
+  
+    <div class="modal fade"
+         id="signupModal"
+         tabindex="-1"
+         role="dialog"
+         aria-labelledby="signupModalLabel"
+         aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title text-base" id="signupModalLabel">The Geologic Enhanced Mapping System (GEMS) Prize Challenge: Rules and Terms of Data Use</h4>
+          </div>
+          <div class="modal-body prose"><h1>GEMS Prize Rules</h1>
+
+<p>Participation in this challenge is subject to the official GEMS Prize rules. <a href="https://www.herox.com/GEMSPrize/resource/2274">Please review here</a>.</p>
+</div>
+          <div class="modal-footer">
+            
+              <button type="button"
+                      class="btn btn-primary"
+                      data-bs-dismiss="modal"
+                      data-bs-toggle="modal"
+                      data-bs-target="#vettingModal">I agree</button>
+              <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancel</button>
+            
+          </div>
+        </div>
+      </div>
+    </div>
+    
+      
+
+
+  <div class="modal fade"
+       id="vettingModal"
+       tabindex="-1"
+       role="dialog"
+       aria-labelledby="vettingModalLabel"
+       aria-hidden="true">
+    <div class="modal-dialog">
+      <form method="post"
+            id="vetting-form"
+            novalidate
+            enctype="multipart/form-data"
+            hx-post="/competitions/306/submissions/vetting-form/"
+            hx-ext="response-targets"
+            hx-target="#vetting-form-fields-container"
+            hx-target-error="#vetting-form-fields-container"
+            hx-swap="innerHTML"
+            hx-disabled-elt="find button[type=submit]">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title text-base" id="vettingModalLabel">The Geologic Enhanced Mapping System (GEMS) Prize Challenge: Pre-registration Form</h4>
+          </div>
+          <div class="modal-body prose">
+            <p>By registering as a participant in this competition, each competitor agrees that the following statement applies to and is made in connection with every submission they provide:</p>
+
+<blockquote>
+  <p>I am providing this submission package as part of my participation in this prize. I understand that the information contained in this submission will be relied on by the federal government to determine whether to issue a prize to the named competitor. I certify under penalty of perjury that the named competitor meets the eligibility requirements for this prize competition and complies with all other rules contained in the official rules document. I further represent that the information contained in the submission is true and contains no misrepresentations. I understand false statements or misrepresentations to the federal government may result in civil and/or criminal penalties under 18 U.S.C. § 1001 and § 287, and 31 U.S.C. §§ 3729-3733 and 3801-3812.</p>
+</blockquote>
+
+            <div id="vetting-form-fields-container"
+                 hx-get="/competitions/306/submissions/vetting-form/"
+                 hx-trigger="show.bs.modal from:#vettingModal"
+                 hx-swap="innerHTML">Loading form...</div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" type="submit">Submit and join</button>
+            <button type="button" class="btn btn-default" data-bs-dismiss="modal">Cancel</button>
+          </div>
+        </div>
+      </form>
+      
+      <button type="button"
+              id="vetting-join-trigger"
+              class="d-none"
+              hx-post="/competitions/306/competition-doe-gems/join/"
+              hx-trigger="vettingApproved from:body"></button>
+    </div>
+  </div>
+
+
+    
+  
+  <div class="pt-5"></div>
+  <div class="pt-5"></div>
+  <div class="pt-5"></div>
+
+            
+            
+          </div>
+        </div>
+      </div>
+    </main>
+    
+      
+<footer class="site-footer">
+  <div class="container-fluid">
+    <div class="row g-5">
+      <div class="col-xl-4">
+        <a href="/"
+           class="site-footer__brand d-inline-block"
+           aria-label="DrivenData">
+          <img src="https://drivendata-prod-public.s3.amazonaws.com/images/logo-white.46fdfa256aa3.svg"
+               class="img-fluid"
+               alt="DrivenData"
+               width="968"
+               height="156" />
+        </a>
+        <p class="site-footer__tagline mb-0">
+          We use data science &amp; AI to help mission-driven organizations offer more impactful services.
+        </p>
+      </div>
+      <div class="col-xl-8">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+          
+          <div class="col">
+            <h3 class="site-footer__heading">
+              <a href="https://drivendata.co/team/" target="_blank" rel="noopener">About</a>
+            </h3>
+            <div class="site-footer__links">
+              <a href="https://drivendata.co/team/" target="_blank" rel="noopener">Meet the team</a>
+              <a href="/contact/">Contact us</a>
+              <a href="https://apply.workable.com/drivendata/"
+                 target="_blank"
+                 rel="noopener noreferrer">Careers</a>
+              <a href="https://drivendata.co/#faq" target="_blank" rel="noopener">FAQ</a>
+            </div>
+          </div>
+          <div class="col">
+            <h3 class="site-footer__heading">
+              <a href="https://drivendata.co/#services" target="_blank" rel="noopener">Services</a>
+            </h3>
+            <div class="site-footer__links">
+              <a href="https://drivendata.co/#data-science-and-ai"
+                 target="_blank"
+                 rel="noopener">Data science &amp; AI</a>
+              <a href="https://drivendata.co/#software-engineering"
+                 target="_blank"
+                 rel="noopener">Software engineering</a>
+              <a href="https://drivendata.co/#data-engineering"
+                 target="_blank"
+                 rel="noopener">Data engineering</a>
+              <a href="https://drivendata.co/#data-strategy"
+                 target="_blank"
+                 rel="noopener">Data strategy</a>
+            </div>
+          </div>
+          <div class="col">
+            <h3 class="site-footer__heading">
+              <a href="https://drivendata.co/open-source/"
+                 target="_blank"
+                 rel="noopener">Open source</a>
+            </h3>
+            <div class="site-footer__links">
+              <a href="https://cookiecutter-data-science.drivendata.org/"
+                 target="_blank"
+                 rel="noopener">Cookiecutter Data Science</a>
+              <a href="https://deon.drivendata.org/" target="_blank" rel="noopener">Deon: Ethics checklist</a>
+              <a href="https://zamba.drivendata.org/" target="_blank" rel="noopener">Zamba: Wildlife monitoring</a>
+              <a href="https://github.com/drivendataorg/competition-winners"
+                 target="_blank"
+                 rel="noopener noreferrer">Models from competitions</a>
+              <a href="https://drivendata.co/open-source/"
+                 target="_blank"
+                 rel="noopener">All open source projects</a>
+            </div>
+          </div>
+          <div class="col">
+            <h3 class="site-footer__heading">
+              <a href="https://drivendata.co/blog/" target="_blank" rel="noopener">Resources</a>
+            </h3>
+            <div class="site-footer__links">
+              <a href="https://drivendata.co/blog/" target="_blank" rel="noopener">Blog</a>
+              <a href="https://drivendata.co/projects/" target="_blank" rel="noopener">Projects</a>
+              <a href="https://drivendata.co/insights/" target="_blank" rel="noopener">Insights</a>
+              <a href="https://drivendata.co/case-studies/"
+                 target="_blank"
+                 rel="noopener">Case studies</a>
+            </div>
+          </div>
+          <div class="col">
+            <h3 class="site-footer__heading">
+              <a href="/competitions/">Competitions</a>
+            </h3>
+            <div class="site-footer__links">
+              <a href="/competitions/">Join a competition</a>
+              <a href="/partners/">Run a competition</a>
+              <a href="/competitors/">How competitions work</a>
+              <a href="/competitions/search/">Past competitions</a>
+            </div>
+          </div>
+          <div class="col">
+            <h3 class="site-footer__heading">
+              <a href="https://drivendata.co/government/"
+                 target="_blank"
+                 rel="noopener">Government</a>
+            </h3>
+            <div class="site-footer__links">
+              <a href="https://drivendata.co/government/"
+                 target="_blank"
+                 rel="noopener">Contract Vehicles</a>
+              <a href="https://drivendata.co/government/DrivenData,%20Inc%20-%20Capability%20Statement%20-%20Federal%20(2025).pdf"
+                 target="_blank"
+                 rel="noopener">Capability Statement</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row g-4 align-items-end site-footer__meta">
+      <div class="col-lg-6">
+        <ul class="site-footer__social list-unstyled mb-3">
+          <li>
+            <a aria-label="X (Twitter)"
+               target="_blank"
+               rel="noopener noreferrer"
+               href="https://x.com/drivendataorg"><i class="fa-brands fa-x-twitter site-footer__social-icon"
+   aria-hidden="true"></i></a>
+          </li>
+          <li>
+            <a aria-label="Bluesky"
+               target="_blank"
+               rel="noopener noreferrer"
+               href="https://bsky.app/profile/drivendata.org"><i class="fa-brands fa-bluesky site-footer__social-icon"
+   aria-hidden="true"></i></a>
+          </li>
+          <li>
+            <a aria-label="LinkedIn"
+               target="_blank"
+               rel="noopener noreferrer"
+               href="https://www.linkedin.com/company/9202422/"><i class="fa-brands fa-linkedin site-footer__social-icon"
+   aria-hidden="true"></i></a>
+          </li>
+          <li>
+            <a aria-label="GitHub"
+               target="_blank"
+               rel="noopener noreferrer"
+               href="https://github.com/drivendataorg"><i class="fa-brands fa-github site-footer__social-icon"
+   aria-hidden="true"></i></a>
+          </li>
+          <li>
+            <a aria-label="RSS" href="https://drivendata.co/feeds/all.atom.xml"><i class="fa-solid fa-rss site-footer__social-icon" aria-hidden="true"></i></a>
+          </li>
+        </ul>
+        <p class="site-footer__newsletter mb-0">
+          <a href="/#mailing-list"
+             class="text-decoration-underline">Subscribe to our newsletter</a>
+          <span>or follow us for updates</span>
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="site-footer__address small">
+          <div class="d-flex gap-2 gap-lg-3 flex-column flex-lg-row justify-content-lg-end mb-3 mb-lg-2 mt-3 mt-lg-0">
+            <a href="mailto:info@drivendata.org"
+               target="_blank"
+               rel="noopener noreferrer">info@drivendata.org</a>
+            <a href="/termsofuse/">Terms</a>
+            <a href="/privacypolicy/">Privacy</a>
+            <a href="/copyrightpolicy/">Copyright policy</a>
+          </div>
+          <div class="opacity-75">
+            © 2026 DrivenData LLC, <span class="text-nowrap">700 Colorado Blvd #611, Denver, CO 80206</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+    
+    
+    
+    
+  
+      
+      <script src="https://drivendata-prod-public.s3.amazonaws.com/js/jquery.min.5ca7582261c4.js"></script>
+      
+      <script src="https://drivendata-prod-public.s3.amazonaws.com/vendor/bootstrap/bootstrap.bundle.min.b7ef46c92e06.js"></script>
+      
+      <script src="https://drivendata-prod-public.s3.amazonaws.com/js/global.f763136173fc.js"></script>
+      
+      <script src="https://drivendata-prod-public.s3.amazonaws.com/js/project.d41d8cd98f00.js"></script>
+      
+      <script src="https://drivendata-prod-public.s3.amazonaws.com/js/htmx.2.0.10.min.6b99da76b7f7.js"></script>
+      <script src="https://drivendata-prod-public.s3.amazonaws.com/js/htmx-ext-response-targets.2.0.4.min.b6f8377a9941.js"></script>
+      
+      
+      
+      <script>
+        document.body.addEventListener('htmx:configRequest', (event) => {
+          event.detail.headers['X-CSRFToken'] = 'US3a0s81LT2K2SBF4iTnfmFZ8Jz6TdS9eZBoUBCAM9UVyGMyABxovRluTRgLJ3m3';
+        });
+      </script>
+    
+  <script>
+    // Open external content-page links in a new tab (skip internal, in-page, and drivendata links)
+    document.querySelectorAll('#content-page a').forEach(function (link) {
+      var href = link.getAttribute('href') || '';
+      if (href.includes('drivendata')) return;
+      if (href.startsWith('#')) return;
+      if (href.startsWith('/')) return;
+      if (link.getAttribute('target') === '_self') return;
+      link.setAttribute('target', '_blank');
+    });
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.3.1/anchor.min.js"
+          integrity="sha512-zPB79j2C+3sFS9zcA3vg/z6bVKzJVEyu9pY5w89akQRys76zpAT2t6S3wZKla3QQ14O5l/Yt0RUQ/DHXx82Y5g=="
+          crossorigin="anonymous"
+          referrerpolicy="no-referrer"></script>
+  <style>
+      a.anchorjs-link {
+          color: var(--color-muted);
+          text-decoration: none;
+          vertical-align: -0.075em;
+      }
+
+      a.anchorjs-link:hover {
+          text-decoration: none;
+      }
+  </style>
+  <script>
+      anchors.add('.anchored');
+      anchors.add('#content-page .prose :where(h2, h3, h4, h5, h6)').remove('.tooltiptext h4');
+
+      // Don't allow heading anchor links to take keyboard focus as it hinders keyboard navigation
+      document.querySelectorAll('a.anchorjs-link').forEach(anchorLink => {
+        anchorLink.tabIndex = -1;
+      });
+  </script>
+  
+    
+<script>
+  window.MathJax = {
+    options: {
+      enableMenu: false,
+      enableSpeech: false,
+      enableBraille: false,
+      enableExplorer: false,
+      menuOptions: {
+        settings: {
+          // v4 overwrites the enable* flags above from these; enrich: false is
+          // what stops the speech worker from ever starting.
+          enrich: false,
+          speech: false,
+          braille: false,
+          inTabOrder: false,
+        },
+      },
+    },
+    tex: {
+      inlineMath: [["|$", "$|"]],
+      displayMath: [["$$", "$$"]],
+      processEscapes: true,
+    },
+  };
+</script>
+<script defer
+        src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-mml-chtml.js"
+        integrity="sha512-D0eU0TwZjXn2FsQXymdhToKse0yD7CFS6dQhhBQe5sUKYVp1hufw6lQtXxpvwBRj7dDjVJ858l2HEfktsOBv0A=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+
+  
+  
+
+    
+    
+  </body>
+</html>
