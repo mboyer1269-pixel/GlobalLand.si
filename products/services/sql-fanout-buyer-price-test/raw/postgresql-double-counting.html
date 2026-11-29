@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <title>PostgreSQL: Avoiding double-counting in aggregates with more than one join?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta http-equiv="Content-Type" content="text/xhtml; charset=utf-8" />
+  <meta property="og:url" content="https://www.postgresql.org/message-id/86b9ec78-925c-1935-bc9d-6bad4ceb1f40%40illuminatedcomputing.com" />
+  <meta property="og:type" content="article" />
+  <meta property="article:author" content="Paul Jungwirth" />
+  <meta property="article:published_time" content="2016-11-18T17:16:23" />
+  <meta property="og:image" content="https://www.postgresql.org/media-archives/img/about/press/elephant.png" />
+  <meta property="og:title" content="Avoiding double-counting in aggregates with more than one join?" />
+  <meta property="og:description" content="Hi All, I&#x27;ve noticed in the past that doing aggregates while joining to more than one table can sometimes give …" />
+  <meta property="og:site_name" content="PostgreSQL Mailing List Archives" />
+   
+  <meta name="theme-color" content="#336791"/>
+  <meta name="copyright" content="The PostgreSQL Global Development Group" />
+  <link href="/media-archives/css/fontawesome.css?7c8b3b9a" rel="stylesheet">
+  <link rel="stylesheet" href="/media-archives/css/bootstrap.min.css?7c8b3b9a">
+  <link rel="shortcut icon" href="/favicon.ico" />
+  
+  <link rel="stylesheet" type="text/css" href="/dyncss/base.css?7c8b3b9a">
+  
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row justify-content-md-center">
+        <div class="col">
+          <!-- Header -->
+          <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <a class="navbar-brand p-0" href="/">
+              <img class="logo" src="/media-archives/img/about/press/elephant.png" alt="PostgreSQL Elephant Logo">
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#pgNavbar" aria-controls="pgNavbar" aria-expanded="false" aria-label="Toggle navigation">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="pgNavbar">
+              <ul class="navbar-nav mr-auto">
+                <li class="nav-item p-2"><a href="/" title="Home">Home</a></li>
+                <li class="nav-item p-2"><a href="/about/" title="About">About</a></li>
+                <li class="nav-item p-2"><a href="/download/" title="Download">Download</a></li>
+                <li class="nav-item p-2"><a href="/docs/" title="Documentation">Documentation</a></li>
+                <li class="nav-item p-2"><a href="/community/" title="Community">Community</a></li>
+                <li class="nav-item p-2"><a href="/developer/" title="Developers">Developers</a></li>
+                <li class="nav-item p-2"><a href="/support/" title="Support">Support</a></li>
+                <li class="nav-item p-2"><a href="/about/donate/" title="Donate">Donate</a></li>
+                <li class="nav-item p-2"><a href="/account/" title="Your account">Your account</a></li>
+              </ul>
+             <form role="search" method="get" action="https://www.postgresql.org/search/">
+               <div class="input-group">
+                 <input id="q" name="q" type="text" size="20" maxlength="255" accesskey="s"  class="form-control" placeholder="Search for...">
+                 <span class="input-group-btn">
+                   <button class="btn btn-default" type="submit"><i class="fas fa-search"></i></button>
+                 </span>
+               </div><!-- /input-group -->
+             </form>
+            </div>
+          </nav>
+        </div>
+      </div>
+      
+    </div>
+    
+<div class="container-fluid margin archive">
+  <div class="row">
+    <div class="col-lg-2">
+      <div id="pgSideWrap">
+       <div id="pgSideNav">
+         <h2>Quick Links</h2>
+         <ul>
+            <li><a href="/community/">Community</a></li>
+            <li><a href="/community/contributors/">Contributors</a></li>
+            <li><a href="/list/">Mailing Lists</a></li>
+            <li><a href="/community/irc/">IRC</a></li>
+            
+            <li><a href="/community/user-groups/">Local User Groups</a></li>
+            <li><a href="/about/events/">Events</a></li>
+            <li class="last-child"><a href="/community/international/">International Sites</a></li>
+         </ul>
+       </div>
+      </div> <!-- pgSideWrap -->
+    </div>
+    <div class="col-lg-10">
+      <div id="pgContentWrap">
+        
+
+<h1 class="subject">Avoiding double-counting in aggregates with more than one join?</h1>
+
+
+
+<table class="table-sm table-responsive message-header" style="border-bottom: 0.05em solid #E7EAE8; margin-bottom: 1em;">
+ <tr>
+  <th scope="row" style="width: 10%">From:</th>
+  <td>Paul Jungwirth &lt;pj(at)illuminatedcomputing(dot)com&gt;</td>
+ </tr>
+ <tr>
+  <th scope="row">To:</th>
+  <td>&quot;pgsql-general(at)postgresql(dot)org&quot; &lt;pgsql-general(at)postgresql(dot)org&gt;</td>
+ </tr>
+
+ <tr>
+  <th scope="row">Subject:</th>
+  <td>Avoiding double-counting in aggregates with more than one join?</td>
+ </tr>
+ <tr>
+  <th scope="row">Date:</th>
+  <td>2016-11-18 17:16:23</td>
+ </tr>
+ <tr>
+  <th scope="row">Message-ID:</th>
+  <td><a href="/message-id/86b9ec78-925c-1935-bc9d-6bad4ceb1f40%40illuminatedcomputing.com">86b9ec78-925c-1935-bc9d-6bad4ceb1f40@illuminatedcomputing.com</a></td>
+ </tr>
+ <tr>
+   <th class="align-middle" scope="row">Views:</th>
+   <td>
+     <a href="/message-id/flat/86b9ec78-925c-1935-bc9d-6bad4ceb1f40%40illuminatedcomputing.com">Whole Thread</a> |
+     <a href="#" data-ref="/message-id/raw/86b9ec78-925c-1935-bc9d-6bad4ceb1f40%40illuminatedcomputing.com" class="post-link">Raw Message</a> |
+     <a href="#" data-ref="/message-id/mbox/86b9ec78-925c-1935-bc9d-6bad4ceb1f40%40illuminatedcomputing.com" class="post-link">Download mbox</a>
+ | <a href="#" data-ref="/message-id/resend/86b9ec78-925c-1935-bc9d-6bad4ceb1f40%40illuminatedcomputing.com" class="post-link">Resend email</a>
+   </td>
+ </tr>
+ 
+   <tr>
+    <th class="align-middle" scope="row">Thread:</th>
+    <td>
+     <select id="thread_select" class="custom-select">
+  <option value="86b9ec78-925c-1935-bc9d-6bad4ceb1f40%40illuminatedcomputing.com" selected="selected">2016-11-18 17:16:23 from Paul Jungwirth &lt;pj(at)illuminatedcomputing(dot)com&gt;</option>
+  <option value="CAKFQuwb2o5adN0dartbg-_1e6DY2yC7oy9h3EvyEyDa4%3D7OLGw%40mail.gmail.com">&nbsp;2016-11-18 18:42:03 from &quot;David G(dot) Johnston&quot; &lt;david(dot)g(dot)johnston(at)gmail(dot)com&gt;</option>
+  
+     </select>
+    </td>
+   </tr>
+  
+  
+    <tr>
+      <th scope="row">Lists:</th>
+      <td>
+        
+          <span class="listname"><a href="/list/pgsql-general/since/201611180000">pgsql-general</a></span>
+        
+      </td>
+    </tr>
+  
+</table>
+
+<div class="message-content"><p>Hi All,</p>
+
+<p>I&#x27;ve noticed in the past that doing aggregates while joining to more <br>than one table can sometimes give you unintended results. For example, <br>suppose I have three tables: products, sales, and resupplies. In sales I <br>track what I sell, and in resupplies I track my own purchases to <br>increase inventory. Both have a foreign key to products. Now I want to <br>run a report showing the total dollars sold for each product versus the <br>total dollars spent for each product. I could try this:</p>
+
+<p>     SELECT  p.id,<br>             SUM(s.price * s.qty) AS total_sold,<br>             SUM(r.price * r.qty) AS total_spent<br>     FROM    products p<br>     LEFT OUTER JOIN sales s<br>     ON      s.product_id = p.id<br>     LEFT OUTER JOIN resupplies r<br>     ON      r.product_id = p.id<br>     GROUP BY p.id<br>     ;</p>
+
+<p>That seems pretty safe, but actually I get bad answers,<br>for example if some product has this data:</p>
+
+<p>     sales<br>     -----<br>     sold 1 @ $2/ea</p>
+
+<p>     resupplies<br>     ----------<br>     bought 1 @ $1/eq<br>     bought 2 @ $1/ea</p>
+
+<p>Then pre-grouping I have this:</p>
+
+<p>     p.id | s.qty | s.price | r.qty | r.price<br>     -----+-------+---------+-------+--------<br>        1 |     1 |      $2 |     1 |      $1<br>        1 |     1 |      $2 |     2 |      $1</p>
+
+<p>You can see the problem is that I&#x27;m going to double-count my sales.<br>What I really want is this:</p>
+
+<p>     p.id | s.qty | s.price | r.qty | r.price<br>     -----+-------+---------+-------+--------<br>        1 |     1 |      $2 |     1 |      $1<br>        1 |       |         |     2 |      $1</p>
+
+<p>In the past I&#x27;ve always handled these situations by aggregating each <br>table separately<br>and only then joining things together:</p>
+
+<p>     WITH<br>     s AS (<br>       SELECT  product_id,<br>               SUM(price * qty) AS total_sold<br>       FROM    sales<br>       GROUP BY product_id) s<br>     ),<br>     r AS (<br>       SELECT  product_id,<br>               SUM(price * qty) AS total_spent<br>       FROM    resupplies<br>       GROUP BY product_id) r<br>     )<br>     SELECT  p.id,<br>             COALESCE(s.total_sold, 0),<br>             COALESCE(r.total_spent, 0)<br>     FROM    products p<br>     LEFT OUTER JOIN s<br>     ON      s.product_id = p.id<br>     LEFT OUTER JOIN r<br>     ON      r.product_id = p.id<br>     ;</p>
+
+<p>Since I&#x27;ve guaranteed that each CTE includes at most one row per product,<br>this is safe from double-counting errors.</p>
+
+<p>But is there a better way? My approach feels verbose<br>and harder to read. Also you have to type COALESCE a lot. :-)<br>Is there some different way of doing things I haven&#x27;t thought of yet?</p>
+
+<p>Also I wonder about the performance merging all these subqueries together.<br>Would the final merging be any faster if I had an ORDER BY in each CTE?</p>
+
+<p>It seems like this pattern comes up a lot;<br>what have others done about it?</p>
+
+<p>Thanks,<br>Paul</p>
+
+<p></p></div>
+
+
+
+
+
+
+  <h3 class="messages" style="margin: 0.5em 0;">Responses</h3>
+  <ul>
+    
+      <li class="message-responses">
+        <a href="/message-id/CAKFQuwb2o5adN0dartbg-_1e6DY2yC7oy9h3EvyEyDa4%3D7OLGw%40mail.gmail.com">Re: Avoiding double-counting in aggregates with more than
+ one join?</a> at 2016-11-18 18:42:03 from David G. Johnston
+      </li>
+    
+  </ul>
+
+
+
+  
+    <h3 class="messages" style="margin: 0.5em 0;">Browse pgsql-general by date</h3>
+    <table class="table table-sm table-responsive message-nav">
+      <thead>
+        <tr>
+          <th scope="col">&nbsp;</th>
+          <th scope="col">From</th>
+          <th scope="col">Date</th>
+          <th scope="col">Subject</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+          <tr>
+            <th scope="row"><a href="/message-id/CAKFQuwb2o5adN0dartbg-_1e6DY2yC7oy9h3EvyEyDa4%3D7OLGw%40mail.gmail.com">Next Message</a></th>
+            <td>David G. Johnston</td>
+            <td>2016-11-18 18:42:03</td>
+            <td><a href="/message-id/CAKFQuwb2o5adN0dartbg-_1e6DY2yC7oy9h3EvyEyDa4%3D7OLGw%40mail.gmail.com">Re: Avoiding double-counting in aggregates with more than
+ one join?</a></td>
+          </tr>
+        
+        
+          <tr>
+            <th scope="row"><a href="/message-id/CACaWZ9Qi6343oipj9qos73_tCuza1u5ZWdHJ75TOd8ZoxmUV-g%40mail.gmail.com">Previous Message</a></th>
+            <td>William Ivanski</td>
+            <td>2016-11-18 15:58:03</td>
+            <td><a href="/message-id/CACaWZ9Qi6343oipj9qos73_tCuza1u5ZWdHJ75TOd8ZoxmUV-g%40mail.gmail.com">Re: Trim performance on 9.5</a></td>
+          </tr>
+        
+      </tbody>
+    </table>
+  
+
+
+
+
+<form id="mail_other_options_form" method="post" action="/"></form>
+
+      </div> <!-- pgContentWrap -->
+    </div>
+  </div>
+</div>
+
+    <!-- Footer -->
+    <footer id="footer">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-12">
+            <ul>
+              <li><a href="https://twitter.com/postgresql"><img src="/media-archives/img/atpostgresql.png" alt="@postgresql"></a></li>
+              <li><a href="https://git.postgresql.org/gitweb/?p=postgresql.git"><img src="/media-archives/img/git.png" alt="Git"></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <!-- Copyright -->
+      <div class="container">
+        <a href="/about/privacypolicy">Privacy Policy</a> |
+        <a href="/about/policies/coc/">Code of Conduct</a> |
+        <a href="/about/">About PostgreSQL</a> |
+        <a href="/about/contact/">Contact</a><br/>
+        <p>Copyright &copy; 1996-2026 The PostgreSQL Global Development Group</p>
+      </div>
+    </footer>
+    <script src="/media-archives/js/jquery-3.2.1.slim.min.js?7c8b3b9a"></script>
+    <script src="/media-archives/js/popper.min.js?7c8b3b9a"></script>
+    <script src="/media-archives/js/bootstrap.min.js?7c8b3b9a"></script>
+    <script src="/media-archives/js/main.js?7c8b3b9a"></script>
+  </body>
+</html>
