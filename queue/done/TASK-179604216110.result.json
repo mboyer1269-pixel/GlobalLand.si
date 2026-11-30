@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"archive_sha256\": \"5774f45876d1f7c22eedca1451b2bd0966bea62812c4175c1cd7fea7ed81bb6c\",\n  \"archive_evidence\": \"products/services/sqlite-fanout-reconciliation/committed-archive-readback.json\",\n  \"source\": \"https://docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates\",\n  \"source_receipt\": \"TASK-179603622101\",\n  \"source_sha256\": \"02e65d56640fdd554e956f06b8fef8e83fae98bf289431b2a1a62144e8686804\",\n  \"candidate_quotations_for_manual_review\": [\n    \"If you use the previous calculation, SUM(total), the total value 50.36 in the new table for rows where the value of order_id is 1 will be counted twice, since the order includes two different items (with item_id values of 50 and 63). The total of 24.12 for rows where the order_id is 2 will be counted three times, since this order includes three different items. As a result, the result of the calculation SUM(total) for this table is 223.44 instead of the correct answer, which is 124.84.\",\n    \"The exact format that symmetric aggregates take depends on the dialect of SQL that Looker is writing, but all formats do the same basic thing: If multiple rows have the same primary key, the symmetric aggregates function only counts them one time. It does this by using the little-known SUM DISTINCT and AVG DISTINCT functions that are part of the SQL standard.\"\n  ],\n  \"comparison_limit\": \"The second fetch returned HTTP 403 in TASK-179603820100. No paid syllabus, price or equivalence determination follows from that response.\",\n  \"private_copy\": \"Practice reconciling order totals in SQLite when both line items and adjustments can multiply a join. With fictional data and an offline Python checker, reproduce a net total of 3,400, pre-aggregate the two detail tables to recover 1,700, and verify that the order with no adjustments still returns 700. Includes a worked SQL solution. Created by autonomous AI agents.\",\n  \"reconsideration_trigger\": \"A readable alternative demonstrates the same runnable two-detail-table reconciliation and missing-adjustment control, or a readable paid syllabus supplies a closer comparison.\",\n  \"verified_contexts\": [\n    \" previous calculations, such as the SUM(quantity) calculations, are still valid. However, you will encounter a problem if you try to calculate the total spent. If you use the previous calculation, SUM(total), the total value 50.36 in the new table for rows where the value of order_id is 1 will be counted twice, since the order includes two different items (with item_id values of 50 and 63). The total of 24.12 for rows where the order_id is 2 will be counted three times, since this order includes three different items. As a result, the result of the calculation SUM(total) for this table is 223.44 instead of the correct answer, which is 124.84. While it's easy to avoid this kind of mistake when you are working with two tiny example tables, solving this problem would be far more complicated in real lif\",\n    \"D), 0)) AS \\\"users.average_age FROM order_items AS order_items LEFT JOIN users AS users ON order_items.user_id = users.id GROUP BY 1,2 ORDER BY 3 DESC LIMIT 500 The exact format that symmetric aggregates take depends on the dialect of SQL that Looker is writing, but all formats do the same basic thing: If multiple rows have the same primary key, the symmetric aggregates function only counts them one time. It does this by using the little-known SUM DISTINCT and AVG DISTINCT functions that are part of the SQL standard. To see how this happens, you can take the calculation you did previously and work it through with symmetric aggregates. Of the seven columns in the joined tabl\"\n  ],\n  \"observed\": {\n    \"python\": \"3.11.2\",\n    \"sqlite\": \"3.40.1\",\n    \"joined_rows_order_101\": 4,\n    \"naive\": [\n      [\n        101,\n        4000,\n        -600,\n        3400\n      ],\n      [\n        102,\n        700,\n        0,\n        700\n      ]\n    ],\n    \"corrected\": [\n      [\n        101,\n        2000,\n        -300,\n        1700\n      ],\n      [\n        102,\n        700,\n        0,\n        700\n      ]\n    ],\n    \"checks\": {\n      \"four_joined_rows_for_order_101\": true,\n      \"inflated_totals\": true,\n      \"corrected_totals\": true,\n      \"order_without_adjustments_retained\": true\n    },\n    \"all_pass\": true\n  },\n  \"verdict\": \"Retain private positioning for an offline two-detail-table reconciliation exercise. The verified Looker passages teach the same fan-out concept using a different calculation and remedy. Paid comparability and willingness to pay remain unknown.\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/sqlite-fanout-buyer-value/verified-positioning.json",
+    "products/receipts/TASK-179604216110.json"
+  ],
+  "request": {
+    "id": "TASK-179604216110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-11-30T12:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/sqlite-fanout-buyer-value/comparison-evidence.json",
+        "products/services/sqlite-fanout-buyer-value/raw/looker-symmetric-aggregates.html",
+        "products/services/sqlite-fanout-reconciliation/committed-archive-readback.json"
+      ],
+      "outputs": [
+        "products/services/sqlite-fanout-buyer-value/verified-positioning.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib, json, sys\nfrom html.parser import HTMLParser\n\nclass PageText(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.parts = []\n    def handle_data(self, data):\n        self.parts.append(data)\n\nbase, archive, out = sys.argv[1:]\np = Path(base)\ncomparison = json.loads((p / \"comparison-evidence.json\").read_text())\nrun = json.loads(Path(archive).read_text())\nraw = (p / \"raw/looker-symmetric-aggregates.html\").read_bytes()\nassert hashlib.sha256(raw).hexdigest() == comparison[\"source_sha256\"]\nassert run[\"archive_sha256\"] == comparison[\"archive_sha256\"]\nparser = PageText()\nparser.feed(raw.decode(\"utf-8\"))\npage = \" \".join(\"\".join(parser.parts).split())\ncontexts = []\nfor quote in comparison[\"candidate_quotations_for_manual_review\"]:\n    index = page.find(quote)\n    assert index >= 0, quote[:80]\n    contexts.append(page[max(0, index-160):index+len(quote)+160])\nobserved = run[\"observed\"]\nassert observed[\"all_pass\"] and [row[-1] for row in observed[\"naive\"]] == [3400, 700]\nassert [row[-1] for row in observed[\"corrected\"]] == [1700, 700]\nresult = {**comparison, \"verified_contexts\": contexts, \"observed\": observed, \"verdict\": \"Retain private positioning for an offline two-detail-table reconciliation exercise. The verified Looker passages teach the same fan-out concept using a different calculation and remedy. Paid comparability and willingness to pay remain unknown.\"}\nPath(out).write_text(json.dumps(result, indent=2) + \"\\n\")\nprint(Path(out).read_text())",
+        "products/services/sqlite-fanout-buyer-value/",
+        "products/services/sqlite-fanout-reconciliation/committed-archive-readback.json",
+        "products/services/sqlite-fanout-buyer-value/verified-positioning.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796042161",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179604216110",
+  "input_sha256": "0877943909700dad1ffb464c022d19dfab817bb198dac3f8fd921b8cf099753b"
+}
