@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"decision\": \"DEFER_SUBMISSION\",\n  \"source\": \"https://nlnet.nl/propose/\",\n  \"form_receipt\": \"TASK-179599716100\",\n  \"source_quotes\": [\n    \"Between € 5 000 and € 50 000 for a first grant.\",\n    \"in your own words\",\n    \"Did you use generative AI in writing this proposal?\",\n    \"Other / open call\"\n  ],\n  \"inputs_sha256\": {\n    \"products/services/open-source-csv-funding/raw/general-call-application-form.html\": \"021285d2aa5342386885913f1c94adcfe639beb79906fbc252500a6ca55f3132\",\n    \"products/services/open-source-csv-funding/director-conditional-proposal.md\": \"cebdffb488a528b11698bc03606fabfc79beda4191fc4cb314f5b89ec1190562\",\n    \"products/services/open-source-csv-funding/two-sided-milestone-results.json\": \"3ea222db52a5903c8a5e0579396c399dee8e4283d94804b23667d8af0b65a8be\"\n  },\n  \"proposed_eur\": 2700,\n  \"advertised_first_grant_minimum_eur\": 5000,\n  \"gap_eur\": 2300,\n  \"decision_basis\": \"The current effort-based estimate falls below the form’s stated first-grant range. The form also asks for the applicant’s own words and AI disclosure. The controlling AI policy, eligible applicant, signing authority and milestone payment arrangements are unresolved in this packet.\",\n  \"executed_evidence\": \"Six fictional fixed-header controls passed, including blank and duplicate keys on each side. CLI integration remains proposed.\",\n  \"reconsider_on\": \"Sponsor confirmation that a EUR 2700 request qualifies, or a defensible eligible scope with a costed budget in range, plus controlling programme and AI terms, an eligible authorized applicant and signer, and confirmed payee and milestone conditions.\",\n  \"submitted\": false\n}\n\n\n",
+  "artifacts": [
+    "products/services/open-source-csv-funding/submission-readiness.json",
+    "products/receipts/TASK-179600220110.json"
+  ],
+  "request": {
+    "id": "TASK-179600220110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-11-30T01:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib, json, sys\nfrom pathlib import Path\nform, draft, controls, target = map(Path, sys.argv[1:])\nhtml = form.read_text()\nquotes = ['Between € 5 000 and € 50 000 for a first grant.', 'in your own words', 'Did you use generative AI in writing this proposal?', 'Other / open call']\nassert all(q in html for q in quotes)\nassert 'EUR 2,700' in draft.read_text()\nresult = json.loads(controls.read_text())\nassert len(result['results']) == 6 and result['all_passed'] and all(r['pass'] and r['expected'] == r['actual'] for r in result['results'])\npacket = {\n    'decision': 'DEFER_SUBMISSION',\n    'source': 'https://nlnet.nl/propose/',\n    'form_receipt': 'TASK-179599716100',\n    'source_quotes': quotes,\n    'inputs_sha256': {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (form, draft, controls)},\n    'proposed_eur': 2700,\n    'advertised_first_grant_minimum_eur': 5000,\n    'gap_eur': 2300,\n    'decision_basis': 'The current effort-based estimate falls below the form’s stated first-grant range. The form also asks for the applicant’s own words and AI disclosure. The controlling AI policy, eligible applicant, signing authority and milestone payment arrangements are unresolved in this packet.',\n    'executed_evidence': 'Six fictional fixed-header controls passed, including blank and duplicate keys on each side. CLI integration remains proposed.',\n    'reconsider_on': 'Sponsor confirmation that a EUR 2700 request qualifies, or a defensible eligible scope with a costed budget in range, plus controlling programme and AI terms, an eligible authorized applicant and signer, and confirmed payee and milestone conditions.',\n    'submitted': False\n}\ntarget.parent.mkdir(parents=True, exist_ok=True)\ntarget.write_text(json.dumps(packet, ensure_ascii=False, indent=2) + '\\n')\nprint(target.read_text())\n",
+        "products/services/open-source-csv-funding/raw/general-call-application-form.html",
+        "products/services/open-source-csv-funding/director-conditional-proposal.md",
+        "products/services/open-source-csv-funding/two-sided-milestone-results.json",
+        "products/services/open-source-csv-funding/submission-readiness.json"
+      ],
+      "inputs": [
+        "products/services/open-source-csv-funding/raw/general-call-application-form.html",
+        "products/services/open-source-csv-funding/director-conditional-proposal.md",
+        "products/services/open-source-csv-funding/two-sided-milestone-results.json"
+      ],
+      "outputs": [
+        "products/services/open-source-csv-funding/submission-readiness.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796002201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179600220110",
+  "input_sha256": "e3a67606313d5e0e7003f6fcd02395a37d15f95e522a4e55b280f0e510571211"
+}
