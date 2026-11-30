@@ -1,0 +1,80 @@
+{
+  "scope": "Fictional controls only",
+  "output_skus": [
+    "001",
+    "002"
+  ],
+  "matching": {
+    "command": [
+      "python3",
+      "transform.py",
+      "--variants",
+      "v.csv",
+      "--images",
+      "i.csv",
+      "--out",
+      "p.csv",
+      "--report",
+      "raw.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"products\": 1, \"rows\": 2, \"error_count\": 0, \"warning_count\": 0, \"seconds\": 0.002}\n",
+    "stderr": "",
+    "transform_report": {
+      "ok": true,
+      "products": 1,
+      "rows": 2,
+      "files": [
+        "p.csv"
+      ],
+      "errors": [],
+      "error_count": 0,
+      "warnings": [],
+      "warning_count": 0,
+      "seconds": 0.002
+    },
+    "preservation": {
+      "command": [
+        "python3",
+        "verify_example.py",
+        "v.csv",
+        "i.csv",
+        "p.csv"
+      ],
+      "exit": 0,
+      "stdout": "{\n \"rows\": 2,\n \"products\": 1,\n \"checks\": {\n  \"utf8_no_bom_lf_only\": true,\n  \"header_matches_documented_names\": true,\n  \"no_product_split_across_files\": true,\n  \"handle_rows_contiguous\": true,\n  \"title_only_on_first_row\": true,\n  \"sku_unique\": true,\n  \"identifiers_preserved_sku_barcode_color_size_price\": true,\n  \"color_size_combo_unique_per_product\": true,\n  \"image_positions_1_to_n\": true,\n  \"all_input_images_present_once_per_product\": true,\n  \"variant_image_is_first_image_of_its_color\": true,\n  \"image_only_rows_have_no_variant_fields\": true\n },\n \"failed\": []\n}\n",
+      "stderr": ""
+    }
+  },
+  "duplicate_source": {
+    "command": [
+      "python3",
+      "transform.py",
+      "--variants",
+      "duplicate.csv",
+      "--images",
+      "i.csv",
+      "--out",
+      "unused.csv",
+      "--report",
+      "raw.json"
+    ],
+    "exit": 2,
+    "stdout": "{\"ok\": false, \"products\": 1, \"rows\": 2, \"error_count\": 1, \"warning_count\": 0, \"seconds\": 0.001}\n",
+    "stderr": "",
+    "transform_report": {
+      "ok": false,
+      "products": 1,
+      "rows": 2,
+      "files": [],
+      "errors": [
+        "variants line 3: duplicate SKU 001 (first line 2)"
+      ],
+      "error_count": 1,
+      "warnings": [],
+      "warning_count": 0,
+      "seconds": 0.001
+    },
+    "preservation": "withheld"
+  }
+}

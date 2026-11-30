@@ -1,0 +1,44 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"scope\": \"Fictional controls only\",\n  \"output_skus\": [\n    \"001\",\n    \"002\"\n  ],\n  \"matching\": {\n    \"command\": [\n      \"python3\",\n      \"transform.py\",\n      \"--variants\",\n      \"v.csv\",\n      \"--images\",\n      \"i.csv\",\n      \"--out\",\n      \"p.csv\",\n      \"--report\",\n      \"raw.json\"\n    ],\n    \"exit\": 0,\n    \"stdout\": \"{\\\"ok\\\": true, \\\"products\\\": 1, \\\"rows\\\": 2, \\\"error_count\\\": 0, \\\"warning_count\\\": 0, \\\"seconds\\\": 0.002}\\n\",\n    \"stderr\": \"\",\n    \"transform_report\": {\n      \"ok\": true,\n      \"products\": 1,\n      \"rows\": 2,\n      \"files\": [\n        \"p.csv\"\n      ],\n      \"errors\": [],\n      \"error_count\": 0,\n      \"warnings\": [],\n      \"warning_count\": 0,\n      \"seconds\": 0.002\n    },\n    \"preservation\": {\n      \"command\": [\n        \"python3\",\n        \"verify_example.py\",\n        \"v.csv\",\n        \"i.csv\",\n        \"p.csv\"\n      ],\n      \"exit\": 0,\n      \"stdout\": \"{\\n \\\"rows\\\": 2,\\n \\\"products\\\": 1,\\n \\\"checks\\\": {\\n  \\\"utf8_no_bom_lf_only\\\": true,\\n  \\\"header_matches_documented_names\\\": true,\\n  \\\"no_product_split_across_files\\\": true,\\n  \\\"handle_rows_contiguous\\\": true,\\n  \\\"title_only_on_first_row\\\": true,\\n  \\\"sku_unique\\\": true,\\n  \\\"identifiers_preserved_sku_barcode_color_size_price\\\": true,\\n  \\\"color_size_combo_unique_per_product\\\": true,\\n  \\\"image_positions_1_to_n\\\": true,\\n  \\\"all_input_images_present_once_per_product\\\": true,\\n  \\\"variant_image_is_first_image_of_its_color\\\": true,\\n  \\\"image_only_rows_have_no_variant_fields\\\": true\\n },\\n \\\"failed\\\": []\\n}\\n\",\n      \"stderr\": \"\"\n    }\n  },\n  \"duplicate_source\": {\n    \"command\": [\n      \"python3\",\n      \"transform.py\",\n      \"--variants\",\n      \"duplicate.csv\",\n      \"--images\",\n      \"i.csv\",\n      \"--out\",\n      \"unused.csv\",\n      \"--report\",\n      \"raw.json\"\n    ],\n    \"exit\": 2,\n    \"stdout\": \"{\\\"ok\\\": false, \\\"products\\\": 1, \\\"rows\\\": 2, \\\"error_count\\\": 1, \\\"warning_count\\\": 0, \\\"seconds\\\": 0.001}\\n\",\n    \"stderr\": \"\",\n    \"transform_report\": {\n      \"ok\": false,\n      \"products\": 1,\n      \"rows\": 2,\n      \"files\": [],\n      \"errors\": [\n        \"variants line 3: duplicate SKU 001 (first line 2)\"\n      ],\n      \"error_count\": 1,\n      \"warnings\": [],\n      \"warning_count\": 0,\n      \"seconds\": 0.001\n    },\n    \"preservation\": \"withheld\"\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/catalogue-qa/source-key-acceptance/v.csv",
+    "products/services/catalogue-qa/source-key-acceptance/duplicate.csv",
+    "products/services/catalogue-qa/source-key-acceptance/i.csv",
+    "products/services/catalogue-qa/source-key-acceptance/p.csv",
+    "products/services/catalogue-qa/source-key-acceptance/report.json",
+    "products/services/catalogue-qa/source-key-acceptance/operator.md",
+    "products/receipts/TASK-179600400412.json"
+  ],
+  "request": {
+    "id": "TASK-179600400412",
+    "type": "TOOL",
+    "submitted_by": "OFFER_ACCEPTANCE",
+    "created_at": "2026-11-30T02:00:04Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,json,subprocess,sys\nroot=Path('products/services/catalogue-qa')\nout=root/'source-key-acceptance'\nout.mkdir(parents=True,exist_ok=True)\nv='style_id,title,color,size,sku,barcode,price\\nA,Demo,Blue,S,001,000000000001,5.00\\nA,Demo,Blue,M,002,000000000002,8.00\\n'\n(out/'v.csv').write_text(v)\n(out/'duplicate.csv').write_text(v.replace(',002,',',001,'))\n(out/'i.csv').write_text('style_id,color,position,url\\nA,Blue,1,https://example.com/blue.png\\n')\ndef run(script,*args):\n    cmd=[sys.executable,str((root/'runtime'/script).resolve()),*args]\n    p=subprocess.run(cmd,cwd=out,text=True,capture_output=True)\n    return {'command':['python3',script,*args],'exit':p.returncode,'stdout':p.stdout,'stderr':p.stderr}\ndef trial(source,dest):\n    result=run('transform.py','--variants',source,'--images','i.csv','--out',dest,'--report','raw.json')\n    result['transform_report']=json.loads((out/'raw.json').read_text())\n    result['preservation']=run('verify_example.py',source,'i.csv','p.csv') if result['exit']==0 else 'withheld'\n    return result\nmatching=trial('v.csv','p.csv')\nduplicate=trial('duplicate.csv','unused.csv')\nwith (out/'p.csv').open(newline='') as f:\n    keys=[row['SKU'] for row in csv.DictReader(f) if row['SKU']]\nassert keys==['001','002'],keys\nassert matching['exit']==matching['preservation']['exit']==0,matching\nassert duplicate['exit']==2 and duplicate['preservation']=='withheld' and any('duplicate SKU 001' in e for e in duplicate['transform_report']['errors']),duplicate\n(out/'report.json').write_text(json.dumps({'scope':'Fictional controls only','output_skus':keys,'matching':matching,'duplicate_source':duplicate},indent=2)+'\\n')\n(out/'operator.md').write_text('Run transform.py first. If it reports a duplicate source SKU, quote the error and withhold source-to-output preservation. Ask for corrected source rows and preserve SKU text including leading zeros. The verification command is conditional on input validation passing. Reproduce from this folder after copying transform.py, verify.py and verify_example.py from catalogue-qa/runtime. Run the commands in report.json in order. Fictional controls only.\\n')\nprint((out/'report.json').read_text())"
+      ],
+      "inputs": [
+        "products/services/catalogue-qa/runtime/"
+      ],
+      "outputs": [
+        "products/services/catalogue-qa/source-key-acceptance/v.csv",
+        "products/services/catalogue-qa/source-key-acceptance/duplicate.csv",
+        "products/services/catalogue-qa/source-key-acceptance/i.csv",
+        "products/services/catalogue-qa/source-key-acceptance/p.csv",
+        "products/services/catalogue-qa/source-key-acceptance/report.json",
+        "products/services/catalogue-qa/source-key-acceptance/operator.md"
+      ],
+      "mission_id": "CATALOGUE-SOURCE-KEY-ACCEPTANCE"
+    },
+    "description": "Broker action during THINK-1796004004",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179600400412",
+  "input_sha256": "2e61be6fec34009ced74a3d841a75e9f3b7f896225a7c52cfd0082286ca476df"
+}
