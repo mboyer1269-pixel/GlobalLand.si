@@ -1,0 +1,6 @@
+CREATE TABLE orders (order_id INTEGER PRIMARY KEY);
+CREATE TABLE items (order_id INTEGER NOT NULL, amount_cents INTEGER NOT NULL);
+CREATE TABLE adjustments (order_id INTEGER NOT NULL, amount_cents INTEGER NOT NULL);
+INSERT INTO orders VALUES (101), (102);
+INSERT INTO items VALUES (101, 1200), (101, 800), (102, 700);
+INSERT INTO adjustments VALUES (101, -200), (101, -100);
