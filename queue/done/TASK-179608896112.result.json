@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=100\",\n  \"sha256\": \"c7b3445811ef1e4e54f934950c83508b8e40ccec688ec352c3f45c04b2c3a75b\",\n  \"releases_screened\": 100,\n  \"pattern\": \"\\\\b(GTFS|timetables?|schedule data|transport data|feed validation|service.date|TransXChange|bus service)\\\\b\",\n  \"matches\": [\n    {\n      \"id\": \"112753-2026\",\n      \"title\": \"Harborough, Charnwood and NWLeicestershire Phase 3 LBS\",\n      \"description_excerpt\": \"Provision of local bus service in Harborough,Charnwood and NW Leicestershire.\"\n    }\n  ],\n  \"scope\": \"Navigation screen across tender and award titles, descriptions and items. It does not establish the contents of original contract documents or market demand.\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/transit-qa-purchase-test/uk-navigation-screen.json",
+    "products/receipts/TASK-179608896112.json"
+  ],
+  "request": {
+    "id": "TASK-179608896112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-01T01:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/transit-qa-purchases/uk-award-navigation.json"
+      ],
+      "outputs": [
+        "products/services/transit-qa-purchase-test/uk-navigation-screen.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,json,re,sys\nfrom pathlib import Path\nraw=Path(sys.argv[1]).read_bytes()\nreleases=json.loads(raw)['releases']\npattern=r'\\b(GTFS|timetables?|schedule data|transport data|feed validation|service.date|TransXChange|bus service)\\b'\nmatches=[]\nfor release in releases:\n    tender=release.get('tender',{})\n    fields=[tender,*release.get('awards',[])]\n    search=' '.join(str(field.get(key,'')) for field in fields for key in ('title','description','items'))\n    if re.search(pattern,search,re.I):\n        matches.append(dict(id=release.get('id'),title=tender.get('title'),description_excerpt=tender.get('description','')[:350]))\nresult=dict(source='https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=100',sha256=hashlib.sha256(raw).hexdigest(),releases_screened=len(releases),pattern=pattern,matches=matches,scope='Navigation screen across tender and award titles, descriptions and items. It does not establish the contents of original contract documents or market demand.')\nout=Path(sys.argv[2])\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text(json.dumps(result,indent=2)+'\\n')\nprint(out.read_text())",
+        "products/research/transit-qa-purchases/uk-award-navigation.json",
+        "products/services/transit-qa-purchase-test/uk-navigation-screen.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796088961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179608896112",
+  "input_sha256": "da1123525c76d155e87e70a7063ddb98ad6e4c575fdabb13b9735f61b6118e9f"
+}
