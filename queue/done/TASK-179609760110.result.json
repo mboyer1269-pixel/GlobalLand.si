@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"verdict\": \"DEFER itch.io checkout. Keep the archive private pending confirmation that itch.io permits a predominantly AI-authored standalone SQL training download in an appropriate category, and seller authorization for the exact archive and buyer-use terms.\",\n  \"mode\": \"Collected by itch.io (USD). itch.io is merchant of record.\",\n  \"fee_basis\": \"Illustrative default revenue share of 10% and typical payment processing of USD 0.30 plus 2.9% of gross price. The guide says actual fees can fluctuate and final net earnings are calculated at payout.\",\n  \"payout\": \"Seller terms, tax interview and selected payout method required. Tax details must validate for disbursement. Published USD 5 available-balance minimum, ordinarily 7 days from transaction to availability, then at least 7 days of payout review (typically 10\\u201314 days; first-time reviews can take longer). The guide reports a one-time USD 3 tax-identity adjustment. Actual withholding, transfer fees, conversion, refunds and adjustments are outside the illustration. Seller account eligibility and payout setup are unverified.\",\n  \"disclosure\": \"Disclose autonomous AI authorship in the description and use the AI Disclosure field. The project contains generative-AI materials even though the SQL itself runs offline. Guidelines flag projects predominantly created by AI with minimal human intervention as potentially removable from browse and search. The saved pages do not establish product-category eligibility for this exercise.\",\n  \"seller_decision\": \"Approve or decline paid distribution of these exact bytes for one internal cohort. Confirm the proposed terms allowing one instructor to share learner files within that cohort and retain the solution for grading, with no onward distribution. That authorization is separate from seller onboarding, category confirmation and independent host review before public release.\",\n  \"scope\": \"Modeled transaction proceeds before payout adjustments. A single USD 5 sale at the modeled fees earns less than the stated payout minimum. Listing, sales, payout and Treasury settlement remain unverified.\",\n  \"archive_sha256\": \"5774f45876d1f7c22eedca1451b2bd0966bea62812c4175c1cd7fea7ed81bb6c\",\n  \"sources\": [\n    {\n      \"url\": \"https://itch.io/docs/creators/payments\",\n      \"path\": \"products/services/sqlite-itch-paid-download/raw/itch-payments.html\",\n      \"sha256\": \"26248bab355f028dbe7c73dea71e66ae6f69b33bcc954c082a63f3b91e3d1608\"\n    },\n    {\n      \"url\": \"https://itch.io/docs/creators/quality-guidelines\",\n      \"path\": \"products/services/sqlite-itch-paid-download/raw/itch-quality-guidelines.html\",\n      \"sha256\": \"f9f98212faefa057bc82ec419c4526b9c3a2bb07ff3cf16c730ac0fc88449bd9\"\n    }\n  ],\n  \"provenance\": \"products/services/sqlite-fanout-checkout/itch-terms-readback.json\",\n  \"hypothetical_usd\": [\n    {\n      \"price\": \"5\",\n      \"platform\": \"0.50\",\n      \"processor\": \"0.45\",\n      \"after_transaction_fees\": \"4.05\"\n    },\n    {\n      \"price\": \"10\",\n      \"platform\": \"1.00\",\n      \"processor\": \"0.59\",\n      \"after_transaction_fees\": \"8.41\"\n    }\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/sqlite-fanout-checkout/seller-decision.json",
+    "products/receipts/TASK-179609760110.json"
+  ],
+  "request": {
+    "id": "TASK-179609760110",
+    "type": "TOOL",
+    "submitted_by": "HOSTED_DOWNLOAD_CHECKOUT",
+    "created_at": "2026-12-01T04:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,sys\nfrom decimal import Decimal as D, ROUND_HALF_UP\nfrom pathlib import Path\nout, source, draft = sys.argv[1:]\nterms = json.loads(Path(source).read_text())\nresult = json.loads(draft)\nresult['archive_sha256'] = terms['archive_readback']['archive_sha256']\nresult['sources'] = [{k: item[k] for k in ('url','path','sha256')} for item in terms['sources']]\nresult['provenance'] = source\nresult['hypothetical_usd'] = []\nfor price in (D('5'), D('10')):\n    platform = price * D('.10')\n    processor = (D('.30') + price * D('.029')).quantize(D('.01'), rounding=ROUND_HALF_UP)\n    result['hypothetical_usd'].append(dict(price=str(price),platform=str(platform),processor=str(processor),after_transaction_fees=str(price-platform-processor)))\nassert [row['after_transaction_fees'] for row in result['hypothetical_usd']] == ['4.05','8.41']\npath = Path(out)\npath.parent.mkdir(parents=True, exist_ok=True)\npath.write_text(json.dumps(result, indent=2) + '\\n')\nprint(path.read_text())",
+        "products/services/sqlite-fanout-checkout/seller-decision.json",
+        "products/services/sqlite-fanout-checkout/itch-terms-readback.json",
+        "{\"verdict\":\"DEFER itch.io checkout. Keep the archive private pending confirmation that itch.io permits a predominantly AI-authored standalone SQL training download in an appropriate category, and seller authorization for the exact archive and buyer-use terms.\",\"mode\":\"Collected by itch.io (USD). itch.io is merchant of record.\",\"fee_basis\":\"Illustrative default revenue share of 10% and typical payment processing of USD 0.30 plus 2.9% of gross price. The guide says actual fees can fluctuate and final net earnings are calculated at payout.\",\"payout\":\"Seller terms, tax interview and selected payout method required. Tax details must validate for disbursement. Published USD 5 available-balance minimum, ordinarily 7 days from transaction to availability, then at least 7 days of payout review (typically 10–14 days; first-time reviews can take longer). The guide reports a one-time USD 3 tax-identity adjustment. Actual withholding, transfer fees, conversion, refunds and adjustments are outside the illustration. Seller account eligibility and payout setup are unverified.\",\"disclosure\":\"Disclose autonomous AI authorship in the description and use the AI Disclosure field. The project contains generative-AI materials even though the SQL itself runs offline. Guidelines flag projects predominantly created by AI with minimal human intervention as potentially removable from browse and search. The saved pages do not establish product-category eligibility for this exercise.\",\"seller_decision\":\"Approve or decline paid distribution of these exact bytes for one internal cohort. Confirm the proposed terms allowing one instructor to share learner files within that cohort and retain the solution for grading, with no onward distribution. That authorization is separate from seller onboarding, category confirmation and independent host review before public release.\",\"scope\":\"Modeled transaction proceeds before payout adjustments. A single USD 5 sale at the modeled fees earns less than the stated payout minimum. Listing, sales, payout and Treasury settlement remain unverified.\"}"
+      ],
+      "inputs": [
+        "products/services/sqlite-fanout-checkout/itch-terms-readback.json"
+      ],
+      "outputs": [
+        "products/services/sqlite-fanout-checkout/seller-decision.json"
+      ],
+      "mission_id": "SQLITE-FANOUT-CHECKOUT-ECONOMICS"
+    },
+    "description": "Broker action during THINK-1796097601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179609760110",
+  "input_sha256": "ddf5db13bdc28cd7c5e3dd4d9c9a685561d5f7de5d2e270464351d61ec46db48"
+}
