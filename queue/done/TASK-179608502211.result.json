@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"scope\": \"Fictional GTFS ZIP controls. No official feed, buyer work or full GTFS validation.\",\n  \"command\": \"python3 check_schedule.py ARCHIVE.zip YYYY-MM-DD\",\n  \"controls\": [\n    {\n      \"control\": \"clean\",\n      \"exit\": 0,\n      \"report\": {\n        \"archive_sha256\": \"d087f51b61a033554cc174d326f25d42d8d3a55185e2d2ce2125f8a1d71bd605\",\n        \"agency_local_service_date\": \"2026-11-30\",\n        \"counts\": {\n          \"missing_route_references\": 0,\n          \"missing_trip_references\": 0,\n          \"repeated_stop_time_keys\": 0,\n          \"active_trip_count\": 1\n        },\n        \"examples\": {\n          \"trips_without_routes\": [],\n          \"stop_times_without_trips\": [],\n          \"repeated_keys_with_occurrences\": []\n        },\n        \"limits\": \"Bounded checks only. Active count is trip rows. No full GTFS validation, agency time-zone inference, stop reference checks or live service verification.\"\n      }\n    },\n    {\n      \"control\": \"defective\",\n      \"exit\": 0,\n      \"report\": {\n        \"archive_sha256\": \"c31370e38103251bd4e51f5a4c96bd5b5391f0caec95cd27f7b5b0b1fda88ffa\",\n        \"agency_local_service_date\": \"2026-11-30\",\n        \"counts\": {\n          \"missing_route_references\": 1,\n          \"missing_trip_references\": 1,\n          \"repeated_stop_time_keys\": 1,\n          \"active_trip_count\": 0\n        },\n        \"examples\": {\n          \"trips_without_routes\": [\n            [\n              \"002\",\n              \"X\"\n            ]\n          ],\n          \"stop_times_without_trips\": [\n            [\n              \"X\",\n              \"2\"\n            ]\n          ],\n          \"repeated_keys_with_occurrences\": [\n            [\n              \"001\",\n              1,\n              2\n            ]\n          ]\n        },\n        \"limits\": \"Bounded checks only. Active count is trip rows. No full GTFS validation, agency time-zone inference, stop reference checks or live service verification.\"\n      }\n    },\n    {\n      \"control\": \"exceptions_only\",\n      \"exit\": 0,\n      \"report\": {\n        \"archive_sha256\": \"1197a45c2761ac436e8cd4ad6c23447c95569807b6329f7ffb808b25f45a821d\",\n        \"agency_local_service_date\": \"2026-11-30\",\n        \"counts\": {\n          \"missing_route_references\": 0,\n          \"missing_trip_references\": 0,\n          \"repeated_stop_time_keys\": 0,\n          \"active_trip_count\": 1\n        },\n        \"examples\": {\n          \"trips_without_routes\": [],\n          \"stop_times_without_trips\": [],\n          \"repeated_keys_with_occurrences\": []\n        },\n        \"limits\": \"Bounded checks only. Active count is trip rows. No full GTFS validation, agency time-zone inference, stop reference checks or live service verification.\"\n      }\n    },\n    {\n      \"control\": \"bad_header\",\n      \"exit\": 2,\n      \"stderr\": \"Cannot report: Invalid or missing headers in routes.txt\"\n    }\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/transit-feed-pilot/schedule-cli-controls.json",
+    "products/receipts/TASK-179608502211.json"
+  ],
+  "request": {
+    "id": "TASK-179608502211",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-01T00:30:22Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json, subprocess, sys, tempfile, zipfile\nfrom pathlib import Path\n\nbase = Path(\"products/services/transit-feed-pilot\")\nrunner = base / \"check_schedule.py\"\nresults = []\nwith tempfile.TemporaryDirectory() as work:\n    archive = Path(work) / \"control.zip\"\n    for label in (\"clean\", \"defective\", \"exceptions_only\", \"bad_header\"):\n        defect = label == \"defective\"\n        with zipfile.ZipFile(archive, \"w\") as z:\n            z.writestr(\"routes.txt\", \"route_id\\n0001\\n\" if label != \"bad_header\" else \"wrong\\n0001\\n\")\n            z.writestr(\"trips.txt\", \"route_id,trip_id,service_id\\n0001,001,S\\n\" + (\"X,002,S\\n\" if defect else \"\"))\n            z.writestr(\"stop_times.txt\", \"trip_id,stop_sequence\\n001,1\\n\" + (\"001,01\\nX,2\\n\" if defect else \"\"))\n            if label != \"exceptions_only\":\n                z.writestr(\"calendar.txt\", \"service_id,start_date,end_date,monday\\nS,20261101,20261130,1\\n\")\n            if defect or label == \"exceptions_only\":\n                z.writestr(\"calendar_dates.txt\", \"service_id,date,exception_type\\nS,20261130,\" + (\"2\" if defect else \"1\") + \"\\n\")\n        result = subprocess.run([sys.executable, str(runner), str(archive), \"2026-11-30\"], capture_output=True, text=True)\n        if label == \"bad_header\":\n            assert result.returncode == 2 and \"routes.txt\" in result.stderr, result.stderr\n            results.append({\"control\":label,\"exit\":result.returncode,\"stderr\":result.stderr.strip()})\n            continue\n        assert result.returncode == 0, result.stderr\n        report = json.loads(result.stdout)\n        assert list(report[\"counts\"].values()) == ([1,1,1,0] if defect else [0,0,0,1]), report\n        if defect:\n            assert report[\"examples\"][\"repeated_keys_with_occurrences\"] == [[\"001\",1,2]], report\n        results.append({\"control\":label,\"exit\":result.returncode,\"report\":report})\nrecord = {\"scope\":\"Fictional GTFS ZIP controls. No official feed, buyer work or full GTFS validation.\", \"command\":\"python3 check_schedule.py ARCHIVE.zip YYYY-MM-DD\", \"controls\":results}\nout = base / \"schedule-cli-controls.json\"\nout.write_text(json.dumps(record, indent=2)+\"\\n\")\nprint(out.read_text())\n"
+      ],
+      "inputs": [
+        "products/services/transit-feed-pilot/check_schedule.py"
+      ],
+      "outputs": [
+        "products/services/transit-feed-pilot/schedule-cli-controls.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796085022",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179608502211",
+  "input_sha256": "925b5ae6b125a9f6d082d07305ccbcbadae39e8100c9aa93bdcccb611f73693d"
+}
