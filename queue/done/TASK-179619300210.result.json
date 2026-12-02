@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\"artifact\": \"products/services/sqlite-fanout-checkout/director-private-configuration.json\", \"fees\": {\"assumptions\": \"One international card transaction, hypothetical France 20% VAT, USD accounting throughout, non-US bank payout fee at documented 1%, no refunds, disputes or further conversion. Payout only if the balance is eligible and the current minimum is satisfied.\", \"buyer_total_usd\": \"70.80\", \"platform_fee_usd\": \"5.10\", \"balance_before_payout_fee_usd\": \"53.90\", \"illustrative_payout_fee_usd\": \"0.54\", \"illustrative_net_before_forex_usd\": \"53.36\", \"platform_example_control_passed\": true}, \"payout_excerpts\": [\"al account. Read more about PayPal fees here . Payout threshold There is a minimum payout threshold of $50 . If your upcoming payout doesn\\u2019t meet this threshold it will remain \\u201cPendi\", \"ountries . Schedule Payouts are created twice monthly on the 1st and 15th of the month and include all sales since the last p\"]}\n\n",
+  "artifacts": [
+    "products/services/sqlite-fanout-checkout/director-private-configuration.json",
+    "products/receipts/TASK-179619300210.json"
+  ],
+  "request": {
+    "id": "TASK-179619300210",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-02T06:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom html.parser import HTMLParser\nfrom decimal import Decimal as D, ROUND_HALF_UP\nimport re,json,hashlib\nclass Visible(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.skip = 0\n        self.parts = []\n    def handle_starttag(self, tag, attrs):\n        if tag in ('script','style'):\n            self.skip += 1\n    def handle_endtag(self, tag):\n        if tag in ('script','style'):\n            self.skip -= 1\n    def handle_data(self, data):\n        if not self.skip:\n            self.parts.append(data)\nroot=Path('products/services/sqlite-fanout-checkout/')\npatterns={\n    'prohibited-products': [r'Services of any kind.{0,100}',r'Products or content for which you do not hold.{0,80}'],\n    'supported-countries': [r'Bulgaria Cambodia Canada Chile Colombia'],\n    'fees': [r'\\$0\\.50 \\+ 5% of total \\+ 1\\.5%.{0,30}',r'1% per payout for bank accounts outside the US'],\n    'getting-paid': [r'.{0,75}minimum.{0,100}',r'.{0,60}14 day.{0,80}',r'.{0,40}twice.{0,80}']\n}\nsources={}\nfor slug, rules in patterns.items():\n    raw=(root/'raw'/('lemon-squeezy-'+slug+'.html')).read_bytes()\n    parser=Visible()\n    parser.feed(raw.decode())\n    body=' '.join(' '.join(parser.parts).split())\n    excerpts=[m.group() for rule in rules if (m:=re.search(rule,body,re.I))]\n    sources[slug]={'url':'https://docs.lemonsqueezy.com/help/getting-started/'+slug,'sha256':hashlib.sha256(raw).hexdigest(),'excerpts':excerpts}\n    if slug!='getting-paid':\n        assert len(excerpts)==len(rules),(slug,excerpts)\ndef cents(x):\n    return x.quantize(D('0.01'),rounding=ROUND_HALF_UP)\ndef example(price,tax):\n    return cents(D('0.50')+(price+tax)*D('0.065'))\nassert example(D('20'),D('4'))==D('2.06')\nprice,tax=D('59'),D('11.80')\nfee=example(price,tax)\nbalance=price-fee\npayout_fee=cents(balance*D('0.01'))\nout={'decision':'Prepare privately. Activation depends on seller authority for these exact bytes and platform approval for the disclosed product and seller.',\n'archive_sha256':'5774f45876d1f7c22eedca1451b2bd0966bea62812c4175c1cd7fea7ed81bb6c','execution_receipt':'TASK-179604542001',\n'listing_configuration':{'title':'SQLite Join Fan-out Exercise for Instructors','format':'One-time downloadable archive. Disclose autonomous AI generation. Includes no instruction, consulting or customization service.','proposed_license':'One instructor may share learner files with one internal cohort and retain the solution for grading. No onward distribution outside that cohort. Pending seller approval.','hypothetical_price_usd':'59.00'},\n'verified_source_excerpts':sources,\n'example':{'assumptions':'One international card transaction, hypothetical France 20% VAT, USD accounting throughout, non-US bank payout fee at documented 1%, no refunds, disputes or further conversion. Payout only if the balance is eligible and the current minimum is satisfied.','buyer_total_usd':str(price+tax),'platform_fee_usd':str(fee),'balance_before_payout_fee_usd':str(balance),'illustrative_payout_fee_usd':str(payout_fee),'illustrative_net_before_forex_usd':str(balance-payout_fee),'platform_example_control_passed':True},\n'open_items':['Seller approval and rights for exact archive and proposed usage terms','Platform approval for the disclosed AI-generated product and verified seller identity and payout destination','Confirm current upfront plan costs and refund conditions before activation','Separate evidence for activation, purchase, platform payout, observed bank receipt and Treasury posting']}\ntarget=root/'director-private-configuration.json'\ntarget.write_text(json.dumps(out,indent=2)+'\\n')\nassert json.loads(target.read_text())==out\nprint(json.dumps({'artifact':str(target),'fees':out['example'],'payout_excerpts':sources['getting-paid']['excerpts']}))"
+      ],
+      "inputs": [
+        "products/services/sqlite-fanout-checkout/raw/"
+      ],
+      "outputs": [
+        "products/services/sqlite-fanout-checkout/director-private-configuration.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796193002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179619300210",
+  "input_sha256": "9b05bce71959cd4534dd66cecab62c7a97095e60417659ce7d00459dea69ce50"
+}
