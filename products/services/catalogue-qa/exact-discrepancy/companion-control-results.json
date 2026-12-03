@@ -1,0 +1,47 @@
+{
+  "scope": "Fictional served fixture only. Compare generated ours.csv with operator-pasted produced CSV. Barcode text and duplicate SKU mappings only. The existing verifier remains required for other checks.",
+  "expected_sha256": "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357",
+  "cli_sha256": "04600a0c03504f715a5a94a953fe2ec6812bc11683300e37c79e7a9b9449dd94",
+  "controls": {
+    "clean": {
+      "argv": [
+        "python3",
+        "-I",
+        "compare_barcodes.py",
+        "expected.csv",
+        "clean.csv"
+      ],
+      "exit": 0,
+      "stdout": "[]\n",
+      "stderr": "",
+      "produced_sha256": "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357"
+    },
+    "altered": {
+      "argv": [
+        "python3",
+        "-I",
+        "compare_barcodes.py",
+        "expected.csv",
+        "altered.csv"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"sku\": \"SH100-BLA-40\",\n    \"field\": \"Barcodes\",\n    \"expected\": \"2000000000015\",\n    \"observed\": \"02000000000015\"\n  }\n]\n",
+      "stderr": "",
+      "produced_sha256": "3666691c07b5637210790ae9dbf60b94ded620a2ad75fa262143c99650b15d1d"
+    },
+    "duplicate": {
+      "argv": [
+        "python3",
+        "-I",
+        "compare_barcodes.py",
+        "expected.csv",
+        "duplicate.csv"
+      ],
+      "exit": 1,
+      "stdout": "[\n  {\n    \"sku\": \"SH100-BLA-40\",\n    \"status\": \"ambiguous\",\n    \"expected_count\": 1,\n    \"observed_count\": 2\n  }\n]\n",
+      "stderr": "",
+      "produced_sha256": "22452f44f5a3341b24a148d21ac084a12e26d067bf110bb8c5fc14041ed950f6"
+    }
+  },
+  "operator_step_removed": "Manual SKU lookup and barcode transcription for unambiguous paired rows."
+}
