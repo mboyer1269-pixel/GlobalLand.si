@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"scope\": \"Private staging check. Runtime and fixtures compared with prior served-byte evidence. No new browser or deployed checks.\",\n  \"current_candidate_sha256\": \"c51c52bccd913d808ece4a7dec4d0a0bb13fbfd0c0ca201f30a9fd7eb62c0ab7\",\n  \"served_baseline_sha256\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"preview_sha256\": \"04c6bd09e9ec35f2458eb479e127b49b2f8a8b9bed3cea21ebe92dee6ae0ef24\",\n  \"copy_hashes\": {\n    \"en\": \"a1ed3d65e5d6f5813c9b9a977ee0fae758a9e2932a99a23c5381a9cbbe213d75\",\n    \"fr\": \"e63fcec22a5a07b36c5eea9977e825db16857c59f784512cd9610a3f5ef4cfa1\"\n  },\n  \"runtime_and_fixture_matches\": {\n    \"fixtures/after-shopify.csv\": true,\n    \"fixtures/before-images.csv\": true,\n    \"fixtures/before-variants.csv\": true,\n    \"transform.py\": true,\n    \"verify.py\": true,\n    \"verify_example.py\": true\n  },\n  \"candidate_contains_separate_worked_report\": true,\n  \"candidate_matches_served_baseline\": false\n}\n\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-first-inquiry/served-bound-preview/staging-conflict.json",
+    "products/receipts/TASK-179630282611.json"
+  ],
+  "request": {
+    "id": "TASK-179630282611",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-03T13:00:26Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/",
+        "products/sites/shopify-catalogue-example/",
+        "products/distribution/catalogue-download-rights/decoded-served-byte-binding.json"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/staging-conflict.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,re,html\nfrom pathlib import Path\np=Path('products/distribution/catalogue-first-inquiry/served-bound-preview/')\ns=Path('products/sites/shopify-catalogue-example')\ndef sha(data):\n return hashlib.sha256(data).hexdigest()\npreview=(p/'index-preview.html').read_bytes()\ncurrent=(s/'index.html').read_bytes()\ne=json.loads((p/'checks.json').read_text())\nassert sha(preview)==e['preview_sha256']\ntexts={lang:sha(html.unescape(body).encode()) for lang,body in re.findall(r'<pre lang=\"(en|fr)\">(.*?)</pre>',preview.decode(),re.S)}\nassert texts==e['exact_text_hashes']\nbinding=json.loads(Path('products/distribution/catalogue-download-rights/decoded-served-byte-binding.json').read_text())\nmatches={f['file']:sha(Path(f['repository_path']).read_bytes())==f['sha256'] for f in binding['files']}\nassert all(matches.values())\nresult={'scope':'Private staging check. Runtime and fixtures compared with prior served-byte evidence. No new browser or deployed checks.','current_candidate_sha256':sha(current),'served_baseline_sha256':e['served_sha256'],'preview_sha256':sha(preview),'copy_hashes':texts,'runtime_and_fixture_matches':matches,'candidate_contains_separate_worked_report':b'SYN-B-BL-XXL' in current and b'SYN-B-BL-XXL' not in preview,'candidate_matches_served_baseline':sha(current)==e['served_sha256']}\nout=p/'staging-conflict.json'\nout.write_text(json.dumps(result,indent=2)+'\\n')\nprint(out.read_text())\n"
+      ]
+    },
+    "description": "Broker action during THINK-1796302826",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179630282611",
+  "input_sha256": "b0a220326a36a28e9d76ca5e2c7c639cc5f48a3fa8911862e599fbd039e60965"
+}
