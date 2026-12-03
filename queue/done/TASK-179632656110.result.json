@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\"passed\": true, \"exits\": {\"clean\": [0, 0], \"altered\": [1, 1], \"duplicate\": [1, 1], \"bad-header\": [1, 2]}, \"missing_produced\": {\"file_exists\": false, \"comparison_invoked\": false, \"operator_action\": \"Request the produced rows and leave comparison pending.\"}}\n\n",
+  "artifacts": [
+    "products/services/catalogue-qa/exact-discrepancy/private-sequence-rehearsal.json",
+    "products/receipts/TASK-179632656110.json"
+  ],
+  "request": {
+    "id": "TASK-179632656110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-03T19:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import base64,csv,hashlib,io,json,pathlib,shutil,subprocess,tempfile\nbase=pathlib.Path('products/services/catalogue-qa/')\nserved=pathlib.Path('products/distribution/catalogue-download-rights/served/fixtures/')\nout=pathlib.Path('products/services/catalogue-qa/exact-discrepancy/private-sequence-rehearsal.json').resolve()\ndigest=lambda b: hashlib.sha256(b).hexdigest()\nwith tempfile.TemporaryDirectory() as name:\n    work=pathlib.Path(name)\n    for script in ('transform.py','verify.py','verify_example.py'):\n        shutil.copyfile(base/'runtime'/script,work/script)\n    shutil.copyfile(base/'exact-discrepancy/compare_barcodes.py',work/'compare_barcodes.py')\n    for source,target in [('before-variants.csv','v.csv'),('before-images.csv','i.csv'),('after-shopify.csv','clean.csv')]:\n        raw=(served/source).read_bytes()\n        (work/target).write_bytes(raw if b',' in raw.splitlines()[0] else base64.b64decode(b''.join(raw.split()),validate=True))\n    def run(*args):\n        p=subprocess.run(['python3',*args],cwd=work,text=True,capture_output=True)\n        return dict(argv=['python3',*args],exit=p.returncode,stdout=p.stdout,stderr=p.stderr)\n    transform=run('transform.py','--variants','v.csv','--images','i.csv','--out','ours.csv','--report','rep.json')\n    assert transform['exit']==0,transform\n    rows=list(csv.reader(io.StringIO((work/'clean.csv').read_text())))\n    sku=rows[0].index('SKU')\n    barcode=rows[0].index('Barcodes')\n    chosen=next(row for row in rows[1:] if row[sku]=='SH100-BLA-40')\n    assert chosen[barcode]=='2000000000015'\n    def write(filename,records):\n        with (work/filename).open('w',newline='') as f:\n            csv.writer(f,lineterminator='\\n').writerows(records)\n    write('duplicate.csv',rows+[chosen[:]])\n    chosen[barcode]='0'+chosen[barcode]\n    write('altered.csv',rows)\n    (work/'bad-header.csv').write_text('SKU,WrongHeader\\nSH100-BLA-40,1\\n')\n    results={}\n    for label in ('clean','altered','duplicate','bad-header'):\n        shutil.copyfile(work/(label+'.csv'),work/'p.csv')\n        results[label]=dict(produced_sha256=digest((work/'p.csv').read_bytes()),verifier=run('verify_example.py','v.csv','i.csv','p.csv'),companion=run('-I','compare_barcodes.py','ours.csv','p.csv'))\n    (work/'p.csv').unlink()\n    hashes={p.name:digest(p.read_bytes()) for p in sorted(work.iterdir()) if p.is_file()}\n    payload=dict(scope='Fictional files only. Missing produced file is an operator branch with neither comparison invoked.',hashes=hashes,transform=transform,controls=results,missing_produced=dict(file_exists=(work/'p.csv').exists(),comparison_invoked=False,operator_action='Request the produced rows and leave comparison pending.'))\n    exits=[results[k]['companion']['exit'] for k in results]\n    payload['passed']=exits==[0,1,1,2] and results['clean']['verifier']['exit']==0 and json.loads(results['clean']['companion']['stdout'])==[] and json.loads(results['altered']['companion']['stdout'])==[dict(sku='SH100-BLA-40',field='Barcodes',expected='2000000000015',observed='02000000000015')] and json.loads(results['duplicate']['companion']['stdout'])==[dict(sku='SH100-BLA-40',status='ambiguous',expected_count=1,observed_count=2)]\nout.write_text(json.dumps(payload,indent=2)+'\\n')\nprint(json.dumps(dict(passed=payload['passed'],exits={k:[v['verifier']['exit'],v['companion']['exit']] for k,v in results.items()},missing_produced=payload['missing_produced'])))\n"
+      ],
+      "inputs": [
+        "products/services/catalogue-qa/runtime/",
+        "products/services/catalogue-qa/exact-discrepancy/compare_barcodes.py",
+        "products/distribution/catalogue-download-rights/served/fixtures/"
+      ],
+      "outputs": [
+        "products/services/catalogue-qa/exact-discrepancy/private-sequence-rehearsal.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796326561",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179632656110",
+  "input_sha256": "131a9e98959553ec52cef89268ceecee12d9ed2c9168b8dab782fbd91a46b76d"
+}

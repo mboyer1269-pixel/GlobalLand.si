@@ -1,0 +1,150 @@
+{
+  "scope": "Fictional files only. Missing produced file is an operator branch with neither comparison invoked.",
+  "hashes": {
+    "altered.csv": "2a5c44c2061d59533b872802eda0c7fb9c570b89008c530f4c356053b67836ef",
+    "bad-header.csv": "f6f0c8cdd9bee0867d79bcb00da9f4a4e0183474e23264fd84467fe8e23e5fe4",
+    "clean.csv": "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357",
+    "compare_barcodes.py": "04600a0c03504f715a5a94a953fe2ec6812bc11683300e37c79e7a9b9449dd94",
+    "duplicate.csv": "2e22ab5c0757bb6532107957706a6cb1027c7c2c00c496b83f140e1914a36e97",
+    "i.csv": "894a95cd61cc49b7957e3faa260864649c1bdb34b6e28f8acfef9414e88f5f0d",
+    "ours.csv": "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357",
+    "rep.json": "1fd95d6c6230d9b7305964c0fb5dca55d5546e3405344c0bc2d924ffdb4ceef0",
+    "transform.py": "ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e",
+    "v.csv": "5122a95f5611807b028ea7148a27ffc1f2f5459f89c0c8b071d163f2ef975eac",
+    "verify.py": "54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39",
+    "verify_example.py": "e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30"
+  },
+  "transform": {
+    "argv": [
+      "python3",
+      "transform.py",
+      "--variants",
+      "v.csv",
+      "--images",
+      "i.csv",
+      "--out",
+      "ours.csv",
+      "--report",
+      "rep.json"
+    ],
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"products\": 2, \"rows\": 12, \"error_count\": 0, \"warning_count\": 0, \"seconds\": 0.002}\n",
+    "stderr": ""
+  },
+  "controls": {
+    "clean": {
+      "produced_sha256": "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357",
+      "verifier": {
+        "argv": [
+          "python3",
+          "verify_example.py",
+          "v.csv",
+          "i.csv",
+          "p.csv"
+        ],
+        "exit": 0,
+        "stdout": "{\n \"rows\": 12,\n \"products\": 2,\n \"checks\": {\n  \"utf8_no_bom_lf_only\": true,\n  \"header_matches_documented_names\": true,\n  \"no_product_split_across_files\": true,\n  \"handle_rows_contiguous\": true,\n  \"title_only_on_first_row\": true,\n  \"sku_unique\": true,\n  \"identifiers_preserved_sku_barcode_color_size_price\": true,\n  \"color_size_combo_unique_per_product\": true,\n  \"image_positions_1_to_n\": true,\n  \"all_input_images_present_once_per_product\": true,\n  \"variant_image_is_first_image_of_its_color\": true,\n  \"image_only_rows_have_no_variant_fields\": true\n },\n \"failed\": []\n}\n",
+        "stderr": ""
+      },
+      "companion": {
+        "argv": [
+          "python3",
+          "-I",
+          "compare_barcodes.py",
+          "ours.csv",
+          "p.csv"
+        ],
+        "exit": 0,
+        "stdout": "[]\n",
+        "stderr": ""
+      }
+    },
+    "altered": {
+      "produced_sha256": "2a5c44c2061d59533b872802eda0c7fb9c570b89008c530f4c356053b67836ef",
+      "verifier": {
+        "argv": [
+          "python3",
+          "verify_example.py",
+          "v.csv",
+          "i.csv",
+          "p.csv"
+        ],
+        "exit": 1,
+        "stdout": "{\n \"rows\": 12,\n \"products\": 2,\n \"checks\": {\n  \"utf8_no_bom_lf_only\": true,\n  \"header_matches_documented_names\": true,\n  \"no_product_split_across_files\": true,\n  \"handle_rows_contiguous\": true,\n  \"title_only_on_first_row\": true,\n  \"sku_unique\": true,\n  \"identifiers_preserved_sku_barcode_color_size_price\": false,\n  \"color_size_combo_unique_per_product\": true,\n  \"image_positions_1_to_n\": true,\n  \"all_input_images_present_once_per_product\": true,\n  \"variant_image_is_first_image_of_its_color\": true,\n  \"image_only_rows_have_no_variant_fields\": true\n },\n \"failed\": [\n  \"identifiers_preserved_sku_barcode_color_size_price\"\n ]\n}\n",
+        "stderr": ""
+      },
+      "companion": {
+        "argv": [
+          "python3",
+          "-I",
+          "compare_barcodes.py",
+          "ours.csv",
+          "p.csv"
+        ],
+        "exit": 1,
+        "stdout": "[\n  {\n    \"sku\": \"SH100-BLA-40\",\n    \"field\": \"Barcodes\",\n    \"expected\": \"2000000000015\",\n    \"observed\": \"02000000000015\"\n  }\n]\n",
+        "stderr": ""
+      }
+    },
+    "duplicate": {
+      "produced_sha256": "2e22ab5c0757bb6532107957706a6cb1027c7c2c00c496b83f140e1914a36e97",
+      "verifier": {
+        "argv": [
+          "python3",
+          "verify_example.py",
+          "v.csv",
+          "i.csv",
+          "p.csv"
+        ],
+        "exit": 1,
+        "stdout": "{\n \"rows\": 13,\n \"products\": 2,\n \"checks\": {\n  \"utf8_no_bom_lf_only\": true,\n  \"header_matches_documented_names\": true,\n  \"no_product_split_across_files\": true,\n  \"handle_rows_contiguous\": false,\n  \"title_only_on_first_row\": true,\n  \"sku_unique\": false,\n  \"identifiers_preserved_sku_barcode_color_size_price\": false,\n  \"color_size_combo_unique_per_product\": false,\n  \"image_positions_1_to_n\": false,\n  \"all_input_images_present_once_per_product\": false,\n  \"variant_image_is_first_image_of_its_color\": true,\n  \"image_only_rows_have_no_variant_fields\": true\n },\n \"failed\": [\n  \"handle_rows_contiguous\",\n  \"sku_unique\",\n  \"identifiers_preserved_sku_barcode_color_size_price\",\n  \"color_size_combo_unique_per_product\",\n  \"image_positions_1_to_n\",\n  \"all_input_images_present_once_per_product\"\n ]\n}\n",
+        "stderr": ""
+      },
+      "companion": {
+        "argv": [
+          "python3",
+          "-I",
+          "compare_barcodes.py",
+          "ours.csv",
+          "p.csv"
+        ],
+        "exit": 1,
+        "stdout": "[\n  {\n    \"sku\": \"SH100-BLA-40\",\n    \"status\": \"ambiguous\",\n    \"expected_count\": 1,\n    \"observed_count\": 2\n  }\n]\n",
+        "stderr": ""
+      }
+    },
+    "bad-header": {
+      "produced_sha256": "f6f0c8cdd9bee0867d79bcb00da9f4a4e0183474e23264fd84467fe8e23e5fe4",
+      "verifier": {
+        "argv": [
+          "python3",
+          "verify_example.py",
+          "v.csv",
+          "i.csv",
+          "p.csv"
+        ],
+        "exit": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/tmp/tmphzhubvka/verify_example.py\", line 21, in <module>\n    chk, nrows, nprod = verify(sys.argv[3:], rows(sys.argv[1], VC), rows(sys.argv[2], IC))\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/tmphzhubvka/verify.py\", line 34, in verify\n    h = row['URL handle']\n        ~~~^^^^^^^^^^^^^^\nKeyError: 'URL handle'\n"
+      },
+      "companion": {
+        "argv": [
+          "python3",
+          "-I",
+          "compare_barcodes.py",
+          "ours.csv",
+          "p.csv"
+        ],
+        "exit": 2,
+        "stdout": "",
+        "stderr": "Expected exactly one SKU and one Barcodes column\n"
+      }
+    }
+  },
+  "missing_produced": {
+    "file_exists": false,
+    "comparison_invoked": false,
+    "operator_action": "Request the produced rows and leave comparison pending."
+  },
+  "passed": true
+}
