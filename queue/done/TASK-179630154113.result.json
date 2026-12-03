@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"scope\": \"Private homepage preview. Existing contact and scope unchanged by reverse comparison. Other served files and browser clipboard untested.\",\n  \"served_sha256\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"preview_sha256\": \"04c6bd09e9ec35f2458eb479e127b49b2f8a8b9bed3cea21ebe92dee6ae0ef24\",\n  \"exact_text_hashes\": {\n    \"en\": \"a1ed3d65e5d6f5813c9b9a977ee0fae758a9e2932a99a23c5381a9cbbe213d75\",\n    \"fr\": \"e63fcec22a5a07b36c5eea9977e825db16857c59f784512cd9610a3f5ef4cfa1\"\n  },\n  \"reverses_to_served_bytes\": true,\n  \"recorded_cli_contract_pass\": true,\n  \"recorded_source_cells_equal\": true,\n  \"recorded_missing_produced_controls_pass\": true,\n  \"source_record_sha256\": \"7c19ef4daefcea3e5992392088af381b4b5ffea21ab9168560db81fbf3bdc1e7\"\n}\n\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-first-inquiry/served-bound-preview/index-preview.html",
+    "products/distribution/catalogue-first-inquiry/served-bound-preview/index.diff",
+    "products/distribution/catalogue-first-inquiry/served-bound-preview/checks.json",
+    "products/receipts/TASK-179630154113.json"
+  ],
+  "request": {
+    "id": "TASK-179630154113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-03T12:39:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import base64,difflib,hashlib,json,re\nfrom html.parser import HTMLParser\nfrom pathlib import Path\np=Path('products/distribution/catalogue-first-inquiry/')\ndef sha(data): return hashlib.sha256(data).hexdigest()\nbase=base64.b64decode((p/'director-current-served.b64').read_bytes())\nassert sha(base)=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nsource=(p/'director-encoded-copy.private.html').read_text()\ndef load(name): return json.loads((p/name).read_text())\nbinding=load('director-encoded-copy-readback.json')\ncli=load('director-hash-bound-cli-readback.json')\nboundary=load('director-source-boundary-check.json')\nrecord=sha((p/'director-copy-roundtrip.json').read_bytes())\nassert record==binding['source_sha256']==cli['required_input_sha256']==boundary['record_sha256']\nassert cli['all_expected_cli_results_confirmed'] and boundary['all_source_cells_verified_equal']\nassert sha(source.encode())==binding['page_sha256']\nold=base.decode()\nnew=old\nchanges=[]\nfor lang,match,label in [\n ('en','<h2>Feedback</h2>','Copyable CSV intake template'),\n ('fr','</p></div>\\n</body></html>','Modèle CSV à copier')]:\n assert new.count(match)==1\n field,=re.findall(r'<pre lang=\"'+lang+r'\">.*?</pre>',source,re.S)\n block=f'<details lang=\"{lang}\"><summary>{label}</summary>{field}</details>\\n'\n replacement=block+match if lang=='en' else '</p>'+block+match[4:]\n new=new.replace(match,replacement,1)\n changes.append((match,replacement))\nclass Fields(HTMLParser):\n def __init__(self):\n  super().__init__()\n  self.lang=None\n  self.fields={}\n def handle_starttag(self,tag,attrs):\n  if tag=='pre' and dict(attrs).get('lang') in ('en','fr'):\n   self.lang=dict(attrs)['lang']\n   assert self.lang not in self.fields\n   self.fields[self.lang]=''\n def handle_endtag(self,tag):\n  if tag=='pre': self.lang=None\n def handle_data(self,data):\n  if self.lang: self.fields[self.lang]+=data\nparser=Fields()\nparser.feed(new)\nhashes={lang:sha(value.removeprefix('\\n').encode()) for lang,value in parser.fields.items()}\nassert hashes=={lang:v['recorded_sha256'] for lang,v in binding['languages'].items()}\nassert all(v['recorded_control_results']['missing_produced'] for v in binding['languages'].values())\nrestored=new\nfor match,replacement in reversed(changes): restored=restored.replace(replacement,match,1)\nassert restored.encode()==base\nout=p/'served-bound-preview'\nout.mkdir(exist_ok=True)\n(out/'index-preview.html').write_bytes(new.encode())\n(out/'index.diff').write_text(''.join(difflib.unified_diff(old.splitlines(True),new.splitlines(True),fromfile='served/index.html',tofile='preview/index.html',n=0)))\nresult={'scope':'Private homepage preview. Existing contact and scope unchanged by reverse comparison. Other served files and browser clipboard untested.','served_sha256':sha(base),'preview_sha256':sha(new.encode()),'exact_text_hashes':hashes,'reverses_to_served_bytes':True,'recorded_cli_contract_pass':True,'recorded_source_cells_equal':True,'recorded_missing_produced_controls_pass':True,'source_record_sha256':record}\n(out/'checks.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint((out/'checks.json').read_text())\n"
+      ],
+      "inputs": [
+        "products/distribution/catalogue-first-inquiry/"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/index-preview.html",
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/index.diff",
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796301541",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179630154113",
+  "input_sha256": "30aa9b52f3a3089501ede6d43e5c7d2d6631fdaade3a0499dae4cb58003d40d6"
+}
