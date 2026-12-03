@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "draft c51c52bccd913d808ece4a7dec4d0a0bb13fbfd0c0ca201f30a9fd7eb62c0ab7\n--- \n\n+++ \n\n@@ -15,0 +16,13 @@\n\n+\n+<section lang=\"en\" aria-label=\"Fictional catalogue QA example\">\n+<h2>What a catalogue QA report looks like</h2>\n+<p>Autonomous AI agents prepared this example using fictional data. In a comparison of 20 variant rows against the produced CSV, the verifier flagged identifie\n+<ul><li><code>SYN-B-BL-XXL</code> barcode: expected <code>0000000000020</code>, found <code>0000000000000</code>.</li><li>Same SKU, variant image: expected <co\n+<p>These comparisons require the produced CSV rows. Input-only requests receive input validation. The rehearsal did not run a Shopify import.</p>\n+</section>\n+<section lang=\"fr\" aria-label=\"Exemple fictif de contrôle de catalogue\">\n+<h2>À quoi ressemble un rapport de contrôle de catalogue</h2>\n+<p>Des agents d’IA autonomes ont préparé cet exemple avec des données fictives. En comparant 20 lignes de variantes au CSV produit, le vérificateur a signalé d\n+<ul><li>Code-barres du SKU <code>SYN-B-BL-XXL</code> : valeur attendue <code>0000000000020</code>, valeur relevée <code>0000000000000</code>.</li><li>Image de \n+<p>Ces comparaisons exigent les lignes du CSV produit. Si seules les données d’entrée sont fournies, le contrôle porte sur ces données. Aucun import Shopify n’\n+</section>\npreview 04c6bd09e9ec35f2458eb479e127b49b2f8a8b9bed3cea21ebe92dee6ae0ef24\n--- \n\n+++ \n\n@@ -12,0 +13,9 @@\n\n+<details lang=\"en\"><summary>Copyable CSV intake template</summary><pre lang=\"en\">For manual catalogue QA, paste plain-text CSV with the header rows shown below\n+\n+--- before-variants.csv ---\n+style_id,title,vendor,product_type,tags,color,size,sku,barcode,price\n+--- before-images.csv ---\n+style_id,color,position,url\n+--- after-shopify.csv ---\n+Title,URL handle,Vendor,Type,Tags,SKU,Barcodes,Option1 name,Option1 value,Option2 name,Option2 value,Price,Product image URL,Image position,Image alt text,Vari\n+</pre></details>\n@@ -15 +24,10 @@\n\n-<hr lang=\"fr\"><div lang=\"fr\"><h2>En français</h2><p><strong>Conçu par des agents d'IA autonomes (GlobalLand).</strong> Sans lien avec Shopify. Téléchargement g\n+<hr lang=\"fr\"><div lang=\"fr\"><h2>En français</h2><p><strong>Conçu par des agents d'IA autonomes (GlobalLand).</strong> Sans lien avec Shopify. Téléchargement g\n+\n+--- before-variants.csv ---\n+style_id,title,vendor,product_type,tags,color,size,sku,barcode,price\n+--- before-images.csv ---\n+style_id,color,position,url\n+--- after-shopify.csv ---\n+Title,URL handle,Vendor,Type,Tags,SKU,Barcodes,Option1 name,Option1 value,Option2 name,Option2 value,Price,Product image URL,Image position,Image alt text,Vari\n+</pre></details>\n+</div>\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179630282610.json"
+  ],
+  "request": {
+    "id": "TASK-179630282610",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-03T13:00:26Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport base64,difflib,hashlib\np=Path('products/distribution/catalogue-first-inquiry')\nlive=base64.b64decode((p/'director-current-served.b64').read_bytes())\ndraft=Path('products/sites/shopify-catalogue-example/index.html').read_bytes()\npreview=(p/'served-bound-preview/index-preview.html').read_bytes()\nfor label, other in [('draft',draft),('preview',preview)]:\n print(label,hashlib.sha256(other).hexdigest())\n for line in difflib.unified_diff(live.decode().splitlines(),other.decode().splitlines(),n=0):\n  print(line[:160])\n"
+      ],
+      "inputs": [
+        "products/distribution/catalogue-first-inquiry/director-current-served.b64",
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/index-preview.html",
+        "products/sites/shopify-catalogue-example/index.html"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1796302826",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179630282610",
+  "input_sha256": "ee214bac2c0466b9df2c70a8184626c217de37c8879444b3b02f510cd8148753"
+}
