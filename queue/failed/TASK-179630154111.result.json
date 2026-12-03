@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 18, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179630154111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-03T12:39:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import base64,hashlib,re,json,difflib\nfrom html.parser import HTMLParser\nfrom pathlib import Path\np=Path('products/distribution/catalogue-first-inquiry/')\ndef sha(b): return hashlib.sha256(b).hexdigest()\nbase=base64.b64decode((p/'director-current-served.b64').read_bytes())\nassert sha(base)=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nsource=(p/'director-encoded-copy.private.html').read_text()\nbinding=json.loads((p/'director-encoded-copy-readback.json').read_text())\ncli=json.loads((p/'director-hash-bound-cli-readback.json').read_text())\nboundary=json.loads((p/'director-source-boundary-check.json').read_text())\nrecord=sha((p/'director-copy-roundtrip.json').read_bytes())\nassert record==binding['source_sha256']==cli['required_input_sha256']==boundary['record_sha256']\nassert cli['all_expected_cli_results_confirmed'] and boundary['all_source_cells_verified_equal']\nassert sha(source.encode())==binding['page_sha256']\nold=base.decode()\nlinks=list(re.finditer(r'<a href=\"mailto:[^\"]+\"',old))\nassert len(links)==2\nnew=old\nblocks={}\nfor lang, match in reversed(list(zip(('en','fr'), links))):\n field,=re.findall(r'<pre lang=\"'+lang+r'\">.*?</pre>',source,re.S)\n label={'en':'Copyable CSV intake template','fr':'Modèle CSV à copier'}[lang]\n block=f'<details lang=\"{lang}\" data-catalogue-intake=\"{lang}\"><summary>{label}</summary>{field}</details>\\n'\n pos=old.rfind('<p>',0,match.start())\n assert pos>=0 and old.find('</p>',pos)>match.start()\n new=new[:pos]+block+new[pos:]\n blocks[lang]=block\nclass Fields(HTMLParser):\n def __init__(self):\n  super().__init__()\n  self.lang=None\n  self.fields={}\n def handle_starttag(self,tag,attrs):\n  if tag=='pre' and dict(attrs).get('lang') in blocks:\n   self.lang=dict(attrs)['lang']\n   assert self.lang not in self.fields\n   self.fields[self.lang]=''\n def handle_endtag(self,tag):\n  if tag=='pre': self.lang=None\n def handle_data(self,data):\n  if self.lang: self.fields[self.lang]+=data\nparser=Fields()\nparser.feed(new)\nhashes={lang:sha(value.removeprefix('\\n').encode()) for lang,value in parser.fields.items()}\nassert hashes=={lang:v['recorded_sha256'] for lang,v in binding['languages'].items()}\nassert all(v['recorded_control_results']['missing_produced'] for v in binding['languages'].values())\nrestored=new\nfor block in blocks.values(): restored=restored.replace(block,'',1)\nassert restored.encode()==base\nout=p/'served-bound-preview'\nout.mkdir(exist_ok=True)\n(out/'index-preview.html').write_text(new)\n(out/'index.diff').write_text(''.join(difflib.unified_diff(old.splitlines(True),new.splitlines(True),fromfile='served/index.html',tofile='preview/index.html',n=0)))\nresult={'scope':'Private homepage preview. Other served files and browser clipboard untested.','served_sha256':sha(base),'preview_sha256':sha(new.encode()),'exact_text_hashes':hashes,'reverses_to_served_bytes':True,'recorded_cli_contract_pass':True,'recorded_source_cells_equal':True,'recorded_missing_produced_controls_pass':True,'unchanged_mailto_links':len(links),'source_record_sha256':record}\n(out/'checks.json').write_text(json.dumps(result,indent=2)+'\\n')\nprint((out/'checks.json').read_text())\n"
+      ],
+      "inputs": [
+        "products/distribution/catalogue-first-inquiry/"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/index-preview.html",
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/index.diff",
+        "products/distribution/catalogue-first-inquiry/served-bound-preview/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796301541",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179630154111",
+  "input_sha256": "d0898cd41f08225eb9c8d332cc56b38e231ca5de9a65b51b2a26d035dbce6a30"
+}
