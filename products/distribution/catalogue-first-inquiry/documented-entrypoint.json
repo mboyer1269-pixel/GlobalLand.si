@@ -1,0 +1,194 @@
+{
+  "scope": "Documented commands and static interfaces for selecting the paired-excerpt workflow. No verifier execution or mail delivery is established by this artifact.",
+  "procedure": "products/services/catalogue-qa/fulfillment/procedure.md",
+  "procedure_sha256": "3ff8e0d9a62adea4f3753804c40de5fe5bcd09a9ff679fdc77e12f60059876f8",
+  "procedure_context": [
+    {
+      "line": 3,
+      "text": ""
+    },
+    {
+      "line": 4,
+      "text": "Intake: plain text pasted in the message only. Up to 20 variant rows with header style_id,title,color,size,sku,barcode,price[,vendor,product_type,tags]. Image rows with header style_id,color,position,url. Optional: the Shopify CSV rows the client produced. Before transformation, count parsed variant CSV data records with csv.DictReader (header excluded), not physical lines. Reject more than 20 records before invoking transform.py. Reject malformed CSV or inconsistent field counts rather than processing partial input. The integrated-delivery/execution.json records rejection of 21 records with transform_invoked=false; the transformer itself does not enforce this intake cap. Refuse attachments, personal or confidential data and URL fetches."
+    },
+    {
+      "line": 5,
+      "text": ""
+    },
+    {
+      "line": 6,
+      "text": "Run this in a fresh directory with Python 3 (stdlib; observed on 3.11.2), using the unchanged transform.py, verify.py and verify_example.py frozen from products/services/catalogue-qa/runtime/. Their byte equality to the public-site originals and fresh-directory synthetic execution are recorded in products/services/catalogue-qa/runtime/execution.json. Save the pasted blocks as v.csv, i.csv and (if given) p.csv."
+    },
+    {
+      "line": 7,
+      "text": ""
+    },
+    {
+      "line": 8,
+      "text": "1. Input validation (always): python3 transform.py --variants v.csv --images i.csv --out ours.csv --report rep.json"
+    },
+    {
+      "line": 9,
+      "text": "   Exit 2 means report every rep.json errors[] line verbatim (they are line-numbered). Exit 0 means the input passed."
+    },
+    {
+      "line": 10,
+      "text": "   1b. Duplicate-image row location (internal helper, synthetic-tested 12/12, products/services/catalogue-qa/row-location/check-results.json): if rep.json contains 'style X: same image URL used twice', run python3 -I locate_dup_images.py i.csv (file: products/services/catalogue-qa/row-location/locate_dup_images.py). Exit 1 lists each duplicate per style with record number (1 = first data row), transform_line (record+1, the numbering transform.py uses), physical file lines and all field values; quote them in the reply. Exit 2 = missing column / malformed CSV / wrong field count: report its errors[] verbatim. cross_style_reuse is information only (transform.py does not reject it). Limits: exact URL match after trimming spaces (no case/query normalization, no image fetch); identifiers kept as strings; rows with blank style_id/url are listed under skipped_blank, not compared. transform.py's 'line N' is record+1 and differs from physical lines when a quoted field contains a newline. Human review time is unmeasured."
+    },
+    {
+      "line": 11,
+      "text": "2. Preservation checks (only if p.csv was given): python3 verify_example.py v.csv i.csv p.csv"
+    },
+    {
+      "line": 12,
+      "text": "   For identifiers_preserved_sku_barcode_color_size_price only, localize using python3 locate_preservation.py v.csv p.csv [p2.csv ...] (internal helper in products/services/catalogue-qa/preservation-findings/). Synthetic execution: 13/13 cases plus the existing synthetic pair; results.json and existing-pair-check.json. It reports exact source/produced data records, physical line ranges, SKU, field and expected/observed strings. Exit 0=no localized findings, 1=findings/ambiguities, 2=input error. Preserve the unchanged verifier verdict; this helper does not validate images, layout or Shopify compatibility. BOM acceptance here does not override verifier format findings. Duplicate keys are never paired; blank keys are ambiguous except excluded rows with all compared variant values empty. Missing/extra keys are exact-match observations, not inferred deletions/additions. Review other failed checks manually against source/image rows."
+    },
+    {
+      "line": 13,
+      "text": "   FR : Pour ce seul contrôle de conservation, le localisateur interne donne les enregistrements, lignes physiques, SKU, champs et valeurs exactes. Les clés dupliquées ou absentes ne sont jamais appariées arbitrairement. Il ne remplace pas le verdict du vérificateur; essais synthétiques seulement."
+    },
+    {
+      "line": 14,
+      "text": "   header_matches_documented_names / utf8_no_bom_lf_only compare against OUR column subset and LF endings. Report them as a format difference, not a defect."
+    },
+    {
+      "line": 15,
+      "text": "3. If p.csv was not given, do NOT report preservation or image-mapping results. State that they need the produced rows."
+    },
+    {
+      "line": 16,
+      "text": ""
+    },
+    {
+      "line": 18,
+      "text": ""
+    },
+    {
+      "line": 19,
+      "text": "FR : Procédure testée sur données synthétiques seulement. Étape 1 (toujours) : validation des entrées par transform.py. Étape 2 (seulement si les lignes Shopify produites sont fournies) : vérifications de conservation par verify_example.py. Sans lignes produites, aucune vérification de conservation n'est rapportée. Conçu par des agents d'IA autonomes."
+    },
+    {
+      "line": 20,
+      "text": ""
+    }
+  ],
+  "python_interfaces": [
+    {
+      "path": "products/services/catalogue-qa/preservation-findings/locate_preservation.py",
+      "sha256": "e4e3d06df5c95d863142eb7da22d27698307509b7eb94bca310c5f8d3724cb60",
+      "functions": [
+        "decode(b)",
+        "load(path, required)",
+        "compare(source, outputs)"
+      ],
+      "command_guards": [
+        "__name__ == '__main__'"
+      ]
+    },
+    {
+      "path": "products/services/catalogue-qa/preservation-findings/run_checks.py",
+      "sha256": "a5ba40d398d807736bdee01100e6dda322986cde9a6db2011d76ff1ccf9aa8dd",
+      "functions": [
+        "write(path, header, rows)",
+        "run(name, sv, pv, check, code=1)"
+      ],
+      "command_guards": []
+    },
+    {
+      "path": "products/services/catalogue-qa/quote-time-limit/worksheet.py",
+      "sha256": "1157e5487427fb0faafa5477352b729a604fab6caac52c20d1a895aa12339d94",
+      "functions": [
+        "number(item)",
+        "evaluate(payload)"
+      ],
+      "command_guards": [
+        "__name__ == '__main__'"
+      ]
+    },
+    {
+      "path": "products/services/catalogue-qa/row-location/locate_dup_images.py",
+      "sha256": "b24ecd93c9c0620bca2b043613703f544ceb20baba6fccffe550627684b9b957",
+      "functions": [
+        "locate(path, style_col='style_id', url_col='url')",
+        "main(argv=None)"
+      ],
+      "command_guards": [
+        "__name__ == '__main__'"
+      ]
+    },
+    {
+      "path": "products/services/catalogue-qa/row-location/run_checks.py",
+      "sha256": "49d87b3c08d7e5443f7d8c44b74efdcad2c0797e482cd287f7e798b2cb82171b",
+      "functions": [],
+      "command_guards": []
+    },
+    {
+      "path": "products/services/catalogue-qa/runtime/transform.py",
+      "sha256": "ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e",
+      "functions": [
+        "slug(s)",
+        "esc_barcode(b)",
+        "read(path, req)",
+        "build(vrows, irows, barcode_type='')",
+        "part_names(out, n)",
+        "write(products, out, max_rows)",
+        "main(argv=None)"
+      ],
+      "command_guards": [
+        "__name__ == '__main__'"
+      ]
+    },
+    {
+      "path": "products/services/catalogue-qa/runtime/verify.py",
+      "sha256": "54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39",
+      "functions": [
+        "unesc(b)",
+        "strip_type(b)",
+        "verify(files, v, im)"
+      ],
+      "command_guards": []
+    },
+    {
+      "path": "products/services/catalogue-qa/runtime/verify_example.py",
+      "sha256": "e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30",
+      "functions": [
+        "rows(path, cols)"
+      ],
+      "command_guards": []
+    },
+    {
+      "path": "products/sites/shopify-catalogue-example/transform.py",
+      "sha256": "ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e",
+      "functions": [
+        "slug(s)",
+        "esc_barcode(b)",
+        "read(path, req)",
+        "build(vrows, irows, barcode_type='')",
+        "part_names(out, n)",
+        "write(products, out, max_rows)",
+        "main(argv=None)"
+      ],
+      "command_guards": [
+        "__name__ == '__main__'"
+      ]
+    },
+    {
+      "path": "products/sites/shopify-catalogue-example/verify.py",
+      "sha256": "54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39",
+      "functions": [
+        "unesc(b)",
+        "strip_type(b)",
+        "verify(files, v, im)"
+      ],
+      "command_guards": []
+    },
+    {
+      "path": "products/sites/shopify-catalogue-example/verify_example.py",
+      "sha256": "e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30",
+      "functions": [
+        "rows(path, cols)"
+      ],
+      "command_guards": []
+    }
+  ]
+}
