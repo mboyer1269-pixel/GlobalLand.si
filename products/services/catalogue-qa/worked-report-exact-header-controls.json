@@ -1,0 +1,125 @@
+{
+  "scope": "Fictional offline verifier checks against repository candidate files. No Shopify import, buyer activity or release tested.",
+  "input_sha256": {
+    "verify_example.py": "e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30",
+    "verify.py": "54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39",
+    "fixtures/before-variants.csv": "5122a95f5611807b028ea7148a27ffc1f2f5459f89c0c8b071d163f2ef975eac",
+    "fixtures/before-images.csv": "894a95cd61cc49b7957e3faa260864649c1bdb34b6e28f8acfef9414e88f5f0d",
+    "fixtures/after-shopify.csv": "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357"
+  },
+  "headers": [
+    "Title",
+    "URL handle",
+    "Vendor",
+    "Type",
+    "Tags",
+    "SKU",
+    "Barcodes",
+    "Option1 name",
+    "Option1 value",
+    "Option2 name",
+    "Option2 value",
+    "Price",
+    "Product image URL",
+    "Image position",
+    "Image alt text",
+    "Variant image URL"
+  ],
+  "controls": {
+    "baseline": {
+      "exit": 0,
+      "report": {
+        "rows": 12,
+        "products": 2,
+        "checks": {
+          "utf8_no_bom_lf_only": true,
+          "header_matches_documented_names": true,
+          "no_product_split_across_files": true,
+          "handle_rows_contiguous": true,
+          "title_only_on_first_row": true,
+          "sku_unique": true,
+          "identifiers_preserved_sku_barcode_color_size_price": true,
+          "color_size_combo_unique_per_product": true,
+          "image_positions_1_to_n": true,
+          "all_input_images_present_once_per_product": true,
+          "variant_image_is_first_image_of_its_color": true,
+          "image_only_rows_have_no_variant_fields": true
+        },
+        "failed": []
+      },
+      "stdout_if_unparsed": "",
+      "stderr": "",
+      "produced_sha256": "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357"
+    },
+    "barcode": {
+      "exit": 1,
+      "report": {
+        "rows": 12,
+        "products": 2,
+        "checks": {
+          "utf8_no_bom_lf_only": true,
+          "header_matches_documented_names": true,
+          "no_product_split_across_files": true,
+          "handle_rows_contiguous": true,
+          "title_only_on_first_row": true,
+          "sku_unique": true,
+          "identifiers_preserved_sku_barcode_color_size_price": false,
+          "color_size_combo_unique_per_product": true,
+          "image_positions_1_to_n": true,
+          "all_input_images_present_once_per_product": true,
+          "variant_image_is_first_image_of_its_color": true,
+          "image_only_rows_have_no_variant_fields": true
+        },
+        "failed": [
+          "identifiers_preserved_sku_barcode_color_size_price"
+        ]
+      },
+      "stdout_if_unparsed": "",
+      "stderr": "",
+      "produced_sha256": "1ccf1476008434c40d471ba945efefffb0af2f2283b4a4f70c56579595757497",
+      "pass": true,
+      "exactly_one_cell_changed": true,
+      "sku": "SH100-BLA-40",
+      "field": "Barcodes",
+      "original": "2000000000015",
+      "replacement": "9999999999999",
+      "expected_failed_check": "identifiers_preserved_sku_barcode_color_size_price"
+    },
+    "variant_image": {
+      "exit": 1,
+      "report": {
+        "rows": 12,
+        "products": 2,
+        "checks": {
+          "utf8_no_bom_lf_only": true,
+          "header_matches_documented_names": true,
+          "no_product_split_across_files": true,
+          "handle_rows_contiguous": true,
+          "title_only_on_first_row": true,
+          "sku_unique": true,
+          "identifiers_preserved_sku_barcode_color_size_price": true,
+          "color_size_combo_unique_per_product": true,
+          "image_positions_1_to_n": true,
+          "all_input_images_present_once_per_product": true,
+          "variant_image_is_first_image_of_its_color": false,
+          "image_only_rows_have_no_variant_fields": true
+        },
+        "failed": [
+          "variant_image_is_first_image_of_its_color"
+        ]
+      },
+      "stdout_if_unparsed": "",
+      "stderr": "",
+      "produced_sha256": "8cc84c80b95f69096b70a38ee5b07b30f93d550f44f5cf425704a43a12584ca0",
+      "pass": true,
+      "exactly_one_cell_changed": true,
+      "sku": "SH100-BLA-40",
+      "field": "Variant image URL",
+      "original": "https://cdn.example.com/sh-100/black-1.jpg",
+      "replacement": "https://example.invalid/fictional-altered-image.jpg",
+      "expected_failed_check": "variant_image_is_first_image_of_its_color"
+    }
+  },
+  "baseline_pass": true,
+  "all_pass": true
+}
