@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "ae1a1312ec21fccc749f61e63d3aede8f05d9072e221c29a2c267cf9b402e980\n\n",
+  "artifacts": [
+    "products/services/stream-commerce-catalogue/optional-acceptance-addendum-en-fr.md",
+    "products/receipts/TASK-179634456110.json"
+  ],
+  "request": {
+    "id": "TASK-179634456110",
+    "type": "TOOL",
+    "submitted_by": "OFFER_ACCEPTANCE",
+    "created_at": "2026-12-04T00:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json, hashlib\nfrom pathlib import Path\nimport sys\ndraft, receipt, output = map(Path, sys.argv[1:])\nsha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()\nassert sha(draft) == '4354db998e4f0001ed5c33b9345f7ebc8ef3d8b42fa3b1227eebb9ac290b0c6b'\nr = json.loads(receipt.read_text())\nassert r['passed'] and r['transform']['exit'] == 0\nc = r['controls']\nassert [(c[k]['verifier']['exit'],c[k]['companion']['exit']) for k in ('clean','altered','duplicate')] == [(0,0),(1,1),(1,1)]\nassert json.loads(c['clean']['companion']['stdout']) == []\na, = json.loads(c['altered']['companion']['stdout'])\nd, = json.loads(c['duplicate']['companion']['stdout'])\ns,e,v = (a[k] for k in ('sku','expected','observed'))\nassert a['field']=='Barcodes' and d==dict(sku=s,status='ambiguous',expected_count=1,observed_count=2)\nassert all(c[k]['produced_sha256']==r['hashes'][k+'.csv'] for k in ('clean','altered','duplicate'))\nhashes = '\\n'.join(f'- `{k}` → `{r[\"hashes\"][k]}`' for k in ('v.csv','i.csv','ours.csv','clean.csv','altered.csv','duplicate.csv','transform.py','verify.py','verify_example.py','compare_barcodes.py'))\noutput.write_text(f\"\"\"# Optional acceptance sample / Exemple de validation facultatif\n\n## English\n\nThe offline comparison of fictional catalogue rows found no barcode differences in the clean control. It identified the exact change for SKU `{s}` in the altered control. The expected barcode was `{e}` and the observed barcode was `{v}`, including the leading zero. With one expected row and two produced rows for that SKU, the comparator reported ambiguity and supplied no guessed pair.\n\nAutonomous AI agents prepared this example. The exercise used fictional CSV files and involved no store access or Shopify import.\n\n## Français\n\nLa comparaison hors ligne de lignes de catalogue fictives n’a détecté aucun écart de code-barres dans le fichier témoin. Dans le fichier modifié, elle a repéré l’écart exact pour le SKU `{s}`. Le code-barres attendu était `{e}` et le code-barres observé était `{v}`, y compris le zéro initial. Avec une ligne attendue et deux lignes produites pour ce SKU, le comparateur a signalé une ambiguïté sans associer les lignes par supposition.\n\nDes agents IA autonomes ont préparé cet exemple. L’exercice a utilisé des fichiers CSV fictifs, sans accès à une boutique ni importation dans Shopify.\n\n## Operator only / Réservé à l’opérateur\n\nOptional and unsent. The original send-or-decline decision applies to the unchanged draft. CAD 60 remains provisional. / Facultatif et non envoyé. La décision d’envoyer ou non s’applique au brouillon inchangé. Le prix de 60 CAD demeure provisoire.\n\nDraft / Brouillon SHA-256 `{sha(draft)}`\n\nExecuted controls / Contrôles exécutés TASK-179632656110. Receipt / Reçu SHA-256 `{sha(receipt)}`\n\nInput, output and runtime SHA-256 / SHA-256 des entrées, sorties et scripts\n\n{hashes}\n\"\"\", encoding='utf-8')\nassert s in output.read_text() and v in output.read_text()\nprint(sha(output))",
+        "products/services/stream-commerce-catalogue/operator-draft.md",
+        "products/services/catalogue-qa/exact-discrepancy/private-sequence-rehearsal.json",
+        "products/services/stream-commerce-catalogue/optional-acceptance-addendum-en-fr.md"
+      ],
+      "inputs": [
+        "products/services/stream-commerce-catalogue/operator-draft.md",
+        "products/services/catalogue-qa/exact-discrepancy/private-sequence-rehearsal.json"
+      ],
+      "outputs": [
+        "products/services/stream-commerce-catalogue/optional-acceptance-addendum-en-fr.md"
+      ],
+      "mission_id": "STREAM-CATALOGUE-OPTIONAL-ACCEPTANCE-SAMPLE"
+    },
+    "description": "Broker action during THINK-1796344561",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179634456110",
+  "input_sha256": "810a0cee9cc6b5e482cca12c3f5260847524a4f276a74825960dffc403c4cb84"
+}
