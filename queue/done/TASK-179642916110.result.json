@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "products/services/catalogue-current-import-acceptance/exact-barcode-triage-handoff.json\n\n",
+  "artifacts": [
+    "products/services/catalogue-current-import-acceptance/exact-barcode-triage-handoff.json",
+    "products/receipts/TASK-179642916110.json"
+  ],
+  "request": {
+    "id": "TASK-179642916110",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_DISCREPANCY_TRIAGE",
+    "created_at": "2026-12-05T00:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import base64,csv,hashlib,io,json,sys\nfrom pathlib import Path\np,s=map(Path,sys.argv[1:])\ndef digest(data):\n    return hashlib.sha256(data).hexdigest()\noriginal=(p/'single-cell-barcode-control.json').read_bytes()\nrecord=json.loads(original)\nmutation=record['mutation']\ndef fixture(name):\n    path='fixtures/'+name\n    data=(s/path).read_bytes()\n    if digest(data)!=record['hashes'][path]:\n        data=base64.b64decode(data)\n    assert digest(data)==record['hashes'][path]\n    return data\nsupplier=fixture('before-variants.csv')\nexport=fixture('after-shopify.csv')\ndef rows(data):\n    return list(csv.DictReader(io.StringIO(data.decode(),newline='')))\nindex=mutation['csv_record_including_header']-2\nfield=mutation['field']\nbaseline=rows(export)\nsku=baseline[index]['SKU']\nassert sku and baseline[index][field]==mutation['before']\nchanged=[dict(row) for row in baseline]\nchanged[index][field]=mutation['after']\ndef serialize(records):\n    stream=io.StringIO(newline='')\n    writer=csv.DictWriter(stream,fieldnames=list(baseline[0]),lineterminator='\\n')\n    writer.writeheader()\n    writer.writerows(records)\n    return stream.getvalue().encode()\naltered=serialize(changed)\nassert digest(altered)==mutation['altered_sha256']\ndef matches(records,key,column):\n    return [{'csv_record_including_header':number,'barcode':row[column]} for number,row in enumerate(records,2) if row[key]==sku]\nexpected=matches(rows(supplier),'sku','barcode')\nassert len(expected)==1 and expected[0]['barcode']==mutation['before']\ndef compare(data):\n    observed=matches(rows(data),'SKU',field)\n    unique=len(expected)==len(observed)==1\n    return dict(supplier=expected,export=observed,selected=observed[0] if unique else None,disposition=('match' if expected[0]['barcode']==observed[0]['barcode'] else 'mismatch') if unique else 'manual_review',sha256=digest(data))\nduplicate=serialize(changed+[dict(changed[index])])\nresults=dict(baseline=compare(export),altered=compare(altered),duplicate=compare(duplicate))\nassert [x['disposition'] for x in results.values()]==['match','mismatch','manual_review']\nassert len(results['duplicate']['export'])==2 and results['duplicate']['selected'] is None\nout=dict(scope='Private fictional offline comparison. Shopify import remains untested.',sku=sku,supplier_sha256=digest(supplier),original_verifier_record_sha256=digest(original),results=results,procedure='Read CSV as text, number records starting at 2 after the header, match identical SKU text, and compare barcode text only if each file contains exactly one matching record. List all candidate records for duplicates. The altered export reproduces the original verifier mutation byte for byte; append its altered record for the duplicate control.',en='Supply the supplier CSV and export CSV. When the verifier flags an identifier discrepancy, we can compare barcode text by exact SKU and identify the matching records when each file has one match. Duplicate matches require manual review.',fr='Fournissez le CSV du fournisseur et le CSV exporté. Si le vérificateur signale un écart entre les identifiants, nous pouvons comparer le texte des codes-barres par SKU exact et indiquer les enregistrements correspondants si chaque fichier contient une seule correspondance. Les doublons nécessitent une vérification manuelle.')\ndest=p/'exact-barcode-triage-handoff.json'\ndest.write_text(json.dumps(out,ensure_ascii=False,indent=2)+'\\n')\nprint(dest)\n",
+        "products/services/catalogue-current-import-acceptance/",
+        "products/distribution/catalogue-download-rights/served/"
+      ],
+      "inputs": [
+        "products/services/catalogue-current-import-acceptance/single-cell-barcode-control.json",
+        "products/distribution/catalogue-download-rights/served/fixtures/before-variants.csv",
+        "products/distribution/catalogue-download-rights/served/fixtures/after-shopify.csv"
+      ],
+      "outputs": [
+        "products/services/catalogue-current-import-acceptance/exact-barcode-triage-handoff.json"
+      ],
+      "mission_id": "CATALOGUE-BARCODE-TRIAGE-HANDOFF"
+    },
+    "description": "Broker action during THINK-1796429161",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179642916110",
+  "input_sha256": "91d086b0d7d1c33e44f6dcbbee2e5f5a053004c3260914047e13b4af0ee39922"
+}
