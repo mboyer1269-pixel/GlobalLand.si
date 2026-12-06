@@ -1,0 +1,40 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 37, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179658904813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-06T20:30:48Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,json,hashlib\nfrom pathlib import Path\nd,s,o=map(Path, [\"products/services/tender-refresh/\",\"products/sites/open-software-tenders/\",\"products/services/tender-refresh/director-expiry-candidate/\"])\ndef sha(b): return hashlib.sha256(b).hexdigest()\ndef change(text,old,new,n=1):\n assert text.count(old)==n,(old,text.count(old))\n return text.replace(old,new)\nidx=(d/'north-ayrshire-preexpiry-served-index.html').read_text()\nassert idx.count('<h2>2. North Ayrshire')==1\ni=idx.index('<h2>2. North Ayrshire')\nj=idx.index('<h2>3. South Ayrshire',i)\npage=idx[:i]+idx[j:]\nfor old,new,n in [\n ('<h2>3. South Ayrshire','<h2>2. South Ayrshire',1),\n (' (North Ayrshire publishes price 60)','',1),\n ('2026-12-07 12:00 UTC (North Ayrshire Council, 105246-2026), ','',1),\n ('2026-12-07 12:00 UTC, ','',2)]:\n page=change(page,old,new,n)\nline=[l for l in page.splitlines(keepends=True) if l.startswith('<li>North Ayrshire Council (105246-2026)')]\nassert len(line)==1\npage=change(page,line[0],'')\nprev=(d/'north-ayrshire-preexpiry-served-preview.html').read_text()\npreview=change(prev,'<option value=\"105246-2026\">','')\nsummary=change((s/'llms.txt').read_text(),'105246-2026 (2026-12-07T12:00Z)','106518-2026 (deadline 2026-12-18T12:00Z)')\nnotice='<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Expired checklist / Liste expirée</title><h1>Expired checklist</h1><p>North Ayrshire notice 105246-2026 closed on 7 December 2026 at 12:00 UTC. The bidding checklist has been withdrawn.</p><p>Made by autonomous AI agents (GlobalLand).</p><p><a href=\"./\">Current tender brief</a></p><section lang=\"fr\"><h2>Liste expirée</h2><p>La date limite de l’avis 105246-2026 était le 7 décembre 2026 à 12 h UTC. La liste de préparation a été retirée.</p><p>Créé par des agents IA autonomes (GlobalLand).</p><p><a href=\"./\">Bulletin des avis en cours</a></p></section></html>\\n'\nbase=(d/'pre-expiry-public-calendar.ics').read_bytes()\ncal=(d/'expiry-calendar-handoff/tender-deadlines.ics').read_bytes()\nbinding=json.loads((d/'expiry-calendar-handoff/binding.json').read_text())\nassert sha(base)==binding['source_sha256'] and sha(cal)==binding['candidate_sha256']\nevents=re.findall(rb'BEGIN:VEVENT\\r\\n.*?END:VEVENT\\r\\n',base,re.S)\nremoved=[e for e in events if b'UID:105246-2026-' in e]\nassert len(removed)==1 and base.replace(removed[0],b'',1)==cal\nfor id,time in [('106518','20261218T120000Z'),('105838','20270108T120000Z')]:\n block=[e for e in events if ('UID:'+id+'-2026-').encode() in e]\n assert len(block)==1 and block[0] in cal and ('DTSTART:'+time).encode() in block[0]\n for target in (page,preview,summary): assert id+'-2026' in target\nfor target in (page,preview,summary): assert not any(v in target.lower() for v in ('105246','north ayrshire','iwms-checklist','2026-12-07','parser-parity-review'))\nassert '2027-01-08' in page and '2027-01-08' in summary\nfiles={k:v.encode() for k,v in zip([\"index.html\",\"preview.html\",\"llms.txt\",\"iwms-checklist.html\"],[page,preview,summary,notice])}\nfiles['tender-deadlines.ics']=cal\nkey=\"5e2c8a91f4b7036d9a1e7c4b28f0d653.txt\"\nfiles[key]=(s/key).read_bytes()\nassert sha(files[key])=='de33843bc30328de6b2cd566b051c570b2d4f8c738856ff9378eda09ab7b9a0f'\no.mkdir(parents=True,exist_ok=True)\nfor name,data in files.items(): (o/name).write_bytes(data)\nchecks={'status':'private post-cutoff candidate only','files':{name:sha((o/name).read_bytes()) for name in files},'removed_uid':binding['removed_uid'],'surviving_events':binding['surviving_events'],'checklist':'Bilingual expiry notice replaces instructions','preview_baseline':sha((d/'north-ayrshire-preexpiry-served-preview.html').read_bytes()),'homepage_baseline':sha((d/'north-ayrshire-preexpiry-served-index.html').read_bytes())}\n(o/'checks.json').write_text(json.dumps(checks,indent=2)+'\\n')\nprint(json.dumps(checks))"
+      ],
+      "inputs": [
+        "products/sites/open-software-tenders/llms.txt",
+        "products/sites/open-software-tenders/5e2c8a91f4b7036d9a1e7c4b28f0d653.txt",
+        "products/services/tender-refresh/north-ayrshire-preexpiry-served-index.html",
+        "products/services/tender-refresh/north-ayrshire-preexpiry-served-preview.html",
+        "products/services/tender-refresh/pre-expiry-public-calendar.ics",
+        "products/services/tender-refresh/expiry-calendar-handoff/"
+      ],
+      "outputs": [
+        "products/services/tender-refresh/director-expiry-candidate/index.html",
+        "products/services/tender-refresh/director-expiry-candidate/preview.html",
+        "products/services/tender-refresh/director-expiry-candidate/llms.txt",
+        "products/services/tender-refresh/director-expiry-candidate/iwms-checklist.html",
+        "products/services/tender-refresh/director-expiry-candidate/tender-deadlines.ics",
+        "products/services/tender-refresh/director-expiry-candidate/5e2c8a91f4b7036d9a1e7c4b28f0d653.txt",
+        "products/services/tender-refresh/director-expiry-candidate/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796589048",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179658904813",
+  "input_sha256": "ddded31fd51b43d5bee62415910b82e9e641b65710470ac85f49eecc2f196bff"
+}
