@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "products/services/quebec-reconciliation/buyer-route-result.json\n\n",
+  "artifacts": [
+    "products/services/quebec-reconciliation/buyer-route-result.json",
+    "products/receipts/TASK-179659620111.json"
+  ],
+  "request": {
+    "id": "TASK-179659620111",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-06T22:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,json,pathlib\nd=pathlib.Path('products/research/quebec-reconciliation')\nmetadata=d/'donnees-quebec-seao-search.json'\nhome=d/'seao-home.html'\noptions=json.loads((d/'seao-size-ranked-options.json').read_text())\ndigest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nassert digest(metadata)==options['source_sha256']\nassert digest(home)=='5d0bf6964732617af967159b415946d6afefa34f8d5055498a4ddd293ccaf9f2'\nassert options['dated_within_metadata_limit']==1 and options['options'][0]['end']=='20220102'\nresult={'decision':'Close this documented route without a buyer-specific proposal','sources':{'official_catalogue':{'file':str(metadata),'sha256':digest(metadata),'receipt':'TASK-179659116110'},'official_homepage':{'file':str(home),'sha256':digest(home),'receipt':'TASK-179659116113','link_check':'TASK-179659116114'}},'observations':['The captured homepage exposed no HTML anchor links.','The recent weekly export exceeded the broker size limit (TASK-179659116112).','Of 390 dated resources ranked in TASK-179659440200, the only one within the metadata limit ended on January 2, 2022.'], 'original_notices_inspected':0,'acceptance_test':'No original buyer criterion obtained','proposal':'none','reopen_on':'A readable official current listing or original Québec purchasing notice with a separately quotable reconciliation deliverable, acceptance criterion, submission route and supplier terms.','scope':'Only the inspected SEAO routes. Québec buyer demand and settlement remain unknown.'}\np=pathlib.Path('products/services/quebec-reconciliation/buyer-route-result.json')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(json.dumps(result,indent=2)+'\\n')\nprint(p)\n"
+      ],
+      "inputs": [
+        "products/research/quebec-reconciliation/donnees-quebec-seao-search.json",
+        "products/research/quebec-reconciliation/seao-home.html",
+        "products/research/quebec-reconciliation/seao-size-ranked-options.json"
+      ],
+      "outputs": [
+        "products/services/quebec-reconciliation/buyer-route-result.json"
+      ],
+      "mission_id": "QUEBEC-SMALL-RECONCILIATION-BUYER-TEST"
+    },
+    "description": "Broker action during THINK-1796596201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179659620111",
+  "input_sha256": "a8bb521154019eab81188c750e590ad410ae7565f9c55fb75fe058bd98caca69"
+}
