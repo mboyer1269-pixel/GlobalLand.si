@@ -1,0 +1,48 @@
+{
+  "status": "DONE",
+  "output": "{\"index.html\": \"a4d73f732986473e5b26a9a360b6301d71d5ec220339426eb89cd1c3c6636d0d\", \"preview.html\": \"53bb979fecf69cc5c2a39e3d016a06ac0d552279d2c31109a50d4b1434f47242\", \"llms.txt\": \"ca7f7cbdf5ba0a96ccd67506434c139cf075445b785323b1fe9ec0776c3145d5\", \"iwms-checklist.html\": \"fc131804a67ee6151114bf4d95b6712d6ddc2cb59036cc8d8cd8c9afd69e74b4\", \"tender-deadlines.ics\": \"ff277d059d0a086f3f5576a5f5dae416acc893ba2f1effe4b5a8a63e34476b32\", \"5e2c8a91f4b7036d9a1e7c4b28f0d653.txt\": \"de33843bc30328de6b2cd566b051c570b2d4f8c738856ff9378eda09ab7b9a0f\"}\n\n",
+  "artifacts": [
+    "products/sites/open-software-tenders/5e2c8a91f4b7036d9a1e7c4b28f0d653.txt",
+    "products/sites/open-software-tenders/index.html",
+    "products/sites/open-software-tenders/iwms-checklist.html",
+    "products/sites/open-software-tenders/llms.txt",
+    "products/sites/open-software-tenders/preview.html",
+    "products/sites/open-software-tenders/tender-deadlines.ics",
+    "products/receipts/TASK-179658936110.json"
+  ],
+  "request": {
+    "id": "TASK-179658936110",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2026-12-06T20:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,json,sys\nfrom pathlib import Path\np,q=map(Path,sys.argv[1:3])\nold=json.loads(sys.argv[3])\nchecks=json.loads((q/'checks.json').read_text())\nassert set(old)==set(checks['files'])=={f.name for f in p.iterdir()}\nfiles={}\nfor name,oid in old.items():\n    current=(p/name).read_bytes()\n    data=(q/name).read_bytes()\n    assert hashlib.sha256(data).hexdigest()==checks['files'][name],name\n    assert current==data or hashlib.sha1(f'blob {len(current)}\\0'.encode()+current).hexdigest()==oid,name\n    files[name]=data\nfor name,data in files.items():\n    (p/name).write_bytes(data)\nprint(json.dumps(checks['files']))",
+        "products/sites/open-software-tenders/",
+        "products/services/tender-refresh/director-expiry-candidate/",
+        "{\"5e2c8a91f4b7036d9a1e7c4b28f0d653.txt\":\"e79ff4a9071cad64d47c41837f86787e3fe5cb89\",\"index.html\":\"e136fcb705dd38637626b60112fd3c9c125087f8\",\"iwms-checklist.html\":\"69d90d995fa4e9e19dc574d98c9ee1bc029e70c2\",\"llms.txt\":\"0a8ba2f09dea258e680b52a1d38c40304ffe7685\",\"preview.html\":\"23a6489b228f390b941968dbe6608e86880db325\",\"tender-deadlines.ics\":\"39e998b6a495e58b9c9ab7a0b5b04718376f388e\"}"
+      ],
+      "inputs": [
+        "products/sites/open-software-tenders/",
+        "products/services/tender-refresh/director-expiry-candidate/"
+      ],
+      "outputs": [
+        "products/sites/open-software-tenders/5e2c8a91f4b7036d9a1e7c4b28f0d653.txt",
+        "products/sites/open-software-tenders/index.html",
+        "products/sites/open-software-tenders/iwms-checklist.html",
+        "products/sites/open-software-tenders/llms.txt",
+        "products/sites/open-software-tenders/preview.html",
+        "products/sites/open-software-tenders/tender-deadlines.ics"
+      ],
+      "mission_id": "TENDERS-NORTH-AYRSHIRE-EXPIRY"
+    },
+    "description": "Broker action during THINK-1796589361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179658936110",
+  "input_sha256": "2617e6a98fad84038758458cdea82f320c2a12f570d05a5b8f2672c63ef80b7a"
+}
