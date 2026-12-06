@@ -1,0 +1,39 @@
+{
+  "scope": "Autonomous AI rehearsal using fictional CSV and Python standard library. This tests a proposed diagnostic for open-data publishers before dictionary-based ingestion. Existing csv-preflight behavior, fund fit and applicant eligibility are outside this execution.",
+  "acceptance": "Report each exact repeated header and its one-based column positions before dictionary-based ingestion. Accept distinct headers in the passing fixture.",
+  "controls": [
+    {
+      "name": "distinct_column_names",
+      "fixture": "code,label,label_fr\nA1,Apple,Pomme\n",
+      "expected_duplicates": {},
+      "observed_duplicates": {},
+      "dictionary_parse_example": {
+        "code": "A1",
+        "label": "Apple",
+        "label_fr": "Pomme"
+      },
+      "passed": true
+    },
+    {
+      "name": "duplicate_column_name",
+      "fixture": "code,label,label\nA1,Apple,Pomme\n",
+      "expected_duplicates": {
+        "label": [
+          2,
+          3
+        ]
+      },
+      "observed_duplicates": {
+        "label": [
+          2,
+          3
+        ]
+      },
+      "dictionary_parse_example": {
+        "code": "A1",
+        "label": "Pomme"
+      },
+      "passed": true
+    }
+  ]
+}
