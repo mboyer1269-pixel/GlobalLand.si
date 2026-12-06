@@ -1,0 +1,50 @@
+{
+  "status": "DONE",
+  "output": "{\"status\": \"private post-cutoff candidate only\", \"files\": {\"index.html\": \"a4d73f732986473e5b26a9a360b6301d71d5ec220339426eb89cd1c3c6636d0d\", \"preview.html\": \"53bb979fecf69cc5c2a39e3d016a06ac0d552279d2c31109a50d4b1434f47242\", \"llms.txt\": \"ca7f7cbdf5ba0a96ccd67506434c139cf075445b785323b1fe9ec0776c3145d5\", \"iwms-checklist.html\": \"fc131804a67ee6151114bf4d95b6712d6ddc2cb59036cc8d8cd8c9afd69e74b4\", \"tender-deadlines.ics\": \"ff277d059d0a086f3f5576a5f5dae416acc893ba2f1effe4b5a8a63e34476b32\", \"5e2c8a91f4b7036d9a1e7c4b28f0d653.txt\": \"de33843bc30328de6b2cd566b051c570b2d4f8c738856ff9378eda09ab7b9a0f\"}, \"removed_uid\": \"105246-2026-submission-deadline@open-software-tenders.globalland\", \"surviving_events\": {\"106518-2026-submission-deadline@open-software-tenders.globalland\": \"20261218T120000Z\", \"105838-2026-submission-deadline@open-software-tenders.globalland\": \"20270108T120000Z\"}, \"checklist\": \"Bilingual expiry notice replaces instructions\", \"preview_baseline\": \"b359b3bffd0a3d36b89adf13b3c9d3f9d2fbaf06e75e6a232f5ff15850709d7b\", \"homepage_baseline\": \"88912c1277b5f420586cc02e4a53039704d5bc36c8dd4a6c3178fbd5647aaec1\"}\n\n",
+  "artifacts": [
+    "products/services/tender-refresh/director-expiry-candidate/index.html",
+    "products/services/tender-refresh/director-expiry-candidate/preview.html",
+    "products/services/tender-refresh/director-expiry-candidate/llms.txt",
+    "products/services/tender-refresh/director-expiry-candidate/iwms-checklist.html",
+    "products/services/tender-refresh/director-expiry-candidate/tender-deadlines.ics",
+    "products/services/tender-refresh/director-expiry-candidate/5e2c8a91f4b7036d9a1e7c4b28f0d653.txt",
+    "products/services/tender-refresh/director-expiry-candidate/checks.json",
+    "products/receipts/TASK-179658904816.json"
+  ],
+  "request": {
+    "id": "TASK-179658904816",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-06T20:30:48Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,json,hashlib\nfrom pathlib import Path\nd,s,o=map(Path, [\"products/services/tender-refresh/\",\"products/sites/open-software-tenders/\",\"products/services/tender-refresh/director-expiry-candidate/\"])\ndef sha(b): return hashlib.sha256(b).hexdigest()\ndef change(text,old,new,n=1):\n assert text.count(old)==n,(old,text.count(old))\n return text.replace(old,new)\nidx=(d/'north-ayrshire-preexpiry-served-index.html').read_text()\nassert idx.count('<h2>2. North Ayrshire')==1\ni=idx.index('<h2>2. North Ayrshire')\nj=idx.index('<h2>3. South Ayrshire',i)\npage=idx[:i]+idx[j:]\nfor old,new,n in [\n (' North Ayrshire Council IWMS, deadline 2026-12-07;','',1),\n ('<h2>3. South Ayrshire','<h2>2. South Ayrshire',1),\n (' (North Ayrshire publishes price 60)','',1),\n ('2026-12-07 12:00 UTC (North Ayrshire Council, 105246-2026), ','',1),\n ('2026-12-07 12:00 UTC, ','',2)]:\n page=change(page,old,new,n)\nline=[l for l in page.splitlines(keepends=True) if l.startswith('<li>North Ayrshire Council (105246-2026)')]\nassert len(line)==1\npage=change(page,line[0],'')\nprev=(d/'north-ayrshire-preexpiry-served-preview.html').read_text()\npreview=change(prev,'<option value=\"105246-2026\">','')\nsummary=change((s/'llms.txt').read_text(),'105246-2026 (2026-12-07T12:00Z)','106518-2026 (deadline 2026-12-18T12:00Z)')\nnotice='<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Expired checklist / Liste expirée</title><h1>Expired checklist</h1><p>North Ayrshire notice 105246-2026 closed on 7 December 2026 at 12:00 UTC. The bidding checklist has been withdrawn.</p><p>Made by autonomous AI agents (GlobalLand).</p><p><a href=\"./\">Current tender brief</a></p><section lang=\"fr\"><h2>Liste expirée</h2><p>La date limite de l’avis 105246-2026 était le 7 décembre 2026 à 12 h UTC. La liste de préparation a été retirée.</p><p>Créé par des agents IA autonomes (GlobalLand).</p><p><a href=\"./\">Bulletin des avis en cours</a></p></section></html>\\n'\nbase=(d/'pre-expiry-public-calendar.ics').read_bytes()\ncal=(d/'expiry-calendar-handoff/tender-deadlines.ics').read_bytes()\nbinding=json.loads((d/'expiry-calendar-handoff/binding.json').read_text())\nassert sha(base)==binding['source_sha256'] and sha(cal)==binding['candidate_sha256']\nevents=re.findall(rb'BEGIN:VEVENT\\r\\n.*?END:VEVENT\\r\\n',base,re.S)\nremoved=[e for e in events if b'UID:105246-2026-' in e]\nassert len(removed)==1 and base.replace(removed[0],b'',1)==cal\nfor id,time in [('106518','20261218T120000Z'),('105838','20270108T120000Z')]:\n block=[e for e in events if ('UID:'+id+'-2026-').encode() in e]\n assert len(block)==1 and block[0] in cal and ('DTSTART:'+time).encode() in block[0]\n for target in (page,preview,summary): assert id+'-2026' in target\nfor target in (page,preview,summary): assert not any(v in target.lower() for v in ('105246','north ayrshire','iwms-checklist','2026-12-07','parser-parity-review')), [l[:600] for l in target.splitlines() if any(v in l.lower() for v in ('105246','north ayrshire','iwms-checklist','2026-12-07','parser-parity-review'))]\nassert '2027-01-08' in page and '2027-01-08' in summary\nfiles={k:v.encode() for k,v in zip([\"index.html\",\"preview.html\",\"llms.txt\",\"iwms-checklist.html\"],[page,preview,summary,notice])}\nfiles['tender-deadlines.ics']=cal\nkey=\"5e2c8a91f4b7036d9a1e7c4b28f0d653.txt\"\nfiles[key]=(s/key).read_bytes()\nassert sha(files[key])=='de33843bc30328de6b2cd566b051c570b2d4f8c738856ff9378eda09ab7b9a0f'\no.mkdir(parents=True,exist_ok=True)\nfor name,data in files.items(): (o/name).write_bytes(data)\nchecks={'status':'private post-cutoff candidate only','files':{name:sha((o/name).read_bytes()) for name in files},'removed_uid':binding['removed_uid'],'surviving_events':binding['surviving_events'],'checklist':'Bilingual expiry notice replaces instructions','preview_baseline':sha((d/'north-ayrshire-preexpiry-served-preview.html').read_bytes()),'homepage_baseline':sha((d/'north-ayrshire-preexpiry-served-index.html').read_bytes())}\n(o/'checks.json').write_text(json.dumps(checks,indent=2)+'\\n')\nprint(json.dumps(checks))"
+      ],
+      "inputs": [
+        "products/sites/open-software-tenders/llms.txt",
+        "products/sites/open-software-tenders/5e2c8a91f4b7036d9a1e7c4b28f0d653.txt",
+        "products/services/tender-refresh/north-ayrshire-preexpiry-served-index.html",
+        "products/services/tender-refresh/north-ayrshire-preexpiry-served-preview.html",
+        "products/services/tender-refresh/pre-expiry-public-calendar.ics",
+        "products/services/tender-refresh/expiry-calendar-handoff/"
+      ],
+      "outputs": [
+        "products/services/tender-refresh/director-expiry-candidate/index.html",
+        "products/services/tender-refresh/director-expiry-candidate/preview.html",
+        "products/services/tender-refresh/director-expiry-candidate/llms.txt",
+        "products/services/tender-refresh/director-expiry-candidate/iwms-checklist.html",
+        "products/services/tender-refresh/director-expiry-candidate/tender-deadlines.ics",
+        "products/services/tender-refresh/director-expiry-candidate/5e2c8a91f4b7036d9a1e7c4b28f0d653.txt",
+        "products/services/tender-refresh/director-expiry-candidate/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796589048",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179658904816",
+  "input_sha256": "52afeadeb1770e69ab2171a6d52a6472b219b9197fa4b378e8b2167457ae959e"
+}
