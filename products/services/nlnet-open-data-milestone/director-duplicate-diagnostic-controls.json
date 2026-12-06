@@ -1,0 +1,83 @@
+{
+  "scope": "Offline fictional controls through src.core.check. Compare the actual diagnostics with the proposed requirement to name all one-based positions. This execution does not establish fund fit or applicant eligibility.",
+  "core_sha256": "39d656fbb6b17506752421825e78b9cd6f3d7390b97df2fbdec155a8cc6e8b0d",
+  "expected_duplicate_positions": {
+    "duplicate": [
+      2,
+      3
+    ],
+    "three_occurrences": [
+      1,
+      3,
+      4
+    ]
+  },
+  "controls": {
+    "distinct": {
+      "fixture": "code,label,label_fr\nA1,Apple,Pomme\n",
+      "result": {
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 3,
+        "headers": [
+          "code",
+          "label",
+          "label_fr"
+        ],
+        "had_bom": false
+      }
+    },
+    "duplicate": {
+      "fixture": "code,label,label\nA1,Apple,Pomme\n",
+      "result": {
+        "ok": false,
+        "issues": [
+          {
+            "kind": "duplicate_header",
+            "column": 3,
+            "header": "label",
+            "first_column": 2
+          }
+        ],
+        "data_rows": 1,
+        "columns": 3,
+        "headers": [
+          "code",
+          "label",
+          "label"
+        ],
+        "had_bom": false
+      }
+    },
+    "three_occurrences": {
+      "fixture": "label,code,label,label\nApple,A1,Pomme,Apfel\n",
+      "result": {
+        "ok": false,
+        "issues": [
+          {
+            "kind": "duplicate_header",
+            "column": 3,
+            "header": "label",
+            "first_column": 1
+          },
+          {
+            "kind": "duplicate_header",
+            "column": 4,
+            "header": "label",
+            "first_column": 1
+          }
+        ],
+        "data_rows": 1,
+        "columns": 4,
+        "headers": [
+          "label",
+          "code",
+          "label",
+          "label"
+        ],
+        "had_bom": false
+      }
+    }
+  }
+}
