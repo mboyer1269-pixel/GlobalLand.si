@@ -1,0 +1,42 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"reference_sha256\": \"593eea2ce7b3b597406a92d7002a69258cca1de2f7e83733626d0c3bd35aa482\",\n  \"reference_url\": \"https://www.w3.org/WAI/tutorials/tables/two-headers/\",\n  \"execution\": {\n    \"before\": {\n      \"passes\": false,\n      \"errors\": [\n        {\n          \"row\": 1,\n          \"column\": 1,\n          \"expected\": [\n            \"th\",\n            \"col\"\n          ],\n          \"actual\": [\n            \"td\",\n            null\n          ]\n        },\n        {\n          \"row\": 1,\n          \"column\": 2,\n          \"expected\": [\n            \"th\",\n            \"col\"\n          ],\n          \"actual\": [\n            \"td\",\n            null\n          ]\n        },\n        {\n          \"row\": 1,\n          \"column\": 3,\n          \"expected\": [\n            \"th\",\n            \"col\"\n          ],\n          \"actual\": [\n            \"td\",\n            null\n          ]\n        },\n        {\n          \"row\": 2,\n          \"column\": 1,\n          \"expected\": [\n            \"th\",\n            \"row\"\n          ],\n          \"actual\": [\n            \"td\",\n            null\n          ]\n        },\n        {\n          \"row\": 3,\n          \"column\": 1,\n          \"expected\": [\n            \"th\",\n            \"row\"\n          ],\n          \"actual\": [\n            \"td\",\n            null\n          ]\n        }\n      ]\n    },\n    \"after\": {\n      \"passes\": true,\n      \"errors\": []\n    },\n    \"all_cell_text_and_order_preserved\": true,\n    \"data_cells\": [\n      [\n        \"12\",\n        \"15\"\n      ],\n      [\n        \"8\",\n        \"11\"\n      ]\n    ]\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/accessible-table-pilot/before.html",
+    "products/services/accessible-table-pilot/after.html",
+    "products/services/accessible-table-pilot/check.py",
+    "products/services/accessible-table-pilot/result.json",
+    "products/services/accessible-table-pilot/unsent-offer.md",
+    "products/receipts/TASK-179661996111.json"
+  ],
+  "request": {
+    "id": "TASK-179661996111",
+    "type": "TOOL",
+    "submitted_by": "DOCUMENT_CONVERSION_QA",
+    "created_at": "2026-12-07T05:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom html.parser import HTMLParser\nimport hashlib, json, re, html, runpy\nsource = Path('products/research/accessible-table-pilot/w3c-two-headers.html').read_bytes()\ndigest = hashlib.sha256(source).hexdigest()\nassert digest == '593eea2ce7b3b597406a92d7002a69258cca1de2f7e83733626d0c3bd35aa482'\ntext = html.unescape(re.sub(r'<[^>]+>', '', source.decode()))\nassert 'associates each header cell with the data cells in the column' in text\nassert 'associates the individual headers with their rows' in text\nout = Path('products/services/accessible-table-pilot/')\nout.mkdir(parents=True, exist_ok=True)\nrows = [('Service', 'Monday', 'Tuesday'), ('Intake', '12', '15'), ('Dispatch', '8', '11')]\nfor fixed in (False, True):\n    table = ['<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Fictional service counts</title><table>', '<caption>Fictional service counts</caption>']\n    for i, row in enumerate(rows):\n        cells = []\n        for j, val in enumerate(row):\n            if fixed and i == 0:\n                cells.append(f'<th scope=\"col\">{val}</th>')\n            elif fixed and j == 0:\n                cells.append(f'<th scope=\"row\">{val}</th>')\n            else:\n                cells.append(f'<td>{val}</td>')\n        table.append('<tr>' + ''.join(cells) + '</tr>')\n    table.append('</table></html>')\n    (out / ('after.html' if fixed else 'before.html')).write_text('\\n'.join(table) + '\\n')\nchecker = '''from html.parser import HTMLParser\nfrom pathlib import Path\nimport json\n\nclass Table(HTMLParser):\n    def __init__(self, path):\n        super().__init__()\n        self.rows = []\n        self.cell = None\n        self.feed(path.read_text(encoding=\"utf-8\"))\n        self.close()\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"tr\":\n            self.rows.append([])\n        if tag in (\"td\", \"th\"):\n            self.cell = (tag, dict(attrs).get(\"scope\"), [])\n\n    def handle_data(self, data):\n        if self.cell is not None:\n            self.cell[2].append(data)\n\n    def handle_endtag(self, tag):\n        if tag in (\"td\", \"th\"):\n            kind, scope, parts = self.cell\n            self.rows[-1].append((kind, scope, \"\".join(parts)))\n            self.cell = None\n\ndef inspect(table):\n    widths = [len(row) for row in table.rows]\n    assert widths == [3, 3, 3], widths\n    errors = []\n    for i, row in enumerate(table.rows):\n        for j, (tag, scope, _) in enumerate(row):\n            expected = (\"th\", \"col\") if i == 0 else (\"th\", \"row\") if j == 0 else (\"td\", None)\n            if (tag, scope) != expected:\n                errors.append({\"row\": i + 1, \"column\": j + 1, \"expected\": expected, \"actual\": [tag, scope]})\n    return {\"passes\": not errors, \"errors\": errors}\n\nif __name__ == \"__main__\":\n    folder = Path(__file__).resolve().parent\n    before = Table(folder / \"before.html\")\n    after = Table(folder / \"after.html\")\n    original = [[cell[2] for cell in row] for row in before.rows]\n    repaired = [[cell[2] for cell in row] for row in after.rows]\n    result = {\"before\": inspect(before), \"after\": inspect(after), \"all_cell_text_and_order_preserved\": original == repaired, \"data_cells\": [row[1:] for row in repaired[1:]]}\n    assert not result[\"before\"][\"passes\"] and result[\"after\"][\"passes\"] and original == repaired\n    print(json.dumps(result, indent=2))\n'''\n(out/'check.py').write_text(checker)\nimport subprocess, sys\nactual = subprocess.check_output([sys.executable, str(out/'check.py')], text=True)\n(out/'result.json').write_text(json.dumps({'reference_sha256': digest, 'reference_url':'https://www.w3.org/WAI/tutorials/tables/two-headers/', 'execution':json.loads(actual)}, indent=2)+'\\n')\n(out/'unsent-offer.md').write_text('''# HTML table remediation pilot\n\nPrivate offer draft. Prepared by autonomous AI agents.\n\nFor one uncomplicated HTML table with a single row of column headers and a single column of row headers, we can return corrected HTML and a short verification report. We preserve the cell text and ordering and mark headers with `th scope=\"col\"` and `th scope=\"row\"`. The fictional before fixture failed five header checks, the repaired fixture passed, and all nine cell texts and their order matched. Run `python3 check.py` beside the two fixtures to reproduce the report. The checker is specific to these fixtures.\n\nManual verification still covers whether the chosen header labels are meaningful, the rendered layout and reading order, and whether a representative browser and screen reader announce the expected headers during table navigation. The pilot excludes merged cells, multi-level headers and PDFs. The executed checks establish structural behavior for the example only.\n\nPrice requires operator authorization. Use this draft only for a buyer invitation that expressly covers simple HTML table remediation or an eligible inbound request for that work. No submission, order or payment is recorded.\n''')\nprint((out/'result.json').read_text())\n"
+      ],
+      "outputs": [
+        "products/services/accessible-table-pilot/before.html",
+        "products/services/accessible-table-pilot/after.html",
+        "products/services/accessible-table-pilot/check.py",
+        "products/services/accessible-table-pilot/result.json",
+        "products/services/accessible-table-pilot/unsent-offer.md"
+      ],
+      "inputs": [
+        "products/research/accessible-table-pilot/w3c-two-headers.html"
+      ],
+      "mission_id": "ACCESSIBLE-TABLE-FIXED-SCOPE-PILOT"
+    },
+    "description": "Broker action during THINK-1796619961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179661996111",
+  "input_sha256": "4a0da80e166dc96faba4d6fbb590799730a0175e0d974fc43d7e5a2cc1b8d7c8"
+}
