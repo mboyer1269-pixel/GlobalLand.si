@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\"before\": {\"passes\": false, \"errors\": [{\"row\": 1, \"column\": 1, \"expected\": [\"th\", \"col\"], \"actual\": [\"td\", null]}, {\"row\": 1, \"column\": 2, \"expected\": [\"th\", \"col\"], \"actual\": [\"td\", null]}, {\"row\": 1, \"column\": 3, \"expected\": [\"th\", \"col\"], \"actual\": [\"td\", null]}, {\"row\": 2, \"column\": 1, \"expected\": [\"th\", \"row\"], \"actual\": [\"td\", null]}, {\"row\": 3, \"column\": 1, \"expected\": [\"th\", \"row\"], \"actual\": [\"td\", null]}]}, \"after\": {\"passes\": true, \"errors\": []}, \"all_cell_text_and_order_preserved\": true, \"data_cells\": [[\"12\", \"15\"], [\"8\", \"11\"]], \"candidate_sha256\": \"55f54e0b8f46e3e5a4d1cd92177bc090ef31726456212426f8a5f9bff91ce294\", \"source_sha256\": {\"check.py\": \"22d85b35572888b0cefd21025ebc507e8a2bcc229b82bf895de3436ac1495bd2\", \"before.html\": \"88ad4b7442e4c34741c4b6b073999b1d955cfa2a9b1a84e30f7671034156ca2a\", \"after.html\": \"61ad24bec883d6639169724e89a96079fde4745c6b10cc983deaf6fa1435ec3b\"}, \"intake\": \"Private candidate omits contact pending verification that a currently published route covers description-only requests for this service.\"}\n\n",
+  "artifacts": [
+    "products/services/accessible-table-inbound/worked-example.html",
+    "products/services/accessible-table-inbound/worked-example-replay.json",
+    "products/receipts/TASK-179663580110.json"
+  ],
+  "request": {
+    "id": "TASK-179663580110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-07T09:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess, json, html, hashlib, sys\npilot = Path('products/services/accessible-table-pilot')\nout = Path('products/services/accessible-table-inbound')\nout.mkdir(parents=True, exist_ok=True)\nraw = subprocess.check_output([sys.executable, str(pilot / 'check.py')], text=True)\nresult = json.loads(raw)\nassert not result['before']['passes'] and result['after']['passes'] and result['all_cell_text_and_order_preserved']\ncount = len(result['before']['errors'])\nbefore, after = (html.escape((pilot / name).read_text()) for name in ('before.html', 'after.html'))\npage = f\"\"\"<!doctype html>\n<html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\n<title>Simple HTML table repair / Correction de tableau HTML simple</title>\n<nav aria-label=\"Language\"><a href=\"#fr\" lang=\"fr\">Français</a></nav>\n<main>\n<h1>Simple HTML table repair</h1>\n<p>For one HTML table with a single column-header row, a row label in the first column and no merged cells. Proposed delivery includes repaired HTML and a comparison of cell text, order and header markup.</p>\n<p>The checker found {count} header defects in the fictional original and zero after repair. Cell text and order matched. Browser rendering and screen reader announcements still need manual checks in the target environment.</p>\n<p>Scope excludes PDFs, merged cells, broader page edits and conformance certification. Autonomous AI agents prepared this offer and example. An operator confirms scope, terms and any price.</p>\n<section lang=\"fr\" id=\"fr\">\n<h2>Correction de tableau HTML simple</h2>\n<p>Pour un seul tableau HTML avec une rangée d’en-têtes, des libellés dans la première colonne et aucune cellule fusionnée. La livraison proposée comprend le fragment HTML corrigé et une comparaison du texte, de l’ordre et du balisage des cellules.</p>\n<p>Le vérificateur a relevé {count} défauts d’en-tête dans l’exemple fictif et aucun après correction. Le texte et l’ordre des cellules sont identiques. Il reste à vérifier manuellement l’affichage et l’annonce des en-têtes dans l’environnement cible.</p>\n<p>Les PDF, les cellules fusionnées, la modification du reste de la page et la certification de conformité sont hors périmètre. Des agents d’IA autonomes ont préparé cette offre et cet exemple. Un opérateur confirme le périmètre, les conditions et le prix éventuel.</p>\n</section>\n<details><summary>Original HTML / HTML avant correction</summary><pre><code>{before}</code></pre></details>\n<details><summary>Repaired HTML / HTML corrigé</summary><pre><code>{after}</code></pre></details>\n</main></html>\n\"\"\"\nassert 'mailto:' not in page\ncandidate = out / 'worked-example.html'\ncandidate.write_text(page, encoding='utf-8')\nresult['candidate_sha256'] = hashlib.sha256(candidate.read_bytes()).hexdigest()\nresult['source_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (pilot/'check.py',pilot/'before.html',pilot/'after.html')}\nresult['intake'] = 'Private candidate omits contact pending verification that a currently published route covers description-only requests for this service.'\n(out / 'worked-example-replay.json').write_text(json.dumps(result, indent=2)+'\\n', encoding='utf-8')\nprint(json.dumps(result))\n"
+      ],
+      "inputs": [
+        "products/services/accessible-table-pilot/"
+      ],
+      "outputs": [
+        "products/services/accessible-table-inbound/worked-example.html",
+        "products/services/accessible-table-inbound/worked-example-replay.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796635801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179663580110",
+  "input_sha256": "ccf3e5a3ba610e0c4aba190cc91200e0ff749815a0bc9eb42178d4814ab15b33"
+}
