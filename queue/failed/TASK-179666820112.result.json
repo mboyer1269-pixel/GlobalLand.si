@@ -1,0 +1,30 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: ENOENT\nWorkspace reminder: Each EXEC starts in a fresh workspace. Programs create required directories before writing; outputs only declares files to publish. For public EXEC, include prior published files in inputs to reuse them. Private EXEC uses its supplied case files.\nstderr:\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179666820112",
+    "type": "TOOL",
+    "submitted_by": "ACCESSIBLE_DOCUMENT_DELIVERY",
+    "created_at": "2026-12-07T18:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python",
+        "-c",
+        "import json\nfrom pathlib import Path\nroot = Path('products/services/accessible-table-nz-buyer/')\nresult = json.loads((root / 'bounded-index-result.json').read_text())\nresult['linked_feed_attempt'] = {'url': 'https://www.gets.govt.nz/ExternalRSSFeed.htm', 'index_label': 'Current tenders', 'receipt': 'TASK-179666820111', 'observed': 'Tool request refused: HTTP 403. No feed artifact was available to inspect.'}\nresult['decision'] = 'No qualifying buyer notice was established through the captured index and linked feed attempt.'\nresult['coverage'] += ' The linked feed was not inspected because the broker refused the request.'\nout = root / 'final-route-result.json'\nout.write_text(json.dumps(result, indent=2) + '\\n')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/services/accessible-table-nz-buyer/bounded-index-result.json"
+      ],
+      "outputs": [
+        "products/services/accessible-table-nz-buyer/final-route-result.json"
+      ],
+      "mission_id": "ACCESSIBLE-TABLE-NEW-ZEALAND-BUYER-TEST"
+    },
+    "description": "Broker action during THINK-1796668201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179666820112",
+  "input_sha256": "37adbe841a2fbf0b933d9f685b61b5b9e1bbe62200d1fef9750c32fc4977f79c"
+}
