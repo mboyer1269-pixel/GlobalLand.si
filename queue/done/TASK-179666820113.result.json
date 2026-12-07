@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"decision\": \"No qualifying buyer notice was established through the captured index and linked feed attempt.\",\n  \"source\": \"https://www.gets.govt.nz/ExternalIndex.htm\",\n  \"http_receipt\": \"TASK-179666316001\",\n  \"source_sha256\": \"93efa24a19f41e97938d113342ccbe79eccd7a433f61c4497d803eafa2011cfc\",\n  \"extract_sha256\": \"093127486293d85dbf046782ca6bcf9b3767d2422995479dfec183e3f41d44cc\",\n  \"same_host_links_examined\": 126,\n  \"matching_link_count\": 0,\n  \"other_notice_link_count\": 0,\n  \"coverage\": \"Saved index anchors only. Notice scope, deadlines, eligibility, and feed semantics require original-source verification. Missing matches apply only to this extract. The linked feed was not inspected because the broker refused the request.\",\n  \"reopen_on\": \"A readable original NZ purchasing notice or documented structured feed that can establish a future submission deadline and an explicit, separately quotable HTML table remediation requirement.\",\n  \"quote_prepared_for_nz_buyer\": false,\n  \"acceptance_and_settlement\": \"No evidence from this search.\",\n  \"linked_feed_attempt\": {\n    \"url\": \"https://www.gets.govt.nz/ExternalRSSFeed.htm\",\n    \"index_label\": \"Current tenders\",\n    \"receipt\": \"TASK-179666820111\",\n    \"observed\": \"Tool request refused: HTTP 403. No feed artifact was available to inspect.\"\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/accessible-table-nz-buyer/final-route-result.json",
+    "products/receipts/TASK-179666820113.json"
+  ],
+  "request": {
+    "id": "TASK-179666820113",
+    "type": "TOOL",
+    "submitted_by": "ACCESSIBLE_DOCUMENT_DELIVERY",
+    "created_at": "2026-12-07T18:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json\nfrom pathlib import Path\nroot = Path('products/services/accessible-table-nz-buyer/')\nresult = json.loads((root / 'bounded-index-result.json').read_text())\nresult['linked_feed_attempt'] = {'url': 'https://www.gets.govt.nz/ExternalRSSFeed.htm', 'index_label': 'Current tenders', 'receipt': 'TASK-179666820111', 'observed': 'Tool request refused: HTTP 403. No feed artifact was available to inspect.'}\nresult['decision'] = 'No qualifying buyer notice was established through the captured index and linked feed attempt.'\nresult['coverage'] += ' The linked feed was not inspected because the broker refused the request.'\nout = root / 'final-route-result.json'\nout.write_text(json.dumps(result, indent=2) + '\\n')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/services/accessible-table-nz-buyer/bounded-index-result.json"
+      ],
+      "outputs": [
+        "products/services/accessible-table-nz-buyer/final-route-result.json"
+      ],
+      "mission_id": "ACCESSIBLE-TABLE-NEW-ZEALAND-BUYER-TEST"
+    },
+    "description": "Broker action during THINK-1796668201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179666820113",
+  "input_sha256": "952c1f8da9bc0e71febf72f61536aaea84a181c1fe8ee3e1ffecf685990f1629"
+}
