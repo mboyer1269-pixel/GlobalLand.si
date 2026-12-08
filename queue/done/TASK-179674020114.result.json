@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "25 06dd658406e343586d2f7a1865d5c1aac8c4e7aef04f10e870a80306a1ba4806\n\n",
+  "artifacts": [
+    "products/research/nz-gets-data-acceptance/result.json",
+    "products/receipts/TASK-179674020114.json"
+  ],
+  "request": {
+    "id": "TASK-179674020114",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-08T14:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib, re, json, html\nfrom urllib.parse import urljoin\np=Path('products/research/nz-gets-data-acceptance/official-index.html')\nb=p.read_bytes()\ndigest=hashlib.sha256(b).hexdigest()\nassert digest=='06dd658406e343586d2f7a1865d5c1aac8c4e7aef04f10e870a80306a1ba4806'\nurl='https://www.gets.govt.nz/ExternalIndex.htm'\nrows=[]\nfor row in re.findall(r'<tr\\b[^>]*>(.*?)</tr>',b.decode(),re.I|re.S):\n    link=re.search(r'href=\"([^\"]*ExternalTenderDetails[^\"]*)\"',row,re.I)\n    if not link: continue\n    cells=[' '.join(html.unescape(re.sub('<[^>]+>',' ',cell)).split()) for cell in re.findall(r'<td\\b[^>]*>(.*?)</td>',row,re.I|re.S)]\n    assert len(cells)==6 and cells[0].isdigit()\n    rows.append(dict(zip(['id','reference','title','type','listed_deadline','buyer'],cells),notice_url=urljoin(url,html.unescape(link[1]))))\nassert len(rows)==len({r['id'] for r in rows})==25\nresult={'source':url,'fetch_receipt':'TASK-179673876101','sha256':digest,'scope':'Title and metadata screening of 25 rows from one captured current-tenders page. Zero original notices or tender packs opened. Later pages and hidden lots were not evaluated.','prior_verdict_reused_for_scope':'NZ-GETS-DATA-ACCEPTANCE-PILOT examined Hamilton notice 35240806 with a November deadline. That conclusion applies to that notice.','decision':'No listed title indicated a separately quotable offline migration or reconciliation acceptance task. Network and server support 35458947 describes an ongoing service category. Productivity-data meta-analysis 35416385 names a different deliverable. Neither title establishes a standalone verifier requirement.','reopen':'A current original buyer notice or visibly separate lot with a future deadline and an explicit offline migration or reconciliation acceptance criterion. Then verify source-use terms, supplier eligibility, response and collection before executing controls.','rows':rows,'sample_executed':False,'proposal_prepared':False,'submission_sent':False}\nPath('products/research/nz-gets-data-acceptance/result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\\n')\nprint(len(rows),digest)\n"
+      ],
+      "inputs": [
+        "products/research/nz-gets-data-acceptance/official-index.html"
+      ],
+      "outputs": [
+        "products/research/nz-gets-data-acceptance/result.json"
+      ],
+      "mission_id": "NZ-GETS-DATA-ACCEPTANCE-QUOTE"
+    },
+    "description": "Broker action during THINK-1796740201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179674020114",
+  "input_sha256": "84bb2a0c9dff8202a3f3f8e47be8622aa90c87569354d217bc3e00555d1c8cda"
+}
