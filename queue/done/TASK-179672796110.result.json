@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\"clean\": [], \"altered_barcode\": [\"identifiers_preserved_sku_barcode_color_size_price\"], \"missing_produced_row\": [\"title_only_on_first_row\", \"identifiers_preserved_sku_barcode_color_size_price\", \"image_positions_1_to_n\", \"all_input_images_present_once_per_product\", \"variant_image_is_first_image_of_its_color\"]}\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-combined-buyer-path/production-controls.json",
+    "products/receipts/TASK-179672796110.json"
+  ],
+  "request": {
+    "id": "TASK-179672796110",
+    "type": "TOOL",
+    "submitted_by": "RELEASE_REPRODUCTION",
+    "created_at": "2026-12-08T11:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-B",
+        "-c",
+        "import csv, hashlib, json, pathlib, subprocess, sys, tempfile\nsite = pathlib.Path('products/sites/shopify-catalogue-example')\nevidence = pathlib.Path('products/distribution/catalogue-combined-buyer-path')\ncrosswalk = json.loads((evidence / 'served-and-staging-crosswalk.json').read_text())\ndigest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()\ninventory = {str(p.relative_to(site)): digest(p) for p in site.rglob('*') if p.is_file()}\nassert inventory == crosswalk['workspace_inventory'], 'Workspace changed'\nfixture = site / 'fixtures/after-shopify.csv'\nraw = fixture.read_bytes()\nlines = raw.splitlines(keepends=True)\nmatches = [i for i, row in enumerate(csv.DictReader(raw.decode().splitlines()), 1) if row['SKU'] == 'SH100-BLA-40']\nassert len(matches) == 1 and len(lines) == 13\nrow = matches[0]\nassert lines[row].count(b'2000000000015') == 1\naltered = lines.copy()\naltered[row] = altered[row].replace(b'2000000000015', b'02000000000015')\nmissing = lines[:row] + lines[row+1:]\ncommand = [sys.executable, str(site/'verify_example.py'), str(site/'fixtures/before-variants.csv'), str(site/'fixtures/before-images.csv')]\nresults = {}\nwith tempfile.TemporaryDirectory() as tmp:\n    for name, data in [('clean', raw), ('altered_barcode', b''.join(altered)), ('missing_produced_row', b''.join(missing))]:\n        path = pathlib.Path(tmp) / (name + '.csv')\n        path.write_bytes(data)\n        run = subprocess.run(command + [str(path)], capture_output=True, text=True)\n        results[name] = {'output_sha256': digest(path), 'exit': run.returncode, 'stdout': json.loads(run.stdout), 'stderr': run.stderr}\nassert [v['exit'] for v in results.values()] == [0, 1, 1], results\ncheck = 'identifiers_preserved_sku_barcode_color_size_price'\nassert results['altered_barcode']['stdout']['failed'] == [check], results\nassert check in results['missing_produced_row']['stdout']['failed'], results\nreport = {'scope': 'Fictional offline acceptance controls, no Shopify import or customer delivery', 'workspace_inventory': inventory, 'target_sku': 'SH100-BLA-40', 'altered_field': 'Barcodes', 'command': command + ['<control CSV>'], 'results': results}\npath = evidence/'production-controls.json'\npath.write_text(json.dumps(report, indent=2) + '\\n')\nprint(json.dumps({k: v['stdout']['failed'] for k,v in results.items()}))\n"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/distribution/catalogue-combined-buyer-path/served-and-staging-crosswalk.json"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-combined-buyer-path/production-controls.json"
+      ],
+      "mission_id": "CATALOGUE-COMBINED-BUYER-PATH-RELEASE"
+    },
+    "description": "Broker action during THINK-1796727961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179672796110",
+  "input_sha256": "bcc168d87e485b12ab4bffc486d88169a43271ba17e225624e08e5ee27c26ac4"
+}
