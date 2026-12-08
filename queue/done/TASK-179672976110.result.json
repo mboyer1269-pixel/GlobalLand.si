@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "{\"candidate-index.html\": \"162e65fa1046a58f0d78a27e67e34fbbae9c365bdb833c408c693f8c5ee996a7\", \"worked-catalogue-qa-report.json\": \"75f8a0c721c40b4ea90ce59b87de34194ea91b8371c1ba9b6dfe560de2df94d0\", \"combined-index.diff\": \"fd38ff535dbc204fb0d410ed302f3f0c80ee4aff9df80369e978bcb5ddcc93fd\"}\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-combined-buyer-path/candidate-index.html",
+    "products/distribution/catalogue-combined-buyer-path/worked-catalogue-qa-report.json",
+    "products/distribution/catalogue-combined-buyer-path/combined-index.diff",
+    "products/distribution/catalogue-combined-buyer-path/isolated-combined-checks.json",
+    "products/receipts/TASK-179672976110.json"
+  ],
+  "request": {
+    "id": "TASK-179672976110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-08T11:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom hashlib import sha256\nfrom urllib.parse import urlsplit,parse_qs,urlencode\nfrom html import escape,unescape\nfrom html.parser import HTMLParser\nimport re,json,difflib\nroot=Path('products/distribution/catalogue-combined-buyer-path')\nsite=Path('products/sites/shopify-catalogue-example')\nread=lambda p:json.loads(p.read_text())\ndigest=lambda b:sha256(b).hexdigest()\ncontrols=read(root/'production-controls.json')\ninventory={str(p.relative_to(site)):digest(p.read_bytes()) for p in site.rglob('*') if p.is_file()}\nassert inventory==controls['workspace_inventory']\nbaseline=(site/'index.html').read_bytes().decode()\nprior=read(Path('products/distribution/catalogue-worked-report-buyer-path/director-isolated-candidate.json'))\nassert prior['baseline_sha256']==inventory['index.html']\nreport=json.loads(prior['report_text'])\nruns=controls['results']\nassert report['verification']==runs['clean']['stdout']\nassert [runs[k]['exit'] for k in ('clean','altered_barcode','missing_produced_row')]==[0,1,1]\nreport['receipt']='TASK-179672796110'\nreport['controls']={key:{'fixture_sha256':value['output_sha256'],'exit':value['exit'],'failed':value['stdout']['failed']} for key,value in runs.items()}\nreport_text=json.dumps(report,ensure_ascii=False,indent=2)+'\\n'\nreport_name=prior['report_path']\nbase_mail=urlsplit(unescape(re.findall(r'href=\"(mailto:[^\"]+)\"',baseline)[0]))\nparams=parse_qs(base_mail.query)\nassert len(params['body'])==len(params['subject'])==1\npairs={\n'en':('Download the separate 12-row fictional verifier report (JSON)','To ask about a verifier check, paste the supplier variants CSV, supplier images CSV and matching produced Shopify CSV, each with its header. Use fictional or anonymized data. For input validation alone, the produced CSV is optional.','Open a nonbinding inquiry','Supplier variants CSV','Supplier images CSV','Produced Shopify CSV'),\n'fr':('Télécharger le rapport distinct de vérification sur 12 lignes fictives (JSON)','Pour demander une vérification, collez le CSV des variantes fournisseur, le CSV des images fournisseur et le CSV Shopify produit correspondant, chacun avec son en-tête. Utilisez des données fictives ou anonymisées. Pour valider uniquement les entrées, le CSV produit est facultatif.','Ouvrir une demande sans engagement','CSV des variantes fournisseur','CSV des images fournisseur','CSV Shopify produit')}\nclass Links(HTMLParser):\n def __init__(self):\n  super().__init__()\n  self.links=[]\n def handle_starttag(self,tag,attrs):\n  if tag=='a':\n   self.links.append(dict(attrs)['href'])\ncandidate=baseline\ninsertions=[]\nfor lang,copy in pairs.items():\n pattern=rf'(<section lang=\"{lang}\" aria-label=\"[^\"]+\">.*?)(</section>)'\n match,=list(re.finditer(pattern,candidate,re.S))\n label,description,cta,*headers=copy\n body=params['body'][0]+'\\n\\n'.join(headers)+'\\n'\n href=base_mail._replace(query=urlencode({'subject':params['subject'][0],'body':body})).geturl()\n block=f'<p><a href=\"{report_name}\">{label}</a></p>\\n<p>{description} <a href=\"{escape(href,quote=True)}\">{cta}</a>.</p>\\n'\n candidate=candidate[:match.end(1)]+block+candidate[match.end(1):]\n insertions.append(block)\n parser=Links()\n parser.feed(block)\n local,mail=parser.links\n assert local==report_name and urlsplit(mail).path==base_mail.path\n decoded=parse_qs(urlsplit(mail).query)\n assert decoded['subject']==params['subject'] and decoded['body']==[body] and body.startswith(params['body'][0])\nrestored=candidate\nfor block in insertions:\n assert restored.count(block)==1\n restored=restored.replace(block,'',1)\nassert restored.encode()==baseline.encode()\ndiff=''.join(difflib.unified_diff(baseline.splitlines(True),candidate.splitlines(True),fromfile='a/index.html',tofile='b/index.html'))\noutputs={'candidate-index.html':candidate,report_name:report_text,'combined-index.diff':diff}\nchecks={'baseline_inventory':inventory,'artifacts_sha256':{k:digest(v.encode()) for k,v in outputs.items()},'receipt':report['receipt'],'tested_languages':list(pairs),'same_recipient_and_experiment':True,'exact_baseline_reversal':True,'scope':'Isolated offline candidate. No mail sent or live release tested.'}\noutputs['isolated-combined-checks.json']=json.dumps(checks,ensure_ascii=False,indent=2)+'\\n'\nfor name,value in outputs.items():\n (root/name).write_text(value,encoding='utf-8')\nprint(json.dumps(checks['artifacts_sha256']))"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/distribution/catalogue-combined-buyer-path/production-controls.json",
+        "products/distribution/catalogue-worked-report-buyer-path/director-isolated-candidate.json"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-combined-buyer-path/candidate-index.html",
+        "products/distribution/catalogue-combined-buyer-path/worked-catalogue-qa-report.json",
+        "products/distribution/catalogue-combined-buyer-path/combined-index.diff",
+        "products/distribution/catalogue-combined-buyer-path/isolated-combined-checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796729761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179672976110",
+  "input_sha256": "8a1e4fba3b656d9700909d8930750354371e9328848e9b73fb15fbd1c337ac2b"
+}
