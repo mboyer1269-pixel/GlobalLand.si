@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "dcf1e3232e219a3e1aaa20a417cec1710dbe5aa7215677db8e2dd6617ba82590\n\n",
+  "artifacts": [
+    "products/distribution/software-award-referral-recovery/director-candidate-index.html",
+    "products/distribution/software-award-referral-recovery/director-candidate-checks.json",
+    "products/receipts/TASK-179679456112.json"
+  ],
+  "request": {
+    "id": "TASK-179679456112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-09T05:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('fs'), crypto=require('crypto'), assert=require('assert/strict'); const root=\"products/distribution/software-award-referral-recovery/\"; const hash=b=>crypto.createHash('sha256').update(b).digest('hex'); const baseline=Buffer.from(fs.readFileSync(root+'award-homepage-live.html','utf8').trim(),'base64'); assert.equal(hash(baseline),'62be2c82e7ddc152b2a172f5dd1eaa1eeeb9a81e92c4dfdbd8ecc6bbb79d0dfb'); assert.ok(baseline.equals(fs.readFileSync('products/sites/software-award-brief/index.html'))); const html=baseline.toString('utf8'), host='globalland-open-software-tenders.global-land.workers.dev'; const pattern=/<p><strong>(?:Related free resource:|Ressource gratuite connexe :)<\\/strong>[^]*?<\\/p>/g; const matches=[...html.matchAll(pattern)]; assert.equal(matches.length,2); assert.ok(matches.every(m=>m[0].includes(host))); const candidate=html.replace(pattern,''); assert.ok(!candidate.includes(host)); let restored=candidate; let removed=0; for(const m of matches){const offset=m.index-removed; assert.equal(restored.slice(offset+removed,offset+removed), ''); restored=restored.slice(0,m.index)+m[0]+restored.slice(m.index); removed+=m[0].length;} assert.ok(Buffer.from(restored).equals(baseline)); fs.writeFileSync(root+'director-candidate-index.html',candidate); fs.writeFileSync(root+'director-candidate-checks.json',JSON.stringify({capture_receipt:'TASK-179678562100',offline_receipt:'TASK-179677805700',baseline_sha256:hash(baseline),candidate_sha256:hash(candidate),removed_paragraphs:matches.map(m=>m[0]),remaining_retired_host_mentions:0,reverse_byte_equality:true},null,2)+'\\n'); console.log(hash(candidate));"
+      ],
+      "inputs": [
+        "products/distribution/software-award-referral-recovery/award-homepage-live.html",
+        "products/sites/software-award-brief/index.html"
+      ],
+      "outputs": [
+        "products/distribution/software-award-referral-recovery/director-candidate-index.html",
+        "products/distribution/software-award-referral-recovery/director-candidate-checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796794561",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179679456112",
+  "input_sha256": "cb2961eeb58c308497320fc7c6e96332c282175bd1ce13f0daf4310d015ccc16"
+}
