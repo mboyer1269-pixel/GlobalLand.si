@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\"3d8f1b6e2a9c4057e1b4d6a8c0f29e73.txt\": {\"sha256\": \"5969eb9a96aeba32d4b2d236a994b55e765ffdb325bd4fb4336be3e9711e48e4\", \"retired_host_mentions\": 0}, \"index.html\": {\"sha256\": \"dcf1e3232e219a3e1aaa20a417cec1710dbe5aa7215677db8e2dd6617ba82590\", \"retired_host_mentions\": 0}, \"llms.txt\": {\"sha256\": \"aed09c85322be9430cce86608d9833013f8fcb655384417294d15d1888d7ccf7\", \"retired_host_mentions\": 0}, \"renewals-sample.csv\": {\"sha256\": \"252b1cf63539da8250b0858929f8c26e0c8b04114c7e3352e8862211deb76d8f\", \"retired_host_mentions\": 0}, \"renewals.html\": {\"sha256\": \"1f466d5b78535f8c9c07d94de573b5552f1d4a9937f27428b6edce79af55d2f4\", \"retired_host_mentions\": 0}}\n\n",
+  "artifacts": [
+    "products/sites/software-award-brief/index.html",
+    "products/distribution/software-award-referral-recovery/staged-award-inventory.json",
+    "products/receipts/TASK-179679816212.json"
+  ],
+  "request": {
+    "id": "TASK-179679816212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-09T06:36:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom hashlib import sha256\nimport json,re\nsite=Path('products/sites/software-award-brief/')\nindex=site/'index.html'\nbefore=index.read_bytes()\nafter=Path('products/distribution/software-award-referral-recovery/director-candidate-index.html').read_bytes()\nhost=b'globalland-open-software-tenders.global-land.workers.dev'\ndef digest(blob): return sha256(blob).hexdigest()\nassert digest(before)=='62be2c82e7ddc152b2a172f5dd1eaa1eeeb9a81e92c4dfdbd8ecc6bbb79d0dfb'\nassert digest(after)=='dcf1e3232e219a3e1aaa20a417cec1710dbe5aa7215677db8e2dd6617ba82590'\npattern=rb'<p><strong>(?:Related free resource|Ressource gratuite connexe)[^<]*</strong>(?:(?!</p>).)*'+re.escape(host)+rb'(?:(?!</p>).)*</p>'\nderived,count=re.subn(pattern,b'',before,flags=re.S)\nassert count==2 and host not in derived\nassert derived==after,(digest(derived),digest(after))\ninventory={p.name:{'sha256':digest(after if p==index else p.read_bytes()),'retired_host_mentions':(after if p==index else p.read_bytes()).count(host)} for p in sorted(site.iterdir())}\nassert all(v['retired_host_mentions']==0 for v in inventory.values()),inventory\nindex.write_bytes(after)\nproof=Path('products/distribution/software-award-referral-recovery/staged-award-inventory.json')\nproof.write_text(json.dumps({'baseline_index_sha256':digest(before),'removed_paragraph_count':count,'staged_inventory':inventory},indent=2)+'\\n')\nprint(json.dumps(inventory))"
+      ],
+      "inputs": [
+        "products/sites/software-award-brief/",
+        "products/distribution/software-award-referral-recovery/director-candidate-index.html"
+      ],
+      "outputs": [
+        "products/sites/software-award-brief/index.html",
+        "products/distribution/software-award-referral-recovery/staged-award-inventory.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796798162",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179679816212",
+  "input_sha256": "16c9b629926ce447665c276fd514fbd37174c88e20d797fea3d4987258ac413c"
+}
