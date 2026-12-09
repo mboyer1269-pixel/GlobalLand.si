@@ -1,0 +1,30 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 16, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179679816210",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-09T06:36:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom hashlib import sha256\nimport difflib\nsite=Path('products/sites/software-award-brief/')\ncandidate=Path('products/distribution/software-award-referral-recovery/director-candidate-index.html').read_bytes()\nindex=site/'index.html'\nbaseline=index.read_bytes()\ndef digest(value): return sha256(value).hexdigest()\nexpected='62be2c82e7ddc152b2a172f5dd1eaa1eeeb9a81e92c4dfdbd8ecc6bbb79d0dfb'\ntarget='dcf1e3232e219a3e1aaa20a417cec1710dbe5aa7215677db8e2dd6617ba82590'\nassert digest(baseline)==expected, digest(baseline)\nassert digest(candidate)==target, digest(candidate)\nhost='globalland-open-software-tenders.global-land.workers.dev'\nbefore=baseline.decode().splitlines(keepends=True)\nafter=candidate.decode().splitlines(keepends=True)\nassert len(before)-len(after)==2\nassert sum(host in line for line in before)==2\nassert [line for line in before if host not in line]==after\nfor path in sorted(site.iterdir()):\n if path!=index:\n  print(path.name,digest(path.read_bytes()),'retired_host_mentions',path.read_bytes().count(host.encode()))\nindex.write_bytes(candidate)\nprint('staged_index',digest(index.read_bytes()))"
+      ],
+      "inputs": [
+        "products/sites/software-award-brief/",
+        "products/distribution/software-award-referral-recovery/director-candidate-index.html"
+      ],
+      "outputs": [
+        "products/sites/software-award-brief/index.html"
+      ]
+    },
+    "description": "Broker action during THINK-1796798162",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179679816210",
+  "input_sha256": "3380efcf8929101591710bff4ecd03bb862df610c127c781739490d1b5851ad0"
+}
