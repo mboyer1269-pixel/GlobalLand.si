@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\"baseline_sha256\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\", \"candidate_sha256\": \"13fe686e4bdb1fdec98fc586c71f9cb613fbdf1407ff90c8cae147eaa7e7a56a\", \"reverse_diff_sha256\": \"e3b0838a1bcb193db1b548fa03cac620ba0364b1bcb7443728768e482376ff49\", \"served_receipt\": \"TASK-179683548100\", \"worksheet_execution_receipt\": \"TASK-179682336212\", \"worksheet_sha256\": \"3678e49bb38b0a483987b2f77bcb5cde147199b78989faa3cf52a0cb62cd3de5\", \"literal_payload_sha256\": \"aa7b5794ca3e133e9e2862a007be2f7bc9668db9e1c4c8136b00875c0f087201\", \"literal_payload_bytes\": 552, \"served_mailto_count\": 1, \"candidate_mailto_count\": 3, \"bilingual_links_reuse_verified_href\": true, \"restores_baseline\": true, \"execution_scope\": \"Unchanged fictional payload bound to the existing execution result, including its missing-export branch. HTML verified statically. No publication, mail or buyer activity tested.\"}\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-owned-worksheet-first-use/director-verified-first-use-index.html",
+    "products/distribution/catalogue-owned-worksheet-first-use/director-verified-first-use-reverse.diff",
+    "products/distribution/catalogue-owned-worksheet-first-use/director-verified-first-use-checks.json",
+    "products/receipts/TASK-179684136110.json"
+  ],
+  "request": {
+    "id": "TASK-179684136110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-09T18:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom html.parser import HTMLParser\nfrom html import escape, unescape\nfrom urllib.parse import urlsplit, parse_qs\nimport base64, hashlib, json, re, difflib\nsha=lambda b:hashlib.sha256(b).hexdigest()\np=Path(\"products/distribution/catalogue-owned-worksheet-first-use/\")\nw=Path(\"products/services/catalogue-verifier-ready-worksheet/\")\nbaseline=base64.b64decode((p/\"fresh-homepage.b64\").read_bytes())\nassert sha(baseline)==\"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\"\nsource=baseline.decode()\nworksheet=(w/\"worksheet-en-fr.md\").read_bytes()\nproof=json.loads((w/\"director-worksheet-execution.json\").read_text())\nassert sha(worksheet)==proof[\"worksheet_sha256\"]\npayload=re.search(r'```text\\n(.*?)```',worksheet.decode(),re.S)[1]\nassert len(payload.encode())==proof[\"complete\"][\"example_utf8_bytes\"]\nassert proof[\"complete\"][\"transform\"][\"exit\"]==proof[\"complete\"][\"verifier\"][\"exit\"]==0\nassert all(json.loads(proof[\"complete\"][\"verifier\"][\"stdout\"])[\"checks\"].values())\nassert all(proof[\"complete\"][key] in payload for key in (\"preserved_sku\",\"preserved_barcode\"))\nassert not proof[\"missing_produced_rows\"][\"verifier_invoked\"]\nclass Links(HTMLParser):\n def __init__(self, text):\n  super().__init__()\n  self.links=[]\n  self.feed(text)\n def handle_starttag(self, tag, attrs):\n  href=dict(attrs).get(\"href\") or \"\"\n  if tag==\"a\" and href.startswith(\"mailto:\"):\n   self.links.append(href)\nlinks=Links(source).links\nhref,=links\nassert sha(href.encode())==\"93101fc36f2b2969ea0bb212723182b091e3eab74d431b0295a8ad5d91965887\"\nquery=parse_qs(urlsplit(href).query)\nassert query.get(\"subject\") and query.get(\"body\") and \"site:shopify-catalogue-example\" in str(query)\nen,fr=re.findall(r'^(?:EN|FR) — (.+)$',worksheet.decode(),re.M)\nen=en[en.index(\"Ask to\"):]; fr=fr[fr.index(\"Demandez\"):];\nsection='\\n<details id=\"catalogue-qa-request-example\">\\n<summary>Copy a catalogue QA request example / Copier un exemple de demande</summary>\\n'\nfor lang,title,body,cta in [(\"en\",\"Prepare your request\",en,\"Open the catalogue inquiry\"),(\"fr\",\"Préparer votre demande\",fr,\"Ouvrir la demande de contrôle du catalogue\")]:\n section+=f'<div lang=\"{lang}\"><h2>{title}</h2><p>{escape(body)}</p><p><a href=\"{escape(href,quote=True)}\">{cta}</a></p></div>\\n'\nsection+='<pre>'+escape(payload)+'</pre>\\n</details>\\n'\nassert source.count(\"</body>\")==1\ncandidate=source.replace(\"</body>\",section+\"</body>\",1)\nassert candidate.replace(section,\"\",1).encode()==baseline\nassert Links(candidate).links==links+[href,href]\nassert unescape(re.search(r'<pre>(.*?)</pre>',section,re.S)[1])==payload\nout=p/\"director-verified-first-use-index.html\"\nout.write_text(candidate,encoding=\"utf-8\")\ndiff=p/\"director-verified-first-use-reverse.diff\"\ndiff.write_text(\"\".join(difflib.unified_diff(candidate.splitlines(True),source.splitlines(True),fromfile=\"candidate/index.html\",tofile=\"served/index.html\")),encoding=\"utf-8\")\nresult={\"baseline_sha256\":sha(baseline),\"candidate_sha256\":sha(out.read_bytes()),\"reverse_diff_sha256\":sha(diff.read_bytes()),\"served_receipt\":\"TASK-179683548100\",\"worksheet_execution_receipt\":\"TASK-179682336212\",\"worksheet_sha256\":sha(worksheet),\"literal_payload_sha256\":sha(payload.encode()),\"literal_payload_bytes\":len(payload.encode()),\"served_mailto_count\":len(links),\"candidate_mailto_count\":len(Links(candidate).links),\"bilingual_links_reuse_verified_href\":True,\"restores_baseline\":True,\"execution_scope\":\"Unchanged fictional payload bound to the existing execution result, including its missing-export branch. HTML verified statically. No publication, mail or buyer activity tested.\"}\n(p/\"director-verified-first-use-checks.json\").write_text(json.dumps(result,indent=2)+\"\\n\")\nprint(json.dumps(result))"
+      ],
+      "inputs": [
+        "products/distribution/catalogue-owned-worksheet-first-use/fresh-homepage.b64",
+        "products/services/catalogue-verifier-ready-worksheet/"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-owned-worksheet-first-use/director-verified-first-use-index.html",
+        "products/distribution/catalogue-owned-worksheet-first-use/director-verified-first-use-reverse.diff",
+        "products/distribution/catalogue-owned-worksheet-first-use/director-verified-first-use-checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796841361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179684136110",
+  "input_sha256": "412b71d3d044ba3315a344c6aef558e831b5dbc269ae92926a38313372ddb28c"
+}
