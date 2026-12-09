@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "products/services/public-data-maintenance/bounded-call-result.json\n\n",
+  "artifacts": [
+    "products/services/public-data-maintenance/bounded-call-result.json",
+    "products/receipts/TASK-179677482113.json"
+  ],
+  "request": {
+    "id": "TASK-179677482113",
+    "type": "TOOL",
+    "submitted_by": "PUBLIC_DATA_MAINTENANCE",
+    "created_at": "2026-12-09T00:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib, json, sys\nfrom pathlib import Path\nsources = []\nfor name, url, receipt, expected, excerpt in json.loads(sys.argv[1]):\n    path = Path(\"products/services/public-data-maintenance/raw\") / name\n    data = path.read_bytes()\n    assert hashlib.sha256(data).hexdigest() == expected, name\n    assert excerpt.encode() in data, name\n    sources.append(dict(path=str(path), url=url, receipt=receipt, sha256=expected, excerpt=excerpt))\nresult = dict(sources=sources, deadline_utc=\"2027-01-03T11:00:00Z\", observed_deadline=\"January 3rd 2027, 12.00 (noon) CET\", conclusion=\"The call refers applicants to fund-specific rules. The captured policy URL returned a client-side redirect. Maintenance fit, applicant eligibility, disbursement and applicable AI terms remain unverified within this three-page screen.\", reopen_on=\"Fund-specific rules supporting this applicant, scope and milestone payment, plus the effective AI policy. Start any authorized follow-up with the directly linked versioned policy URL.\", commercial_evidence=\"No application, award, milestone, or disbursement observed.\")\nPath(\"products/services/public-data-maintenance/bounded-call-result.json\").write_text(json.dumps(result, indent=2) + \"\\n\")\nprint(\"products/services/public-data-maintenance/bounded-call-result.json\")",
+        "[[\"nlnet-propose.html\",\"https://nlnet.nl/propose/\",\"TASK-179676900101\",\"4450d8401a38faadd80b359ca724f523c662b544235d8083eff6f7f00e11780a\",\"January 3\"],[\"nlnet-november-call.html\",\"https://nlnet.nl/news/2026/20261103-call.html\",\"TASK-179677482110\",\"56bdde8a1107177499e0dc42524652d5efb24dbf2e56265f684b6894839de3c1\",\"Apply for funding before January 3rd 2027\"],[\"nlnet-generative-ai-policy.html\",\"https://nlnet.nl/foundation/policies/generativeAI/\",\"TASK-179677482111\",\"24ecb1221ec25c9ffa904bab7111dfedc53cd991e2a3c2725cc4fc483af80ebb\",\"url='/foundation/policies/generativeAI/2.0'\"]]"
+      ],
+      "inputs": [
+        "products/services/public-data-maintenance/raw/nlnet-propose.html",
+        "products/services/public-data-maintenance/raw/nlnet-november-call.html",
+        "products/services/public-data-maintenance/raw/nlnet-generative-ai-policy.html"
+      ],
+      "outputs": [
+        "products/services/public-data-maintenance/bounded-call-result.json"
+      ],
+      "mission_id": "PUBLIC-DATA-MAINTENANCE-FIRST-MILESTONE"
+    },
+    "description": "Broker action during THINK-1796774821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179677482113",
+  "input_sha256": "ae3191e8158e00ae7ef7b6c4d45010b62eda3d2b4de030e2a1d854cb81873379"
+}
