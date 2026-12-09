@@ -1,0 +1,32 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 15, in <module>\nAssertionError: nlnet-november-call.html\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179677482112",
+    "type": "TOOL",
+    "submitted_by": "PUBLIC_DATA_MAINTENANCE",
+    "created_at": "2026-12-09T00:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib, json\nroot = Path(\"products/services/public-data-maintenance/\")\nitems = [\n    (\"https://nlnet.nl/propose/\", \"nlnet-propose.html\", \"TASK-179676900101\", \"4450d8401a38faadd80b359ca724f523c662b544235d8083eff6f7f00e11780a\", b\"January 3\"),\n    (\"https://nlnet.nl/news/2026/20261103-call.html\", \"nlnet-november-call.html\", \"TASK-179677482110\", \"56bdde8a1107177499e0dc42524652d5efb24dbf2e56265f684b6894839de3c1\", b\"January 3rd 2027, 12.00 (noon) CET\"),\n    (\"https://nlnet.nl/foundation/policies/generativeAI/\", \"nlnet-generative-ai-policy.html\", \"TASK-179677482111\", \"24ecb1221ec25c9ffa904bab7111dfedc53cd991e2a3c2725cc4fc483af80ebb\", b\"url='/foundation/policies/generativeAI/2.0'\"),\n]\nsources = []\nfor url, name, receipt, expected, excerpt in items:\n    path = root / \"raw\" / name\n    data = path.read_bytes()\n    actual = hashlib.sha256(data).hexdigest()\n    assert actual == expected, (name, actual)\n    assert excerpt in data, name\n    sources.append(dict(url=url, path=str(path), receipt=receipt, sha256=actual, excerpt=excerpt.decode()))\nreport = dict(sources=sources, deadline=\"2027-01-03T11:00:00Z\", conclusion=\"No application prepared. The captured call leaves requirements to individual funds, and the policy capture is a client-side redirect. Fund-specific applicant eligibility, maintenance fit, disbursement terms and permitted AI participation remain unverified within this three-page screen.\", reopen_on=\"First-party fund-specific terms establishing fit, applicant eligibility and milestone payment, plus the effective AI policy for the intended applicant and work. Start with the directly linked effective policy URL when scope allows.\", commercial_evidence=\"No submission, award, delivery or disbursement observed.\")\nPath(\"products/services/public-data-maintenance/bounded-call-result.json\").write_text(json.dumps(report, indent=2) + \"\\n\")\nprint(\"products/services/public-data-maintenance/bounded-call-result.json\")"
+      ],
+      "inputs": [
+        "products/services/public-data-maintenance/raw/nlnet-propose.html",
+        "products/services/public-data-maintenance/raw/nlnet-november-call.html",
+        "products/services/public-data-maintenance/raw/nlnet-generative-ai-policy.html"
+      ],
+      "outputs": [
+        "products/services/public-data-maintenance/bounded-call-result.json"
+      ],
+      "mission_id": "PUBLIC-DATA-MAINTENANCE-FIRST-MILESTONE"
+    },
+    "description": "Broker action during THINK-1796774821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179677482112",
+  "input_sha256": "7fe6ecb4447780c55aa2d4c986862a384566b25870ef829c3090b414eef60621"
+}
