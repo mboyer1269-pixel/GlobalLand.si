@@ -1,0 +1,45 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"passed\": true,\n  \"clean\": {\n    \"argv\": [\n      \"run_example.py\"\n    ],\n    \"exit\": 0,\n    \"stdout\": \"{\\\"ok\\\": true, \\\"products\\\": 2, \\\"rows\\\": 12, \\\"error_count\\\": 0, \\\"warning_count\\\": 0, \\\"seconds\\\": 0.003}\\n{\\n \\\"rows\\\": 12,\\n \\\"products\\\": 2,\\n \\\"checks\\\": {\\n  \\\"utf8_no_bom_lf_only\\\": true,\\n  \\\"header_matches_documented_names\\\": true,\\n  \\\"no_product_split_across_files\\\": true,\\n  \\\"handle_rows_contiguous\\\": true,\\n  \\\"title_only_on_first_row\\\": true,\\n  \\\"sku_unique\\\": true,\\n  \\\"identifiers_preserved_sku_barcode_color_size_price\\\": true,\\n  \\\"color_size_combo_unique_per_product\\\": true,\\n  \\\"image_positions_1_to_n\\\": true,\\n  \\\"all_input_images_present_once_per_product\\\": true,\\n  \\\"variant_image_is_first_image_of_its_color\\\": true,\\n  \\\"image_only_rows_have_no_variant_fields\\\": true\\n },\\n \\\"failed\\\": []\\n}\\n\",\n    \"stderr\": \"\"\n  },\n  \"negative\": {\n    \"argv\": [\n      \"verify_example.py\",\n      \"fixtures/before-variants.csv\",\n      \"fixtures/before-images.csv\",\n      \"changed.csv\"\n    ],\n    \"exit\": 1,\n    \"stdout\": \"{\\n \\\"rows\\\": 12,\\n \\\"products\\\": 2,\\n \\\"checks\\\": {\\n  \\\"utf8_no_bom_lf_only\\\": true,\\n  \\\"header_matches_documented_names\\\": true,\\n  \\\"no_product_split_across_files\\\": true,\\n  \\\"handle_rows_contiguous\\\": true,\\n  \\\"title_only_on_first_row\\\": true,\\n  \\\"sku_unique\\\": true,\\n  \\\"identifiers_preserved_sku_barcode_color_size_price\\\": false,\\n  \\\"color_size_combo_unique_per_product\\\": true,\\n  \\\"image_positions_1_to_n\\\": true,\\n  \\\"all_input_images_present_once_per_product\\\": true,\\n  \\\"variant_image_is_first_image_of_its_color\\\": true,\\n  \\\"image_only_rows_have_no_variant_fields\\\": true\\n },\\n \\\"failed\\\": [\\n  \\\"identifiers_preserved_sku_barcode_color_size_price\\\"\\n ]\\n}\\n\",\n    \"stderr\": \"\"\n  },\n  \"fixture_mutation\": {\n    \"sku\": \"SH100-BLA-40\",\n    \"field\": \"Price\",\n    \"before\": \"120.00\",\n    \"after\": \"123456.78\"\n  },\n  \"input_sha256\": {\n    \"products/services/catalogue-one-command-qa/run_example.py\": \"57473f8d8666e3991fccdc6a1e1c2cb7345e45b0d40c36ca7d6d8883a43d1ec6\",\n    \"products/services/catalogue-qa/runtime/transform.py\": \"ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e\",\n    \"products/services/catalogue-qa/runtime/verify.py\": \"54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39\",\n    \"products/services/catalogue-qa/runtime/verify_example.py\": \"e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30\",\n    \"products/sites/shopify-catalogue-example/fixtures/before-variants.csv\": \"5122a95f5611807b028ea7148a27ffc1f2f5459f89c0c8b071d163f2ef975eac\",\n    \"products/sites/shopify-catalogue-example/fixtures/before-images.csv\": \"894a95cd61cc49b7957e3faa260864649c1bdb34b6e28f8acfef9414e88f5f0d\",\n    \"products/sites/shopify-catalogue-example/fixtures/after-shopify.csv\": \"31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357\"\n  },\n  \"verifier_locates_sku\": false,\n  \"command\": \"python3 products/services/catalogue-portable-example-handoff/replay.py\",\n  \"scope\": \"Fictional offline rehearsal. The SKU is known from constructing the control. The verifier emits a grouped finding. Private use requires the authorized case to include the frozen runtime and eligible pasted inputs. Maximum-scope performance, manual time, customer delivery, order acceptance and settlement are unverified.\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/catalogue-portable-example-handoff/replay.py",
+    "products/services/catalogue-portable-example-handoff/replay-result.json",
+    "products/receipts/TASK-179690070110.json"
+  ],
+  "request": {
+    "id": "TASK-179690070110",
+    "type": "TOOL",
+    "submitted_by": "FULFILLMENT",
+    "created_at": "2026-12-10T11:05:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys,subprocess\np=Path(sys.argv[1]); p.write_text(sys.argv[2]); r=subprocess.run([sys.executable,str(p)],capture_output=True,text=True);p.with_name('replay-result.json').write_text(r.stdout if r.stdout else __import__('json').dumps({'error':r.stderr}));print(r.stderr or r.stdout)",
+        "products/services/catalogue-portable-example-handoff/replay.py",
+        "import csv, hashlib, json, shutil, subprocess, sys, tempfile\nfrom pathlib import Path\n\ndef main():\n    root = Path(__file__).resolve().parents[3]\n    pins = json.loads(Path(__file__).with_name('command-inputs.json').read_text())['sha256']\n    with tempfile.TemporaryDirectory() as temp:\n        work = Path(temp)\n        (work / 'fixtures').mkdir()\n        for name, digest in pins.items():\n            source = root / name\n            assert hashlib.sha256(source.read_bytes()).hexdigest() == digest, name\n            target = work / ('fixtures' if source.suffix == '.csv' else '') / source.name\n            shutil.copyfile(source, target)\n\n        def run(*argv):\n            proc = subprocess.run([sys.executable, *argv], cwd=work, capture_output=True, text=True)\n            return dict(argv=list(argv), exit=proc.returncode, stdout=proc.stdout, stderr=proc.stderr)\n\n        clean = run('run_example.py')\n        ref = work / 'fixtures/after-shopify.csv'\n        raw = ref.read_bytes()\n        with ref.open(newline='', encoding='utf-8') as stream:\n            reader = csv.DictReader(stream)\n            fields = reader.fieldnames\n            rows = list(reader)\n        sku_col = next(key for key in fields if key.strip().lower() in ('sku','variant sku'))\n        price_col = next(key for key in fields if key.strip().lower() in ('price','variant price'))\n        row = next(row for row in rows if row[sku_col] and row[price_col] and sum(item[sku_col] == row[sku_col] for item in rows) == 1)\n        old = row[price_col]\n        row[price_col] = '123456.78' if old != '123456.78' else '123456.79'\n        with (work / 'changed.csv').open('w', newline='', encoding='utf-8') as stream:\n            writer = csv.DictWriter(stream, fields, lineterminator='\\n')\n            writer.writeheader()\n            writer.writerows(rows)\n        # The clean runner already requires its generated bytes to equal the pinned reference.\n        negative = run('verify_example.py', 'fixtures/before-variants.csv', 'fixtures/before-images.csv', 'changed.csv')\n        expected = 'identifiers_preserved_sku_barcode_color_size_price'\n        findings = json.loads(negative['stdout'])\n        passed = clean['exit'] == 0 and negative['exit'] == 1 and findings['failed'] == [expected]\n        print(json.dumps(dict(passed=passed, clean=clean, negative=negative,\n            fixture_mutation=dict(sku=row[sku_col], field=price_col, before=old, after=row[price_col]),\n            input_sha256=pins, verifier_locates_sku=False,\n            command='python3 products/services/catalogue-portable-example-handoff/replay.py',\n            scope='Fictional offline rehearsal. The SKU is known from constructing the control. The verifier emits a grouped finding. Private use requires the authorized case to include the frozen runtime and eligible pasted inputs. Maximum-scope performance, manual time, customer delivery, order acceptance and settlement are unverified.'), indent=2))\n        return 0 if passed else 1\n\nif __name__ == '__main__':\n    sys.exit(main())\n"
+      ],
+      "inputs": [
+        "products/services/catalogue-one-command-qa/run_example.py",
+        "products/services/catalogue-qa/runtime/transform.py",
+        "products/services/catalogue-qa/runtime/verify.py",
+        "products/services/catalogue-qa/runtime/verify_example.py",
+        "products/sites/shopify-catalogue-example/fixtures/before-variants.csv",
+        "products/sites/shopify-catalogue-example/fixtures/before-images.csv",
+        "products/sites/shopify-catalogue-example/fixtures/after-shopify.csv",
+        "products/services/catalogue-portable-example-handoff/command-inputs.json"
+      ],
+      "outputs": [
+        "products/services/catalogue-portable-example-handoff/replay.py",
+        "products/services/catalogue-portable-example-handoff/replay-result.json"
+      ],
+      "mission_id": "CATALOGUE-PORTABLE-EXAMPLE-HANDOFF"
+    },
+    "description": "Broker action during THINK-1796900701",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179690070110",
+  "input_sha256": "c798507f8a35258bde4d4602de2da88674d93cbbe1c50a860154a9046e4eae2c"
+}
