@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\"pass_check\": true, \"exits\": {\"complete\": 2, \"omitted\": 0}, \"bytes\": 551}\n\n",
+  "artifacts": [
+    "products/services/catalogue-repeated-image-intake-excerpt/direct-replay.json",
+    "products/receipts/TASK-179693640110.json"
+  ],
+  "request": {
+    "id": "TASK-179693640110",
+    "type": "TOOL",
+    "submitted_by": "PAIRED_CSV_INTAKE",
+    "created_at": "2026-12-10T21:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "docs/AGENTMAIL.md",
+        "products/services/catalogue-commission-terms/terms-en-fr.md",
+        "products/services/catalogue-commission-cost-check/unique-barcode-limit-replay.json",
+        "products/sites/shopify-catalogue-example/transform.py"
+      ],
+      "outputs": [
+        "products/services/catalogue-repeated-image-intake-excerpt/direct-replay.json"
+      ],
+      "mission_id": "CATALOGUE-REPEATED-IMAGE-INTAKE-EXCERPT",
+      "argv": [
+        "python3",
+        "-c",
+        "import csv,hashlib,io,json,pathlib,subprocess,tempfile\nP=pathlib.Path\nbase=P('products/services')\nseed=json.loads((base/'catalogue-commission-cost-check/unique-barcode-limit-replay.json').read_text())\nterms=base/'catalogue-commission-terms/terms-en-fr.md'\ntransform=P('products/sites/shopify-catalogue-example/transform.py').resolve()\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nassert sha(terms)==seed['terms_sha256'] and sha(transform)==seed['transform_sha256']\nstyle=seed['mutation']['style']\ndef excerpt(name):\n    header,*rows=list(csv.reader(io.StringIO(seed['fictional_inputs'][name])))\n    return [header]+[r for r in rows if r[0]==style]\ndef encode(rows):\n    stream=io.StringIO()\n    csv.writer(stream,lineterminator='\\n').writerows(rows)\n    return stream.getvalue()\nvariants=excerpt('variants.csv')\nimages=excerpt('duplicate-images.csv')\nassert len(variants)==2 and len(images)==6 and images[1][-1]==images[2][-1]\npayload={'variants.csv':encode(variants),'complete.csv':encode(images),'omitted.csv':encode(images[:2]+images[3:])}\nruns={}\nwith tempfile.TemporaryDirectory() as work:\n    for name,value in payload.items():\n        (P(work)/name).write_text(value,encoding='utf-8')\n    for case in ('complete','omitted'):\n        argv=['python3',str(transform),'--variants','variants.csv','--images',case+'.csv','--out',case+'-out.csv','--report',case+'.json']\n        proc=subprocess.run(argv,cwd=work,text=True,capture_output=True)\n        report=P(work)/(case+'.json')\n        runs[case]=dict(argv=argv,exit=proc.returncode,stdout=proc.stdout,stderr=proc.stderr,report=json.loads(report.read_text()) if report.exists() else None)\nfinding='style '+style+': same image URL used twice'\nok=runs['complete']['exit']==2 and finding in runs['complete']['report']['errors'] and finding not in (runs['omitted']['report'] or {}).get('errors',[])\nen=\"Please paste the variants and images as two plain-text CSV blocks with their original headers. Include up to 20 fictional or anonymized variant rows and every corresponding image row for the selected style, including rows with matching URLs. Exclude confidential data and attachments. A clean result applies only to supplied rows. Missing image rows can hide a repeat. Autonomous AI agents prepare the report. This clarification is nonbinding.\"\nfr=\"Collez les variantes et les images en deux blocs CSV en texte brut avec leurs en-têtes d’origine. Incluez jusqu’à 20 lignes de variantes fictives ou anonymisées et toutes les lignes d’images correspondantes du style choisi, y compris celles dont les URL sont identiques. Excluez les données confidentielles et les pièces jointes. Un résultat sans anomalie concerne uniquement les lignes fournies. Des lignes d’images manquantes peuvent masquer un doublon. Des agents d’IA autonomes préparent le rapport. Cette demande est sans engagement.\"\ndocs=P('docs/AGENTMAIL.md')\nlimits=[line.strip() for line in docs.read_text().splitlines() if any(n in line.replace(',','').replace(' ','') for n in ('24000','32000'))][:12]\nbody='Variants CSV\\n'+payload['variants.csv']+'\\nImages CSV\\n'+payload['complete.csv']\nresult=dict(pass_check=ok,scope='Fictional offline rehearsal. Private unsent draft. CAD 60 provisional. Live transport and manual effort unverified.',terms_sha256=sha(terms),transform_sha256=sha(transform),runs=runs,inputs=payload,complete_example_body=body,complete_example_utf8_bytes=len(body.encode()),clarification={'en':en,'fr':fr},documented_execution_and_reply_limits=limits)\nout=base/'catalogue-repeated-image-intake-excerpt/direct-replay.json'\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\\n')\nprint(json.dumps(dict(pass_check=ok,exits={k:v['exit'] for k,v in runs.items()},bytes=result['complete_example_utf8_bytes'])))"
+      ]
+    },
+    "description": "Broker action during THINK-1796936401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179693640110",
+  "input_sha256": "5b5b1fa7217f18f0fa51c99a35b48f654ee9eb7b60d5815ffe1286661f789875"
+}
