@@ -1,0 +1,41 @@
+{
+  "scope": "Synthetic downstream interoperability control using Python csv.DictReader. This establishes the downstream failure mode; it does not establish a gap in the existing validator.",
+  "python": "3.11.2",
+  "existing_suite": {
+    "exit_code": 0,
+    "stdout": "passed 10/10\n",
+    "stderr": ""
+  },
+  "controls": {
+    "unique": {
+      "fictional_csv": "sku,barcode\nA,00123\n",
+      "header_width": 2,
+      "row_width": 2,
+      "mapped_field_count": 2,
+      "duplicate_names": [],
+      "mapped_row": {
+        "sku": "A",
+        "barcode": "00123"
+      }
+    },
+    "duplicate": {
+      "fictional_csv": "sku,sku\nA,B\n",
+      "header_width": 2,
+      "row_width": 2,
+      "mapped_field_count": 1,
+      "duplicate_names": [
+        "sku"
+      ],
+      "mapped_row": {
+        "sku": "B"
+      }
+    }
+  },
+  "checks": {
+    "existing_regression_suite_passes": true,
+    "unique_mapping_preserves_leading_zero": true,
+    "equal_width_does_not_prevent_duplicate_header_data_loss": true
+  },
+  "proposed_acceptance": "Run both fixtures through the existing validator entry point. The unique header must pass and preserve 00123 in downstream mapping. The duplicate header must produce an explicit ambiguity finding before downstream mapping. If the validator already does this, reuse the finding and omit this change from the application.",
+  "application_status": "Unsent. Current call fit, eligibility and disbursement remain subject to first-party evidence."
+}
