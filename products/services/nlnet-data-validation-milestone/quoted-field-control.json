@@ -1,0 +1,44 @@
+{
+  "scope": "Fictional offline inputs through check_text",
+  "core_sha256": "39d656fbb6b17506752421825e78b9cd6f3d7390b97df2fbdec155a8cc6e8b0d",
+  "acceptance_criterion": "Accept the valid multiline field and explicitly reject the unterminated field.",
+  "proposed_gap_observed": false,
+  "controls": {
+    "valid_quoted_multiline": {
+      "input": "sku,description\n00123,\"first line\nsecond line\"\n",
+      "actual": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "sku",
+          "description"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      }
+    },
+    "unterminated_quoted_multiline": {
+      "input": "sku,description\n00123,\"first line\nsecond line\n",
+      "actual": {
+        "source": "pasted_text",
+        "ok": false,
+        "issues": [
+          {
+            "kind": "invalid_csv",
+            "detail": "unexpected end of data"
+          }
+        ],
+        "data_rows": 0,
+        "columns": 0,
+        "headers": [],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      }
+    }
+  }
+}
