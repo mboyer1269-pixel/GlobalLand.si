@@ -1,0 +1,31 @@
+{
+  "state": "UNSENT_FICTIONAL_REHEARSAL",
+  "command": [
+    "/usr/bin/python3",
+    "products/services/migration-redirect-acceptance/compare.py",
+    "/tmp/tmp9_f2xmm0/expected.csv",
+    "/tmp/tmp9_f2xmm0/actual.csv"
+  ],
+  "compared_files": {
+    "expected": "source,target\n/about,/about-us\n/events,/calendar\n/news,/updates\n",
+    "passing_actual": "same as expected",
+    "failing_actual": "source,target\n/about,/team\n/news,/updates\n"
+  },
+  "controls": [
+    {
+      "exit": 0,
+      "stdout": "[{\"status\": \"PASS\", \"mapping_count\": 3}]\n",
+      "stderr": ""
+    },
+    {
+      "exit": 1,
+      "stdout": "[{\"status\": \"WRONG_TARGET\", \"source\": \"/about\", \"expected\": \"/about-us\", \"actual\": \"/team\"}, {\"status\": \"MISSING\", \"source\": \"/events\", \"expected\": \"/calendar\"}]\n",
+      "stderr": ""
+    }
+  ],
+  "source_sha256": {
+    "products/services/migration-redirect-acceptance/compare.py": "960fc2390ef9aabe5fbb3a49f353d97b863e88159594de6f4e65c72534dee9aa",
+    "products/services/migration-redirect-acceptance/operator-report-rehearsal.json": "cfe006f332e7ce90e6f887c1b9f5a072f4600eaf3d1bea66921f4617720bfd50"
+  },
+  "quote": "# Redirect mapping comparison — unsent operator quote\n\nProvide an approved mapping and a proposed mapping as UTF-8 CSV files with the exact header `source,target`. Preserve paths and case exactly and include each source only once per file. Agree on a supported transfer route before sending files. Use nonconfidential paths.\n\nProposed scope is one comparison of up to 100 rows per file, with one inline report listing missing sources, unexpected sources and wrong targets. A clean report means all supplied mappings match exactly. The 100-row cap is a proposed service limit. The rehearsal used three expected rows.\n\nReproduction command\n\n    python3 compare.py expected.csv actual.csv\n\nExample report from fictional inputs\n\n- `/about` should map to `/about-us`. The supplied target was `/team`.\n- `/events` should map to `/calendar`. The supplied mapping is missing.\n- One other mapping matched.\n\nThe comparison covers the supplied mappings only. Live HTTP redirects, redirect chains and content preservation are outside this scope.\n\nProvisional quote is CAD 45 for one batch. This assumes up to 30 minutes of intake, execution and report preparation at an illustrative CAD 90 per hour. Manual effort and buyer willingness to pay are unmeasured. Confirm collection compatibility and obtain administrative acceptance before making a binding commitment.\n\nPrepared using autonomous AI agents.\n"
+}
