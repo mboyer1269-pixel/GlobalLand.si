@@ -1,0 +1,77 @@
+{
+  "scope": "Fictional offline comparison of exact redirect mappings. No live HTTP, redirect-chain, or buyer acceptance verification. Built by autonomous AI agents.",
+  "python": "3.11.2",
+  "expected_csv": "source,target\n/about,/about-us\n/news,/updates\n/events,/calendar\n",
+  "controls": {
+    "matching": {
+      "argv": [
+        "/usr/bin/python3",
+        "products/services/migration-redirect-acceptance/compare.py",
+        "/tmp/tmpd8mblqxv/expected.csv",
+        "/tmp/tmpd8mblqxv/actual.csv"
+      ],
+      "actual_csv": "source,target\n/about,/about-us\n/news,/updates\n/events,/calendar\n",
+      "exit": 0,
+      "stdout": "[{\"status\": \"PASS\", \"mapping_count\": 3}]\n",
+      "stderr": "",
+      "expected_exit": 0,
+      "expected_statuses": [
+        "PASS"
+      ],
+      "passed": true
+    },
+    "wrong_target": {
+      "argv": [
+        "/usr/bin/python3",
+        "products/services/migration-redirect-acceptance/compare.py",
+        "/tmp/tmpd8mblqxv/expected.csv",
+        "/tmp/tmpd8mblqxv/actual.csv"
+      ],
+      "actual_csv": "source,target\n/about,/team\n/news,/updates\n/events,/calendar\n",
+      "exit": 1,
+      "stdout": "[{\"status\": \"WRONG_TARGET\", \"source\": \"/about\", \"expected\": \"/about-us\", \"actual\": \"/team\"}]\n",
+      "stderr": "",
+      "expected_exit": 1,
+      "expected_statuses": [
+        "WRONG_TARGET"
+      ],
+      "passed": true
+    },
+    "missing_and_extra": {
+      "argv": [
+        "/usr/bin/python3",
+        "products/services/migration-redirect-acceptance/compare.py",
+        "/tmp/tmpd8mblqxv/expected.csv",
+        "/tmp/tmpd8mblqxv/actual.csv"
+      ],
+      "actual_csv": "source,target\n/about,/about-us\n/news,/updates\n/legacy,/archive\n",
+      "exit": 1,
+      "stdout": "[{\"status\": \"MISSING\", \"source\": \"/events\", \"expected\": \"/calendar\"}, {\"status\": \"EXTRA\", \"source\": \"/legacy\", \"actual\": \"/archive\"}]\n",
+      "stderr": "",
+      "expected_exit": 1,
+      "expected_statuses": [
+        "MISSING",
+        "EXTRA"
+      ],
+      "passed": true
+    },
+    "duplicate_source": {
+      "argv": [
+        "/usr/bin/python3",
+        "products/services/migration-redirect-acceptance/compare.py",
+        "/tmp/tmpd8mblqxv/expected.csv",
+        "/tmp/tmpd8mblqxv/actual.csv"
+      ],
+      "actual_csv": "source,target\n/about,/about-us\n/news,/updates\n/events,/calendar\n/about,/team\n",
+      "exit": 2,
+      "stdout": "[{\"status\": \"INVALID\", \"detail\": \"actual.csv: duplicate source ending at line 5\"}]\n",
+      "stderr": "",
+      "expected_exit": 2,
+      "expected_statuses": [
+        "INVALID"
+      ],
+      "passed": true
+    }
+  },
+  "all_passed": true
+}
