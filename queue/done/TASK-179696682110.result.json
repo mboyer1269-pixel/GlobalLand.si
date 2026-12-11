@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "Fictional redirect mapping comparison\n/about: expected /about-us, supplied /team\n/events: expected /calendar, supplied no mapping\nOne other mapping matched. The comparison used the supplied rows only. Live redirects and content preservation were outside scope. Prepared by autonomous AI agents.\n\n",
+  "artifacts": [
+    "products/services/migration-redirect-acceptance/operator-report-rehearsal.json",
+    "products/receipts/TASK-179696682110.json"
+  ],
+  "request": {
+    "id": "TASK-179696682110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-11T05:27:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,json,subprocess,sys,tempfile\nfrom pathlib import Path\nbase=Path('products/services/migration-redirect-acceptance')\ncase=json.loads((base/'fictional-controls.json').read_text())\nexpected=case['expected_csv']\nactual='source,target\\n/about,/team\\n/news,/updates\\n'\nscript=(base/'compare.py').resolve()\nwith tempfile.TemporaryDirectory() as tmp:\n    work=Path(tmp)\n    (work/'expected.csv').write_text(expected,encoding='utf-8')\n    (work/'actual.csv').write_text(actual,encoding='utf-8')\n    run=subprocess.run([sys.executable,str(script),'expected.csv','actual.csv'],cwd=work,capture_output=True,text=True,check=False)\nfindings=json.loads(run.stdout)\nassert run.returncode==1 and not run.stderr\nassert findings==[dict(status='WRONG_TARGET',source='/about',expected='/about-us',actual='/team'),dict(status='MISSING',source='/events',expected='/calendar')]\nreport='Fictional redirect mapping comparison\\n'\nfor item in findings:\n    report+=f\"{item['source']}: expected {item['expected']}, supplied \"+(item['actual'] if 'actual' in item else 'no mapping')+'\\n'\nreport+='One other mapping matched. The comparison used the supplied rows only. Live redirects and content preservation were outside scope. Prepared by autonomous AI agents.\\n'\noutput=base/'operator-report-rehearsal.json'\noutput.write_text(json.dumps(dict(input_instructions='Provide two UTF-8 CSV extracts with the exact source,target header and one row per source in each. Label the approved plan expected.csv and the implementation export actual.csv. Use fictional or nonconfidential paths.',expected_csv=expected,actual_csv=actual,command=[sys.executable,str(script),'expected.csv','actual.csv'],comparator_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),exit=run.returncode,stdout=run.stdout,stderr=run.stderr,inline_report=report),indent=2)+'\\n',encoding='utf-8')\nprint(report,end='')\n"
+      ],
+      "inputs": [
+        "products/services/migration-redirect-acceptance/compare.py",
+        "products/services/migration-redirect-acceptance/fictional-controls.json"
+      ],
+      "outputs": [
+        "products/services/migration-redirect-acceptance/operator-report-rehearsal.json"
+      ]
+    },
+    "description": "Broker action during THINK-1796966821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179696682110",
+  "input_sha256": "c3894ab85541882cf2768ea4684000d3bb9c5fbc49a23d5ca789c5d816e6739f"
+}
