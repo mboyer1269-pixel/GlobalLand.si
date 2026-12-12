@@ -1,0 +1,63 @@
+{
+  "scope": "Independent exact-text comparison for fictional acceptance fixtures",
+  "baseline_csv": "variant_key,barcode\nV-01,001234\nV-02,000007\n",
+  "results": [
+    {
+      "case": "reordered",
+      "candidate_csv": "variant_key,barcode\nV-02,000007\nV-01,001234\n",
+      "expected": {
+        "result": "pass",
+        "changed": []
+      },
+      "observed": {
+        "result": "pass",
+        "changed": []
+      },
+      "matches": true
+    },
+    {
+      "case": "changed_barcode",
+      "candidate_csv": "variant_key,barcode\nV-02,7\nV-01,001234\n",
+      "expected": {
+        "result": "difference",
+        "changed": [
+          {
+            "variant_key": "V-02",
+            "expected": "000007",
+            "observed": "7"
+          }
+        ]
+      },
+      "observed": {
+        "result": "difference",
+        "changed": [
+          {
+            "variant_key": "V-02",
+            "expected": "000007",
+            "observed": "7"
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "case": "duplicate_key",
+      "candidate_csv": "variant_key,barcode\nV-02,000007\nV-01,001234\nV-02,000007\n",
+      "expected": {
+        "result": "ambiguous",
+        "duplicate_keys": [
+          "V-02"
+        ]
+      },
+      "observed": {
+        "result": "ambiguous",
+        "duplicate_keys": [
+          "V-02"
+        ]
+      },
+      "matches": true
+    }
+  ],
+  "limits": "This comparison covers variant keys and literal barcode values. Production verifier execution and live Shopify import behavior are separate checks.",
+  "operator_acceptance": "For a separately authorized paired-export trial, compare two sanitized excerpts by a stable variant key. Accept a pure reorder, report exact barcode changes against their variant, and pause on duplicate keys until the buyer supplies an unambiguous mapping."
+}
