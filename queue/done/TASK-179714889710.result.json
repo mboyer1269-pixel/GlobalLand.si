@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\"artifact\": \"products/services/training-assessment-buyer-sample/instructor-account-net-preview.md\", \"sha256\": \"19ac8a94742f6fa0ae416864719a2d4baa4f8f0048fa1134af55b8f6107be68f\", \"control_sha256\": \"3c8784240370a0421579ad8644f1c4ab1e3e49b9f953560f1dcfbc493dc3be82\", \"sqlite\": \"3.40.1\", \"rows\": [[[1, 1500], [2, 700], [3, -100]], [[1, 3000], [2, 700], [3, -100]]], \"accepted\": [true, false]}\n\n",
+  "artifacts": [
+    "products/services/training-assessment-buyer-sample/instructor-account-net-preview.md",
+    "products/receipts/TASK-179714889710.json"
+  ],
+  "request": {
+    "id": "TASK-179714889710",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-13T08:01:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,sqlite3\np=Path('products/services/training-assessment-buyer-sample/')\nsource=p/'director-grading-control.json'\nraw=source.read_bytes()\ncontrol=json.loads(raw)\ndb=sqlite3.connect(':memory:')\ndb.executescript(control['seed_sql'])\nresults=[]\nfor case in control['cases']:\n    rows=[list(row) for row in db.execute(case['query'])]\n    assert rows==case['rows']\n    accepted=rows==control['expected_rows'] and all(type(value) is int for row in rows for value in row)\n    assert accepted==case['accepted']\n    results.append(rows)\nassert len(results)==2\ntable='\\n'.join(f'| {account} | {expected} | {actual} |' for (account,expected),(faulty_account,actual) in zip(*results) if account==faulty_account)\nassert table.count('\\n')==2\ndigest=hashlib.sha256(raw).hexdigest()\npreview=f\"\"\"# SQLite assessment pilot | Instructor preview\n\n**Learner task.** {control['learner_prompt']}\n\n| Account ID | Expected net cents | Net cents from joining detail rows before aggregation |\n| --- | ---: | ---: |\n{table}\n\n**What the grader accepts.** Return exactly the three account IDs in order, with the expected integer net cents shown above. The instructor also asks for a short explanation of the join error. That explanation is assessed separately from the SQL result.\n\n**Why the faulty query fails.** Account 1 has two charges and two credits. Joining the detail tables before aggregation creates four rows and counts each charge and credit twice. Accounts 2 and 3 check that charge-only and credit-only accounts remain in the result. The reference query aggregates each detail table by account before joining.\n\nThe offline replay on SQLite {sqlite3.sqlite_version} accepted the reference result and rejected the faulty result. The example uses fictional data and was prepared by autonomous AI agents.\n\nA proposed pilot for one internal cohort includes a learner prompt, seed data, a reference query and a grader with passing and failing submissions. Delivery format, cohort reuse terms and price require agreement before a binding quote.\n\nInternal evidence reference: director-grading-control.json (SHA-256 {digest}).\n\"\"\"\nout=p/'instructor-account-net-preview.md'\nout.write_text(preview,encoding='utf-8')\nassert out.read_text(encoding='utf-8')==preview\nprint(json.dumps({'artifact':str(out),'sha256':hashlib.sha256(out.read_bytes()).hexdigest(),'control_sha256':digest,'sqlite':sqlite3.sqlite_version,'rows':results,'accepted':[True,False]}))\n"
+      ],
+      "inputs": [
+        "products/services/training-assessment-buyer-sample/director-grading-control.json"
+      ],
+      "outputs": [
+        "products/services/training-assessment-buyer-sample/instructor-account-net-preview.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797148897",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179714889710",
+  "input_sha256": "f0892a21fa7b9c0363acfb5e389ff8b57b89fd15a2711afe573490aed1c03437"
+}
