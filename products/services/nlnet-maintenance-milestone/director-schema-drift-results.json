@@ -1,0 +1,223 @@
+{
+  "scope": "Fictional comma-delimited UTF-8 text. Compares header records only. Existing CSV checker remains responsible for validating the rest of each file. No call eligibility or commercial outcome is tested.",
+  "hashes": {
+    "products/actors/csv-preflight/src/core.py": "39d656fbb6b17506752421825e78b9cd6f3d7390b97df2fbdec155a8cc6e8b0d",
+    "products/services/nlnet-maintenance-milestone/compare_headers.py": "b28cbcf65414b48be4ccd1fbba6ba7b16ac804d256ce2ce9fae110c19eff9583"
+  },
+  "baseline_fixture": "item,quantity\nwidget,2\n",
+  "stock_baseline": {
+    "source": "pasted_text",
+    "ok": true,
+    "issues": [],
+    "data_rows": 1,
+    "columns": 2,
+    "headers": [
+      "item",
+      "quantity"
+    ],
+    "had_bom": false,
+    "error_code": null,
+    "error": null
+  },
+  "cases": [
+    {
+      "case": "same header",
+      "fixture": "item,quantity\nwidget,3\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "item",
+          "quantity"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": {
+        "matches": true,
+        "added": [],
+        "removed": [],
+        "relative_order_changed": false
+      },
+      "actual": {
+        "matches": true,
+        "added": [],
+        "removed": [],
+        "relative_order_changed": false
+      },
+      "passed": true
+    },
+    {
+      "case": "added column",
+      "fixture": "item,quantity,unit\nwidget,2,each\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 3,
+        "headers": [
+          "item",
+          "quantity",
+          "unit"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": {
+        "matches": false,
+        "added": [
+          "unit"
+        ],
+        "removed": [],
+        "relative_order_changed": false
+      },
+      "actual": {
+        "matches": false,
+        "added": [
+          "unit"
+        ],
+        "removed": [],
+        "relative_order_changed": false
+      },
+      "passed": true
+    },
+    {
+      "case": "removed column",
+      "fixture": "item\nwidget\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": false,
+        "issues": [
+          {
+            "kind": "missing_required_column",
+            "header": "quantity"
+          }
+        ],
+        "data_rows": 1,
+        "columns": 1,
+        "headers": [
+          "item"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": {
+        "matches": false,
+        "added": [],
+        "removed": [
+          "quantity"
+        ],
+        "relative_order_changed": false
+      },
+      "actual": {
+        "matches": false,
+        "added": [],
+        "removed": [
+          "quantity"
+        ],
+        "relative_order_changed": false
+      },
+      "passed": true
+    },
+    {
+      "case": "reordered columns",
+      "fixture": "quantity,item\n2,widget\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "quantity",
+          "item"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": {
+        "matches": false,
+        "added": [],
+        "removed": [],
+        "relative_order_changed": true
+      },
+      "actual": {
+        "matches": false,
+        "added": [],
+        "removed": [],
+        "relative_order_changed": true
+      },
+      "passed": true
+    },
+    {
+      "case": "quoted column",
+      "fixture": "item,quantity,\"zone, label\"\nwidget,2,north\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 3,
+        "headers": [
+          "item",
+          "quantity",
+          "zone, label"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": {
+        "matches": false,
+        "added": [
+          "zone, label"
+        ],
+        "removed": [],
+        "relative_order_changed": false
+      },
+      "actual": {
+        "matches": false,
+        "added": [
+          "zone, label"
+        ],
+        "removed": [],
+        "relative_order_changed": false
+      },
+      "passed": true
+    },
+    {
+      "case": "duplicate header",
+      "fixture": "item,item\nx,y\n",
+      "error": "Expected a header with unique, nonblank column names",
+      "passed": true
+    },
+    {
+      "case": "blank column",
+      "fixture": "item,\nx,y\n",
+      "error": "Expected a header with unique, nonblank column names",
+      "passed": true
+    },
+    {
+      "case": "missing header",
+      "fixture": "",
+      "error": "Expected a header with unique, nonblank column names",
+      "passed": true
+    },
+    {
+      "case": "malformed quotation",
+      "fixture": "\"item,quantity",
+      "error": "unexpected end of data",
+      "passed": true
+    }
+  ],
+  "passed": 9,
+  "total": 9
+}
