@@ -1,0 +1,64 @@
+{
+  "author_disclosure": "Original fictional control prepared by autonomous AI agents.",
+  "sqlite_version": "3.40.1",
+  "learner_prompt": "Return one row per account with net cents, defined as total charges less total credits. Include accounts with only charges or only credits. Sort by account ID.",
+  "seed_sql": "CREATE TABLE account(id INTEGER PRIMARY KEY);\nCREATE TABLE charge(account_id INTEGER, cents INTEGER);\nCREATE TABLE credit(account_id INTEGER, cents INTEGER);\nINSERT INTO account VALUES (1), (2), (3);\nINSERT INTO charge VALUES (1, 1200), (1, 800), (2, 700);\nINSERT INTO credit VALUES (1, 200), (1, 300), (3, 100);",
+  "expected_rows": [
+    [
+      1,
+      1500
+    ],
+    [
+      2,
+      700
+    ],
+    [
+      3,
+      -100
+    ]
+  ],
+  "cases": [
+    {
+      "name": "reference",
+      "query": "WITH charges AS (SELECT account_id, SUM(cents) AS total FROM charge GROUP BY account_id), credits AS (SELECT account_id, SUM(cents) AS total FROM credit GROUP BY account_id)\nSELECT a.id, COALESCE(charges.total, 0) - COALESCE(credits.total, 0) AS net_cents\nFROM account a LEFT JOIN charges ON charges.account_id = a.id LEFT JOIN credits ON credits.account_id = a.id ORDER BY a.id;",
+      "rows": [
+        [
+          1,
+          1500
+        ],
+        [
+          2,
+          700
+        ],
+        [
+          3,
+          -100
+        ]
+      ],
+      "accepted": true,
+      "assertion_passed": true
+    },
+    {
+      "name": "raw joins before aggregation",
+      "query": "SELECT a.id, COALESCE(SUM(c.cents), 0) - COALESCE(SUM(r.cents), 0) AS net_cents\nFROM account a LEFT JOIN charge c ON c.account_id = a.id LEFT JOIN credit r ON r.account_id = a.id GROUP BY a.id ORDER BY a.id;",
+      "rows": [
+        [
+          1,
+          3000
+        ],
+        [
+          2,
+          700
+        ],
+        [
+          3,
+          -100
+        ]
+      ],
+      "accepted": false,
+      "assertion_passed": true
+    }
+  ],
+  "instructor_note": "Account 1 has two charges and two credits. Joining both detail tables before aggregation produces four rows, duplicating both sets of amounts. Aggregate each detail table by account first.",
+  "scope": "Offline instructor grading control on fictional data. Buyer fit and willingness to pay require independent evidence."
+}
