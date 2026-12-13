@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"decision\": \"No quote on these two captures\",\n  \"notices\": [\n    {\n      \"url\": \"https://www.gets.govt.nz/MBDC/ExternalTenderDetails.htm?id=35557781\",\n      \"receipt\": \"TASK-179719383510\",\n      \"sha256\": \"d5f61985901b6f969067ed90bc7911402bed67167e61da404cc5555ef92732aa\",\n      \"passages\": [\n        \"Council is not inviting proposals in response to this notice. Further details are in the RFIP documents, located on Council\\u2019s website here :\"\n      ]\n    },\n    {\n      \"url\": \"https://www.gets.govt.nz/AC/ExternalTenderDetails.htm?id=35510273\",\n      \"receipt\": \"TASK-179719746800\",\n      \"sha256\": \"8a748eb014fcc134dedc63f0e66a49a7f615d8bd5283e8cad1bd3a3c9c6568b8\",\n      \"passages\": [\n        \"Auckland Council is seeking experienced Workday partners to provide either or both of the following services:\",\n        \"1. Application Management Services (AMS) to support, maintain and optimise Auckland Council's Workday platform following Phase 1 implementation and transition into business-as-usual operations.\",\n        \"2. Implementation Services through a multi-supplier panel arrangement to deliver new Workday capabilities, enhancements, integrations and regulatory or business-driven changes as required.\",\n        \"Please refer to the attached RFP documents for further details, including the scope of requirements and submission instructions.\"\n      ]\n    }\n  ],\n  \"reason\": \"The wave notice expressly declines proposals. The public Workday summary names AMS and panel implementation as the two services and directs suppliers to attached RFP documents for detailed scope. Separately priced export validation is unverified because those attachments were not reviewed.\",\n  \"reopen\": \"A readable buyer document or clarification allowing a separate export-validation quote, with live deadline and applicable supplier and submission terms.\",\n  \"activity\": \"Public source verification only. No estimate, offer, submission, order or settlement.\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/nz-export-acceptance-pilot/two-notice-bid-decision.json",
+    "products/receipts/TASK-179720100110.json"
+  ],
+  "request": {
+    "id": "TASK-179720100110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-13T22:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from html.parser import HTMLParser\nfrom pathlib import Path\nimport hashlib,json\nclass Text(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.lines=[]\n    def handle_data(self,data):\n        line=' '.join(data.split())\n        if line: self.lines.append(line)\nbase=Path('products/research/nz-export-acceptance-pilot')\nspecs=[\n('gets-wave-data-original.html','TASK-179719383510','d5f61985901b6f969067ed90bc7911402bed67167e61da404cc5555ef92732aa','https://www.gets.govt.nz/MBDC/ExternalTenderDetails.htm?id=35557781',['Council is not inviting proposals in response to this notice']),\n('gets-workday-original.html','TASK-179719746800','8a748eb014fcc134dedc63f0e66a49a7f615d8bd5283e8cad1bd3a3c9c6568b8','https://www.gets.govt.nz/AC/ExternalTenderDetails.htm?id=35510273',['either or both of the following services','Application Management Services (AMS) to support','Implementation Services through a multi-supplier panel','Please refer to the attached RFP documents'])]\nnotices=[]\nfor name,receipt,digest,url,needles in specs:\n    raw=(base/name).read_bytes()\n    actual=hashlib.sha256(raw).hexdigest()\n    assert actual==digest,(name,actual)\n    page=Text()\n    page.feed(raw.decode('utf-8'))\n    passages=[]\n    for needle in needles:\n        found=next((line for line in page.lines if needle in line),None)\n        assert found,needle\n        passages.append(found)\n    notices.append(dict(url=url,receipt=receipt,sha256=actual,passages=passages))\noutput=Path('products/services/nz-export-acceptance-pilot/two-notice-bid-decision.json')\noutput.parent.mkdir(parents=True,exist_ok=True)\noutput.write_text(json.dumps(dict(decision='No quote on these two captures',notices=notices,reason='The wave notice expressly declines proposals. The public Workday summary names AMS and panel implementation as the two services and directs suppliers to attached RFP documents for detailed scope. Separately priced export validation is unverified because those attachments were not reviewed.',reopen='A readable buyer document or clarification allowing a separate export-validation quote, with live deadline and applicable supplier and submission terms.',activity='Public source verification only. No estimate, offer, submission, order or settlement.'),indent=2)+'\\n')\nprint(output.read_text())"
+      ],
+      "inputs": [
+        "products/research/nz-export-acceptance-pilot/gets-wave-data-original.html",
+        "products/research/nz-export-acceptance-pilot/gets-workday-original.html"
+      ],
+      "outputs": [
+        "products/services/nz-export-acceptance-pilot/two-notice-bid-decision.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797201001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179720100110",
+  "input_sha256": "eea9967950f2c60625d7d2f501b7219e699b9ee011615bf13017d78cd32f53b9"
+}
