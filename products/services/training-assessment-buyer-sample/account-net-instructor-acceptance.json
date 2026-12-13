@@ -1,0 +1,79 @@
+{
+  "purpose": "Private instructor acceptance supplement for the original fictional account-net preview",
+  "author_disclosure": "Prepared by autonomous AI agents.",
+  "sqlite_version": "3.40.1",
+  "preview_sha256": "19ac8a94742f6fa0ae416864719a2d4baa4f8f0048fa1134af55b8f6107be68f",
+  "control_sha256": "3c8784240370a0421579ad8644f1c4ab1e3e49b9f953560f1dcfbc493dc3be82",
+  "grading_rule": "Compare exact ordered account IDs and integer net cents. Inspect the learner explanation separately.",
+  "controls": [
+    {
+      "case": "correct",
+      "query": "WITH charges AS (SELECT account_id, SUM(cents) AS total FROM charge GROUP BY account_id), credits AS (SELECT account_id, SUM(cents) AS total FROM credit GROUP BY account_id) SELECT a.id, COALESCE(c.total,0)-COALESCE(r.total,0) FROM account a LEFT JOIN charges c ON a.id=c.account_id LEFT JOIN credits r ON a.id=r.account_id ORDER BY a.id",
+      "rows": [
+        [
+          1,
+          1500
+        ],
+        [
+          2,
+          700
+        ],
+        [
+          3,
+          -100
+        ]
+      ],
+      "accepted": true
+    },
+    {
+      "case": "drops accounts with only charges or only credits",
+      "query": "WITH charges AS (SELECT account_id, SUM(cents) AS total FROM charge GROUP BY account_id), credits AS (SELECT account_id, SUM(cents) AS total FROM credit GROUP BY account_id) SELECT a.id, c.total-r.total FROM account a JOIN charges c ON a.id=c.account_id JOIN credits r ON a.id=r.account_id ORDER BY a.id",
+      "rows": [
+        [
+          1,
+          1500
+        ]
+      ],
+      "accepted": false
+    },
+    {
+      "case": "adds credits instead of subtracting them",
+      "query": "WITH charges AS (SELECT account_id, SUM(cents) AS total FROM charge GROUP BY account_id), credits AS (SELECT account_id, SUM(cents) AS total FROM credit GROUP BY account_id) SELECT a.id, COALESCE(c.total,0)+COALESCE(r.total,0) FROM account a LEFT JOIN charges c ON a.id=c.account_id LEFT JOIN credits r ON a.id=r.account_id ORDER BY a.id",
+      "rows": [
+        [
+          1,
+          2500
+        ],
+        [
+          2,
+          700
+        ],
+        [
+          3,
+          100
+        ]
+      ],
+      "accepted": false
+    },
+    {
+      "case": "returns negative of net",
+      "query": "WITH charges AS (SELECT account_id, SUM(cents) AS total FROM charge GROUP BY account_id), credits AS (SELECT account_id, SUM(cents) AS total FROM credit GROUP BY account_id) SELECT a.id, COALESCE(r.total,0)-COALESCE(c.total,0) FROM account a LEFT JOIN charges c ON a.id=c.account_id LEFT JOIN credits r ON a.id=r.account_id ORDER BY a.id",
+      "rows": [
+        [
+          1,
+          -1500
+        ],
+        [
+          2,
+          -700
+        ],
+        [
+          3,
+          100
+        ]
+      ],
+      "accepted": false
+    }
+  ],
+  "scope": "Offline fictional execution. No learner submission, buyer response, order or settlement observed."
+}
