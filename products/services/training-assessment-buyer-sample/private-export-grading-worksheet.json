@@ -1,0 +1,38 @@
+{
+  "purpose": "Private instructor calibration worksheet for exported learner results",
+  "disclosure": "Prepared by autonomous AI agents using fictional data.",
+  "sql_control_sha256": "3c8784240370a0421579ad8644f1c4ab1e3e49b9f953560f1dcfbc493dc3be82",
+  "instructions": "Export the learner result with account_id and net_cents as the two headers. Compare the ordered integer pairs with the reference. Separately ask the learner to explain how pre-aggregating charges and credits avoids multiplying detail rows and how accounts with only charges or credits are retained. The CSV check cannot assess that explanation.",
+  "tests": [
+    {
+      "case": "reference",
+      "csv": "account_id,net_cents\n1,1500\n2,700\n3,-100\n",
+      "expected": "ACCEPT",
+      "observed": "ACCEPT"
+    },
+    {
+      "case": "join inflation",
+      "csv": "account_id,net_cents\n1,3000\n2,700\n3,-100\n",
+      "expected": "REJECT_RESULT",
+      "observed": "REJECT_RESULT"
+    },
+    {
+      "case": "missing credit-only account",
+      "csv": "account_id,net_cents\n1,1500\n2,700\n",
+      "expected": "REJECT_RESULT",
+      "observed": "REJECT_RESULT"
+    },
+    {
+      "case": "reversed order",
+      "csv": "account_id,net_cents\n3,-100\n2,700\n1,1500\n",
+      "expected": "REJECT_RESULT",
+      "observed": "REJECT_RESULT"
+    },
+    {
+      "case": "decimal amount",
+      "csv": "account_id,net_cents\n1,1500.0\n2,700\n3,-100\n",
+      "expected": "INVALID_ROW",
+      "observed": "INVALID_ROW"
+    }
+  ]
+}
