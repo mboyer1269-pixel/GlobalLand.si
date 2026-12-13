@@ -1,0 +1,170 @@
+{
+  "scope": "Fictional replay through stock check_text plus an ordered header comparison. This does not rerun the separate pilot CLI or establish buyer activity.",
+  "prior_cli_receipt": "TASK-179717436100",
+  "stock_sha256": "39d656fbb6b17506752421825e78b9cd6f3d7390b97df2fbdec155a8cc6e8b0d",
+  "expected_headers": [
+    "item",
+    "quantity"
+  ],
+  "result_order": [
+    "structure_ok",
+    "header_matches",
+    "accepted"
+  ],
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "case": "valid",
+      "payload": "item,quantity\nwidget,2\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "item",
+          "quantity"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "passed": true
+    },
+    {
+      "case": "extra_column",
+      "payload": "item,quantity,unit\nwidget,2,each\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 3,
+        "headers": [
+          "item",
+          "quantity",
+          "unit"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "passed": true
+    },
+    {
+      "case": "reordered_columns",
+      "payload": "quantity,item\n2,widget\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "quantity",
+          "item"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "passed": true
+    },
+    {
+      "case": "missing_column",
+      "payload": "item\nwidget\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 1,
+        "headers": [
+          "item"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "actual": [
+        true,
+        false,
+        false
+      ],
+      "passed": true
+    },
+    {
+      "case": "short_data_row",
+      "payload": "item,quantity\nwidget\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": false,
+        "issues": [
+          {
+            "kind": "column_count",
+            "record": 2,
+            "expected": 2,
+            "actual": 1
+          }
+        ],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "item",
+          "quantity"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "expected": [
+        false,
+        true,
+        false
+      ],
+      "actual": [
+        false,
+        true,
+        false
+      ],
+      "passed": true
+    }
+  ]
+}
