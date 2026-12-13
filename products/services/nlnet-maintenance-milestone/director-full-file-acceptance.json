@@ -1,0 +1,159 @@
+{
+  "scope": "Fictional offline inputs. Checks the stock structural result, exact ordered header, and their conjunction. No funding, buyer activity, or delivery tested.",
+  "core_sha256": "39d656fbb6b17506752421825e78b9cd6f3d7390b97df2fbdec155a8cc6e8b0d",
+  "expected_headers": [
+    "item",
+    "quantity"
+  ],
+  "result_order": [
+    "stock_ok",
+    "header_matches",
+    "combined_acceptance"
+  ],
+  "passed": 5,
+  "total": 5,
+  "results": [
+    {
+      "case": "valid",
+      "payload": "item,quantity\nwidget,2\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "item",
+          "quantity"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "header_matches": true,
+      "combined_acceptance": true,
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "passed": true
+    },
+    {
+      "case": "extra_column",
+      "payload": "item,quantity,unit\nwidget,2,each\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 3,
+        "headers": [
+          "item",
+          "quantity",
+          "unit"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "header_matches": false,
+      "combined_acceptance": false,
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "passed": true
+    },
+    {
+      "case": "reordered_columns",
+      "payload": "quantity,item\n2,widget\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": true,
+        "issues": [],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "quantity",
+          "item"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "header_matches": false,
+      "combined_acceptance": false,
+      "expected": [
+        true,
+        false,
+        false
+      ],
+      "passed": true
+    },
+    {
+      "case": "missing_column",
+      "payload": "item\nwidget\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": false,
+        "issues": [
+          {
+            "kind": "missing_required_column",
+            "header": "quantity"
+          }
+        ],
+        "data_rows": 1,
+        "columns": 1,
+        "headers": [
+          "item"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "header_matches": false,
+      "combined_acceptance": false,
+      "expected": [
+        false,
+        false,
+        false
+      ],
+      "passed": true
+    },
+    {
+      "case": "short_data_row",
+      "payload": "item,quantity\nwidget\n",
+      "stock": {
+        "source": "pasted_text",
+        "ok": false,
+        "issues": [
+          {
+            "kind": "column_count",
+            "record": 2,
+            "expected": 2,
+            "actual": 1
+          }
+        ],
+        "data_rows": 1,
+        "columns": 2,
+        "headers": [
+          "item",
+          "quantity"
+        ],
+        "had_bom": false,
+        "error_code": null,
+        "error": null
+      },
+      "header_matches": true,
+      "combined_acceptance": false,
+      "expected": [
+        false,
+        true,
+        false
+      ],
+      "passed": true
+    }
+  ]
+}
