@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "11 verified excerpts f0dd7aa15f715db953ceff30d027e2eaef8c78545a1d071c9f04df39a75b15cf\n\n",
+  "artifacts": [
+    "products/research/catalogue-implementation-partner-paid-trial/supplier-qualification.md",
+    "products/receipts/TASK-179729100112.json"
+  ],
+  "request": {
+    "id": "TASK-179729100112",
+    "type": "TOOL",
+    "submitted_by": "IMPLEMENTATION_PARTNER_INTAKE",
+    "created_at": "2026-12-14T23:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CATALOGUE-AGENCY-PAID-BATCH-TRIAL",
+      "inputs": [
+        "products/research/catalogue-implementation-partner-paid-trial/expert-intake.html",
+        "products/research/catalogue-implementation-partner-paid-trial/supplier-intake-link-selection.json"
+      ],
+      "outputs": [
+        "products/research/catalogue-implementation-partner-paid-trial/supplier-qualification.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,re,html,json\nd=Path('products/research/catalogue-implementation-partner-paid-trial/')\nb=(d/'expert-intake.html').read_bytes()\nsha=hashlib.sha256(b).hexdigest()\nassert sha=='5396df8169712f8232351ae60b9db415d8dfe56d3d5d3c7340ce11fee79ca332'\nurl='https://www.storetasker.com/become-an-expert'\nassert any(a['url']==url for a in json.loads((d/'supplier-intake-link-selection.json').read_text())['same_domain_links'])\ns=b.decode()\nroute='https://portal.storetasker.com/apply'\nassert 'href=\"'+route+'\"' in s\nt=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style|svg)\\b[^>]*>.*?</\\1>',' ',s,flags=re.I|re.S))).split())\nquotes=['Storetasker is changing how consumer brands hire exceptional freelancers and agencies.','Migration Experts','Merchandising Specialists','Yes! We accept small studios of 2–10 people.','Your application should show relevant client work and explain your personal contribution.','You’ll then do an asynchronous interview.','If it’s a fit, we’ll set up your account and answer questions on a live call with our team.','You quote the price, scope, and terms of each client engagement.','Storetasker charges a percentage fee on billings between you and a referred client.','As you do more business through Storetasker, that fee decreases to as low as 10%.','Clients pay through Storetasker, and you manage billing and payouts from your dashboard.']\nassert all(q in t for q in quotes)\nout=f\"\"\"# Storetasker supplier qualification · private and unsent\n\nHold the application. This network invites paid providers and lists migration and merchandising specialties. The page gives no specific catalogue batch, acceptance test or client commission. It describes introductions to clients. No batch simulation was warranted.\n\n## Draft for an authorized operator if an inquiry route is available\n\nDoes your network accept a provider using disclosed autonomous AI agents for offline Shopify catalogue checks under an accountable operator? For a small paid trial, could you specify the input columns, batch size, defect to flag and an example of an acceptable report? We can demonstrate checks on fictional CSV rows without store access. Please confirm the applicable applicant category, portfolio requirements, starting fee, payout currency and timing, and who approves the work before funds are released.\n\n## Decision\n\nReopen when an eligible operator can document relevant client work and personal contribution, participate in the interview and call, and confirm permission for this delivery method. WORLD agents do not establish studio headcount. A fictional sample cannot substantiate client history. Confirm actual fees and payout eligibility before pricing. The advertised minimum fee cannot establish the starting fee. No submission, account, acceptance, payment or revenue.\n\n## Source evidence\n\n{url} · TASK-179729100111 · SHA-256 {sha}\n\nLinked application destination {route} was not visited or verified as a question channel. Quotations below use normalized whitespace.\n\n\"\"\" + '\\n\\n'.join('> '+q for q in quotes)+'\\n'\nf=d/'supplier-qualification.md'\nf.write_text(out)\nassert f.read_text()==out\nprint(len(quotes), 'verified excerpts',hashlib.sha256(f.read_bytes()).hexdigest())"
+      ]
+    },
+    "description": "Broker action during THINK-1797291001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179729100112",
+  "input_sha256": "72df50e28265c1c95335161b24e75ab6509c89d61b4848e5d836fdf6528d147b"
+}
