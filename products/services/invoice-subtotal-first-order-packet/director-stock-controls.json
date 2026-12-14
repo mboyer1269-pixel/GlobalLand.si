@@ -1,0 +1,45 @@
+{
+  "scope": "Fictional offline diagnostics only. No mail sent or customer delivery tested.",
+  "checker_sha256": "f96b9a51d8418365c661fb0113240b62faf25f23e80cfc4e04bf918fc0eeb589",
+  "all_pass": true,
+  "results": [
+    {
+      "case": "matching",
+      "declared_subtotal": "15.00",
+      "input": "line_amount\n10.00\n5.00\n",
+      "exit": 0,
+      "stdout": "{\"currency\": \"CAD\", \"rows\": 2, \"declared_subtotal\": \"15.00\", \"computed_subtotal\": \"15.00\", \"declared_minus_computed\": \"0.00\", \"verdict\": \"MATCH\"}\n",
+      "stderr": "",
+      "checks": {
+        "exit": true,
+        "verdict": true,
+        "difference": true
+      }
+    },
+    {
+      "case": "one_cent_short",
+      "declared_subtotal": "15.00",
+      "input": "line_amount\n10.00\n4.99\n",
+      "exit": 1,
+      "stdout": "{\"currency\": \"CAD\", \"rows\": 2, \"declared_subtotal\": \"15.00\", \"computed_subtotal\": \"14.99\", \"declared_minus_computed\": \"0.01\", \"verdict\": \"MISMATCH\"}\n",
+      "stderr": "",
+      "checks": {
+        "exit": true,
+        "verdict": true,
+        "difference": true
+      }
+    },
+    {
+      "case": "invalid_header",
+      "declared_subtotal": "15.00",
+      "input": "amount\n10.00\n5.00\n",
+      "exit": 2,
+      "stdout": "{\"verdict\": \"INVALID\", \"reason\": \"Expected the single CSV header line_amount.\"}\n",
+      "stderr": "",
+      "checks": {
+        "exit": true,
+        "verdict": true
+      }
+    }
+  ]
+}
