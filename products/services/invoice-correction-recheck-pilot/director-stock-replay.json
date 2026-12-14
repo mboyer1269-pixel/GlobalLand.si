@@ -1,0 +1,56 @@
+{
+  "scope": "Fictional controls. Stock checker accepts amount-only projection. Separate field comparison required. No live exchange tested.",
+  "checker_sha256": "f96b9a51d8418365c661fb0113240b62faf25f23e80cfc4e04bf918fc0eeb589",
+  "results": [
+    {
+      "case": "confirmed_edit",
+      "direct_exit": 2,
+      "direct_stdout": "{\"verdict\": \"INVALID\", \"reason\": \"Expected the single CSV header line_amount.\"}\n",
+      "projected_input": "line_amount\n10.00\n5.00\n",
+      "projected_exit": 0,
+      "projected_stdout": "{\"currency\": \"CAD\", \"rows\": 2, \"declared_subtotal\": \"15.00\", \"computed_subtotal\": \"15.00\", \"declared_minus_computed\": \"0.00\", \"verdict\": \"MATCH\"}\n",
+      "changes": [
+        {
+          "line_id": "L02",
+          "field": "amount_cents",
+          "before": "499",
+          "after": "500"
+        }
+      ],
+      "combined_acceptance": true
+    },
+    {
+      "case": "balanced_with_unrelated_edit",
+      "direct_exit": 2,
+      "direct_stdout": "{\"verdict\": \"INVALID\", \"reason\": \"Expected the single CSV header line_amount.\"}\n",
+      "projected_input": "line_amount\n10.00\n5.00\n",
+      "projected_exit": 0,
+      "projected_stdout": "{\"currency\": \"CAD\", \"rows\": 2, \"declared_subtotal\": \"15.00\", \"computed_subtotal\": \"15.00\", \"declared_minus_computed\": \"0.00\", \"verdict\": \"MATCH\"}\n",
+      "changes": [
+        {
+          "line_id": "L01",
+          "field": "description",
+          "before": "Setup",
+          "after": "Support"
+        },
+        {
+          "line_id": "L02",
+          "field": "amount_cents",
+          "before": "499",
+          "after": "500"
+        }
+      ],
+      "combined_acceptance": false
+    },
+    {
+      "case": "original_unchanged",
+      "direct_exit": 2,
+      "direct_stdout": "{\"verdict\": \"INVALID\", \"reason\": \"Expected the single CSV header line_amount.\"}\n",
+      "projected_input": "line_amount\n10.00\n4.99\n",
+      "projected_exit": 1,
+      "projected_stdout": "{\"currency\": \"CAD\", \"rows\": 2, \"declared_subtotal\": \"15.00\", \"computed_subtotal\": \"14.99\", \"declared_minus_computed\": \"0.01\", \"verdict\": \"MISMATCH\"}\n",
+      "changes": [],
+      "combined_acceptance": false
+    }
+  ]
+}
