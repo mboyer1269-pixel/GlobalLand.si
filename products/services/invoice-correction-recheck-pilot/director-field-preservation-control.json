@@ -1,0 +1,65 @@
+{
+  "scope": "Fictional acceptance control for fixed sample rows. Stock checker, private transport and customer delivery untested by this execution.",
+  "original_csv": "line_id,description,amount_cents\nL01,Setup,1000\nL02,Review,499\n",
+  "expected_subtotal_cents": 1500,
+  "expected_change": [
+    {
+      "line_id": "L02",
+      "field": "amount_cents",
+      "before": "499",
+      "after": "500"
+    }
+  ],
+  "results": [
+    {
+      "case": "confirmed_edit",
+      "candidate_csv": "line_id,description,amount_cents\nL01,Setup,1000\nL02,Review,500\n",
+      "observed_subtotal_cents": 1500,
+      "subtotal_matches": true,
+      "changes": [
+        {
+          "line_id": "L02",
+          "field": "amount_cents",
+          "before": "499",
+          "after": "500"
+        }
+      ],
+      "acceptance": true,
+      "expected_acceptance": true,
+      "assertion_passed": true
+    },
+    {
+      "case": "balanced_with_unrelated_edit",
+      "candidate_csv": "line_id,description,amount_cents\nL01,Support,1000\nL02,Review,500\n",
+      "observed_subtotal_cents": 1500,
+      "subtotal_matches": true,
+      "changes": [
+        {
+          "line_id": "L01",
+          "field": "description",
+          "before": "Setup",
+          "after": "Support"
+        },
+        {
+          "line_id": "L02",
+          "field": "amount_cents",
+          "before": "499",
+          "after": "500"
+        }
+      ],
+      "acceptance": false,
+      "expected_acceptance": false,
+      "assertion_passed": true
+    },
+    {
+      "case": "original_unchanged",
+      "candidate_csv": "line_id,description,amount_cents\nL01,Setup,1000\nL02,Review,499\n",
+      "observed_subtotal_cents": 1499,
+      "subtotal_matches": false,
+      "changes": [],
+      "acceptance": false,
+      "expected_acceptance": false,
+      "assertion_passed": true
+    }
+  ]
+}
