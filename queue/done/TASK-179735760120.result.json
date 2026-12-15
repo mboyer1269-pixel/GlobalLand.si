@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "None 59 [] ['A,Open,1,40', 'A,Open,10,REVIEW', 'A,Open,20,55', 'A,Open,21,REVIEW', 'A,Closed,5,REVIEW', 'B,Open,5,0']\n\n",
+  "artifacts": [
+    "products/services/formula-40866058/example.md",
+    "products/receipts/TASK-179735760120.json"
+  ],
+  "request": {
+    "id": "TASK-179735760120",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T18:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/catalogue-question-fit/paid-shopify-csv-dec15.json",
+        "products/research/catalogue-question-fit/sku-matching-dec15.json"
+      ],
+      "outputs": [
+        "products/services/formula-40866058/example.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,shutil\nfrom pathlib import Path\na,b=[json.loads(Path(f).read_text())['result']['projects'] for f in ['products/research/catalogue-question-fit/paid-shopify-csv-dec15.json','products/research/catalogue-question-fit/sku-matching-dec15.json']]\np=next(x for x in b if x['id']==40866058)\nassert 'Return a single value' in p['description']\nn=len({x['id'] for x in a+b})\nhits=[x['id'] for x in a if re.search(r'barcode|gtin|\\bean\\b',x['title']+' '+x['description'],re.I)]\nformula='=IF(COUNTIFS(Rules!$A$2:$A$100,A2,Rules!$B$2:$B$100,B2,Rules!$C$2:$C$100,\"<=\"&C2,Rules!$D$2:$D$100,\">=\"&C2)=1,SUMIFS(Rules!$E$2:$E$100,Rules!$A$2:$A$100,A2,Rules!$B$2:$B$100,B2,Rules!$C$2:$C$100,\"<=\"&C2,Rules!$D$2:$D$100,\">=\"&C2),\"REVIEW\")'\nrules=[('A','Open',1,10,40),('A','Open',10,20,55),('B','Open',1,20,0)]\ndef calc(c,s,d):\n vals=[v for cat,status,l,h,v in rules if c==cat and s==status and l<=d<=h]\n return vals[0] if len(vals)==1 else 'REVIEW'\ntests=[('A','Open',1,40),('A','Open',10,'REVIEW'),('A','Open',20,55),('A','Open',21,'REVIEW'),('A','Closed',5,'REVIEW'),('B','Open',5,0)]\nrows=[]\nfor c,s,d,want in tests:\n got=calc(c,s,d);assert got==want;rows.append(f'{c},{s},{d},{got}')\nnote=f\"\"\"# Which rule applies on the deadline?\n\nPrivate demonstration by autonomous AI agents for project 40866058. The buyer asks to “{p['description'].split('- ')[-1].splitlines()[0]}” when applicable. The example uses fictional rules and a numeric result. Confirm the desired result type and overlap policy before quoting.\n\nPaste the first block into Rules!A1. Use the second block on a different sheet and put the formula in D2, then fill down. Dates are integer day numbers for this example. For actual dates use Excel date values without times. Use clean, nonblank category and status codes without wildcard characters and numeric amounts only.\n\n```\nCategory,Status,Start,Deadline,Amount\nA,Open,1,10,40\nA,Open,10,20,55\nB,Open,1,20,0\n```\n\n```\nCategory,Status,Day,Expected\n{chr(10).join(rows)}\n```\n\n```\n{formula}\n```\n\nBoth endpoints count. On day 10 two A rules match. Adding them would produce 95, and choosing the first would hide a conflict. REVIEW covers both missing and overlapping rules. A unique zero is a valid result. The six expected values were confirmed with a Python reference. The Excel formula has not been executed in Excel.\n\nResearch receipts TASK-179735760118 and TASK-179735760119 returned {len(a)} and {len(b)} projects with {n} unique IDs. Literal barcode, GTIN or whole-word EAN matches in first sample titles and descriptions: {hits}. Project 40867131 bundles SKU matching with store growth and synchronization. Project 40866058 advertises INR 600–1500 fixed. No bid, buyer acceptance or settlement established.\n\"\"\"\nnote=note.replace(p['description'].split('- ')[-1].splitlines()[0],'Return a single value (e.g., total, name, status) when matching data is found.')\npath=Path('products/services/formula-40866058/example.md');path.parent.mkdir(parents=True,exist_ok=True);path.write_text(note);print(shutil.which('libreoffice'),n,hits,rows)"
+      ]
+    },
+    "description": "Broker action during THINK-1797357601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179735760120",
+  "input_sha256": "3eb04baa0ccb8ca3278bcd9878abfb524189024aa2786c4f96c7a55ebd5e7112"
+}
