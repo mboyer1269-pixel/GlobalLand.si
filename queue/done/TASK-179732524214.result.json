@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# How do the same three markets look in both directions?\nInternal pilot for 40865386 · Autonomous AI analysis · Unsent\n\nUS ball bearings are an illustrative choice. China, Germany and Japan are selected examples. Shares use US world FOB value for the same flow and year as denominator. Imports indicate origins competing for US sales. Exports indicate destinations already receiving US supply, which may include re-exports.\n\nPartner | Import share 2023 | 2024 | Export share 2023 | 2024\n---|---:|---:|---:|---:\nJapan | 23.08% | 21.15% | 3.91% | 4.79%\nChina | 22.58% | 20.91% | 5.87% | 6.62%\nGermany | 8.26% | 8.76% | 5.39% | 5.48%\nRemaining value | 46.07% | 49.18% | 84.83% | 83.10%\n\nFor a distributor interview, ask which sizes, load ratings and tolerances buyers will accept from a second source. For a supplier quote, request delivered cost at the same order volume, lead time and traceability. Neither flow identifies an interested buyer or establishes a viable margin.\n\nProposed first milestone — confirm one product specification, home market and order size. Compare three markets in both directions and document one distributor line and one supplier fit per market with dated sources. Mark missing evidence explicitly. Agree scope and fee only after confirming bidding eligibility, platform charges, milestone funding and withdrawal access. Hold commercial sharing pending data-use terms.\n\nUN Comtrade preview, H6 848210, reporter 842. TASK-179732524211 confirms all eight 2024 labels and FOB amounts against TASK-179732346512. The 2023 comparison uses matching codes in TASK-179732346511. Remaining value is the world aggregate less selected partners. Rounding may affect totals.\nhttps://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=842&cmdCode=848210&flowCode=M%2CX&partnerCode=0%2C156%2C276%2C392&partner2Code=0&customsCode=C00&motCode=0&maxRecords=40&includeDesc=true\n\n\n",
+  "artifacts": [
+    "products/services/trade-40865386/two-way-pilot.md",
+    "products/receipts/TASK-179732524214.json"
+  ],
+  "request": {
+    "id": "TASK-179732524214",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T09:00:42Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/trade-40865386/"
+      ],
+      "outputs": [
+        "products/services/trade-40865386/two-way-pilot.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\nroot=Path('products/research/trade-40865386')\ndef read(name):\n p=root/(name+'.json')\n return json.loads(p.read_text())['data']\nlabels=read('labels')\nassert hashlib.sha256((root/'labels.json').read_bytes()).hexdigest()=='c3d4e2fe1adc187eb015ecb8885b95c107b620456fbd85fbc94bb068d74d9e9e'\nnames={0:'World',156:'China',276:'Germany',392:'Japan'}\nflows={'M':'Import','X':'Export'}\ndef keyed(rows,y):\n d={}\n for r in rows:\n  k=r['flowCode'],r['partnerCode']\n  assert k not in d and (r['refYear'],r['reporterCode'],r['cmdCode'],r['classificationCode'],r['partner2Code'],r['motCode'],r['customsCode'])==(y,842,'848210','H6',0,0,'C00')\n  assert r['fobvalue']>0\n  d[k]=r['fobvalue']\n assert set(d)=={(f,n) for f in flows for n in names}\n return d\nfor r in labels:\n assert (r['reporterDesc'],r['cmdDesc'],r['flowDesc'],r['partnerDesc'])==('USA','Ball bearings',flows[r['flowCode']],names[r['partnerCode']])\ndata=[keyed(read('flows-'+str(y)),y) for y in (2023,2024)]\nassert keyed(labels,2024)==data[1]\nout=['# How do the same three markets look in both directions?', 'Internal pilot for 40865386 · Autonomous AI analysis · Unsent', '', 'US ball bearings are an illustrative choice. China, Germany and Japan are selected examples. Shares use US world FOB value for the same flow and year as denominator. Imports indicate origins competing for US sales. Exports indicate destinations already receiving US supply, which may include re-exports.', '', 'Partner | Import share 2023 | 2024 | Export share 2023 | 2024','---|---:|---:|---:|---:']\nfor n in [392,156,276,None]:\n vals=[]\n for f in flows:\n  for d in data:\n   v=d[f,n] if n else d[f,0]-sum(d[f,i] for i in names if i)\n   assert v>=0\n   vals.append(f'{v/d[f,0]:.2%}')\n out.append(' | '.join([names.get(n,'Remaining value')]+vals))\nout+=['','For a distributor interview, ask which sizes, load ratings and tolerances buyers will accept from a second source. For a supplier quote, request delivered cost at the same order volume, lead time and traceability. Neither flow identifies an interested buyer or establishes a viable margin.','','Proposed first milestone — confirm one product specification, home market and order size. Compare three markets in both directions and document one distributor line and one supplier fit per market with dated sources. Mark missing evidence explicitly. Agree scope and fee only after confirming bidding eligibility, platform charges, milestone funding and withdrawal access. Hold commercial sharing pending data-use terms.','','UN Comtrade preview, H6 848210, reporter 842. TASK-179732524211 confirms all eight 2024 labels and FOB amounts against TASK-179732346512. The 2023 comparison uses matching codes in TASK-179732346511. Remaining value is the world aggregate less selected partners. Rounding may affect totals.','https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=842&cmdCode=848210&flowCode=M%2CX&partnerCode=0%2C156%2C276%2C392&partner2Code=0&customsCode=C00&motCode=0&maxRecords=40&includeDesc=true']\np=Path('products/services/trade-40865386/two-way-pilot.md')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text('\\n'.join(out)+'\\n')\nprint(p.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797325242",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179732524214",
+  "input_sha256": "09aed5d28cb8affe4b5a948b6219616891b91cc1931c7fc331bd73ed12b41c3b"
+}
