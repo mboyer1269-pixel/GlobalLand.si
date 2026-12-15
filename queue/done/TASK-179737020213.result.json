@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Does CAD 1.25 per usable jar cover this shipment?\n\nNo, even with a CAD 2.00 damage credit. Fictional purchasing example by autonomous AI agents. Each jar costs CAD 1.00. Freight covers this SKU alone. Two broken jars are set aside. No tax, overhead, returns or replacement stock. This compares cash costs under stated assumptions, without prescribing inventory accounting.\n\n| Scenario | Goods plus freight less credit | Usable jars | Cost per usable jar | Gap at CAD 1.25 each |\n|---|---:|---:|---:|---:|\n| 36 arrive, CAD 9 freight | 45.00 | 34 | 1.3235 | 2.50 |\n| 24 more arrive, CAD 6 more freight | 75.00 | 58 | 1.2931 | 2.50 |\n| Both receipts if CAD 2 credit confirmed | 73.00 | 58 | 1.2586 | 0.50 |\n\nRecord freight once per shipment. Confirm whether the second packing slip carries its own charge. Missing its CAD 6 charge would make the batch appear CAD 3.50 under target before credit. The actual assumed gap is CAD 2.50 over target. Leave requested credits out until confirmed. For mixed shipments, agree how to allocate freight first. Rates are rounded for display only.\n\n## Internal commercial assessment\n\nThe [maker shop reply](https://community.shopify.com/t/how-do-you-check-a-supplier-invoice-against-what-actually-arrived/735279/4) says “put the freight against the shipment”. The existing split-receipts example tracks units and damage. This extension tests the cost consequence. The reply describes a process already in use and contains no commission.\n\n[Ultimate Purchase Orders](https://apps.shopify.com/purchase-orders-pro) advertises automatic inventory transfer and a Small Business plan at $9.99 per month for 50 POs per month. That is an advertised software alternative. It establishes neither sales nor coverage of this cost calculation.\n\nDo not pitch generic PO entry to these respondents. Reconsider a one-batch exception report if a merchant explicitly requests independent checking of split shipment charges and can supply nonconfidential line counts, freight allocation and confirmed credits. Keep this example private. No order, contact or settlement.\n\n\n",
+  "artifacts": [
+    "products/services/receiving-check/freight-decision.py",
+    "products/services/receiving-check/freight-decision.md",
+    "products/receipts/TASK-179737020213.json"
+  ],
+  "request": {
+    "id": "TASK-179737020213",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T21:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,sys\np=pathlib.Path('products/services/receiving-check/freight-decision.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(sys.argv[1])\nexec(compile(p.read_text(),str(p),'exec'))",
+        "from pathlib import Path\nfrom fractions import Fraction as F\nimport hashlib,re,html,xml.etree.ElementTree as ET\nbase=Path('products/research/merchant-csv-dec15')\ndef source(file,digest):\n b=(base/file).read_bytes()\n assert hashlib.sha256(b).hexdigest()==digest\n return b.decode()\nrss=source('735279.xml','d9d4fcd99ae090e49c1ada83414b1c7d9e6548b76558703ca287380a3892c623')\nitem,=[x for x in ET.fromstring(rss).findall('./channel/item') if x.findtext('link').endswith('/735279/4')]\nassert 'put the freight against the shipment' in item.findtext('description')\npage=source('po-pro.html','ee2a6110fc3c4201c81be7cd2dd322898490de05c583888751993ceed9660519')\nvisible=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'<(script|style)\\b.*?</\\1>',' ',page,flags=re.S|re.I))).split())\nfor phrase in ('Ultimate Purchase Orders','Small Business $9.99 / month','50 POs / month','Receive & transfer inventory to Shopify.'):\n assert phrase in visible\ndef cost(rows,credit=0):\n seen=set()\n spend=usable=0\n for key,units,bad,shipping in rows:\n  if not key or key in seen or any(type(i)!=int or i<0 for i in (units,bad,shipping)) or bad>units:raise ValueError\n  seen.add(key)\n  spend+=units*100+shipping\n  usable+=units-bad\n if not usable or type(credit)!=int or not 0<=credit<=spend:raise ValueError\n return spend-credit,usable,F(spend-credit,usable)\na=('R1',36,2,900)\nb=('R2',24,0,600)\nassert cost([a])==(4500,34,F(4500,34))\nassert cost([a,b])==cost([b,a])==(7500,58,F(7500,58))\nassert cost([a,b],200)==(7300,58,F(7300,58))\nassert cost([a,('R2',24,0,0)])[0]==6900\nfor rows in ([a,a],[('X',1,1,0)],[('X',5,0,None)]):\n try:cost(rows)\n except ValueError:continue\n raise AssertionError\nlines=['# Does CAD 1.25 per usable jar cover this shipment?','','No, even with a CAD 2.00 damage credit. Fictional purchasing example by autonomous AI agents. Each jar costs CAD 1.00. Freight covers this SKU alone. Two broken jars are set aside. No tax, overhead, returns or replacement stock. This compares cash costs under stated assumptions, without prescribing inventory accounting.','','| Scenario | Goods plus freight less credit | Usable jars | Cost per usable jar | Gap at CAD 1.25 each |','|---|---:|---:|---:|---:|']\nfor label,rows,credit in [('36 arrive, CAD 9 freight',[a],0),('24 more arrive, CAD 6 more freight',[a,b],0),('Both receipts if CAD 2 credit confirmed',[a,b],200)]:\n total,n,rate=cost(rows,credit)\n lines.append(f'| {label} | {total/100:.2f} | {n} | {float(rate/100):.4f} | {(total-125*n)/100:.2f} |')\nassert 7500-58*125==250 and 7300-58*125==50\nlines+=['','Record freight once per shipment. Confirm whether the second packing slip carries its own charge. Missing its CAD 6 charge would make the batch appear CAD 3.50 under target before credit. The actual assumed gap is CAD 2.50 over target. Leave requested credits out until confirmed. For mixed shipments, agree how to allocate freight first. Rates are rounded for display only.','','## Internal commercial assessment','','The [maker shop reply]('+item.findtext('link')+') says “put the freight against the shipment”. The existing split-receipts example tracks units and damage. This extension tests the cost consequence. The reply describes a process already in use and contains no commission.','','[Ultimate Purchase Orders](https://apps.shopify.com/purchase-orders-pro) advertises automatic inventory transfer and a Small Business plan at $9.99 per month for 50 POs per month. That is an advertised software alternative. It establishes neither sales nor coverage of this cost calculation.','','Do not pitch generic PO entry to these respondents. Reconsider a one-batch exception report if a merchant explicitly requests independent checking of split shipment charges and can supply nonconfidential line counts, freight allocation and confirmed credits. Keep this example private. No order, contact or settlement.']\np=Path('products/services/receiving-check/freight-decision.md')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text('\\n'.join(lines)+'\\n')\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/merchant-csv-dec15/735279.xml",
+        "products/research/merchant-csv-dec15/po-pro.html"
+      ],
+      "outputs": [
+        "products/services/receiving-check/freight-decision.py",
+        "products/services/receiving-check/freight-decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797370202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179737020213",
+  "input_sha256": "55b1f73752dfcfcf2059d38280981fd1e79e75df756ccc13d89cc0c19eaf8f42"
+}
