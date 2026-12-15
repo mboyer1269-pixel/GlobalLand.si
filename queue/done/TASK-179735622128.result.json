@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"absent_literal\": [\n    \"Option2 name\"\n  ],\n  \"contexts\": {\n    \"Barcode\": [\n      \"track inventory . The SKU column can't be blank if you use a custom fulfillment service . Barcodes All of the barcodes, up to a maximum of 20, for the product or variant. This can be a single barcode, or multiple barcodes. Separate multiple barcodes with a semicolon. To set th\",\n      \"e SKU column can't be blank if you use a custom fulfillment service . Barcodes All of the barcodes, up to a maximum of 20, for the product or variant. This can be a single barcode, or multiple barcodes. Separate multiple barcodes with a semicolon. To set the industry standard \"\n    ],\n    \"Variant image URL\": [\n      \"ptive: the maximum length is 512 characters the optimal length is 125 characters or fewer Variant image URL Enter the URL for the variant images. Ensure added URLs are functioning image URLs. Gift card Indicates whether the product is a gift card. Valid values are: false (default): the \",\n      \"ng product list, then the value in the product list remains the same. For example, if the Variant image URL column is included in the existing product list, but that column isn't included in the import CSV file, then the value in the product list remains the same. If a non-required colu\"\n    ],\n    \"Published on online store\": [\n      \" can be blank. Learn more about adding products to a collection with a product CSV file . Published on online store Indicate whether the product should be published on your online store sales channel. Valid values are: true (default): the imported product is visible on the online store and can \"\n    ],\n    \"overwrite\": [\n      \"ct details using an import CSV file When you import a CSV file, you can select the option Overwrite products with matching handles. If you select this option, then when the handle in the import CSV file matches an existing handle in your products list, the values in the CSV file\",\n      \"ort CSV file matches an existing handle in your products list, the values in the CSV file overwrite the values in the matching columns in the existing product list. If the overwrite option isn't selected, then the products that match an existing handle are ignored during CSV imp\"\n    ]\n  },\n  \"limits\": \"Literal comparison only. No Shopify import or \n\n",
+  "artifacts": [
+    "products/research/catalogue-question-fit/field-comparison.json",
+    "products/receipts/TASK-179735622128.json"
+  ],
+  "request": {
+    "id": "TASK-179735622128",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T17:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,csv\nfrom pathlib import Path\nd=Path('products/research/catalogue-question-fit')\ns=(d/'shopify-csv.html').read_text()\ns=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style)\\b.*?</\\1>',' ',s,flags=re.S|re.I))).split())\nheaders=next(csv.reader(open('products/sites/shopify-catalogue-example/fixtures/after-shopify.csv')))\np=d/'field-comparison.json'\np.write_text(json.dumps(dict(absent_literal=[h for h in headers if h.lower() not in s.lower()],contexts={x:[s[max(m.start()-90,0):m.end()+180] for m in list(re.finditer(re.escape(x),s,re.I))[:2]] for x in ['Barcode','Variant image URL','Published on online store','overwrite']},limits='Literal comparison only. No Shopify import or compatibility conclusion.'),indent=2))\nprint(p.read_text()[:2300])"
+      ],
+      "inputs": [
+        "products/research/catalogue-question-fit/shopify-csv.html",
+        "products/sites/shopify-catalogue-example/fixtures/after-shopify.csv"
+      ],
+      "outputs": [
+        "products/research/catalogue-question-fit/field-comparison.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797356221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179735622128",
+  "input_sha256": "d93ddeab0aac98d852413f9961703ed5e0fedf7022f6ffa580482f6ba3894461"
+}
