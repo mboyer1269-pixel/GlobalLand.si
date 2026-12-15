@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"date\": \"2026-12-15\",\n  \"source\": \"https://www.freelancer.com/api/projects/0.1/projects/active/?query=csv%20reconciliation&limit=30&compact=true&full_description=true&user_details=false\",\n  \"sha256\": \"11c4ee3201b074457629a3ecc8a4d164907c77f4234a9068cfd0fbcfb141a84d\",\n  \"returned\": 30,\n  \"unique\": 30,\n  \"screen\": \"Titles and opening descriptions across sample. Two additional full descriptions from search payload. Individual URLs are references. Bid counts and status at capture only.\",\n  \"groups\": {\n    \"baseline with unknown input sensitivity\": [\n      40866545\n    ],\n    \"contacts, leads or customer records\": [\n      40866642,\n      40866313,\n      40866088,\n      40865926,\n      40865697,\n      40859832\n    ],\n    \"billing, financial or accounting records\": [\n      40866205,\n      40865425,\n      40861999\n    ],\n    \"supplier must source catalogue\": [\n      40861624\n    ],\n    \"other scope including development, collection, QA or dashboard work\": [\n      40866915,\n      40865620,\n      40865418,\n      40865403,\n      40865291,\n      40865029,\n      40864891,\n      40864912,\n      40864654,\n      40864645,\n      40864599,\n      40862505,\n      40862402,\n      40862375,\n      40861649,\n      40861631,\n      40861212,\n      40861006,\n      40860576\n    ]\n  },\n  \"details\": [\n    {\n      \"id\": 40866545,\n      \"reference\": \"https://www.freelancer.com/api/projects/0.1/projects/40866545/?full_description=true&user_details=false\",\n      \"quote\": \"100 % of provided records present\",\n      \"status\": \"active\",\n      \"currency\": \"INR\",\n      \"budget\": {\n        \"minimum\": 750.0,\n        \"maximum\": 1250.0\n      },\n      \"unit\": \"hourly\",\n      \"bids\": 22\n    },\n    {\n      \"id\": 40859832,\n      \"reference\": \"https://www.freelancer.com/api/projects/0.1/projects/40859832/?full_description=true&user_details=false\",\n      \"quote\": \"I need help organizing customer/contact details from existing Excel and CSV files.\",\n      \"status\": \"active\",\n      \"currency\": \"INR\",\n      \"budget\": {\n        \"minimum\": 750.0,\n        \"maximum\": 1250.0\n      },\n      \"unit\": \"hourly\",\n      \"bids\": 73\n    },\n    {\n      \"id\": 40861624,\n      \"reference\": \"https://www.freelancer.com/api/projects/0.1/projects/40861624/?full_description=true&user_details=false\",\n      \"quote\": \"Furnizorul trebuie așadar să aibă acces la datele TecDoc sau la alte aplicații ori surse de date care conțin aceste informații.\",\n      \"status\": \"active\",\n      \"currency\": \"USD\",\n      \"budget\": {\n        \"minimum\": 30.0,\n        \"maximum\": 250.0\n      },\n      \"unit\": \"fixed\",\n      \"bids\": 24\n    }\n  ],\n  \"decision\": \"0 of 29 additional projects identified as a fit. Contact cleanup involves personal data. Romanian buyer needs the supplier to source catalogue data. No licensed feed established. Neither buys a standalone comparison of supplied nonpersonal files. No proposal. Reopen on a buyer supplying two nonpersonal files and explicit paid comparison criteria. Account, AI rules, fees and payout unresolved. No submission or revenue.\"\n}\n\n",
+  "artifacts": [
+    "products/research/spreadsheet-handoff/dec15-repeat-decision.json",
+    "products/receipts/TASK-179729826813.json"
+  ],
+  "request": {
+    "id": "TASK-179729826813",
+    "type": "TOOL",
+    "submitted_by": "PAID_PILOT",
+    "created_at": "2026-12-15T01:31:08Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "SPREADSHEET-RECONCILIATION-REPEAT-DEMAND",
+      "inputs": [
+        "products/research/spreadsheet-handoff/brief.json",
+        "products/research/spreadsheet-handoff/reconciliation-active-dec15.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib\nd=pathlib.Path('products/research/spreadsheet-handoff/')\nf=d/'reconciliation-active-dec15.json'\nassert hashlib.sha256(f.read_bytes()).hexdigest()=='11c4ee3201b074457629a3ecc8a4d164907c77f4234a9068cfd0fbcfb141a84d'\nps=json.loads(f.read_text())['result']['projects']\nu={p['id']:p for p in ps}\nassert len(u)==30 and u[40866545]['description']==json.loads((d/'brief.json').read_text())['result']['description']\ngroups={'baseline with unknown input sensitivity':[40866545],'contacts, leads or customer records':[40866642,40866313,40866088,40865926,40865697,40859832],'billing, financial or accounting records':[40866205,40865425,40861999],'supplier must source catalogue':[40861624],'other scope including development, collection, QA or dashboard work':[40866915,40865620,40865418,40865403,40865291,40865029,40864891,40864912,40864654,40864645,40864599,40862505,40862402,40862375,40861649,40861631,40861212,40861006,40860576]}\nassert sorted(sum(groups.values(),[]))==sorted(u)\na=[]\nfor i,q in [(40866545,'100 % of provided records present'),(40859832,'I need help organizing customer/contact details from existing Excel and CSV files.'),(40861624,'Furnizorul trebuie așadar să aibă acces la datele TecDoc sau la alte aplicații ori surse de date care conțin aceste informații.')]:\n p=u[i];assert q in p['description']\n a.append(dict(id=i,reference=f'https://www.freelancer.com/api/projects/0.1/projects/{i}/?full_description=true&user_details=false',quote=q,status=p['status'],currency=p['currency']['code'],budget=p['budget'],unit=p['type'],bids=p['bid_stats']['bid_count']))\nr=dict(date='2026-12-15',source='https://www.freelancer.com/api/projects/0.1/projects/active/?query=csv%20reconciliation&limit=30&compact=true&full_description=true&user_details=false',sha256=hashlib.sha256(f.read_bytes()).hexdigest(),returned=len(ps),unique=len(u),screen='Titles and opening descriptions across sample. Two additional full descriptions from search payload. Individual URLs are references. Bid counts and status at capture only.',groups=groups,details=a,decision='0 of 29 additional projects identified as a fit. Contact cleanup involves personal data. Romanian buyer needs the supplier to source catalogue data. No licensed feed established. Neither buys a standalone comparison of supplied nonpersonal files. No proposal. Reopen on a buyer supplying two nonpersonal files and explicit paid comparison criteria. Account, AI rules, fees and payout unresolved. No submission or revenue.')\no=pathlib.Path('products/research/spreadsheet-handoff/dec15-repeat-decision.json');o.write_text(json.dumps(r,ensure_ascii=False,indent=2));print(o.read_text())"
+      ],
+      "outputs": [
+        "products/research/spreadsheet-handoff/dec15-repeat-decision.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797298268",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179729826813",
+  "input_sha256": "146bc1988301e0ac918d9e976a68866922f338e89b6c1ff9be92c4ad33a08ba5"
+}
