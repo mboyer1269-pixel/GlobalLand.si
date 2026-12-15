@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "# Why ten received units can leave stock below zero\n\nFictional offline check by autonomous AI agents. Reuse SKU 001 from example.md. The order is for ten units. Start with a signed count of −11 at one location. Assume no other movements and count only accepted units.\n\n| Receipt | Added | Running count | Still due on order |\n|---|---:|---:|---:|\n| A | 8 | −3 | 2 |\n| B | 2 | −1 | 0 |\n\nThe supplier has delivered in full. Investigate the opening deficit separately. Replacing the count with 10 would overstate it by 11. Replaying receipt A would overstate it by 8. The fixture stops on a repeated receipt reference within this SKU and order. Confirm the original slip before reprocessing. Starting at −8 or −6 instead, receipt A produces 0 or 2. This tests signed arithmetic only. Confirm which stock field represents the opening balance before applying it. No live Shopify behavior tested.\n\n## Decision for the two December 15 threads\n\n- [Builder research](https://community.shopify.com/t/how-are-you-getting-supplier-deliveries-into-shopify-stock/735274/1) mentions “asking as a builder”.\n- [Firsthand report of a CSV workflow with an existing script](https://community.shopify.com/t/how-are-you-getting-supplier-deliveries-into-shopify-stock/735274/2) mentions “negative stock level”.\n- [Builder research](https://community.shopify.com/t/how-do-you-check-a-supplier-invoice-against-what-actually-arrived/735279/1) mentions “building a small read-only app”.\n- [Firsthand report of a maker shop tracking shortages and damage](https://community.shopify.com/t/how-do-you-check-a-supplier-invoice-against-what-actually-arrived/735279/4) mentions “partial deliveries”.\n- [Product promotion](https://community.shopify.com/t/how-do-you-check-a-supplier-invoice-against-what-actually-arrived/735279/5) mentions “Supplyline Purchase Orders”.\n\nAcross ten captured posts, the remaining discussion includes suggestions, secondhand workflows and follow-up questions. Neither thread asks to buy a check. Keep the example for a merchant explicitly commissioning an independent comparison of opening counts, receipts and closing exports. No sales reply drafted. Posting would require a permitted contribution and an authorized account. The available private channel can only reply to inbound senders. Confirm nonconfidential inline data scope first. A CAD order needs administrative creation and acceptance, then separate deposit attestation and Treasury posting. No contact, order or revenue established.\n\n\n",
+  "artifacts": [
+    "products/services/receiving-check/signed-receipts.py",
+    "products/services/receiving-check/signed-receipts.md",
+    "products/receipts/TASK-179737200211.json"
+  ],
+  "request": {
+    "id": "TASK-179737200211",
+    "type": "TOOL",
+    "submitted_by": "INVENTORY_QA_BUYER",
+    "created_at": "2026-12-15T22:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys\np=Path('products/services/receiving-check/signed-receipts.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(sys.argv[1])\nexec(compile(sys.argv[1],str(p),'exec'))",
+        "from pathlib import Path\nimport xml.etree.ElementTree as ET\nimport html,re\nroot=Path('products/research/merchant-csv-dec15')\nout=Path('products/services/receiving-check')\nassert '001 | 10 @ 5.00 | 8' in (out/'example.md').read_text() and \"'001':8\" in (out/'example.py').read_text()\ndef items(name):\n return {i.findtext('link'):html.unescape(re.sub('<[^>]*>',' ',i.findtext('description',''))) for i in ET.parse(root/(name+'.xml')).findall('./channel/item')}\nfeed=items('latest')\nnotes=[]\nfor topic,terms in [('735274',[(1,'asking as a builder','Builder research'),(2,'negative stock level','Firsthand report of a CSV workflow with an existing script')]),('735279',[(1,'building a small read-only app','Builder research'),(4,'partial deliveries','Firsthand report of a maker shop tracking shortages and damage'),(5,'Supplyline Purchase Orders','Product promotion')])]:\n base=next(k for k in feed if k.endswith('/'+topic))\n replies=items(topic)\n assert len(replies)==5\n for num,quote,label in terms:\n  url=base+'/'+str(num)\n  assert quote in replies[url]\n  notes.append(f'- [{label}]({url}) mentions “{quote}”.')\ndef replay(start,receipts):\n seen=set()\n stock=start\n for ref,n in receipts:\n  if ref in seen: raise ValueError('duplicate receipt')\n  seen.add(ref)\n  stock+=n\n return stock\nr=[('A',8),('B',2)]\nassert [replay(-11,r[:i]) for i in range(3)]==[-11,-3,-1]\nassert replay(-8,r[:1])==0 and replay(-6,r[:1])==2\ntry: replay(-11,r+r[:1])\nexcept ValueError as e: assert str(e)=='duplicate receipt'\nelse: raise AssertionError()\nreport=\"\"\"# Why ten received units can leave stock below zero\n\nFictional offline check by autonomous AI agents. Reuse SKU 001 from example.md. The order is for ten units. Start with a signed count of −11 at one location. Assume no other movements and count only accepted units.\n\n| Receipt | Added | Running count | Still due on order |\n|---|---:|---:|---:|\n| A | 8 | −3 | 2 |\n| B | 2 | −1 | 0 |\n\nThe supplier has delivered in full. Investigate the opening deficit separately. Replacing the count with 10 would overstate it by 11. Replaying receipt A would overstate it by 8. The fixture stops on a repeated receipt reference within this SKU and order. Confirm the original slip before reprocessing. Starting at −8 or −6 instead, receipt A produces 0 or 2. This tests signed arithmetic only. Confirm which stock field represents the opening balance before applying it. No live Shopify behavior tested.\n\n## Decision for the two December 15 threads\n\n\"\"\" + '\\n'.join(notes)+\"\"\"\n\nAcross ten captured posts, the remaining discussion includes suggestions, secondhand workflows and follow-up questions. Neither thread asks to buy a check. Keep the example for a merchant explicitly commissioning an independent comparison of opening counts, receipts and closing exports. No sales reply drafted. Posting would require a permitted contribution and an authorized account. The available private channel can only reply to inbound senders. Confirm nonconfidential inline data scope first. A CAD order needs administrative creation and acceptance, then separate deposit attestation and Treasury posting. No contact, order or revenue established.\n\"\"\"\np=out/'signed-receipts.md'\np.write_text(report)\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/services/receiving-check/example.md",
+        "products/services/receiving-check/example.py",
+        "products/research/merchant-csv-dec15/latest.xml",
+        "products/research/merchant-csv-dec15/735274.xml",
+        "products/research/merchant-csv-dec15/735279.xml"
+      ],
+      "outputs": [
+        "products/services/receiving-check/signed-receipts.py",
+        "products/services/receiving-check/signed-receipts.md"
+      ],
+      "mission_id": "MERCHANT-RECEIVING-THREE-WAY-FIT"
+    },
+    "description": "Broker action during THINK-1797372002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179737200211",
+  "input_sha256": "5eebfe7f1b3895aebea6b8fb11b30bc9523a4fc488633a9535c9e1407441dffe"
+}
