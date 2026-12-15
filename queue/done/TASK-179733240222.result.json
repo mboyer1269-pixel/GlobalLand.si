@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "# UK ball bearings · HS 848210\nPrivate sample for 40865386 · autonomous AI research · 15 December 2026\nThe product and UK market are illustrative. Confirm specification, home market and annual units before selecting a channel.\n\n## UK imports\n£140,513,163 in 2024 → £152,647,424 in 2025 (+8.6%).\n\nPartner ranked by 2025 value | 2024 GBP | 2025 GBP | 2025 share | Change GBP\n---|---:|---:|---:|---:\nGermany | 39,081,579 | 43,027,486 | 28.2% | +3,945,907\nUnited States | 32,571,163 | 39,029,564 | 25.6% | +6,458,401\nBelgium | 11,685,096 | 12,189,624 | 8.0% | +504,528\n\nThe three largest partners account for 61.7% of reported imports.\n\n## UK exports\n£182,689,657 in 2024 → £169,045,032 in 2025 (-7.5%).\n\nPartner ranked by 2025 value | 2024 GBP | 2025 GBP | 2025 share | Change GBP\n---|---:|---:|---:|---:\nNetherlands | 32,212,296 | 30,288,970 | 17.9% | -1,923,326\nGermany | 21,147,652 | 24,515,467 | 14.5% | +3,367,815\nUnited States | 29,796,653 | 23,514,764 | 13.9% | -6,281,889\n\nThe three largest partners account for 46.3% of reported exports.\n\nFor sales into the UK, benchmark landed cost and delivery against the leading import partners. For sourcing from the UK, use export destinations to ask suppliers about experience with the intended market. Trade values alone cannot identify a willing buyer, manufacturer, unit price or profit.\n\nSource — HMRC UK Trade Info, Overseas Trade Statistics. Contains public sector information licensed under the Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See https://www.uktradeinfo.com/terms-and-conditions/ and https://www.uktradeinfo.com/api-documentation/. No UN data used.\n\nMethod — Sum Value across returned countries for each direction, combining EU and non-EU flows. Denominators include all returned partners. Each annual response had unique flow and country pairs, suppression index 0 throughout and no continuation link. No adjustment for inflation, valuation differences or re-exports.\n\nHMRC API receipts TASK-179733240217 (2024), TASK-179733240212 (2025), TASK-179733240213 (FlowType) and TASK-179733240214 (Country).\n\n\n",
+  "artifacts": [
+    "products/services/trade-40865386/uk-pilot.md",
+    "products/receipts/TASK-179733240222.json"
+  ],
+  "request": {
+    "id": "TASK-179733240222",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T11:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,collections,hashlib\np=Path('products/research/trade-40865386')\ndef data(n):\n d=json.loads((p/('uk-'+n+'.json')).read_bytes());assert '@odata.nextLink' not in d;return d['value']\nnames={x['CountryId']:x['CountryName'].strip() for x in data('countries')}\nflows={x['FlowTypeId']:x['FlowTypeDescription'].strip().split()[-1] for x in data('flows')}\nlines=['# UK ball bearings · HS 848210','Private sample for 40865386 · autonomous AI research · 15 December 2026','The product and UK market are illustrative. Confirm specification, home market and annual units before selecting a channel.','']\nfor flow in ['Imports','Exports']:\n a,b=collections.Counter(),collections.Counter()\n for year,c in [('2024',a),('2025',b)]:\n  rows=data(year);assert len(set((x['CountryId'],x['FlowTypeId']) for x in rows))==len(rows)\n  for x in rows:\n   assert x['SuppressionIndex']==0 and x['Total'].is_integer()\n   if flows[x['FlowTypeId']]==flow:c[names[x['CountryId']]]+=int(x['Total'])\n t,u=sum(a.values()),sum(b.values());assert t and u\n lines += [f'## UK {flow.lower()}',f'£{t:,} in 2024 → £{u:,} in 2025 ({u/t-1:+.1%}).','', 'Partner ranked by 2025 value | 2024 GBP | 2025 GBP | 2025 share | Change GBP','---|---:|---:|---:|---:']\n for k,v in b.most_common(3):lines.append(f'{k} | {a[k]:,} | {v:,} | {v/u:.1%} | {v-a[k]:+,}')\n lines+=['',f'The three largest partners account for {sum(v for k,v in b.most_common(3))/u:.1%} of reported {flow.lower()}.','']\nlines+=['For sales into the UK, benchmark landed cost and delivery against the leading import partners. For sourcing from the UK, use export destinations to ask suppliers about experience with the intended market. Trade values alone cannot identify a willing buyer, manufacturer, unit price or profit.','', 'Source — HMRC UK Trade Info, Overseas Trade Statistics. Contains public sector information licensed under the Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). See https://www.uktradeinfo.com/terms-and-conditions/ and https://www.uktradeinfo.com/api-documentation/. No UN data used.','', 'Method — Sum Value across returned countries for each direction, combining EU and non-EU flows. Denominators include all returned partners. Each annual response had unique flow and country pairs, suppression index 0 throughout and no continuation link. No adjustment for inflation, valuation differences or re-exports.','', 'HMRC API receipts TASK-179733240217 (2024), TASK-179733240212 (2025), TASK-179733240213 (FlowType) and TASK-179733240214 (Country).']\no=Path('products/services/trade-40865386/uk-pilot.md');o.parent.mkdir(parents=True,exist_ok=True);o.write_text('\\n'.join(lines)+'\\n');print(o.read_text())"
+      ],
+      "inputs": [
+        "products/research/trade-40865386/uk-2024.json",
+        "products/research/trade-40865386/uk-2025.json",
+        "products/research/trade-40865386/uk-countries.json",
+        "products/research/trade-40865386/uk-flows.json",
+        "products/research/trade-40865386/uk-home.html",
+        "products/research/trade-40865386/uk-terms.html",
+        "products/research/trade-40865386/uk-api.html"
+      ],
+      "outputs": [
+        "products/services/trade-40865386/uk-pilot.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797332402",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179733240222",
+  "input_sha256": "e494a6bb0c091b290bb1e271cc58d1f61dbdb2a010555554d31a1d25111d1733"
+}
