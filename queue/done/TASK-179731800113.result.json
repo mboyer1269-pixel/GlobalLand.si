@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"products/research/static-report-dec15/csv.json\",\n  \"sha256\": \"210f195f685ae38fdcc0df94e35e4554df6588a3eb07d28035c69df96ebf5909\",\n  \"project\": 40866407,\n  \"criterion\": \"compare budgets\",\n  \"file_sha256\": \"f177a69cf38990364cde4608133c9b5bdd5ac972fe6351465d5012d288405589\",\n  \"actual\": [\n    1150,\n    250,\n    2000\n  ],\n  \"remaining\": [\n    -150,\n    150,\n    0\n  ],\n  \"unmatched_test_difference\": 75,\n  \"finding\": \"Total on budget masks Travel overspend of USD 150. Check categories separately.\",\n  \"limits\": \"Fictional SpreadsheetML. XML readback and independent arithmetic only. Excel opening and formula recalculation untested. Label count does not validate amounts or blank labels. No pivots or live integration. Partial sample only. Unsent.\"\n}\n\n",
+  "artifacts": [
+    "products/services/expense-40866407/budget.xml",
+    "products/services/expense-40866407/results.json",
+    "products/receipts/TASK-179731800113.json"
+  ],
+  "request": {
+    "id": "TASK-179731800113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T07:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/static-report-dec15/"
+      ],
+      "outputs": [
+        "products/services/expense-40866407/budget.xml",
+        "products/services/expense-40866407/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,xml.etree.ElementTree as E\nd=Path('products/services/expense-40866407');d.mkdir(parents=True,exist_ok=True)\nfor f in Path('products/research/static-report-dec15').glob('*.json'):\n p=next((r for r in json.loads(f.read_text())['result']['projects'] if r['id']==40866407),None)\n if p:break\nassert 'compare budgets' in p['description']\ns='urn:schemas-microsoft-com:office:spreadsheet'\nE.register_namespace('ss',s)\ndef add(parent,tag,**attrs):return E.SubElement(parent,'{'+s+'}'+tag,{'{'+s+'}'+k:v for k,v in attrs.items()})\nw=E.Element('{'+s+'}Workbook');styles=add(w,'Styles')\nfor name,color,bg in [('Head','#FFFFFF','#14334B'),('Input','#124F7C','#DBF1FF'),('Calc','#13544B','#E3F6ED'),('Warn','#982E15','#FFE4D9')]:\n st=add(styles,'Style',ID=name);add(st,'Font',FontName='Arial',Color=color,Bold=str(int(name=='Head')));add(st,'Interior',Color=bg,Pattern='Solid')\nt=add(add(w,'Worksheet',Name='Budget'),'Table')\nfor width in (158,112,112,120,134):add(t,'Column',Width=str(width))\ndef row(vals,style='Head'):\n r=add(t,'Row',Height='22')\n for v in vals:\n  a={'StyleID':style}\n  if isinstance(v,tuple):\n   v,formula,sty=v;a.update(Formula='='+formula,StyleID=sty)\n  c=add(r,'Cell',**a);add(c,'Data',Type='String' if isinstance(v,str) else 'Number').text=str(v)\nrow(['MONTHLY SPEND','Fictional','USD','AI-generated','Offline sample'])\nrow(['Category','Budget','Actual','Budget left','Position'])\ndata=[('Travel',800),('Tools',300),('Travel',350),('Rent',2000),('Tools',-50)]\nfor cat,b,a in [('Travel',1000,1150),('Tools',400,250),('Rent',2000,2000)]:\n row([cat,b,(a,'SUMIF(R10C1:R59C1,RC1,R10C2:R59C2)','Calc'),(b-a,'RC2-RC3','Calc'),('Over' if a>b else 'Within','IF(RC[-1]<0,\"Over\",\"Within\")','Calc')],'Input')\nrow(['All entries',(3400,'SUM(R3C2:R5C2)','Calc'),(3400,'SUM(R10C2:R59C2)','Calc'),(0,'RC2-RC3','Calc'),('Balanced','IF(COUNTIF(R10C1:R59C1,R3C1)+COUNTIF(R10C1:R59C1,R4C1)+COUNTIF(R10C1:R59C1,R5C1)=COUNTA(R10C1:R59C1),\"Balanced\",\"Check labels\")','Calc')])\nrow(['Use one month','Rows 10–59','Exact labels','Refunds negative','Blue = editable'])\nrow(['Keep labels unique','Numeric USD','Check blanks','No pivot tables','Prototype'])\nrow(['Category','Spend USD'])\nfor x in data:row(x,'Input')\nfor _ in range(45):\n r=add(t,'Row')\n for i in range(2):add(r,'Cell',StyleID='Input')\nout=d/'budget.xml';out.write_bytes(b'<?xml version=\"1.0\"?>\\n<?mso-application progid=\"Excel.Sheet\"?>\\n'+E.tostring(w))\nrows=[[c.findtext('{*}Data') for c in r.findall('{*}Cell')] for r in E.parse(out).findall('.//{*}Row')]\nassert len(rows)==59\ndef totals(items):return [sum(int(v) for k,v in items if k==r[0]) for r in rows[2:5]]\nitems=rows[9:14];actual=totals(items);assert actual==[int(r[2]) for r in rows[2:5]]\nassert [int(r[1])-a for r,a in zip(rows[2:5],actual)]==[-150,150,0]\nassert sum(actual)==int(rows[5][2])==3400\nbad=totals(items+[['Other','75']]);assert sum(bad)!=3475\nresult=dict(source=str(f),sha256=hashlib.sha256(f.read_bytes()).hexdigest(),project=p['id'],criterion='compare budgets',file_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),actual=actual,remaining=[-150,150,0],unmatched_test_difference=3475-sum(bad),finding='Total on budget masks Travel overspend of USD 150. Check categories separately.',limits='Fictional SpreadsheetML. XML readback and independent arithmetic only. Excel opening and formula recalculation untested. Label count does not validate amounts or blank labels. No pivots or live integration. Partial sample only. Unsent.')\nq=d/'results.json';q.write_text(json.dumps(result,indent=2));print(q.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797318001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179731800113",
+  "input_sha256": "48912cb319a9a33d031c31e6fd5a32c6be513c6922f2f03936208f50515dddd1"
+}
