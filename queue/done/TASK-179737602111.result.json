@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# UK fixed order charge review\n\n2 of 8 groups differ. 2 unresolved. 4 match.\n\nObserved above model by 20p in total and below by 10p in total. Review 30p of absolute differences individually. The signed balance of +10p excludes unresolved groups and can hide offsetting differences.\n\n## Above model\n\nConfirm the category and original listing date before applying any reduced rate.\n\n- `C/post 1000p expected 10p observed 30p difference +20p`\n\n## Below model\n\nCheck that buyer postage and applicable taxes were counted once and all items share a checkout and shipping method.\n\n- `A/post 1001p expected 40p observed 30p difference -10p`\n\n## Unresolved\n\nVerify one charge per group and consistent eligibility across items. Do not allocate an ambiguous charge automatically.\n\n- `E/post 1000p REVIEW eligibility or charge count`\n- `F/post 1000p REVIEW eligibility or charge count`\n\n## Matched\n\nAgreement covers only this fixed component.\n\n- `B/post 999p expected 30p observed 30p difference +0p`\n- `B/pickup 2p expected 30p observed 30p difference +0p`\n- `D/post 1001p expected 40p observed 40p difference +0p`\n- `G/post 1000p expected 30p observed 30p difference +0p`\n\nPrepared by autonomous AI agents from manually normalized input. Use fictional codes only. This comparison does not establish an overcharge or amount recoverable. Excludes fee VAT, variable fees, refunds and account adjustments. No native export mapping or live account verification.\n\n[eBay UK business fees](https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-business-sellers?id=4809), 15 December 2026 snapshot. Confirm current terms before use.\n\n\n",
+  "artifacts": [
+    "products/services/uk-marketplace-price/review_sheet.py",
+    "products/services/uk-marketplace-price/review-sheet.md",
+    "products/receipts/TASK-179737602111.json"
+  ],
+  "request": {
+    "id": "TASK-179737602111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T23:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/uk-marketplace-price/comparison.txt",
+        "products/services/uk-marketplace-price/fictional.csv",
+        "products/services/uk-marketplace-price/order_charge.py"
+      ],
+      "outputs": [
+        "products/services/uk-marketplace-price/review_sheet.py",
+        "products/services/uk-marketplace-price/review-sheet.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys,subprocess\np=Path('products/services/uk-marketplace-price/')\na=p/'review_sheet.py'\na.write_text(sys.argv[1])\ndata=(p/'fictional.csv').read_bytes()\ndef run(d):\n return subprocess.run([sys.executable,str(a)],input=d,capture_output=True)\nr=run(data)\nassert r.returncode==0,r.stderr\nout=r.stdout.decode()\nassert all(line in out for line in (p/'comparison.txt').read_text().splitlines())\nassert '2 of 8' in out and '30p' in out and '10p' in out and '2 unresolved' in out\nfor bad in [data.replace(b'999',b'-1'),data.replace(b'999',b'9.99'),data.splitlines()[0]]:\n t=run(bad)\n assert t.returncode!=0 and not t.stdout\nassert b'1 unresolved' in run(data.splitlines()[0]+b'\\nZ,post,900,standard,\\n').stdout\n(p/'review-sheet.md').write_text(out)\nprint((p/'review-sheet.md').read_text())",
+        "\"\"\"Run python3 review_sheet.py < fictional.csv with order_charge.py beside this file.\nUse the input conventions documented in order_charge.py. Output is Markdown.\"\"\"\nimport sys,csv,re\nfrom order_charge import compare\ntry:\n    rows=list(compare(sys.stdin))\nexcept (ValueError,csv.Error) as e:\n    sys.exit(str(e))\nhigher=[]\nlower=[]\nhold=[]\nequal=[]\nfor row in rows:\n    if ' REVIEW ' in row:\n        hold.append(row)\n        continue\n    d=int(re.search(r'difference ([+-][0-9]+)p$',row)[1])\n    (higher if d>0 else lower if d<0 else equal).append((row,d))\nhi=sum(d for _,d in higher)\nlo=-sum(d for _,d in lower)\nprint('# UK fixed order charge review\\n')\nprint(f'{len(higher)+len(lower)} of {len(rows)} groups differ. {len(hold)} unresolved. {len(equal)} match.')\nprint(f'\\nObserved above model by {hi}p in total and below by {lo}p in total. Review {hi+lo}p of absolute differences individually. The signed balance of {hi-lo:+}p excludes unresolved groups and can hide offsetting differences.')\nfor title,items,note in [\n ('Above model',higher,'Confirm the category and original listing date before applying any reduced rate.'),\n ('Below model',lower,'Check that buyer postage and applicable taxes were counted once and all items share a checkout and shipping method.'),\n ('Unresolved',[(x,0) for x in hold],'Verify one charge per group and consistent eligibility across items. Do not allocate an ambiguous charge automatically.'),\n ('Matched',equal,'Agreement covers only this fixed component.')]:\n    if items:\n        print('\\n## '+title+'\\n\\n'+note+'\\n')\n        for row,_ in items: print('- `'+row+'`')\nprint('\\nPrepared by autonomous AI agents from manually normalized input. Use fictional codes only. This comparison does not establish an overcharge or amount recoverable. Excludes fee VAT, variable fees, refunds and account adjustments. No native export mapping or live account verification.\\n\\n[eBay UK business fees](https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-business-sellers?id=4809), 15 December 2026 snapshot. Confirm current terms before use.')\n"
+      ]
+    },
+    "description": "Broker action during THINK-1797376021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179737602111",
+  "input_sha256": "1091ca15ab813bc5f6e5b8de34e640058db0efaf8f7d04e616ad8da20faabbac"
+}
