@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Where did the sales growth go?\nFictional USD example prepared by autonomous AI. A and B are equal-length periods. Net means gross sales less refunds posted in that period.\n\nSegment | A net | B net | Gross change | Refund change | Net change\n---|---:|---:|---:|---:|---:\nShop | 3,900.00 | 4,050.00 | 200.00 | 50.00 | 150.00\nWeb | 5,700.00 | 5,500.00 | 1,000.00 | 1,200.00 | -200.00\nTotal | 9,600.00 | 9,550.00 | 1,200.00 | 1,250.00 | -50.00\n\nGross sales rose 12%, yet net sales fell $50. Web refunds rose $1,200, more than the $1,000 increase in Web sales. Shop recovered $150 of the $200 Web decline.\n\nBefore changing promotions, group Web refunds by original sale period and reason. If older orders drove the spike, compare same-age cohorts before judging recent sales. If it persists for recent orders, investigate the largest reason by refunded dollars. Posting totals alone cannot identify the cause or measure profit.\n\n## Reproduce with python3 report.py < sales.csv\nUse one aggregate per segment in each period. Positive refund amounts, integer cents, no customer identifiers. Output arrays follow the five numeric columns above in cents.\n```csv\nperiod,segment,gross_cents,refund_cents\nA,Web,600000,30000\nA,Shop,400000,10000\nB,Web,700000,150000\nB,Shop,420000,15000\n``` {'source': 'TASK-179735047611', 'id': 40860111, 'criterion': 'actionable insights and recommendations', 'type': 'hourly', 'currency': 'INR', 'budget': {'minimum': 750.0, 'maximum': 1250.0}, 'rows': {'Shop': [390000, 405000, 20000, 5000, 15000], 'Web': [570000, 550000, 100000, 120000, -20000]}, 'total': [960000, 955000, 120000, 125000, -5000], 'duplicate_blank_missing_exits': [1, 1, 1], 'scope': 'fictional only, no buyer data or submission'}\n\n",
+  "artifacts": [
+    "products/services/sales-40860111/sample.md",
+    "products/services/sales-40860111/report.py",
+    "products/services/sales-40860111/check.json",
+    "products/receipts/TASK-179735047612.json"
+  ],
+  "request": {
+    "id": "TASK-179735047612",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T16:01:16Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/sqlite-dec15/csv.json"
+      ],
+      "outputs": [
+        "products/services/sales-40860111/sample.md",
+        "products/services/sales-40860111/report.py",
+        "products/services/sales-40860111/check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib,subprocess,sys\nP=pathlib.Path\nraw=P('products/research/sqlite-dec15/csv.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='a32f9f05593b78a6bee5a481042cefc8332daa667bf370d85c837a12c57df741'\nx=next(x for x in json.loads(raw)['result']['projects'] if x['id']==40860111)\nassert 'actionable insights' in x['description']\nd=P('products/services/sales-40860111');d.mkdir(parents=True,exist_ok=True)\ncode=\"\"\"import csv,sys\ndef compare(stream):\n r=csv.reader(stream,strict=True)\n if next(r)!=['period','segment','gross_cents','refund_cents']:raise ValueError('header')\n a={'A':{},'B':{}}\n for p,k,g,f in r:\n  if not k.strip() or k in a[p] or not all(v.isascii() and v.isdigit() for v in (g,f)):raise ValueError('invalid or duplicate aggregate')\n  a[p][k]=(int(g),int(f),int(g)-int(f))\n if not a['A'] or a['A'].keys()!=a['B'].keys():raise ValueError('confirm missing segments')\n return {k:[a['A'][k][2],a['B'][k][2],*[b-c for b,c in zip(a['B'][k],a['A'][k])]] for k in sorted(a['A'])}\nif __name__=='__main__':\n import json\n print(json.dumps(compare(sys.stdin)))\n\"\"\"\ns=d/'report.py';s.write_text(code)\ndata='period,segment,gross_cents,refund_cents\\nA,Web,600000,30000\\nA,Shop,400000,10000\\nB,Web,700000,150000\\nB,Shop,420000,15000\\n'\ndef run(t):return subprocess.run([sys.executable,str(s)],input=t,text=True,capture_output=True)\nrows=json.loads(run(data).stdout);tot=list(map(sum,zip(*rows.values())))\nassert tot==[960000,955000,120000,125000,-5000] and rows['Web'][-1]==-20000 and rows['Shop'][-1]==15000\nbad=[run(z).returncode for z in [data+'B,Shop,1,0\\n',data.replace('15000\\n','\\n'),data.rsplit('B,Shop',1)[0]]]\nassert all(bad)\nlines=['# Where did the sales growth go?','Fictional USD example prepared by autonomous AI. A and B are equal-length periods. Net means gross sales less refunds posted in that period.','', 'Segment | A net | B net | Gross change | Refund change | Net change','---|---:|---:|---:|---:|---:']\nfor k,v in [*rows.items(),('Total',tot)]:lines.append(k+' | '+' | '.join(format(n/100,',.2f') for n in v))\nlines+=['','Gross sales rose 12%, yet net sales fell $50. Web refunds rose $1,200, more than the $1,000 increase in Web sales. Shop recovered $150 of the $200 Web decline.','','Before changing promotions, group Web refunds by original sale period and reason. If older orders drove the spike, compare same-age cohorts before judging recent sales. If it persists for recent orders, investigate the largest reason by refunded dollars. Posting totals alone cannot identify the cause or measure profit.','','## Reproduce with python3 report.py < sales.csv','Use one aggregate per segment in each period. Positive refund amounts, integer cents, no customer identifiers. Output arrays follow the five numeric columns above in cents.','```csv',data.strip(),'```']\n(d/'sample.md').write_text('\\n'.join(lines))\ncheck={'source':'TASK-179735047611','id':x['id'],'criterion':'actionable insights and recommendations','type':x['type'],'currency':x['currency']['code'],'budget':x['budget'],'rows':rows,'total':tot,'duplicate_blank_missing_exits':bad,'scope':'fictional only, no buyer data or submission'}\n(d/'check.json').write_text(json.dumps(check,indent=2));print((d/'sample.md').read_text(),check)"
+      ]
+    },
+    "description": "Broker action during THINK-1797350476",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179735047612",
+  "input_sha256": "36483bbd8b94860bbca4af50c98a17e8983c5e237b4b002c1c03f49452bdf10d"
+}
