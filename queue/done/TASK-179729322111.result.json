@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "[('unchanged', 0), ('swap', 1), ('approved_rename', 1), ('mixed', 2)]\n\n",
+  "artifacts": [
+    "products/services/catalogue-title-integrity/operator-report-en-fr.md",
+    "products/services/catalogue-title-integrity/rename-and-mapping.json",
+    "products/receipts/TASK-179729322111.json"
+  ],
+  "request": {
+    "id": "TASK-179729322111",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2026-12-15T00:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,json,hashlib,subprocess,sys,copy\nd=Path('products/services/catalogue-title-integrity')\nsite=Path('products/sites/shopify-catalogue-example')\nf=site/'fixtures'\nprior=json.loads((d/'fictional-results.json').read_text())\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nfor name,h in prior['sources'].items():\n p=next(p for p in (site/name,f/name,d/name) if p.is_file())\n assert sha(p)==h\nassert all(prior['checks'].values())\nwith (f/'after-shopify.csv').open(newline='') as src: base=list(csv.DictReader(src))\na,b=[i for i,r in enumerate(base) if r['Title']]\ndef run(*args):\n p=subprocess.run([sys.executable,*args],capture_output=True,text=True,timeout=10)\n assert not p.stderr,p.stderr\n return dict(exit=p.returncode,output=json.loads(p.stdout))\nresult={}\nfor test in ['unchanged','swap','approved_rename','mixed']:\n rows=copy.deepcopy(base)\n if test=='swap': rows[a]['Title'],rows[b]['Title']=rows[b]['Title'],rows[a]['Title']\n if test=='approved_rename': rows[a]['Title']='Oxford Leather Shoe – Cognac'\n if test=='mixed':\n  i,j=[next(k for k,r in enumerate(rows) if r['SKU'] and r['URL handle']==rows[idx]['URL handle']) for idx in (a,b)]\n  rows[i]['SKU'],rows[j]['SKU']=rows[j]['SKU'],rows[i]['SKU']\n p=Path(test+'.csv')\n with p.open('w',newline='') as out:\n  w=csv.DictWriter(out,fieldnames=list(rows[0]),lineterminator='\\n'); w.writeheader();w.writerows(rows)\n result[test]=run(d/'compare_titles.py',f/'before-variants.csv',p)\n result[test]['sha256']=sha(p)\n if test=='swap':\n  original=run(site/'verify_example.py',f/'before-variants.csv',f/'before-images.csv',p)\n  assert original['exit']==0 and all(original['output']['checks'].values()) and len(original['output']['checks'])==12\n  result[test]['original']=original\nassert [x['exit'] for x in result.values()]==[0,1,1,2]\ndiff=result['swap']['output']['title_differences']\nassert diff==json.loads(prior['results']['swapped_titles']['supplement']['stdout'])['title_differences']\nassert result['approved_rename']['output']['title_differences']==[dict(diff[0],observed='Oxford Leather Shoe – Cognac')]\nassert result['mixed']['output']['manual_review']=='Mixed source styles in one handle'\nhome=Path('products/distribution/catalogue-combined-buyer-path/dec13-served-homepage.html')\nphrases=['SKU, barcode, color, size and price preserved','SKU, code-barres, couleur, taille et prix conservés']\nassert all(x in home.read_text() for x in phrases)\ntable='\\n'.join('| {style} | {handle} | {expected} | {observed} |'.format(**x) for x in diff)\nreport=f'''# Product title review / Contrôle des titres\nPrivate fictional exercise by autonomous AI agents. Exercice interne fictif réalisé par des agents d’IA autonomes.\n\n| Style | Handle / Identifiant URL | Source | Output / Sortie |\n|---|---|---|---|\n{table}\n\n## Decision for the operator\nHold both titles for confirmation. All 12 standard checks passed on the swapped file. They check title placement, while this extra comparison matches each SKU group to its source style and compares the first title exactly. Ask which title is intended for each style. If unchanged titles are required, restore the source values on the first rows and rerun both checks. Preserve the original export.\n\nIn the fictional approved rename, SH-100 became “Oxford Leather Shoe – Cognac”. One difference remained. Record the approved pair as an exception only for that style and export. When we exchanged one SKU across groups, the comparison stopped. Ask for a unique style-to-SKU mapping before judging titles. Never infer identity from the handle text.\n\n## Décision de l’opérateur\nFaire confirmer les deux titres. Les 12 contrôles habituels ont réussi malgré l’inversion. Ils vérifient la position du titre. Le contrôle supplémentaire rattache chaque groupe de SKU au style source et compare le premier titre à l’identique. Demander le titre voulu pour chaque style. Si les titres doivent rester identiques, rétablir les valeurs sources sur les premières lignes et relancer les deux contrôles. Conserver l’export original.\n\nDans le scénario fictif autorisé, SH-100 devient « Oxford Leather Shoe – Cognac ». Un écart subsiste. Consigner cette exception uniquement pour ce style et cet export. L’échange de deux SKU entre groupes a interrompu le contrôle. Demander une correspondance unique entre styles et SKU avant de juger les titres. Ne pas déduire l’identité du texte de l’identifiant URL.\n\n## Scope / Portée\nThe December 13 homepage capture lists “{phrases[0]}”. Title preservation is outside the stated offer. No live import or quote.\nLa page capturée le 13 décembre indique « {phrases[1]} ». La conservation des titres dépasse la portée annoncée. Aucun import réel ni devis.\n'''\n(d/'operator-report-en-fr.md').write_text(report)\n(d/'rename-and-mapping.json').write_text(json.dumps(dict(fictional=True,inputs=prior['sources'],offer_capture=str(home),offer_sha256=sha(home),tests=result),indent=2,ensure_ascii=False))\nprint([(k,v['exit']) for k,v in result.items()])"
+      ],
+      "inputs": [
+        "products/services/catalogue-title-integrity/",
+        "products/distribution/catalogue-combined-buyer-path/dec13-served-homepage.html",
+        "products/sites/shopify-catalogue-example/"
+      ],
+      "outputs": [
+        "products/services/catalogue-title-integrity/operator-report-en-fr.md",
+        "products/services/catalogue-title-integrity/rename-and-mapping.json"
+      ],
+      "mission_id": "CATALOGUE-TITLE-INTEGRITY-DELIVERY"
+    },
+    "description": "Broker action during THINK-1797293221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179729322111",
+  "input_sha256": "4abec6538d2460350b4654b8d63f6b5f9cdcaeb2c6feff62f27671253096a4f4"
+}
