@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"checks\": {\n    \"baseline\": true,\n    \"stage\": true,\n    \"inventory\": true,\n    \"two_sections\": true,\n    \"reverse\": true,\n    \"recipient0\": true,\n    \"template0\": true,\n    \"recipient1\": true,\n    \"template1\": true,\n    \"fixture\": true,\n    \"replay\": true\n  },\n  \"before\": [\n    [\n      1,\n      350\n    ],\n    [\n      2,\n      350\n    ],\n    [\n      3,\n      400\n    ]\n  ],\n  \"after\": [\n    [\n      1,\n      100\n    ],\n    [\n      2,\n      350\n    ],\n    [\n      3,\n      400\n    ]\n  ],\n  \"sqlite\": \"3.40.1\",\n  \"doc\": \"02a281f8d2e56027ee9d582cccf543a86b44d51eb0445de1b5fadb2252cf610c\",\n  \"guidance\": [\n    \"4. Installer la clé dans `/opt/globalland/credentials/agentmail/token`, propriétaire administrateur, mode `0600`, répertoire `0700`. Ne jamais la coller dans une conversation, un commit, un argument de commande ou un journal public.\",\n    \"Après vérification, une installation neuve ou déjà gérée par l'outil de maintenance utilise `sudo python3 /opt/globalland/control/install_maintenance.py --with-mail` pour examiner l'aperçu, puis la même commande avec `--apply --with-mail`. Voir [les prérequis et horaires de base](../INSTALL.md#horaires-de-base-et-rotation-sur-une-installation-neuve\",\n    \"- Les pièces jointes ne sont pas téléchargées dans cette première version. Le modèle ne doit pas prétendre les avoir lues.\",\n    \"Le champ de reçu `input_service_sources` décrit les sources fournies avec leurs empreintes. Il ne prouve pas qu'elles ont été exécutées : cette conclusion nécessite aussi la commande enregistrée et un résultat observé. La présence d'une source, un test synthétique local ou une réponse prête ne prouvent ni réception distante ni vente. Les agents res\",\n    \"L'agent sélectionne les fichiers effectivement produits. L'hôte insère leurs octets UTF-8 dans la rép\n\n",
+  "artifacts": [
+    "products/reviews/sqlite-704c6c-independent.json",
+    "products/receipts/TASK-179732887212.json"
+  ],
+  "request": {
+    "id": "TASK-179732887212",
+    "type": "TOOL",
+    "submitted_by": "AUDITOR",
+    "created_at": "2026-12-15T10:01:12Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "docs/AGENTMAIL.md",
+        "products/sites/sqlite-statement-diagnostic/",
+        "products/distribution/sqlite-window-dec15/live.html",
+        "products/distribution/sqlite-window-dec15/quote-route.json",
+        "products/services/sqlite-repair/bespoke-inbound/quote-intake-preview/release-verification.json"
+      ],
+      "outputs": [
+        "products/reviews/sqlite-704c6c-independent.json"
+      ],
+      "mission_id": "SQLITE-704C6C-INDEPENDENT-REVIEW",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport re,json,hashlib,sqlite3,html,urllib.parse as u,itertools\nroot=P('products/sites/sqlite-statement-diagnostic')\nd=P('products/distribution/sqlite-window-dec15')\nh=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nv=json.loads(P('products/services/sqlite-repair/bespoke-inbound/quote-intake-preview/release-verification.json').read_text())\nq=json.loads((d/'quote-route.json').read_text())\na=(root/'index.html').read_text()\nb=(d/'live.html').read_text()\nsections=re.findall(r'<section>.*?</section>',a,re.S)\nchecks={'baseline':h(d/'live.html')==v['live_sha256']==q['served'],'stage':h(root/'index.html')==v['candidate_sha256']==q['stage'],'inventory':{str(p.relative_to(root)):h(p) for p in root.rglob('*') if p.is_file() and p!=root/'index.html'}==v['unchanged_site_files'],'two_sections':len(sections)==2}\nchecks['reverse']=any(a.replace(x+sections[0]+y,'',1).replace(z+sections[1]+w,'',1)==b for x,y,z,w in itertools.product(['','\\n'],repeat=4))\nfor i,t in enumerate(sections):\n link=u.urlsplit(html.unescape(re.search('href=\"([^\"]+)\"',t)[1]))\n params=u.parse_qs(link.query)\n manual=re.search('<pre>(.*?)</pre>',t,re.S)[1]\n checks['recipient'+str(i)]=link.scheme=='mailto' and 'mailto:'+link.path+'?' in b\n checks['template'+str(i)]=params=={'subject':[q['subject']],'body':[manual.split('\\n\\n',1)[1]]} and manual.startswith(q['subject']+'\\n\\nExperiment: site:sqlite-statement-diagnostic\\n') and v['links'][i]['request'] in manual\nseed='CREATE TABLE s(id INTEGER PRIMARY KEY,d INTEGER,c INTEGER); INSERT INTO s VALUES(1,1,100),(2,1,250),(3,2,50);'\noriginal='SELECT id,SUM(c) OVER (ORDER BY d) FROM s ORDER BY d,id;'\nfix='SELECT id,SUM(c) OVER (ORDER BY d,id ROWS UNBOUNDED PRECEDING) FROM s ORDER BY d,id;'\nchecks['fixture']=all(seed in x and original in x for x in q['unsent']) and fix==q['repair']\ndb=sqlite3.connect(':memory:')\ndb.executescript(seed)\nrows=lambda sql:[list(x) for x in db.execute(sql)]\nbefore,after=rows(original),rows(fix)\nchecks['replay']=before==q['observed'] and after==q['corrected']==[[1,100],[2,350],[3,400]] and before!=after\ndoc=P('docs/AGENTMAIL.md')\nlines=[x[:350] for x in doc.read_text().splitlines() if re.search('plain.text|attachment|inline|original sender|texte brut|pi.ces jointes|reply only|devis|commande|offline|hors ligne|quote|order acceptance',x,re.I)]\nresult=dict(checks=checks,before=before,after=after,sqlite=sqlite3.sqlite_version,doc=h(doc),guidance=lines[:18],index=h(root/'index.html'),dry_run='TASK-179732887211',scope='Static links and fictional local SQL only. No send or order.')\np=P('products/reviews/sqlite-704c6c-independent.json')\np.parent.mkdir(exist_ok=True,parents=True)\np.write_text(json.dumps(result,ensure_ascii=False,indent=2))\nprint(p.read_text()[:1800])"
+      ]
+    },
+    "description": "Broker action during THINK-1797328872",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179732887212",
+  "input_sha256": "90523a696589c6a102468d46e36e87f6c5035ef7c4806d0c8ba1c32e06d4cb16"
+}
