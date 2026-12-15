@@ -1,0 +1,22 @@
+{
+  "case_id": "ties",
+  "seed_sql": "CREATE TABLE sales(id INTEGER PRIMARY KEY, day INTEGER, cents INTEGER); INSERT INTO sales VALUES (2,1,250),(1,1,100),(3,2,50);",
+  "query_sql": "SELECT id, SUM(cents) OVER (ORDER BY day), SUM(cents) OVER (ORDER BY day,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM sales ORDER BY day,id;",
+  "expected_last_rows": [
+    [
+      "1",
+      "350",
+      "100"
+    ],
+    [
+      "2",
+      "350",
+      "350"
+    ],
+    [
+      "3",
+      "400",
+      "400"
+    ]
+  ]
+}

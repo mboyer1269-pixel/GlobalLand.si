@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "0 b'' b'conds\": 2.0\\n },\\n \"runs\": {\\n  \"all_statements\": {\\n   \"statements\": [\\n    {\\n     \"index\": 1,\\n     \"start_byte\": 0,\\n     \"end_byte\": 153,\\n     \"sql\": \"SELECT id, SUM(cents) OVER (ORDER BY day), SUM(cents) OVER (ORDER BY day,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM sales ORDER BY day,id;\",\\n     \"executed\": true,\\n     \"columns\": 3,\\n     \"row_count\": 3,\\n     \"rows\": [\\n      [\\n       \"1\",\\n       \"350\",\\n       \"100\"\\n      ],\\n      [\\n       \"2\",\\n       \"350\",\\n       \"350\"\\n      ],\\n      [\\n       \"3\",\\n       \"400\",\\n       \"400\"\\n      ]\\n     ],\\n     \"step_rc\": 101,\\n     \"finalize_rc\": 0\\n    }\\n   ],\\n   \"error\": null,\\n   \"unexecuted_tail\": null,\\n   \"input_bytes\": 153,\\n   \"final_byte\": 153,\\n   \"denied\": [],\\n   \"elapsed_s\": 0.003,\\n   \"open_statements_after_run\": false,\\n   \"close_rc\": 0\\n  }\\n },\\n \"expected_match\": true,\\n \"status\": \"OK\"\\n}\\n'\n{'baseline': '1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db', 'staged_matches_live': False, 'reversible': True, 'script': 'd141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7', 'index': '827ac05b4b207a87d75a7d186a3f0011a80968bfd1a975c0280730dab094f841', 'case': 'bd0fb5ddc44fff4a0ceebaabe14dafffe4a5fd599d352b160348dc48d5bb9531', 'source_signal': 'Freelancer 40866612 explicitly asks for ROWS vs RANGE and ties in live mentorship. This free diagnostic only illustrates the SQL behavior. No bid or training offer.', 'exit': 0}\n\n",
+  "artifacts": [
+    "products/distribution/sqlite-window-dec15/index.html",
+    "products/distribution/sqlite-window-dec15/ties.json",
+    "products/distribution/sqlite-window-dec15/report.json",
+    "products/distribution/sqlite-window-dec15/checks.json",
+    "products/receipts/TASK-179731083512.json"
+  ],
+  "request": {
+    "id": "TASK-179731083512",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T05:00:35Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/sqlite-window-dec15/live.html",
+        "products/sites/sqlite-statement-diagnostic/index.html",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/sqlite-window-dec15/index.html",
+        "products/distribution/sqlite-window-dec15/ties.json",
+        "products/distribution/sqlite-window-dec15/report.json",
+        "products/distribution/sqlite-window-dec15/checks.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,subprocess,shutil\nd=Path('products/distribution/sqlite-window-dec15')\np=Path('products/sites/sqlite-statement-diagnostic')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nbase=(d/'live.html').read_bytes()\nassert sha(base)=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\ncase=dict(case_id='ties',seed_sql='CREATE TABLE sales(id INTEGER PRIMARY KEY, day INTEGER, cents INTEGER); INSERT INTO sales VALUES (2,1,250),(1,1,100),(3,2,50);',query_sql='SELECT id, SUM(cents) OVER (ORDER BY day), SUM(cents) OVER (ORDER BY day,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM sales ORDER BY day,id;',expected_last_rows=[['1','350','100'],['2','350','350'],['3','400','400']])\n(d/'ties.json').write_text(json.dumps(case,indent=2))\nshutil.copyfile(p/'local/diagnose.py',d/'diagnose.py')\nr=subprocess.run(['python3','-I','diagnose.py','ties.json','report.json'],cwd=d,capture_output=True,timeout=8)\nprint(r.returncode,r.stderr[:300],r.stdout[-850:])\nr.check_returncode()\nreport=json.loads((d/'report.json').read_text())\nassert '\"expected_match\": true' in json.dumps(report)\nsnippet='''<section><h2>SQLite running totals with ties / Cumuls SQLite en cas d’égalité</h2>\n<p>Why does the first sale show 350 cents after a sale of only 100? In this fictional example two sales share day 1. With <code>ORDER BY day</code> the default RANGE frame includes both peers. For a total after each sale, choose a unique sequence within each day and use ROWS. Here we assume ID order. The outer sort alone only changes display order.</p>\n<p lang=\"fr\">Pourquoi le cumul atteint-il 350 centimes dès la première vente de 100 ? Dans cet exemple fictif, deux ventes ont lieu le même jour. Avec <code>ORDER BY day</code>, la fenêtre RANGE par défaut inclut les deux ventes. Pour un cumul après chaque vente, choisissez un ordre unique dans la journée et utilisez ROWS. Ici, on suppose que les identifiants donnent cet ordre. Le tri final seul ne règle que l’affichage.</p>\n<pre>id   day/jour   cents   RANGE   ROWS\n 1          1     100     350    100\n 2          1     250     350    350\n 3          2      50     400    400</pre>\n<p><a href=\"ties.json\" download>Download fictional case / Télécharger le cas fictif</a> · SQLite 3.40.1, Linux. Use the local instructions with this file / Suivez les instructions locales avec ce fichier.</p>\n<pre>python3 -I diagnose.py ties.json report.json</pre></section>\n'''.encode()\nanchor=b'<h2>Run the diagnosis yourself'\nassert base.count(anchor)==1 and b'ties.json' not in base\nnew=base.replace(anchor,snippet+anchor)\nassert new.replace(snippet,b'')==base\n(d/'index.html').write_bytes(new)\nchecks=dict(baseline=sha(base),staged_matches_live=base==(p/'index.html').read_bytes(),reversible=True,script=sha((d/'diagnose.py').read_bytes()),index=sha(new),case=sha((d/'ties.json').read_bytes()),source_signal='Freelancer 40866612 explicitly asks for ROWS vs RANGE and ties in live mentorship. This free diagnostic only illustrates the SQL behavior. No bid or training offer.',exit=r.returncode)\n(d/'checks.json').write_text(json.dumps(checks,indent=2))\nprint(checks)"
+      ]
+    },
+    "description": "Broker action during THINK-1797310835",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179731083512",
+  "input_sha256": "d194ca3355555bc889d52898611d38534a2c5a882665a2da05dc574b5a5920b2"
+}
