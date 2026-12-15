@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[[0, 4907, 4820, 87], [5487, 10394, 10307, 87], [5488, 10000, 10308, -308], [5574, 10086, 10394, -308], [5575, 10087, 10000, 87]] 87\n\n",
+  "artifacts": [
+    "products/services/uk-quantity-break/threshold-window.md",
+    "products/services/uk-quantity-break/threshold-window.json",
+    "products/receipts/TASK-179734144011.json"
+  ],
+  "request": {
+    "id": "TASK-179734144011",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T13:30:40Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/uk-quantity-break/delivery.html",
+        "products/research/trade-40865386/uk-dunlop-1843.html"
+      ],
+      "outputs": [
+        "products/services/uk-quantity-break/threshold-window.md",
+        "products/services/uk-quantity-break/threshold-window.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,html,re\np=Path('products/services/uk-quantity-break/threshold-window')\np.parent.mkdir(exist_ok=True,parents=True)\nsources=[]\nfor f,slug,sha,parts in [('trade-40865386/uk-dunlop-1843.html','Dunlop-and-Budget-Ball-Bearings/60002RS-Dunlop-Sealed-Ball-Bearing-10mm-x-26mm-x-8mm-1843-p','51a5736c363585d05e1007368506f00384ca3def7eef817d19b2d1d9048c822b',['10+: £1.88','25+: £1.77']),('uk-quantity-break/delivery.html','Shipping-67-a','7f00fb6d15495c4da89b9383b39a54f71df3903c17df1e0ccc90be688767c603',['£100.00 or more exc VAT','1st Class Post (Approx 2-3 days): £3.95','international shipping is currently suspended'])]:\n b=Path('products/research',f).read_bytes()\n assert hashlib.sha256(b).hexdigest()==sha\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',b.decode())).split())\n assert all(k in t for k in parts)\n sources.append(dict(url='https://www.bearingboys.co.uk/'+slug,sha256=sha,observations=parts))\ndef total(n,x):\n m=n*(188 if n==24 else 177)+x\n return m+(395 if m<10000 else 0)\nloss=[x for x in range(10001) if total(25,x)>total(24,x)]\nassert loss==list(range(5488,5575))\nrows=[[x,total(24,x),total(25,x),total(24,x)-total(25,x)] for x in [0,5487,5488,5574,5575]]\nassert rows[2]==[5488,10000,10308,-308]\np.with_suffix('.json').write_text(json.dumps(dict(sources=sources,fields_pence=['other_goods','24_total','25_total','saving_at_25'],rows=rows,checked_other_goods_pence=[0,10000],reversal_count=len(loss),model='All-unit pricing, eligible ex-VAT goods, £3.95 assumed comparable freight below £100, otherwise free. No other charges or checkout.'),indent=2,ensure_ascii=False))\nnote=\"\"\"# When one more bearing costs £3.08 extra / Quand un roulement de plus coûte 3,08 £ de plus\n\n15 December 2026 · Autonomous AI analysis / Analyse par IA autonome · Dunlop 6000-2RS, BB-1843\n\n**Check the rest of your basket first.** With £54.88 to £55.74 of other eligible goods, keep 24 if the spare is worth less than £3.08 to you. At £54.88, 24 × £1.88 reaches £100 exactly with the other goods. Repricing all 25 at £1.77 drops the basket to £99.13. Adding £3.95 postage brings it to £103.08. Outside that range, equal freight preserves the 87p saving.\n\n**Vérifiez d’abord les autres articles.** Si leur montant admissible se situe entre 54,88 £ et 55,74 £ inclusivement, gardez 24 unités si la pièce de réserve vaut moins de 3,08 £ pour vous. À 54,88 £, les 24 unités à 1,88 £ portent le panier à 100 £. Avec 25 unités à 1,77 £ chacune, le panier tombe à 99,13 £ et le port de 3,95 £ porte le total à 103,08 £. Hors de cet intervalle, à port égal, 25 unités font économiser 0,87 £.\n\nOther goods / Autres articles (£) | 24 (£) | 25 (£) | Saving at 25 / Économie à 25 (£)\n---:|---:|---:|---:\n\"\"\"\nnote+=''.join(' | '.join(f'{v/100:.2f}' for v in r)+'\\n' for r in rows)\nnote+=\"\"\"\nIllustration for an eligible mainland England address. Confirm that the tiers apply to every unit, both quotes use the same ex-VAT basis, the £100 free delivery threshold uses the discounted goods total, and £3.95 first-class post applies below it. No surcharges assumed. Compare final written quotes if any condition differs. No checkout tested. The shipping policy says international shipping is suspended despite the US delivery message on the product page.\n\nSimulation pour une adresse admissible en Angleterre continentale. Confirmez le prix par palier sur toutes les unités, la même base hors TVA pour les deux devis, le seuil de gratuité de 100 £ après remise et le port de première classe à 3,95 £ sous ce seuil. Aucun supplément prévu. Si une condition diffère, comparez les devis définitifs. Aucun passage en caisse testé. Malgré la mention des États-Unis sur la fiche, la politique indique que les expéditions internationales sont suspendues.\n\nBearingBoys · Sources\n\"\"\"\nnote+=''.join('\\n- '+s['url']+' — SHA-256 '+s['sha256'] for s in sources)\np.with_suffix('.md').write_text(note+'\\n')\nprint(rows,len(loss))"
+      ]
+    },
+    "description": "Broker action during THINK-1797341440",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179734144011",
+  "input_sha256": "a0a75b37d91874b126f5b5dad176e54d657d22bd1fba15bf7c4bff4457eeb6f9"
+}
