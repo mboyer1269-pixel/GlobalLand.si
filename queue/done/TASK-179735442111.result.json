@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "served old links 12\n{\n  \"route\": \"shopify-catalogue-example\",\n  \"served\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"pending\": \"edaac5af83c25901f4e09f103782e55f84ff5b7419cb807e93d1ca5cc6702cc9\",\n  \"preview\": \"3b868a4822c1d089042043d91f55efd8079a5eb568e9edaf9aa76afed090420a\",\n  \"insert\": \"540d6f5dc6434efb29cf232f0775588564c0240a88c2c351b338ddfaa50f1c7a\",\n  \"download\": \"55e81e2fff950851597584d95c96405168a5db32c45782b30d149dbff275f29e\",\n  \"insert_at_byte\": 16200,\n  \"existing_links_preserved\": 16,\n  \"downloads\": 2,\n  \"totals_cents\": {\n    \"A\": [\n      1000000,\n      40000\n    ],\n    \"B\": [\n      1120000,\n      165000\n    ]\n  },\n  \"net_change_cents\": -5000,\n  \"instructions\": \"Only after the pending catalogue release is verified and matches pending hash. Insert placement.html at indicated byte and copy sales-after-refunds.html beside index. Recheck if baseline changes. Obtain fresh independent host review. Keep catalogue QA as the only commercial inquiry. No sales figures by email.\",\n  \"limits\": \"Private preview. Static path checks and prior Node stub only. No measured visits, orders or revenue.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/sales-refund-merchant/pending-base-preview.html",
+    "products/distribution/sales-refund-merchant/owner-handoff.json",
+    "products/receipts/TASK-179735442111.json"
+  ],
+  "request": {
+    "id": "TASK-179735442111",
+    "type": "TOOL",
+    "submitted_by": "OWNED_REFERRAL_DELIVERY",
+    "created_at": "2026-12-15T17:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/sales-refund-merchant/",
+        "products/sites/shopify-catalogue-example/index.html",
+        "products/services/sales-40860111/worksheet/worksheet.html"
+      ],
+      "outputs": [
+        "products/distribution/sales-refund-merchant/pending-base-preview.html",
+        "products/distribution/sales-refund-merchant/owner-handoff.json"
+      ],
+      "mission_id": "SALES-REFUND-MERCHANT-DISTRIBUTION",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom hashlib import sha256\nimport re,json\nfrom html.parser import HTMLParser\nd=Path('products/distribution/sales-refund-merchant/')\nh=lambda x:sha256(x).hexdigest()\nr=json.loads((d/'placement-check.json').read_text())\nsrc=(d/'served.html').read_bytes()\nb=Path('products/sites/shopify-catalogue-example/index.html').read_bytes()\nx=(d/'placement.html').read_bytes()\nw=(d/'sales-after-refunds.html').read_bytes()\nassert w==Path('products/services/sales-40860111/worksheet/worksheet.html').read_bytes() and h(w)==r['worksheet_sha256']\nassert h(src)==r['served_sha256'] and h(b)==r['staged_sha256']\nclass Links(HTMLParser):\n def __init__(self,s):\n  super().__init__();self.links=[];self.feed(s.decode())\n def handle_starttag(self,t,a):\n  if t=='a': self.links.append(dict(a))\ntarget='sales-after-refunds.html'\ndef check(base,c):\n assert c.count(x)==1 and c.replace(x,b'',1).strip()==base.strip() or (c.count(x)==1 and re.sub(rb'\\s+',b' ',c.replace(x,b'')).strip()==re.sub(rb'\\s+',b' ',base).strip())\n old=Links(base).links; new=Links(c).links\n assert [a for a in new if a.get('href')!=target]==old\n assert sum(a.get('href')==target and 'download' in a for a in new)==2\n assert any(a.get('href','').startswith('mailto:') for a in old)\n return len(old)\nc=(d/'candidate-index.html').read_bytes()\nassert h(c)==r['isolated_index_sha256']\nprint('served old links',check(src,c))\npos=b.lower().rfind(b'</body>')\nif pos<0:pos=b.lower().rfind(b'</html>')\nif pos<0:pos=len(b)\npreview=b[:pos]+x+b[pos:]\nassert preview.replace(x,b'',1)==b\nn=check(b,preview)\nrows=re.search(rb'<textarea id=\"data\"[^>]*>(.*?)</textarea>',w,re.S)[1].decode().splitlines()\ns={k:[sum(int(line.split(',')[j]) for line in rows if line.startswith(k+',')) for j in [2,3]] for k in 'AB'}\n(g,r0),(f,t)=s.values()\nassert (f-g)*100==12*g and f-t-g+r0==-5000 and b'$50' in x and '50 $' in x.decode()\n(d/'pending-base-preview.html').write_bytes(preview)\no=dict(route='shopify-catalogue-example',served=h(src),pending=h(b),preview=h(preview),insert=h(x),download=h(w),insert_at_byte=pos,existing_links_preserved=n,downloads=2,totals_cents=s,net_change_cents=f-t-g+r0,instructions='Only after the pending catalogue release is verified and matches pending hash. Insert placement.html at indicated byte and copy sales-after-refunds.html beside index. Recheck if baseline changes. Obtain fresh independent host review. Keep catalogue QA as the only commercial inquiry. No sales figures by email.',limits='Private preview. Static path checks and prior Node stub only. No measured visits, orders or revenue.')\nq=d/'owner-handoff.json';q.write_text(json.dumps(o,indent=2));print(q.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797354421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179735442111",
+  "input_sha256": "601c958d73138882d0f89766b1477be2368e35c9f51397d2699528ffdff980fa"
+}
