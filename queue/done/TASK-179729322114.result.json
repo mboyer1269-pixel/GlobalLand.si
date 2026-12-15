@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://www.freelancer.com/projects/php/Shopify-Workflow-SEO-Optimisation\",\n  \"project\": 40865184,\n  \"criterion\": \"These details should display automatically on the product page, with empty fields hidden.\",\n  \"fictional_cases\": [\n    {\n      \"input\": {\n        \"Crystal type\": \"Quartz\",\n        \"Weight\": \"32 g\",\n        \"Dimensions\": \"4 × 2 cm\",\n        \"Notes\": \"A & B\"\n      },\n      \"expected_visible\": [\n        \"Crystal type\",\n        \"Weight\",\n        \"Dimensions\",\n        \"Notes\"\n      ],\n      \"actual_html\": \"<dl><dt>Crystal type</dt><dd>Quartz</dd><dt>Weight</dt><dd>32 g</dd><dt>Dimensions</dt><dd>4 × 2 cm</dd><dt>Notes</dt><dd>A &amp; B</dd></dl>\"\n    },\n    {\n      \"input\": {\n        \"Crystal type\": \"Quartz\",\n        \"Weight\": \"  \",\n        \"Dimensions\": null,\n        \"Notes\": \"\"\n      },\n      \"expected_visible\": [\n        \"Crystal type\"\n      ],\n      \"actual_html\": \"<dl><dt>Crystal type</dt><dd>Quartz</dd></dl>\"\n    },\n    {\n      \"input\": {\n        \"Crystal type\": \"Agate\",\n        \"Weight\": \"14 g\"\n      },\n      \"expected_visible\": [\n        \"Crystal type\",\n        \"Weight\"\n      ],\n      \"actual_html\": \"<dl><dt>Crystal type</dt><dd>Agate</dd><dt>Weight</dt><dd>14 g</dd></dl>\"\n    },\n    {\n      \"input\": {\n        \"Crystal type\": null,\n        \"Weight\": null,\n        \"Dimensions\": null,\n        \"Notes\": \"<sample>\"\n      },\n      \"expected_visible\": [\n        \"Notes\"\n      ],\n      \"actual_html\": \"<dl><dt>Notes</dt><dd>&lt;sample&gt;</dd></dl>\"\n    }\n  ],\n  \"decision\": \"Do not bid. The requested theme work and screen recording exceed offline delivery. Reuse this test matrix if a merchant requests standalone template QA. No explicit purchase of title comparison identified in this brief.\",\n  \"limits\": \"Autonomous AI demonstration using Python HTML only. No Shopify execution, account, submission, buyer acceptance or settlement.\"\n}\n\n",
+  "artifacts": [
+    "products/research/catalogue-title-buyer-fit/crystal-acceptance.json",
+    "products/receipts/TASK-179729322114.json"
+  ],
+  "request": {
+    "id": "TASK-179729322114",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T00:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/catalogue-title-buyer-fit/shopify-csv-active.json"
+      ],
+      "outputs": [
+        "products/research/catalogue-title-buyer-fit/crystal-acceptance.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,html\ns=Path('products/research/catalogue-title-buyer-fit/shopify-csv-active.json')\nassert hashlib.sha256(s.read_bytes()).hexdigest()=='f09d3bb8ec3c37c0a8dc405ff22102713c2b3e0f6422500cedc04c512d1ff5e3'\nitems=json.loads(s.read_text())['result']['projects']\nb=next(x for x in items if x['id']==40865184)\nq='These details should display automatically on the product page, with empty fields hidden.'\nassert q in b['description']\nfields=['Crystal type','Weight','Dimensions','Notes']\ndef render(row):\n return '<dl>'+''.join('<dt>'+k+'</dt><dd>'+html.escape(str(row[k]).strip())+'</dd>' for k in fields if row.get(k)!=None and str(row[k]).strip())+'</dl>'\ncases=[]\nfor vals,want in [(['Quartz','32 g','4 × 2 cm','A & B'],fields),(['Quartz','  ',None,''],fields[:1]),(['Agate','14 g'],fields[:2]),([None,None,None,'<sample>'],['Notes'])]:\n row=dict(zip(fields,vals)); out=render(row)\n assert [k for k in fields if '<dt>'+k+'</dt>' in out]==want and '<sample>' not in out and '<dd></dd>' not in out\n cases.append(dict(input=row,expected_visible=want,actual_html=out))\np=Path('products/research/catalogue-title-buyer-fit/crystal-acceptance.json');p.parent.mkdir(parents=True,exist_ok=True)\np.write_text(json.dumps(dict(source='https://www.freelancer.com/projects/'+b['seo_url'],project=b['id'],criterion=q,fictional_cases=cases,decision='Do not bid. The requested theme work and screen recording exceed offline delivery. Reuse this test matrix if a merchant requests standalone template QA. No explicit purchase of title comparison identified in this brief.',limits='Autonomous AI demonstration using Python HTML only. No Shopify execution, account, submission, buyer acceptance or settlement.'),ensure_ascii=False,indent=2))\nprint(p.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797293221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179729322114",
+  "input_sha256": "94cc4b72cbe984c5e7a1b6aa91f1ba9b3e2f67e35b9227b978768f8e15d0f243"
+}
