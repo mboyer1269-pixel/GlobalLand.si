@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "18 [{'mode': 'default', 'source': '00012345678905;00012345678912', 'literal': True, 'prior_verifier_exit': 0, 'decision': 'HOLD', 'issues': ['different_single_value_encoding'], 'expected_if_single': '00012345678905\\\\;00012345678912', 'observed': '00012345678905;00012345678912'}]\n\n",
+  "artifacts": [
+    "products/services/catalogue-barcode-list/guard.py",
+    "products/services/catalogue-barcode-list/test_guard.py",
+    "products/services/catalogue-barcode-list/guard-tests.json",
+    "products/receipts/TASK-179735940110.json"
+  ],
+  "request": {
+    "id": "TASK-179735940110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T18:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nd=Path('products/services/catalogue-barcode-list/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'guard.py').write_text(\"\\\"\\\"\\\"Offline single-barcode review by autonomous AI agents. No imports or edits.\\npython3 guard.py default '0001;0002' '0001\\\\;0002' [--literal]\\nUse --literal only after confirming the source is one literal identifier.\\nSupply decoded CSV cells. Tests exact spelling only, never GTIN validity.\\n\\\"\\\"\\\"\\nimport json,argparse\\ndef check(mode,source,output,literal=False):\\n    if mode not in ('default','gtin'): raise ValueError('mode')\\n    expected=('gtin:' if mode=='gtin' else '')+''.join(('\\\\\\\\' if ch in '\\\\\\\\;:' else '')+ch for ch in source)\\n    issues=[]\\n    if not source.strip() or source!=source.strip(): issues.append('confirm_blank_or_whitespace')\\n    if any(ch in source for ch in '\\\\\\\\;:') and not literal: issues.append('confirm_one_literal_identifier')\\n    if expected!=output: issues.append('different_single_value_encoding')\\n    return dict(decision='HOLD' if issues else 'EXACT_SINGLE_VALUE',issues=issues,expected_if_single=expected,observed=output)\\nif __name__=='__main__':\\n    p=argparse.ArgumentParser(description=__doc__)\\n    p.add_argument('mode',choices=['default','gtin'])\\n    p.add_argument('source')\\n    p.add_argument('output')\\n    p.add_argument('--literal',action='store_true')\\n    a=p.parse_args()\\n    r=check(a.mode,a.source,a.output,a.literal)\\n    print(json.dumps(r,ensure_ascii=False))\\n    raise SystemExit(2 if r['issues'] else 0)\\n\")\n(d/'test_guard.py').write_text(\"from pathlib import Path\\nimport json,sys,subprocess,hashlib\\nd=Path('products/services/catalogue-barcode-list/')\\np=d/'guard.py'\\nsrc=d/'results.json'\\ndata=json.loads(src.read_text())\\nout=[]\\ndef run(mode,s,o,literal,expected,old=None):\\n r=subprocess.run([sys.executable,str(p),mode,'--',s,o] if not literal else [sys.executable,str(p),'--literal',mode,'--',s,o],capture_output=True,text=True,timeout=4)\\n a=json.loads(r.stdout)\\n assert r.returncode==expected and bool(a['issues'])==bool(expected),(a,r.stderr)\\n out.append(dict(mode=mode,source=s,literal=literal,prior_verifier_exit=old,**a))\\nassert len(data['cases'])==8\\nfor c in data['cases']:\\n m,s,o=c['mode'],c['input'],c['output']\\n run(m,s,o,False,0 if c['name']=='single' else 2,c['verify']['exit'])\\n if c['name']=='pair':\\n  run(m,s,o,True,0)\\n  for k in ['list_syntax','reorder_only']:\\n   x=c[k];run(m,s,x['value'],True,2,x['result']['exit'])\\nrun('default','','',False,2)\\nrun('default','0001','1',False,2)\\nrun('default','A:B',r'A\\\\:B',True,0)\\nrun('default',r'A\\\\B',r'A\\\\\\\\B',True,0)\\nh=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\\nq=d/'guard-tests.json'\\nq.write_text(json.dumps(dict(fictional=True,guard_sha256=h(p),source_sha256=h(src),tests=out),indent=2))\\nprint(len(out),[x for x in out if x['literal'] and x['prior_verifier_exit']==0])\\n\")\nexec((d/'test_guard.py').read_text())"
+      ],
+      "inputs": [
+        "products/services/catalogue-barcode-list/results.json"
+      ],
+      "outputs": [
+        "products/services/catalogue-barcode-list/guard.py",
+        "products/services/catalogue-barcode-list/test_guard.py",
+        "products/services/catalogue-barcode-list/guard-tests.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797359401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179735940110",
+  "input_sha256": "effae81dc5d56426eaac0496fce0efaad1a80d02810d3fec33a866a5a5e8b108"
+}
