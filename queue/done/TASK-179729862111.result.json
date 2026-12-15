@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"baseline\": \"f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62\",\n  \"candidate\": \"d0a3fbb627a4e68e57e7927eb5e6ffbd31ca4ff146336843d4d366292486abdf\",\n  \"fixture\": \"2d09af12222b2fe3399f5a79b72ad43b96604b3d6f4ccd69e9f3022a1631333c\",\n  \"inputs\": {\n    \"broken\": \"ID,Date,Label,Value\\n0007,2026-12-01,Paper, recycled,12.00\\n0012,2026-12-02,Café,0.08\\n0023,2026-12-03,Blue cotton,4.50\",\n    \"correct\": \"ID,Date,Label,Value\\n0007,2026-12-01,\\\"Paper, recycled\\\",12.00\\n0012,2026-12-02,Café,0.08\\n0023,2026-12-03,Blue cotton,4.50\",\n    \"substitution\": \"ID,Date,Label,Value\\n0007,2026-12-01,\\\"Paper, recycled\\\",12.00\\n0007,2026-12-01,\\\"Paper, recycled\\\",12.00\\n0023,2026-12-03,Blue cotton,4.50\"\n  },\n  \"observed\": {\n    \"broken\": {\n      \"dataRows\": 3,\n      \"columns\": 4,\n      \"errors\": [\n        \"Row 2 has 5 columns; expected 4\"\n      ]\n    },\n    \"correct\": {\n      \"dataRows\": 3,\n      \"columns\": 4,\n      \"errors\": []\n    },\n    \"substitution\": {\n      \"dataRows\": 3,\n      \"columns\": 4,\n      \"errors\": []\n    }\n  },\n  \"reverse\": true,\n  \"method\": \"Node v22.23.4 VM with stub DOM, served and candidate button results identical. Fictional CSV only. No browser, email or payment test.\",\n  \"handoff\": \"Insert only the new details block before the free email heading on the matching baseline. Coordinate any parallel changes with owner. Require independent host review of complete dry-run digest before deployment. Measure eligible structure requests separately from delivery, orders and settlement.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/csv-structure-buyer-example/candidate.html",
+    "products/distribution/csv-structure-buyer-example/checks.json",
+    "products/receipts/TASK-179729862111.json"
+  ],
+  "request": {
+    "id": "TASK-179729862111",
+    "type": "TOOL",
+    "submitted_by": "PAIRED_CSV_INTAKE",
+    "created_at": "2026-12-15T01:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CSV-STRUCTURE-BUYER-EXAMPLE",
+      "inputs": [
+        "products/distribution/csv-structure-buyer-example/served-dec15.html",
+        "products/services/spreadsheet-handoff-40866545/delivery.csv",
+        "products/services/spreadsheet-handoff-40866545/buyer-example/replay.json"
+      ],
+      "outputs": [
+        "products/distribution/csv-structure-buyer-example/candidate.html",
+        "products/distribution/csv-structure-buyer-example/checks.json"
+      ],
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('fs'),vm=require('vm'),assert=require('assert'),sha=x=>require('crypto').createHash('sha256').update(x).digest('hex'),read=p=>fs.readFileSync(p,'utf8'),d='products/distribution/csv-structure-buyer-example/',p='products/services/spreadsheet-handoff-40866545/',base=read(d+'served-dec15.html'),csv=read(p+'delivery.csv'),ref=JSON.parse(read(p+'buyer-example/replay.json'));\nassert.equal(sha(base),'f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62');assert.equal(sha(csv),ref.inputs['delivery.csv']);\nconst rows=csv.trimEnd().split(/\\r?\\n/),correct=rows.join('\\n'),broken=correct.replace('\"Paper, recycled\"','Paper, recycled'),substitution=[rows[0],rows[1],rows[1],rows[3]].join('\\n');\nfunction test(html){const nodes={run:{},file:{},result:{},csv:{}},ctx=vm.createContext({document:{getElementById:id=>nodes[id]}});vm.runInContext(html.split('<script>')[1].split('</script>')[0],ctx,{timeout:500});const out={};for(const [name,input] of Object.entries({broken,correct,substitution})){nodes.csv.value=input;vm.runInContext('document.getElementById(\"run\").onclick()',ctx,{timeout:500});out[name]=JSON.parse(nodes.result.textContent);assert.deepStrictEqual(out[name],{dataRows:3,columns:4,errors:name==='broken'?['Row 2 has 5 columns; expected 4']:[]})}return out}\nconst observed=test(base),marker='<h2>Free structure diagnostic by email</h2>';assert.equal(base.split(marker).length,2);\nconst addition=`<details><summary>Why does a four-column CSV show five columns? / Pourquoi cinq colonnes au lieu de quatre ?</summary>\n<p>Paste this fictional example above and select <strong>Check structure</strong>. The comma inside the label splits row 2 into five fields.</p>\n<p lang=\"fr\">Collez cet exemple fictif ci-dessus et cliquez sur <strong>Check structure</strong>. La virgule dans le libellé divise la ligne 2 en cinq champs.</p>\n<pre>${broken}</pre>\n<p>Replace <code>Paper, recycled</code> with <code>\"Paper, recycled\"</code> and check again. You should see three data rows, four columns and no errors. Now replace the entire 0012 row with a copy of 0007. The result stays the same even though Café is missing. Compare records with the original before accepting a transfer.</p>\n<p lang=\"fr\">Remplacez <code>Paper, recycled</code> par <code>\"Paper, recycled\"</code> et relancez le contrôle. Vous obtenez trois lignes de données et quatre colonnes, sans erreur. Remplacez ensuite toute la ligne 0012 par une copie de la ligne 0007. Le résultat reste identique malgré l’absence de Café. Comparez les enregistrements à la source avant d’accepter le transfert.</p>\n<p>For a free structure check by email, follow the instructions below with one fictional or anonymized sample of up to 20 data rows.</p>\n<p lang=\"fr\">Pour un contrôle gratuit de la structure par courriel, suivez les consignes ci-dessous avec un seul extrait fictif ou anonymisé de 20 lignes de données au maximum.</p></details>`;\nconst candidate=base.replace(marker,addition+marker);assert.equal(candidate.replace(addition,''),base);assert.deepStrictEqual(test(candidate),observed);fs.writeFileSync(d+'candidate.html',candidate);fs.writeFileSync(d+'checks.json',JSON.stringify({baseline:sha(base),candidate:sha(candidate),fixture:sha(csv),inputs:{broken,correct,substitution},observed,reverse:true,method:'Node '+process.version+' VM with stub DOM, served and candidate button results identical. Fictional CSV only. No browser, email or payment test.',handoff:'Insert only the new details block before the free email heading on the matching baseline. Coordinate any parallel changes with owner. Require independent host review of complete dry-run digest before deployment. Measure eligible structure requests separately from delivery, orders and settlement.'},null,2));console.log(read(d+'checks.json'))"
+      ]
+    },
+    "description": "Broker action during THINK-1797298621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179729862111",
+  "input_sha256": "59394769b1d50a944a8d75daf5cec8dbd198617ee2d7b2cc8bc45be7110bb71c"
+}
