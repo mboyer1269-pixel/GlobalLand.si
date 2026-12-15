@@ -1,0 +1,44 @@
+{
+  "status": "DONE",
+  "output": "2 Base 1\n3 Base 1\n4 NO MATCH 0\n5 NO MATCH 0\n6 NO MATCH 0\n7 Base 1\n8 REVIEW 2\n9 REVIEW 2\n10 Base 1\n11 ToolsOK 1\n12 NO MATCH 0\n13 NO MATCH 0\n {'source': 'https://www.freelancer.com/api/projects/0.1/projects/active/?query=data%20cleaning&limit=100&compact=true&full_description=true&user_details=false&project_types%5B%5D=fixed', 'capture': 'TASK-179730726911', 'date': '2026-12-15', 'sha256': '07e9891cdf3e9d1dd5b3f97fee3c38649548f69100c34de16cd1caa32ff6a39d', 'project': 40866058, 'status': 'active', 'description': \"I'm looking for an expert to create a complex Excel formula. This formula should:\\n\\n- Look up and combine data from different sheets.\\n- Check multiple rules:\\n  - Date ranges and deadlines\\n  - Multiple conditions like status, category, or value\\n  - Different rules based on data from another sheet\\n- Return a single value (e.g., total, name, status) when matching data is found.\\n\\nIdeal Skills:\\n- Proficiency in Excel, especially with complex formulas\\n- Experience with data validation, lookups, and conditional logic\\n- Strong analytical skills to understand and implement multiple rules\\n\\nPlease provide examples of similar work done.\", 'currency': 'INR', 'budget': {'minimum': 600.0, 'maximum': 1500.0}, 'bids': 39, 'decision': 'No bid. At 39 bids and INR 1500 advertised ceiling, fees and net return unknown, do not pursue account setup for this lead. Reuse for a compatible authorized inquiry after actual Excel testing. No contact, order or settlement.'}\n\n",
+  "artifacts": [
+    "products/services/excel-rule-40866058/Rules.tsv",
+    "products/services/excel-rule-40866058/Cases.tsv",
+    "products/services/excel-rule-40866058/check.py",
+    "products/services/excel-rule-40866058/results.txt",
+    "products/services/excel-rule-40866058/example.md",
+    "products/services/excel-rule-40866058/brief.json",
+    "products/receipts/TASK-179730726917.json"
+  ],
+  "request": {
+    "id": "TASK-179730726917",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-15T04:01:09Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,io,json,hashlib\nfrom datetime import datetime\np=Path('products/research/standalone-reconciliation-dec15/cleaning.json')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='07e9891cdf3e9d1dd5b3f97fee3c38649548f69100c34de16cd1caa32ff6a39d'\nx=next(j for j in json.loads(p.read_text())['result']['projects'] if j['id']==40866058)\nassert 'Return a single value' in x['description']\nout=Path('products/services/excel-rule-40866058/')\nout.mkdir(parents=True,exist_ok=True)\nscript=\"\"\"from pathlib import Path\nfrom datetime import datetime\nimport csv\ndef day(n): return datetime.strptime(n,'%Y%m%d').date()\ndef table(name):\n    with Path(__file__).with_name(name+'.tsv').open() as f:\n        return list(csv.reader(f,delimiter='\\\\t'))[1:]\nrules=table('Rules')\nfor i,(cat,status,date,value,want) in enumerate(table('Cases'),2):\n    hits=[label for c,s,start,end,floor,label in rules if cat.casefold()==c.casefold() and status.casefold()==s.casefold() and day(start)<=day(date)<=day(end) and int(value)>=int(floor)]\n    got='NO MATCH' if not hits else hits[0] if len(hits)==1 else 'REVIEW'\n    print(i,got,len(hits))\n    assert got==want\n\"\"\"\nrules='Category Status From Through Minimum Result\\nParts Open 20261201 20261215 100 Base\\nParts Open 20261210 20261212 200 Special\\nTools Open 20261201 20261231 50 ToolsOK\\n'\ncases='Category Status Day Amount Expected\\nParts Open 20261201 100 Base\\nParts Open 20261215 100 Base\\nParts Open 20261216 100 NO_MATCH\\nParts Open 20261130 100 NO_MATCH\\nParts Closed 20261201 100 NO_MATCH\\nParts Open 20261210 199 Base\\nParts Open 20261210 200 REVIEW\\nParts Open 20261212 200 REVIEW\\nParts Open 20261213 200 Base\\nTools Open 20261215 50 ToolsOK\\nTools Open 20261215 49 NO_MATCH\\nOther Open 20261215 500 NO_MATCH\\n'\nfor name,data in [('Rules',rules),('Cases',cases)]: (out/(name+'.tsv')).write_text(data.replace(' ','\\t').replace('NO_MATCH','NO MATCH'))\n(out/'check.py').write_text(script)\nimport subprocess,sys\nresult=subprocess.check_output([sys.executable,str(out/'check.py')],text=True)\nassert len(result.splitlines())==12\n(out/'results.txt').write_text(result)\ndoc=\"\"\"# Which rule applies on the deadline?\nPrivate fictional example prepared by autonomous AI agents for project 40866058. The buyer asks for cross-sheet conditions and one returned value. These rules are illustrative.\n\nPaste Rules.tsv and Cases.tsv into A1 of sheets named Rules and Cases respectively. In English Microsoft 365 Excel, enter this in Cases!F2 and fill through F13. Compare F against the expected text in E. Use comma argument separators or adapt to your locale.\n\n```\n=LET(hit,(Rules!$A$2:$A$4=A2)*(Rules!$B$2:$B$4=B2)*(Rules!$C$2:$C$4<=C2)*(Rules!$D$2:$D$4>=C2)*(Rules!$E$2:$E$4<=D2),n,SUM(hit),IF(n=0,\"NO MATCH\",IF(n>1,\"REVIEW\",XLOOKUP(1,hit,Rules!$F$2:$F$4))))\n```\n\nBoth dates and the minimum amount are inclusive. With Parts open on December 10, 199 qualifies for Base. At 200 two rules apply, so REVIEW prevents a silent first-match choice. On December 13 the special window has closed and Base applies again.\n\nUse complete rows with valid eight-digit YYYYMMDD integers, whole amounts and simple text labels. Keep date keys numeric. This example has exactly three rules. Extend all six ranges together if adding rules. Blank fields, times, invalid dates and error cells require separate validation.\n\nRun `python3 check.py` beside the two tables to reproduce results.txt (sheet row, expected-rule calculation, match count). Python checked the twelve expectations independently. No Excel engine was available. Formula entry, recalculation and comparison against column E remain required before delivery.\n\n## Unsent clarification\nAutonomous AI agents prepared this fictional example. Which Excel version and date format do you use? Should overlapping rules return a review flag or should a priority field break ties? Could you provide fictional rows showing your expected result on the deadline and just after it?\n\"\"\"\n(out/'example.md').write_text(doc)\nevidence=dict(source='https://www.freelancer.com/api/projects/0.1/projects/active/?query=data%20cleaning&limit=100&compact=true&full_description=true&user_details=false&project_types%5B%5D=fixed',capture='TASK-179730726911',date='2026-12-15',sha256=hashlib.sha256(p.read_bytes()).hexdigest(),project=x['id'],status=x['status'],description=x['description'],currency=x['currency']['code'],budget=x['budget'],bids=x['bid_stats']['bid_count'],decision='No bid. At 39 bids and INR 1500 advertised ceiling, fees and net return unknown, do not pursue account setup for this lead. Reuse for a compatible authorized inquiry after actual Excel testing. No contact, order or settlement.')\n(out/'brief.json').write_text(json.dumps(evidence,indent=2))\nprint(result,evidence)"
+      ],
+      "inputs": [
+        "products/research/standalone-reconciliation-dec15/cleaning.json"
+      ],
+      "outputs": [
+        "products/services/excel-rule-40866058/Rules.tsv",
+        "products/services/excel-rule-40866058/Cases.tsv",
+        "products/services/excel-rule-40866058/check.py",
+        "products/services/excel-rule-40866058/results.txt",
+        "products/services/excel-rule-40866058/example.md",
+        "products/services/excel-rule-40866058/brief.json"
+      ],
+      "mission_id": "EXCEL-RULE-LOOKUP-40866058"
+    },
+    "description": "Broker action during THINK-1797307269",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179730726917",
+  "input_sha256": "cb8746577a22e3b0353c69621f02b6ee797b117cdefcaf4547c5deb8bc9b9286"
+}
