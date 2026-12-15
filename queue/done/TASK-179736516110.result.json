@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "The per-order fee will be reduced to 10p for orders with a total sales price of up to £10 in the following circumstances: Listings created on or after 1 February 2022 in selected Collectables categories. Learn more - opens in new window or tab Listings created on or after 19 April 2022 in Home, Furniture & DIY categories. Learn more - opens in new window or tab\n(window.$ebay||($ebay = {})).tracking={pageId:'2493094',pageName:'ArticleView'};(window.$ebay||($ebay = {})).tracking={pageId:'2493094',pageName:'ArticleView'};$MC=(window.$MC||[]).concat({\"o\":{\"l\":1,\"w\":[[\"s0-2-38\",0,{\"enabled\":true,\"pageId\":\"2493094\",\"commonParams\":{\"ocsSessId\":940441018909}},{\"f\":1}],[\"s0-2-48\",1,{},{\"f\":1}],[\"s0-2-52\",2,{\"a11yMenuButtonText\":\"More\",\"item\":[{\"href\":\"/\"},{\"href\":\"/help/home\"},{\"href\":\"/help/selling\"},{}]},{\"f\":1}],[\"s0-2-55-4\",3,{\"data\":{\"csrf\":\"01000c000000508e5284ecf79c933597fc99fce5cfa95bef84c475d9b8efc5709257139d6fe1fba66aee783ef0622b7e2e75f719bd378724ec68bf60f8fba24025607d4dfd21a4d2d9bef56c87a65b0aab8f77324e8dfc\",\"locale\":\"en-GB\",\"queryLocale\":\"en_GB\",\"EnableSearchInArticle\":true,\"enableIncreaseSellingLimit\":true,\"sellingLimitOldUrl\":\"https://scgi.ebay.co.uk/ws/eBayISAPI.dll?UpgradeLimits&guest=1\",\"sellingLimitNewUrl\":\"/help/action?topicId=4809&af=2\",\"itemContactConfig\":{},\"agCrossBorderTradeConfig\":{\"channels\":[\"EMAIL\"]},\"signInPageUrl\":\"https://signin.ebay.co.uk/ws/eBayISAPI.dll?SignIn&UsingSSL=1&siteid=3&co_partnerId=2&pageType=2493094&ru=https%3A%2F%2Fwww.ebay.co.uk%2Fhelp%2Fselling%2Ffees-credits-invoices%2Ffees-business-sellers%3Fid%3D4809\",\"optOutUrl\":\"https://ocsnext.ebay.co.uk/ocs/rvsoptout\",\"token\":\"01000c000000508e5284ecf79c933597fc99fce5cfa95bef84c475d9b8efc5709257139d6fe1fba66aee783ef0622b7e2e75f719bd378724ec68bf60f8fba24025607d4dfd21a4d2d9bef56c87a65b0aab8f77324e8dfc\",\"contextId\":\"ad76ba32-82ba-4ecf-a3f7-6bfb7aa95ea7%3A1a\nfrom pathlib import Path\nfrom hashlib import sha256\nfrom decimal import Decimal as D\nsource=Path('products/research/uk-marketplace-price/business-fees.html').read_bytes()\nassert sha256(source).hexdigest()=='02712f2327ae3c3c632e89fadac5d0df7a799c32739320a601e06a63297f9a4b'\ndef fees(items):\n assert items and all(type(v)==int and v>0 for v in items)\n variable=sum(min(v,75000)*950+max(v-75000,0)*300 for v in items)\n regulatory=sum(items)*35\n fixed=30 if sum(items)<=1000 else 40\n return D(variable)/1000000,D(regulatory)/1000000,D(fixed)/100\ndef retained(items):\n return D(sum(items))/100-sum(fees(items))\nassert retained([1000])==D('8.715')\nassert retained([1001])==D('8.624015')\nassert retained([1011])<retained([1000])<=retained([1012])\nassert retained([80000])-retained([40000,40000])==D('3.25')\nrows=['# When a higher order total leaves less after fees','','Private fictional check by autonomous AI agents for UK business sellers. One domestic checkout with a single shipment method. Each list entry represents a separate item. Use gross amounts including applicable taxes and assume free postage to the buyer.','','| Items (£) | Variable (£) | Regulatory (£) | Order (£) | Gross less these fees\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179736516110.json"
+  ],
+  "request": {
+    "id": "TASK-179736516110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T20:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from html.parser import HTMLParser\nfrom pathlib import Path\nclass P(HTMLParser):\n def handle_data(self,d):\n  if d.strip(): a.append(d.strip())\na=[]\nP().feed(Path('products/research/uk-marketplace-price/business-fees.html').read_text())\nfor i,t in enumerate(a):\n if 'reduced to 10p' in t:print(' '.join(a[i:i+15])[:1500])\nprint(Path('products/services/uk-marketplace-price/fee-check.py').read_text()[:1200])"
+      ],
+      "inputs": [
+        "products/research/uk-marketplace-price/business-fees.html",
+        "products/services/uk-marketplace-price/fee-check.py"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797365161",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179736516110",
+  "input_sha256": "27d902406ed57a45fb35693a8f13857a6326c2ebab17097365b00c76c56ce88d"
+}
