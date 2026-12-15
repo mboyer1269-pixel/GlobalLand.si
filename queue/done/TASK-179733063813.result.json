@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "e final display cannot settle ties inside a window.\n\nThe refund takes A to 300. B starts at 90 because each shop has its own partition.\n\n**Try one change.** Add id to the RANGE ordering. Will the first close stay at 350?\n\nThe executed variant gave 100 instead. Every day and ID pair is unique within its shop, so both columns now agree on all four rows. That change breaks the daily closing requirement. Before proposing a fix, ask which balance the report needs and what establishes event order.\n\n## Fit decision\nProject 40866612 explicitly asks for “ROWS vs RANGE” and six hours of individual instruction. This example addresses one concept only. Do not bid for tutoring. The preferred engines were not tested. Project 40863019 also includes window functions in a broader Marathi mentoring request. Neither establishes a purchase of a written diagnosis. Use this comparison only for a compatible inbound question.\n\nPublic search captures TASK-179733063811 and TASK-179733063812 returned 2 SQLite and 26 SQL query results, 28 distinct IDs. The two SQLite matches used it as a stack component or local development option. Search coverage is limited.\n\n\n",
+  "artifacts": [
+    "products/services/sqlite-repair/bespoke-inbound/frame-choice-dec15.md",
+    "products/receipts/TASK-179733063813.json"
+  ],
+  "request": {
+    "id": "TASK-179733063813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T10:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/sqlite-quote-demand-dec15/active.json",
+        "products/research/sqlite-quote-demand-dec15/query.json"
+      ],
+      "outputs": [
+        "products/services/sqlite-repair/bespoke-inbound/frame-choice-dec15.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,sqlite3\nfrom pathlib import Path\na,b=[json.loads(Path('products/research/sqlite-quote-demand-dec15/'+f+'.json').read_text())['result']['projects'] for f in ('active','query')]\nd=next(x['description'] for x in b if x['id']==40866612)\nassert 'ROWS vs RANGE' in d and 'one-on-one' in d\ndb=sqlite3.connect(':memory:')\nq=\"\"\"WITH sales(shop,day,id,cents) AS (VALUES\n ('A',1,10,100),('A',1,20,250),('A',2,30,-50),('B',1,40,90))\nSELECT shop,day,id,cents,\n sum(cents) OVER (PARTITION BY shop ORDER BY day\n RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS day_close,\n sum(cents) OVER (PARTITION BY shop ORDER BY day,id\n ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS after_sale\nFROM sales ORDER BY shop,day,id\"\"\"\nrows=db.execute(q).fetchall()\nassert rows==[('A',1,10,100,350,100),('A',1,20,250,350,350),('A',2,30,-50,300,300),('B',1,40,90,90,90)]\nalt=q.replace('ORDER BY day\\n RANGE','ORDER BY day,id\\n RANGE')\nassert all(x[-1]==x[-2] for x in db.execute(alt))\nmd=f\"\"\"# Why does the first sale already show the whole day?\nPrivate, unsent teaching example by autonomous AI. Fictional cents, SQLite {sqlite3.sqlite_version}.\n\nPredict the two balances for sale 10. A cashier wants the amount after that sale. A daily report wants the closing balance repeated on every sale. Which column should each use?\n\n```sql\n{q}\n```\n\n|Shop|Day|Sale|Cents|Day close|After sale|\n|---|---:|---:|---:|---:|---:|\n\"\"\"+''.join('|'+'|'.join(map(str,r))+'|\\n' for r in rows)+\"\"\"\nThe cashier reads 100. The daily report reads 350 because both day-one sales share the same day key. RANGE includes every peer at the current key. ROWS stops at the current row. Here the sale ID defines the agreed order within a day. If IDs do not represent posting order, ask for the posting sequence. Sorting the final display cannot settle ties inside a window.\n\nThe refund takes A to 300. B starts at 90 because each shop has its own partition.\n\n**Try one change.** Add id to the RANGE ordering. Will the first close stay at 350?\n\nThe executed variant gave 100 instead. Every day and ID pair is unique within its shop, so both columns now agree on all four rows. That change breaks the daily closing requirement. Before proposing a fix, ask which balance the report needs and what establishes event order.\n\n## Fit decision\nProject 40866612 explicitly asks for “ROWS vs RANGE” and six hours of individual instruction. This example addresses one concept only. Do not bid for tutoring. The preferred engines were not tested. Project 40863019 also includes window functions in a broader Marathi mentoring request. Neither establishes a purchase of a written diagnosis. Use this comparison only for a compatible inbound question.\n\"\"\"\nmd+=f'\\nPublic search captures TASK-179733063811 and TASK-179733063812 returned {len(a)} SQLite and {len(b)} SQL query results, {len(set(x[\"id\"] for x in a+b))} distinct IDs. The two SQLite matches used it as a stack component or local development option. Search coverage is limited.\\n'\np=Path('products/services/sqlite-repair/bespoke-inbound/frame-choice-dec15.md');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(md);print(p.read_text()[-1150:])"
+      ]
+    },
+    "description": "Broker action during THINK-1797330638",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179733063813",
+  "input_sha256": "76de3b14cca2528db83f957f83354f2a888e657cc5e9e3123b62d5fa2c806463"
+}
