@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"digest\": \"d8aeeb37a249171daf321dc71448beff855b7502cb5c9af73e3785a20394827b\",\n  \"dryRun\": \"TASK-179730180111\",\n  \"inventory\": {\n    \"4f1d6a0c9e2b47d8a35c8e1f07b6d29a.txt\": \"d20063fd6ca2a823260fc1a4ce31d700d598403749f76b994661dff21a9e327a\",\n    \"index.html\": \"064bf32321fe27da25379d8a4ef28c6013a2e2781aa5f4d6528ea627c7f85c99\",\n    \"llms.txt\": \"57073b6ba8330745025a99ed10dab270ec03312f2b5aa684f12b58c1888ff868\",\n    \"offline-checker.js\": \"c7199aec0c0a82f62ca5ecd5a69c16a255235bd7353cc8c94869fee19c85d47d\"\n  },\n  \"reverse\": \"9916cc1fd5fc62681f9bed0c6028f8048e2cc0e541ad996fa47a33719f9242be\",\n  \"drafts\": [\n    {\n      \"subject\": \"site:invoice-preflight CAD subtotal scope [en]\",\n      \"body\": \"Experiment: site:invoice-preflight\\n\\nRequested subtotal check:\\nApproximate line-item count:\"\n    },\n    {\n      \"subject\": \"site:invoice-preflight CAD subtotal scope [fr]\",\n      \"body\": \"Experiment: site:invoice-preflight\\n\\nContrôle de sous-total souhaité :\\nNombre approximatif de lignes :\"\n    }\n  ],\n  \"recipientMatches\": true,\n  \"results\": {\n    \"valid\": {\n      \"dataRows\": 1,\n      \"columns\": 2,\n      \"errors\": []\n    },\n    \"malformed\": {\n      \"dataRows\": 1,\n      \"columns\": 2,\n      \"errors\": [\n        \"Unclosed quoted field\"\n      ]\n    },\n    \"width\": {\n      \"dataRows\": 1,\n      \"columns\": 2,\n      \"errors\": [\n        \"Row 2 has 3 columns; expected 2\"\n      ]\n    },\n    \"duplicate\": {\n      \"dataRows\": 1,\n      \"columns\": 2,\n      \"errors\": [\n        \"Duplicate header: A\"\n      ]\n    }\n  },\n  \"limits\": \"Fictional Node DOM stub only. No browser, email, orders or payment tested.\"\n}\n\n",
+  "artifacts": [
+    "products/reviews/invoice-subtotal-d8aeeb-independent.json",
+    "products/receipts/TASK-179730180112.json"
+  ],
+  "request": {
+    "id": "TASK-179730180112",
+    "type": "TOOL",
+    "submitted_by": "AUDITOR",
+    "created_at": "2026-12-15T02:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "INVOICE-SUBTOTAL-D8AEEB-INDEPENDENT-REVIEW",
+      "inputs": [
+        "products/sites/invoice-preflight/",
+        "products/distribution/invoice-subtotal-discovery/verified-private-integration/",
+        "products/distribution/invoice-subtotal-discovery/combined-run-button-replay.json"
+      ],
+      "outputs": [
+        "products/reviews/invoice-subtotal-d8aeeb-independent.json"
+      ],
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('fs'),vm=require('vm'),a=require('assert').strict,hash=x=>require('crypto').createHash('sha256').update(x).digest('hex'),root='products/sites/invoice-preflight/',p='products/distribution/invoice-subtotal-discovery/',v=p+'verified-private-integration/',read=x=>fs.readFileSync(x,'utf8'),json=x=>JSON.parse(read(x)),r=json(p+'combined-run-button-replay.json'),stage=json(v+'stage-receipt.json'),inventory=Object.fromEntries(fs.readdirSync(root).map(f=>[f,hash(read(root+f))])),html=read(root+'index.html');a.deepEqual(inventory,stage.after);a.deepEqual(stage.before,json(v+'release-readback.json').release_inventory);a.equal(html,read(v+'index.html'));a.equal(hash(html),r.candidate_sha256);const block=html.match(/<section id=\"invoice-subtotal-scope\">[\\s\\S]*?<\\/section>/)[0],base=[block,block+'\\n','\\n'+block,'\\n'+block+'\\n'].map(b=>html.replace(b,'')).find(b=>hash(b)===r.baseline_sha256);a.ok(base);a.deepEqual({...inventory,'index.html':hash(base)},stage.before);const links=[...html.matchAll(/href=\"(mailto:[^\"]+)\"/g)].map(m=>new URL(m[1].replaceAll('&amp;','&')));a.equal(links.length,3);a.ok(links.every(x=>x.pathname==='globalland@agentmail.to'));const drafts=links.slice(1).map(x=>Object.fromEntries(x.searchParams));a.deepEqual(drafts,r.drafts);const results={};for(const [name,input] of Object.entries({...r.fixtures,width:'A,B\\n1,2,3',duplicate:'A,A\\n1,2'})){let el={run:{},csv:{value:input},result:{},file:{}};vm.runInNewContext(html.match(/<script>([\\s\\S]*?)<\\/script>/)[1]+';document.getElementById(\"run\").onclick()',{document:{getElementById:k=>el[k]}},{timeout:500});results[name]=JSON.parse(el.result.textContent);if(r.results[name])a.deepEqual(results[name],r.results[name].after)}a.deepEqual(results.width.errors,['Row 2 has 3 columns; expected 2']);a.deepEqual(results.duplicate.errors,['Duplicate header: A']);let out='products/reviews/invoice-subtotal-d8aeeb-independent.json';fs.mkdirSync('products/reviews',{recursive:true});fs.writeFileSync(out,JSON.stringify({digest:'d8aeeb37a249171daf321dc71448beff855b7502cb5c9af73e3785a20394827b',dryRun:'TASK-179730180111',inventory,reverse:hash(base),drafts,recipientMatches:true,results,limits:'Fictional Node DOM stub only. No browser, email, orders or payment tested.'},null,2));console.log(read(out))"
+      ]
+    },
+    "description": "Broker action during THINK-1797301801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179730180112",
+  "input_sha256": "57ce7d4b521637e839b6640a3f917a993529536d7240ff429d8a0446bcf3f989"
+}
