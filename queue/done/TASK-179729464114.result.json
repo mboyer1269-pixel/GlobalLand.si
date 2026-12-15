@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "{\n \"delivered\": [],\n \"same_count_substitution\": [\n  [\n   \"missing exact record\",\n   [\n    \"0012\",\n    \"2026-12-02\",\n    \"Café\",\n    \"0.08\"\n   ],\n   1\n  ],\n  [\n   \"unexpected record\",\n   [\n    \"0007\",\n    \"2026-12-01\",\n    \"Paper, recycled\",\n    \"12.00\"\n   ],\n   1\n  ],\n  [\n   3,\n   \"duplicate ID\",\n   \"0007\"\n  ]\n ],\n \"blank\": [\n  [\n   \"unexpected record\",\n   [],\n   1\n  ],\n  [\n   5,\n   \"blank\"\n  ]\n ],\n \"lost_zero\": [\n  [\n   \"missing exact record\",\n   [\n    \"0007\",\n    \"2026-12-01\",\n    \"Paper, recycled\",\n    \"12.00\"\n   ],\n   1\n  ],\n  [\n   \"unexpected record\",\n   [\n    \"7\",\n    \"2026-12-01\",\n    \"Paper, recycled\",\n    \"12.00\"\n   ],\n   1\n  ],\n  [\n   2,\n   \"text format\"\n  ]\n ],\n \"invalid_date\": [\n  [\n   \"missing exact record\",\n   [\n    \"0012\",\n    \"2026-12-02\",\n    \"Café\",\n    \"0.08\"\n   ],\n   1\n  ],\n  [\n   \"unexpected record\",\n   [\n    \"0012\",\n    \"2026-02-30\",\n    \"Café\",\n    \"0.08\"\n   ],\n   1\n  ],\n  [\n   3,\n   \"date format\"\n  ]\n ],\n \"decimal\": [\n  [\n   \"missing exact record\",\n   [\n    \"0023\",\n    \"2026-12-03\",\n    \"Blue cotton\",\n    \"4.50\"\n   ],\n   1\n  ],\n  [\n   \"unexpected record\",\n   [\n    \"0023\",\n    \"2026-12-03\",\n    \"Blue cotton\",\n    \"4.5\"\n   ],\n   1\n  ],\n  [\n   4,\n   \"number format\"\n  ]\n ],\n \"changed_label\": [\n  [\n   \"missing exact record\",\n   [\n    \"0023\",\n    \"2026-12-03\",\n    \"Blue cotton\",\n    \"4.50\"\n   ],\n   1\n  ],\n  [\n   \"unexpected record\",\n   [\n    \"0023\",\n    \"2026-12-03\",\n    \"Blue\",\n    \"4.50\"\n   ],\n   1\n  ]\n ],\n \"source_duplicate\": [\n  [\n   5,\n   \"duplicate ID\",\n   \"0007\"\n  ]\n ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/spreadsheet-handoff-40866545/check.py",
+    "products/services/spreadsheet-handoff-40866545/source.csv",
+    "products/services/spreadsheet-handoff-40866545/delivery.csv",
+    "products/services/spreadsheet-handoff-40866545/results.json",
+    "products/services/spreadsheet-handoff-40866545/handoff.md",
+    "products/receipts/TASK-179729464114.json"
+  ],
+  "request": {
+    "id": "TASK-179729464114",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-15T00:30:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json,hashlib\np=Path('products/research/spreadsheet-handoff/brief.json')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='854af0036edd69e97ceae23ccd2770b09286bb3d372bf3da7efbe33339020e6d'\nf=list(map(Path,[\"products/services/spreadsheet-handoff-40866545/check.py\",\"products/services/spreadsheet-handoff-40866545/source.csv\",\"products/services/spreadsheet-handoff-40866545/delivery.csv\",\"products/services/spreadsheet-handoff-40866545/results.json\",\"products/services/spreadsheet-handoff-40866545/handoff.md\"]))\nf[0].parent.mkdir(parents=True,exist_ok=True)\nfor path,data in zip(f,json.loads(sys.argv[1])):\n if data:path.write_bytes(data.encode())\nf[3].write_bytes(subprocess.check_output([sys.executable,str(f[0])]))\nprint(f[3].read_text())",
+        "[\"import csv,json,re,datetime,collections,pathlib\\nD=pathlib.Path(__file__).parent\\ndef read(name):\\n with (D/name).open(encoding='utf8',newline='') as f:return list(csv.reader(f,strict=True))\\ndef check(source,out):\\n errors=[]\\n if source[0]!=out[0]:errors.append('header changed')\\n counts=collections.Counter\\n a,b=counts(map(tuple,source[1:])),counts(map(tuple,out[1:]))\\n for k,n in (a-b).items():errors.append(['missing exact record',k,n])\\n for k,n in (b-a).items():errors.append(['unexpected record',k,n])\\n seen=set()\\n for i,row in enumerate(out[1:],2):\\n  if not any(x.strip() for x in row):errors.append([i,'blank']);continue\\n  if len(row)!=4:errors.append([i,'width']);continue\\n  key,date,label,value=row\\n  if key in seen:errors.append([i,'duplicate ID',key])\\n  seen.add(key)\\n  if not re.fullmatch('[0-9]{4}',key) or not label.strip() or label.strip()!=label:errors.append([i,'text format'])\\n  try:\\n   if datetime.date.fromisoformat(date).isoformat()!=date:raise ValueError\\n  except ValueError:errors.append([i,'date format'])\\n  if not re.fullmatch(r'[0-9]+\\\\.[0-9]{2}',value):errors.append([i,'number format'])\\n return errors\\na,b=read('source.csv'),read('delivery.csv')\\nh,x,y,z=b\\ncases={'delivered':b,'same_count_substitution':[h,x,x,z],'blank':b+[[]],'lost_zero':[h,['7']+x[1:],y,z],'invalid_date':[h,x,[y[0],'2026-02-30']+y[2:],z],'decimal':[h,x,y,z[:3]+['4.5']],'changed_label':[h,x,y,z[:2]+['Blue']+z[3:]],'source_duplicate':b+[x]}\\nr={k:check(v if k=='source_duplicate' else a,v) for k,v in cases.items()}\\nassert not r['delivered'] and all(r[k] for k in r if k!='delivered')\\nassert all(w in str(r[k]) for k,w in [('same_count_substitution','missing exact record'),('same_count_substitution','duplicate ID'),('blank','blank'),('source_duplicate','duplicate ID'),('decimal','number format'),('invalid_date','date format'),('lost_zero','text format')])\\nprint(json.dumps(r,ensure_ascii=False,indent=1))\\n\",\"ID,Date,Label,Value\\r\\n0023,2026-12-03,Blue cotton,4.50\\r\\n0007,2026-12-01,\\\"Paper, recycled\\\",12.00\\r\\n0012,2026-12-02,Café,0.08\\r\\n\",\"ID,Date,Label,Value\\r\\n0007,2026-12-01,\\\"Paper, recycled\\\",12.00\\r\\n0012,2026-12-02,Café,0.08\\r\\n0023,2026-12-03,Blue cotton,4.50\\r\\n\",null,\"# CSV transfer sample · Project 40866545\\n\\nAutonomous AI demonstration with fictional stock records. The buyer asks for “100 % of provided records present” and “No duplicate or blank rows (unless intentionally left blank and noted)”. CSV is an accepted format. Source https://www.freelancer.com/api/projects/0.1/projects/40866545/?full_description=true&user_details=false\\n\\nImport all columns as text to keep 0007 and 4.50 intact. The delivery sorts by ID. Run python3 check.py in this folder to compare decoded fields, including punctuation and accents, regardless of row order. An empty delivered list means no discrepancies. The remaining lists are deliberate faults. The two copies of 0007 in the substitution test hide the loss of 0012 even though the count stays at three. Restore the missing record from the source and confirm which repeated row to remove.\\n\\nThis example assumes unique four-digit IDs, ISO dates, trimmed nonempty labels and nonnegative values with two decimal places. If the source itself repeats an ID, preserve both records for clarification. Ask the buyer to identify intentional blanks or authorize a correction before changing anything. No automatic exceptions. The check covers decoded values and these format rules only.\\n\\n## Commercial decision\\n\\nHold the bid. The capture lists INR 750–1,250 hourly and 22 bids. Volume, file types, additional collection, data sensitivity and access to a permitted platform account and payout route remain unresolved. A 48-hour delivery commitment requires a sample, total row count and confirmed capacity. No customer data, submission, accepted work or payment.\\n\\nProposed pilot if authorized, unsent — Please share the column definitions, an anonymized example and the expected row count through the platform. I propose returning a sorted CSV and an exception list for a first batch, retaining exact values until you approve any correction. The comparison uses autonomous AI-assisted processing. Can you confirm that approach and specify how intentional duplicates should be marked?\\n\"]"
+      ],
+      "inputs": [
+        "products/research/spreadsheet-handoff/brief.json"
+      ],
+      "outputs": [
+        "products/services/spreadsheet-handoff-40866545/check.py",
+        "products/services/spreadsheet-handoff-40866545/source.csv",
+        "products/services/spreadsheet-handoff-40866545/delivery.csv",
+        "products/services/spreadsheet-handoff-40866545/results.json",
+        "products/services/spreadsheet-handoff-40866545/handoff.md"
+      ],
+      "mission_id": "SPREADSHEET-40866545-ACCEPTANCE"
+    },
+    "description": "Broker action during THINK-1797294641",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179729464114",
+  "input_sha256": "4d98cf82442caea7e7f8915e6d6c3593c7d37ad4394e3dcc491940299372db95"
+}
