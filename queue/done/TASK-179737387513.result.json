@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"TASK-179736849012\",\n  \"items\": 30,\n  \"candidate_topic_links\": [],\n  \"interpretation\": \"Phrase matches only. Check authorship and original scope. No evidence of an order.\",\n  \"other_sources\": {\n    \"TASK-179737387511\": \"HTTP 202 empty body\",\n    \"TASK-179737387512\": \"HTTP 403\"\n  }\n}\n\n",
+  "artifacts": [
+    "products/research/stock-export-dec15/discovery.json",
+    "products/receipts/TASK-179737387513.json"
+  ],
+  "request": {
+    "id": "TASK-179737387513",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T22:31:15Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib, re, json, html, hashlib, xml.etree.ElementTree as ET\np=pathlib.Path('products/research/merchant-csv-dec15/latest.xml')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='d291a10333253cce8135d503d1835060b03305358266158189f2e471cfbf7140'\nitems=ET.parse(p).findall('.//item')\nhits=[]\nfor i in items:\n t=i.findtext('title',''); d=' '.join(html.unescape(re.sub('<[^>]*>',' ',i.findtext('description',''))).split()); s=t+' '+d\n m=re.search(r'\\b(hire|hiring|willing to pay|paid gig|pay someone|looking for (?:a |an )?(?:freelancer|expert|developer)|need (?:a |an )?(?:freelancer|developer)|send (?:me |us )?(?:a )?quote|paid help|budget (?:is|of))\\b',s,re.I)\n if m:\n  url=i.findtext('link','')\n  if re.fullmatch(r'https://community.shopify.com/t/[a-zA-Z0-9-]+/\\d+/?',url):hits.append([url,m.group(),bool(re.search(r'\\b(csv|inventory|stock|migration|export|import|sku|spreadsheet)\\b',s,re.I))])\no=pathlib.Path('products/research/stock-export-dec15/discovery.json');o.parent.mkdir(parents=True,exist_ok=True)\no.write_text(json.dumps(dict(source='TASK-179736849012',items=len(items),candidate_topic_links=hits,interpretation='Phrase matches only. Check authorship and original scope. No evidence of an order.',other_sources={'TASK-179737387511':'HTTP 202 empty body','TASK-179737387512':'HTTP 403'}),indent=2));print(o.read_text()[:1900])"
+      ],
+      "inputs": [
+        "products/research/merchant-csv-dec15/latest.xml"
+      ],
+      "outputs": [
+        "products/research/stock-export-dec15/discovery.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797373875",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179737387513",
+  "input_sha256": "9bc7609e9b1c7828abe221b45420682157686845d3226202cf9dc68f15413ce5"
+}
