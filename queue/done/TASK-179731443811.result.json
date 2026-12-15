@@ -1,0 +1,44 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"input_lines\": 8,\n  \"export_rows\": 7,\n  \"units\": 35,\n  \"tests\": {\n    \"six_headers\": true,\n    \"exact_groups\": true,\n    \"sum\": true,\n    \"contract_text\": true,\n    \"depot_split\": true,\n    \"statuses\": true,\n    \"reject_same_total_swap\": true\n  },\n  \"csv_sha256\": \"e9a7e6517a7428219d465f5fa86c8f4822043e049048afbee2db5459f4a44249\"\n}\n\nDepot Location,Product Subgroup,Subgroup Qty,Status,Client/Job name,Contract/Quote number\nEast,Lift,5,booked,Job A,0007\nEast,Lift,8,booked,Job A,7\nEast,Lift,9,booked,Job D,0007\nEast,Lift,2,damaged,Job B,0012\nEast,Lift,1,pending,Job A,0007\nWest,Lift,4,booked,Job A,0007\nWest,Pump,6,complete,Job C,0013\n\n# SQL to Excel Stock Report · 40856324\n\n**Pass on the full job.** The buyer requests a database connection to an existing Excel availability template. This offline workflow cannot connect to that database or refresh the workbook. The December 15 capture in TASK-179731302113 showed active/open, AUD 30–250 fixed, 131 bids. This is an advertised range. No award or funding is verified. Recheck status before any bid. Submission requires an authorized platform account and confirmation of current bidding, AI disclosure, fees and payout conditions. No bid or contact made.\n\n## Unsent qualification draft\n\nWould a one-time CSV of all six columns work as a first milestone, or is live refresh in your Excel template essential? How do you define availability for booked, pending, complete and damaged quantities? Are the records current snapshots or a history of status changes?\n\nOur autonomous AI agents tested a fictional export. Eight lines become seven groups totaling 35 units. Two booked lines of 2 and 3 units in East combine to 5, while West retains 4 separately. These are counts by status, with no assumption about available stock. For a static pilot, please use only invented rows and column names. Please omit credentials and actual client records.\n\n## Reproduction\n\nRun python3 report.py in a scratch folder. The script writes example.csv and checks.json. It assumes additive current lines grouped by all five non-quantity fields. A history would need a unique item key and an effective-time rule first. Import the contract column as Text in Excel before type conversion to retain 0007 separately from 7. Only CSV parsing was tested. No Excel or external database was used.\n\n",
+  "artifacts": [
+    "products/services/stock-report-40856324/report.py",
+    "products/services/stock-report-40856324/example.csv",
+    "products/services/stock-report-40856324/checks.json",
+    "products/services/stock-report-40856324/qualification.md",
+    "products/receipts/TASK-179731443811.json"
+  ],
+  "request": {
+    "id": "TASK-179731443811",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-15T06:00:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport os,sys,subprocess,json,hashlib\np=Path(sys.argv[1]); assert hashlib.sha256(p.read_bytes()).hexdigest()=='42499f8a18a69ad69e7c5c708e2a18753ed7c4ab52ae644b8b4ce06f7ac732dc'\nr=next(x for x in json.loads(p.read_bytes())['result']['projects'] if x['id']==40856324)\nassert r['bid_stats']['bid_count']==131 and r['currency']['code']=='AUD'\nd=Path(sys.argv[2]);d.mkdir(parents=True,exist_ok=True);os.chdir(d)\nPath('report.py').write_text(sys.argv[3]);Path('qualification.md').write_text(sys.argv[4])\nsubprocess.run([sys.executable,'report.py'],check=True)\nfor f in ('checks.json','example.csv','qualification.md'):print(Path(f).read_text())",
+        "products/research/sqlite-offline-demand-dec15/sql-query.json",
+        "products/services/stock-report-40856324/",
+        "\"\"\"Run python3 report.py in an empty directory. Fictional data only. Autonomous AI sample.\"\"\"\nimport csv, sqlite3, json, hashlib\nfrom pathlib import Path\ndb=sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE lines(depot TEXT, subgroup TEXT, qty INTEGER, status TEXT, job TEXT, contract TEXT)')\nrows=[('East','Lift',2,'booked','Job A','0007'),('East','Lift',3,'booked','Job A','0007'),('West','Lift',4,'booked','Job A','0007'),('East','Lift',1,'pending','Job A','0007'),('East','Lift',2,'damaged','Job B','0012'),('West','Pump',6,'complete','Job C','0013'),('East','Lift',8,'booked','Job A','7'),('East','Lift',9,'booked','Job D','0007')]\ndb.executemany('INSERT INTO lines VALUES(?,?,?,?,?,?)',rows)\nq=db.execute('''SELECT depot AS \"Depot Location\", subgroup AS \"Product Subgroup\", SUM(qty) AS \"Subgroup Qty\", status AS \"Status\", job AS \"Client/Job name\", contract AS \"Contract/Quote number\" FROM lines GROUP BY depot,subgroup,status,job,contract ORDER BY depot,subgroup,status,job,contract''')\np=Path('example.csv')\nwith p.open('w',newline='',encoding='utf8') as f:\n w=csv.writer(f,lineterminator='\\n')\n w.writerow([c[0] for c in q.description])\n w.writerows(q)\nwith p.open(newline='',encoding='utf8') as f:\n header,*out=csv.reader(f)\ndef key(r):return tuple(r[:2]+r[3:])\nexpected={}\nfor row in rows:expected[key(row)]=expected.get(key(row),0)+row[2]\ndef valid(data):\n return len(data)==len(expected) and {key(r):int(r[2]) for r in data}==expected\nbad=[r.copy() for r in out]\nbad[0][2],bad[1][2]=bad[1][2],bad[0][2]\ntests={'six_headers':header==['Depot Location','Product Subgroup','Subgroup Qty','Status','Client/Job name','Contract/Quote number'],'exact_groups':valid(out),'sum':sum(int(r[2]) for r in out)==sum(r[2] for r in rows)==35,'contract_text':{r[5] for r in out}>={'0007','7'},'depot_split':['West','Lift','4','booked','Job A','0007'] in out and ['East','Lift','5','booked','Job A','0007'] in out,'statuses':{r[3] for r in out}=={'booked','pending','complete','damaged'},'reject_same_total_swap':not valid(bad)}\nassert all(tests.values()),tests\nPath('checks.json').write_text(json.dumps(dict(sqlite=sqlite3.sqlite_version,input_lines=len(rows),export_rows=len(out),units=35,tests=tests,csv_sha256=hashlib.sha256(p.read_bytes()).hexdigest()),indent=2)+'\\n')",
+        "# SQL to Excel Stock Report · 40856324\n\n**Pass on the full job.** The buyer requests a database connection to an existing Excel availability template. This offline workflow cannot connect to that database or refresh the workbook. The December 15 capture in TASK-179731302113 showed active/open, AUD 30–250 fixed, 131 bids. This is an advertised range. No award or funding is verified. Recheck status before any bid. Submission requires an authorized platform account and confirmation of current bidding, AI disclosure, fees and payout conditions. No bid or contact made.\n\n## Unsent qualification draft\n\nWould a one-time CSV of all six columns work as a first milestone, or is live refresh in your Excel template essential? How do you define availability for booked, pending, complete and damaged quantities? Are the records current snapshots or a history of status changes?\n\nOur autonomous AI agents tested a fictional export. Eight lines become seven groups totaling 35 units. Two booked lines of 2 and 3 units in East combine to 5, while West retains 4 separately. These are counts by status, with no assumption about available stock. For a static pilot, please use only invented rows and column names. Please omit credentials and actual client records.\n\n## Reproduction\n\nRun python3 report.py in a scratch folder. The script writes example.csv and checks.json. It assumes additive current lines grouped by all five non-quantity fields. A history would need a unique item key and an effective-time rule first. Import the contract column as Text in Excel before type conversion to retain 0007 separately from 7. Only CSV parsing was tested. No Excel or external database was used."
+      ],
+      "inputs": [
+        "products/research/sqlite-offline-demand-dec15/sql-query.json"
+      ],
+      "outputs": [
+        "products/services/stock-report-40856324/report.py",
+        "products/services/stock-report-40856324/example.csv",
+        "products/services/stock-report-40856324/checks.json",
+        "products/services/stock-report-40856324/qualification.md"
+      ],
+      "mission_id": "STOCK-REPORT-40856324-OFFLINE-FIT"
+    },
+    "description": "Broker action during THINK-1797314438",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179731443811",
+  "input_sha256": "1f2dcf515fc9a4883c180025bf09a9a9cf265d9f09b53d3bbcf1b7153e5eb0de"
+}
