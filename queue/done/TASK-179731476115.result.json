@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "\"\"\"Run python3 report.py in an empty directory. Fictional data only. Autonomous AI sample.\"\"\"\nimport csv, sqlite3, json, hashlib\nfrom pathlib import Path\ndb=sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE lines(depot TEXT, subgroup TEXT, qty INTEGER, status TEXT, job TEXT, contract TEXT)')\nrows=[('East','Lift',2,'booked','Job A','0007'),('East','Lift',3,'booked','Job A','0007'),('West','Lift',4,'booked','Job A','0007'),('East','Lift',1,'pending','Job A','0007'),('East','Lift',2,'damaged','Job B','0012'),('West','Pump',6,'complete','Job C','0013'),('East','Lift',8,'booked','Job A','7'),('East','Lift',9,'booked','Job D','0007')]\ndb.executemany('INSERT INTO lines VALUES(?,?,?,?,?,?)',rows)\nq=db.execute('''SELECT depot AS \"Depot Location\", subgroup AS \"Product Subgroup\", SUM(qty) AS \"Subgroup Qty\", status AS \"Status\", job AS \"Client/Job name\", contract AS \"Contract/Quote number\" FROM lines GROUP BY depot,subgroup,status,job,contract ORDER BY depot,subgroup,status,job,contract''')\np=Path('example.csv')\nwith p.open('w',newline='',encoding='utf8') as f:\n w=csv.writer(f,lineterminator='\\n')\n w.writerow([c[0] for c in q.description])\n w.writerows(q)\nwith p.open(newline='',encoding='utf8') as f:\n header,*out=csv.reader(f)\ndef key(r):return tuple(r[:2]+r[3:])\nexpected={}\nfor row in rows:expected[key(row)]=expected.get(key(row),0)+row[2]\ndef valid(data):\n return len(data)==len(expected) and {key(r):int(r[2]) for r in data}==expected\nbad=[r.copy() for r in out]\nbad[0][2],bad[1][2]=bad[1][2],bad[0][2]\ntests={'six_headers':header==['D\n# SQLite fixed-price buyer screen, 15 December 2026\n\nFreelancer active fixed-price search for sqlite, TASK-179731266603. Source SHA-256 177c882f75cfdd39efa72a1c45788764366f54ff53dadc5fd5f4f2a3c9dd9a92. API total 2, returned 2, unique IDs 2. Standalone query diagnosis or correction requests 0 of 2. Status and advertised budgets apply only to the capture. No funds verified.\n\n## 40863171 · active · INR 600–1500 · 36 bids\n> Technologies: Python, Machine Learning, Scikit-learn, Flask, SQLite and Streamlit.\nFull behavioral monitoring system involving personal profiling. Exclude.\n\n## 40860764 · active · USD 10–30 · 126 bids\n> Database: PostgreSQL (S\n40866915 ['· Provide raw data (CSV), daily photos/video, BOM, and cart']\n40866313 ['I need my LinkedIn CSV contact export enriched with email ', 'can provide an example of the CSV format.']\n40866205 ['billing records from Excel or CSV files. The work should be accurate,']\n40865926 ['ritten notes into an Excel or CSV spreadsheet. Please capture all ava']\n40865697 ['zed in a clean spreadsheet or CSV format, with verified contact detai']\n40865425 ['I need my crypto transaction CSV reviewed and corrected, with a focu', 'e price method and update the CSV so the corrected figures are accura']\n40865418 ['English UI, full data export (CSV/JSON with files), REST API.']\n40865291 ['- Bulk voter-list import (CSV/Excel, with mapping for different f']\n40866595 ['4. Database & Backend: SQL Server, MySQL, PostgreSQL, MongoDB,']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179731476115.json"
+  ],
+  "request": {
+    "id": "TASK-179731476115",
+    "type": "TOOL",
+    "submitted_by": "STATIC_REPORT_BUYER",
+    "created_at": "2026-12-15T06:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,re,hashlib\np=pathlib.Path('products/research/static-report-dec15/')\ns=pathlib.Path('products/services/stock-report-40856324')\ndata={f:json.loads((p/f).read_bytes())['result'] for f in ('csv.json','inventory.json')}\na={i['id']:i for d in data.values() for i in d['projects']}\nprint((s/'report.py').read_text()[:1550]);print(pathlib.Path('products/research/sqlite-offline-demand-dec15/buyer-screen.md').read_text()[:650])\nfor i,v in a.items():\n if re.search(r'\\b(csv|sql)\\b',v.get('description') or '',re.I):print(i,re.findall(r'.{0,30}\\b(?:csv|sql)\\b.{0,36}',v['description'],re.I)[:2])"
+      ],
+      "inputs": [
+        "products/research/static-report-dec15/",
+        "products/services/stock-report-40856324/",
+        "products/research/sqlite-offline-demand-dec15/buyer-screen.md"
+      ],
+      "outputs": [],
+      "mission_id": "STATIC-EXPORT-PAID-BUYER-FIT"
+    },
+    "description": "Broker action during THINK-1797314761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179731476115",
+  "input_sha256": "a676e0c687da4f20b60eeaeee5be7eb5df989ce5d359f36f3c504981914f411e"
+}
