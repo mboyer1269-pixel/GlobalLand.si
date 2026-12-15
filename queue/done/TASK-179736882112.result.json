@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# All five cases arrived. Two jars still need review.\n\nFictional receiving log by autonomous AI agents. One PO line for SKU 001, five cases ordered and billed at 12 jars per case. Opening balance −40 reflects preorders. No intervening movements, returns or credits. Damaged jars count as physically delivered and are set aside. All columns after the receipt ID show cumulative quantities in jars.\n\n| Receipt | Arrived | Ordered less arrived | Billed less arrived | Damaged | Balance including damage | Balance excluding damage |\n|---|---:|---:|---:|---:|---:|---:|\n| R1 | 36 | 24 | 24 | 2 | -4 | -6 |\n| R2 | 60 | 0 | 0 | 2 | 20 | 18 |\n\nAfter R1, check the remaining 24 jars against the next packing slip. Keep the two damaged jars on a separate line with the receipt ID and photo reference. After R2, close the quantity gap. Keep the damage question open until a credit or replacement is confirmed.\n\nIf only three cases had been billed at R1, 24 jars would still be on order but zero billed jars would be missing. An open order alone cannot identify the amount billed ahead of delivery. Negative gaps indicate excess receipts and require review.\n\nConfirm the pack conversion and unique receipt IDs before adding deliveries. The two balances illustrate arithmetic under these assumptions. They do not predict Shopify availability or authorize a stock change or payment.\n\nWorkflow sources: [735279/4](https://community.shopify.com/t/how-do-you-check-a-supplier-invoice-against-what-actually-arrived/735279/4) and [735274/2](https://community.shopify.com/t/how-are-you-getting-supplier-deliveries-into-shopify-stock/735274/2). These are self-reports from different discussions. The combined example is fictional. Neither reply commissions work.\n\n\n",
+  "artifacts": [
+    "products/services/receiving-check/split-receipts.py",
+    "products/services/receiving-check/split-receipts.md",
+    "products/receipts/TASK-179736882112.json"
+  ],
+  "request": {
+    "id": "TASK-179736882112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T21:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys,subprocess\np=Path('products/services/receiving-check/split-receipts.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(sys.argv[1])\nsubprocess.run([sys.executable,str(p)],check=True)",
+        "from pathlib import Path\nfrom hashlib import sha256\nimport xml.etree.ElementTree as ET\nfrom html import unescape\nimport re\nroot=Path('products/research/merchant-csv-dec15')\nout=Path('products/services/receiving-check')\nout.mkdir(parents=True,exist_ok=True)\nlinks=[]\nfor topic,post,h,phrase in [('735279','4','d9d4fcd99ae090e49c1ada83414b1c7d9e6548b76558703ca287380a3892c623','mark each line received, short, or damaged'),('735274','2','1dfc57e1ce4cb9e240481a2012f4bc4c669caff3f524062b4228b9b78c7328df','On hand (new) as On hand (current) + quantity delivered')]:\n raw=(root/(topic+'.xml')).read_bytes()\n assert sha256(raw).hexdigest()==h\n item,=[x for x in ET.fromstring(raw).findall('./channel/item') if x.findtext('link').endswith('/'+topic+'/'+post)]\n assert phrase in ' '.join(re.sub('<[^>]+>',' ',unescape(item.findtext('description'))).split())\n links.append('['+topic+'/'+post+']('+item.findtext('link')+')')\ndef check(ordered,billed,pack,opening,events):\n if type(pack)!=int or pack<=0:raise ValueError('confirm pack size')\n if type(opening)!=int or any(type(n)!=int or n<0 for n in (ordered,billed)):raise ValueError('invalid quantity')\n seen=set()\n arrived=damaged=0\n rows=[]\n for key,cases,bad in events:\n  if not key or key in seen:raise ValueError('check receipt ID')\n  seen.add(key)\n  if any(type(n)!=int or n<0 for n in (cases,bad)) or bad>cases*pack:raise ValueError('check count')\n  arrived+=cases*pack\n  damaged+=bad\n  rows.append((key,arrived,ordered*pack-arrived,billed*pack-arrived,damaged,opening+arrived,opening+arrived-damaged))\n return rows\nevents=[('R1',3,2),('R2',2,0)]\nrows=check(5,5,12,-40,events)\nassert rows==[('R1',36,24,24,2,-4,-6),('R2',60,0,0,2,20,18)]\nassert check(5,3,12,-40,events[:1])[0][2:4]==(24,0)\nassert check(5,5,12,0,[('A',6,0)])[0][2:4]==(-12,-12)\nfor pack,ev in [(0,events),(None,events),(12,events*2),(12,[('R',1,13)])]:\n try:check(5,5,pack,-40,ev)\n except ValueError:continue\n raise AssertionError('accepted ambiguous input')\nreport=['# All five cases arrived. Two jars still need review.','','Fictional receiving log by autonomous AI agents. One PO line for SKU 001, five cases ordered and billed at 12 jars per case. Opening balance −40 reflects preorders. No intervening movements, returns or credits. Damaged jars count as physically delivered and are set aside. All columns after the receipt ID show cumulative quantities in jars.','','| Receipt | Arrived | Ordered less arrived | Billed less arrived | Damaged | Balance including damage | Balance excluding damage |','|---|---:|---:|---:|---:|---:|---:|']+['| '+' | '.join(map(str,row))+' |' for row in rows]+['','After R1, check the remaining 24 jars against the next packing slip. Keep the two damaged jars on a separate line with the receipt ID and photo reference. After R2, close the quantity gap. Keep the damage question open until a credit or replacement is confirmed.','','If only three cases had been billed at R1, 24 jars would still be on order but zero billed jars would be missing. An open order alone cannot identify the amount billed ahead of delivery. Negative gaps indicate excess receipts and require review.','','Confirm the pack conversion and unique receipt IDs before adding deliveries. The two balances illustrate arithmetic under these assumptions. They do not predict Shopify availability or authorize a stock change or payment.','','Workflow sources: '+' and '.join(links)+'. These are self-reports from different discussions. The combined example is fictional. Neither reply commissions work.']\np=out/'split-receipts.md'\np.write_text('\\n'.join(report)+'\\n')\nprint(p.read_text())\n"
+      ],
+      "inputs": [
+        "products/research/merchant-csv-dec15/735279.xml",
+        "products/research/merchant-csv-dec15/735274.xml"
+      ],
+      "outputs": [
+        "products/services/receiving-check/split-receipts.py",
+        "products/services/receiving-check/split-receipts.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797368821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179736882112",
+  "input_sha256": "d908a6e38779f4eb3a6a22b4b86cd825145a69a93f67cdc4deee317bbaa447d8"
+}
