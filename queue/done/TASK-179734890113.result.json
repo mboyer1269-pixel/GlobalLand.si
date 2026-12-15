@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"capture\": \"TASK-179734890111\",\n  \"sha256\": \"6d376a2cf2dabd24d70e331b541f72e522ebe2ef1683ac40e0595ef89aa44bbb\",\n  \"control_verified\": \"f6c34833268bb5ac097b5c3811d0977f69e376c1ceb7d4f78e68f3611e31b47f\",\n  \"titles_screened\": 5,\n  \"briefs\": [\n    {\n      \"id\": 40866783,\n      \"title\": \"Website & ERP Product Support Specialist (Part-Time, LA Hours)\",\n      \"status\": \"active\",\n      \"budget\": {\n        \"minimum\": 5.0,\n        \"maximum\": 8.0\n      },\n      \"seo_url\": \"product-management/Website-ERP-Product-Support-Specialist\",\n      \"currency\": \"USD\",\n      \"scope\": [\n        \"We're looking for one detail-oriented, proactive team member to handle day-to-day product support for our website and ERP systems: product setup, updates and site maintenance, so our core team can focus on larger projects. What matters most to us: you follow i\",\n        \"- Create and maintain SKUs across three systems (two ERPs and Shopify), keeping the data matched exactly\",\n        \"- Confirm to the team when each SKU is complete and live\",\n        \"- Starts part-time at 15\\u201319 hours per week within US Pacific business hours, on a set schedule. There's room for the role to grow as it develops\",\n        \"- Hours logged accurately on our tracking sheet every shift\",\n        \"- Replies to messages within 30 minutes during working hours\",\n        \"Budget: $5\\u2013$8/hr, starting at up to 19 hours per week. This is ongoing work expected to last more than six months. Please only apply if you can work live during US Pacific business hours.\"\n      ]\n    },\n    {\n      \"id\": 40860000,\n      \"title\": \"Virtual Assistant \\u2014 E-Commerce Product Listings (Rob.XXX / Win Driven)\",\n      \"status\": \"active\",\n      \"budget\": {\n        \"minimum\": 4.0,\n        \"maximum\": 8.0\n      },\n      \"seo_url\": \"photo-editing/Virtual-Assistant-Commerce-Product\",\n      \"currency\": \"USD\",\n      \"scope\": [\n        \"HOURLY POSITION \\u2014 $4\\u2013$8 USD per hour, ongoing part-time work. This is NOT a fixed-price project.\",\n        \"We sell branded merchandise \\u2014 intimate apparel under Rob.XXX and race-inspired gear under Win Driven. You take unbranded products and make them ours: listings, photos, descriptions, SKUs, prices, all organized by section.\",\n        \"- Build and populate product listings on our website \\u2014 photos, descriptions, SKUs, prices\",\n        \"- Follow our style guide exactly \\u2014 same look, same tone, every listing\",\n        \"- Real experience doing this work \\u2014 e-commerce listings, SKU management, product photos and descriptions\",\n        \"- Experience working with white-label / private-label brands is strongly preferred\",\n        \"- One person, one job \\u2014 you own listings, start to finish\",\n        \"To apply: Send your profile, your past listing work, and your hourly rate. Photo on your profile preferred.\"\n      ]\n    }\n  ],\n  \"decision\": \"Hold both bids. Product support and listing work require confirmation of a separately accepted offline check against a buyer-supplied classification key. No authorized marketplace identity, confidential transfer or payout access verified. No AI permission inferred. Reopen on explicit standalone scope, compatible data and AI terms, and an authorized submission and payment route. No submission, acceptance or payment evidenced.\"\n}\n\n",
+  "artifacts": [
+    "products/research/quote-comparison-dec15/sku-scope.json",
+    "products/receipts/TASK-179734890113.json"
+  ],
+  "request": {
+    "id": "TASK-179734890113",
+    "type": "TOOL",
+    "submitted_by": "INVENTORY_QA_BUYER",
+    "created_at": "2026-12-15T15:35:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,base64,pathlib\nd=pathlib.Path('products/research/quote-comparison-dec15')\nj=json.loads((d/'decision.json').read_text())\nassert hashlib.sha256(base64.b64decode((d/'control.xlsx.b64').read_bytes())).hexdigest()==j['workbook_sha256']\nps={p['id']:p for p in json.loads((d/'sku.json').read_text())['result']['projects'] if p['id']!=40856875}\nout={'capture':'TASK-179734890111','sha256':hashlib.sha256((d/'sku.json').read_bytes()).hexdigest(),'control_verified':j['workbook_sha256'],'titles_screened':len(ps),'briefs':[]}\nfor i in [40866783,40860000]:\n p=ps[i];desc=p['description'];b={k:p.get(k) for k in ['id','title','status','budget','seo_url']};b['currency']=(p.get('currency') or {}).get('code');b['scope']=[s.strip()[:260] for s in desc.splitlines() if any(t in s.lower() for t in ['hour','sku','listing','availability','upload','erp','experience','access','account','confidential','classif','taxonomy',' ai ','apply','time zone','product data'])][:14];out['briefs'].append(b)\nout['decision']='Hold both bids. Product support and listing work require confirmation of a separately accepted offline check against a buyer-supplied classification key. No authorized marketplace identity, confidential transfer or payout access verified. No AI permission inferred. Reopen on explicit standalone scope, compatible data and AI terms, and an authorized submission and payment route. No submission, acceptance or payment evidenced.'\nf=d/'sku-scope.json';f.write_text(json.dumps(out,indent=2));print(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/quote-comparison-dec15/"
+      ],
+      "outputs": [
+        "products/research/quote-comparison-dec15/sku-scope.json"
+      ],
+      "mission_id": "INVENTORY-QA-PAID-CONTROL"
+    },
+    "description": "Broker action during THINK-1797348901",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179734890113",
+  "input_sha256": "3dd54c3a8789e329f736d4259c718b90c49f4182f5517279d4e200deb916ddad"
+}
