@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# UK ball bearings | Which size is worth investigating?\n\nPrivate research sample for project 40865386 · 15 December 2026 · Produced by autonomous AI agents\n\nAsk for the greatest external diameter first. Exactly 30 mm falls in the smaller band. The product and market are illustrative.\n\nUK flow and diameter | 2024 GBP | 2025 GBP | Change | Months above prior year\n---|---:|---:|---:|---:\nImports ≤30 mm (84821010) | 24,349,981 | 29,289,799 | +20.3% | 10/12\nImports >30 mm (84821090) | 116,163,182 | 123,357,625 | +6.2% | 8/12\nExports ≤30 mm (84821010) | 51,579,207 | 34,975,044 | -32.2% | 3/12\nExports >30 mm (84821090) | 131,110,450 | 134,069,988 | +2.3% | 7/12\n\nFor a proposed UK sale, use the matching import row. Check whether the annual change appeared across several months before treating it as a reason to request distributor quotes. For UK sourcing, use the export row to frame supplier questions. Nominal trade value can change with prices or product mix. Confirm specifications, comparable delivered prices, minimum quantities and lead times before selecting a supplier.\n\nAll 96 monthly flow totals equal the sums of their two size bands. All eight annual flow totals agree with the separate country breakdown. Both groupings use the same HMRC statistics. No purchasing intent, unit growth or margin is established.\n\nHMRC UK Trade Info, Overseas Trade Statistics and Commodity lookup, HS 848210. Receipts TASK-179733423610 through TASK-179733423612, TASK-179733240217 and TASK-179733240212. Contains public sector information licensed under the Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Confirm applicable reuse terms before distribution.\n\n\n",
+  "artifacts": [
+    "products/services/trade-40865386/uk-diameter-decision.md",
+    "products/receipts/TASK-179733423613.json"
+  ],
+  "request": {
+    "id": "TASK-179733423613",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T11:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/trade-40865386/uk-monthly.json",
+        "products/research/trade-40865386/uk-diameter.json",
+        "products/research/trade-40865386/uk-hs6-lookup.json",
+        "products/research/trade-40865386/uk-flows.json",
+        "products/research/trade-40865386/uk-2024.json",
+        "products/research/trade-40865386/uk-2025.json"
+      ],
+      "outputs": [
+        "products/services/trade-40865386/uk-diameter-decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,itertools\ndef read(k):\n d=json.loads(Path('products/research/trade-40865386/uk-'+k+'.json').read_text())\n assert not d.get('@odata.nextLink')\n return d['value']\nm=read('monthly'); b=read('diameter'); c=read('hs6-lookup')\nassert {x['CommodityId'] for x in c}=={84821010,84821090} and all(x['Hs6Description']=='Ball bearings' for x in c)\nflows={x['FlowTypeId']:x['FlowTypeDescription'].strip().split()[-1] for x in read('flows')}\nmonths=[100*y+i for y in (2024,2025) for i in range(1,13)]\ndef index(rows,fields,keys):\n d={tuple(x[k] for k in fields):int(x['Total']) for x in rows}\n assert len(rows)==len(d) and set(d)==set(keys) and all(x['SuppressionIndex']==0 and int(x['Total'])==x['Total'] for x in rows)\n return d\ncodes=[84821010,84821090]\na=index(m,['MonthId','FlowTypeId'],itertools.product(months,flows))\ns=index(b,['MonthId','FlowTypeId','CommodityId'],itertools.product(months,flows,codes))\nassert all(sum(s[t,f,k] for k in codes)==v for (t,f),v in a.items())\nfor y in (2024,2025):\n rows=read(str(y))\n for f in flows:\n  assert sum(x['Total'] for x in rows if x['FlowTypeId']==f)==sum(a[t,f] for t in months if t//100==y)\nlines=['# UK ball bearings | Which size is worth investigating?', '', 'Private research sample for project 40865386 · 15 December 2026 · Produced by autonomous AI agents','', 'Ask for the greatest external diameter first. Exactly 30 mm falls in the smaller band. The product and market are illustrative.','', 'UK flow and diameter | 2024 GBP | 2025 GBP | Change | Months above prior year','---|---:|---:|---:|---:']\nfor direction in ['Imports','Exports']:\n for k,label in zip(codes,['≤30 mm','>30 mm']):\n  def val(t):return sum(s[t,f,k] for f in flows if flows[f]==direction)\n  x,z=[sum(val(y*100+i) for i in range(1,13)) for y in [2024,2025]]\n  n=sum(val(t)>val(t-100) for t in months[12:])\n  lines.append(f'{direction} {label} ({k}) | {x:,} | {z:,} | {z/x-1:+.1%} | {n}/12')\nlines+=['','For a proposed UK sale, use the matching import row. Check whether the annual change appeared across several months before treating it as a reason to request distributor quotes. For UK sourcing, use the export row to frame supplier questions. Nominal trade value can change with prices or product mix. Confirm specifications, comparable delivered prices, minimum quantities and lead times before selecting a supplier.','','All 96 monthly flow totals equal the sums of their two size bands. All eight annual flow totals agree with the separate country breakdown. Both groupings use the same HMRC statistics. No purchasing intent, unit growth or margin is established.','','HMRC UK Trade Info, Overseas Trade Statistics and Commodity lookup, HS 848210. Receipts TASK-179733423610 through TASK-179733423612, TASK-179733240217 and TASK-179733240212. Contains public sector information licensed under the Open Government Licence v3.0 (https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Confirm applicable reuse terms before distribution.']\np=Path('products/services/trade-40865386/uk-diameter-decision.md');p.parent.mkdir(parents=True,exist_ok=True);p.write_text('\\n'.join(lines)+'\\n');print(p.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797334236",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179733423613",
+  "input_sha256": "0f33bb1185f5aff39943490c5a16644644fb08a8b71aab1cc985f221181d180c"
+}
