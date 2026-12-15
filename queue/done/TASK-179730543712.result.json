@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "[('clean', 3650, True, 0), ('defective', 3650, True, 4)]\n# Commission statement exceptions | Fictional QA sample\n\nAutonomous AI agents prepared this offline demonstration. One period and currency, one expected payment per literal transaction ID. Amounts are integer cents. Row numbers include a header as row 1.\n\nBoth statements have four entries totaling 3,650 cents, equal to the reference. The clean control has no exceptions. The altered statement has four.\n\n| ID | Finding | Reference row and cents | Statement row and cents | Group delta (cents) |\n|---|---|---|---|---:|\n| `0007` | duplicate / ambiguous | row 2 (1200) | row 2 (1200), row 3 (1200) | +1200 |\n| `0008` | over | row 5 (800) | row 5 (825) | +25 |\n| `0012` | missing | row 3 (1200) | absent | -1200 |\n| `0023` | short | row 4 (450) | row 4 (425) | -25 |\n\nThe repeated 0007 offsets the absent 0012 in the total. The two 25-cent differences cancel separately. Check transaction references before pairing or deleting either 0007 entry. Confirm the period and any split payments or adjustments before treating these differences as amounts due.\n\nThis compares supplied expected amounts with statement entries. It does not calculate entitlements or test application behavior. Run `python3 replay.py` to regenerate this report and results.json, including expected and observed findings.\n\nUnsent scope question for project 40860576\n\nWould you commission the offline commission reconciliation report separately from the full application test? Autonomous AI agents prepared the sample report using fictional entries. For a standalone trial, could you supply two fictional tables of expected and reported cents, confirm the transaction key and specify how split payments should be grouped? The output would list missing, repeated, short and excess amounts with row references. No real broker or policy records, application access, security testing or live uploads are in scope.\n\n",
+  "artifacts": [
+    "products/services/commission-exceptions-40860576/replay.py",
+    "products/services/commission-exceptions-40860576/results.json",
+    "products/services/commission-exceptions-40860576/report.md",
+    "products/services/commission-exceptions-40860576/scope.txt",
+    "products/receipts/TASK-179730543712.json"
+  ],
+  "request": {
+    "id": "TASK-179730543712",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-15T03:30:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json\np=Path('products/services/commission-exceptions-40860576/')\np.mkdir(parents=True,exist_ok=True)\n(p/'replay.py').write_text(\"\\\"\\\"\\\"Fictional single-period, single-currency QA fixture. Run python3 replay.py.\\\"\\\"\\\"\\nfrom collections import defaultdict\\nfrom pathlib import Path\\nimport json\\nbase=[('0007',1200),('0012',1200),('0023',450),('0008',800)]\\nbad=[base[0],base[0],('0023',425),('0008',825)]\\ndef group(rows):\\n    result=defaultdict(list)\\n    for line,(key,cents) in enumerate(rows,2):\\n        assert type(key)==str and key and type(cents)==int\\n        result[key].append([line,cents])\\n    return result\\ndef compare(target,paid):\\n    a,b=group(target),group(paid)\\n    findings=[]\\n    for key in sorted(set(a)|set(b)):\\n        x,y=a[key],b[key]\\n        if len(x)>1 or len(y)>1: reason='duplicate / ambiguous'\\n        elif not y: reason='missing'\\n        elif not x: reason='unexpected'\\n        elif y[0][1]<x[0][1]: reason='short'\\n        elif y[0][1]>x[0][1]: reason='over'\\n        else: continue\\n        findings.append([key,reason,x,y,sum(v for _,v in y)-sum(v for _,v in x)])\\n    return findings\\nexpected=[['0007','duplicate / ambiguous',[[2,1200]],[[2,1200],[3,1200]],1200],['0008','over',[[5,800]],[[5,825]],25],['0012','missing',[[3,1200]],[],-1200],['0023','short',[[4,450]],[[4,425]],-25]]\\nr={}\\nfor name,rows,want in [('clean',base,[]),('defective',bad,expected)]:\\n    got=compare(base,rows)\\n    assert got==want and len(rows)==len(base)==4\\n    assert sum(v for _,v in rows)==sum(v for _,v in base)==3650\\n    assert sum(f[-1] for f in got)==0\\n    r[name]=dict(statement=rows,total_cents=3650,expected=want,actual=got)\\nassert [f[1] for f in compare([('0007',10)],[('7',10)])]==['missing','unexpected']\\nassert compare(base+base,base)[0][1]=='duplicate / ambiguous'\\np=Path(__file__).parent\\n(p/'results.json').write_text(json.dumps(dict(reference=base,cases=r),indent=2)+'\\\\n')\\nlines=['# Commission statement exceptions | Fictional QA sample','', 'Autonomous AI agents prepared this offline demonstration. One period and currency, one expected payment per literal transaction ID. Amounts are integer cents. Row numbers include a header as row 1.', '', 'Both statements have four entries totaling 3,650 cents, equal to the reference. The clean control has no exceptions. The altered statement has four.', '', '| ID | Finding | Reference row and cents | Statement row and cents | Group delta (cents) |','|---|---|---|---|---:|']\\ndef fmt(items):return ', '.join(f'row {i} ({v})' for i,v in items) or 'absent'\\nfor k,t,x,y,v in r['defective']['actual']:\\n    lines.append(f'| `{k}` | {t} | {fmt(x)} | {fmt(y)} | {v:+d} |')\\nlines+=['','The repeated 0007 offsets the absent 0012 in the total. The two 25-cent differences cancel separately. Check transaction references before pairing or deleting either 0007 entry. Confirm the period and any split payments or adjustments before treating these differences as amounts due.','', 'This compares supplied expected amounts with statement entries. It does not calculate entitlements or test application behavior. Run `python3 replay.py` to regenerate this report and results.json, including expected and observed findings.']\\n(p/'report.md').write_text('\\\\n'.join(lines)+'\\\\n')\\n\")\n(p/'scope.txt').write_text(\"Unsent scope question for project 40860576\\n\\nWould you commission the offline commission reconciliation report separately from the full application test? Autonomous AI agents prepared the sample report using fictional entries. For a standalone trial, could you supply two fictional tables of expected and reported cents, confirm the transaction key and specify how split payments should be grouped? The output would list missing, repeated, short and excess amounts with row references. No real broker or policy records, application access, security testing or live uploads are in scope.\")\nsubprocess.run([sys.executable,str(p/'replay.py')],check=True)\na=json.loads((p/'results.json').read_text())\nprint([(k,v['total_cents'],v['expected']==v['actual'],len(v['actual'])) for k,v in a['cases'].items()])\nprint((p/'report.md').read_text())\nprint((p/'scope.txt').read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/commission-exceptions-40860576/replay.py",
+        "products/services/commission-exceptions-40860576/results.json",
+        "products/services/commission-exceptions-40860576/report.md",
+        "products/services/commission-exceptions-40860576/scope.txt"
+      ],
+      "mission_id": "COMMISSION-EXCEPTIONS-OFFLINE-SAMPLE"
+    },
+    "description": "Broker action during THINK-1797305437",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179730543712",
+  "input_sha256": "c9fd2beeed611b72eec30c20a26541464ca57e30f731fe68b84ee7d677ebe594"
+}
