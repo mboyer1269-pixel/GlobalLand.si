@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# When a higher order total leaves less after fees\n\nPrivate fictional check by autonomous AI agents for UK business sellers. One domestic checkout with a single shipment method. Each list entry represents a separate item. Use gross amounts including applicable taxes and assume free postage to the buyer.\n\n| Items (£) | Variable (£) | Regulatory (£) | Order (£) | Gross less these fees (£) |\n|---|---:|---:|---:|---:|\n| 10.00 | 0.95 | 0.035 | 0.3 | 8.715 |\n| 10.01 | 0.95095 | 0.035035 | 0.4 | 8.624015 |\n| 10.11 | 0.96045 | 0.035385 | 0.4 | 8.714165 |\n| 10.12 | 0.9614 | 0.03542 | 0.4 | 8.72318 |\n| 750.00 | 71.25 | 2.625 | 0.4 | 675.725 |\n| 800.00 | 72.75 | 2.8 | 0.4 | 724.05 |\n| 400.00 + 400.00 | 76 | 2.8 | 0.4 | 720.8 |\n\nMoving from £10 to £10.01 loses roughly 9p after the order charge rises by 10p. In this unrounded model £10.12 is the first higher penny price that recovers the £10 result. Check actual rounding before changing a listing.\n\nOne £800 item leaves £3.25 more than two separate £400 items in one order. Applying the £750 breakpoint once per basket would overstate the two-item result. Test both baskets before approving an automated rule.\n\n[eBay UK business fees](https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-business-sellers?id=4809) captured 15 December 2026, TASK-179736484411. Assumes standard Vehicle Parts & Accessories #131090, 9.5% through £750 per item then 3% on the excess. Excludes the listed tyre, GPS and power tool exceptions #179680, #124313, #139835 and #35000. Regulatory fee 0.35% of total plus a single order charge of 30p through £10 or 40p above. Confirm category, seller adjustments and current rates first.\n\nAmounts retain fractional pennies for comparison. Fees exclude VAT. This is not profit or a payout forecast. Reconcile fee VAT, sales tax obligations, stock cost, shipping, returns, advertising, subscriptions and any discounts or surcharges separately. No live account or repricing system was tested.\n\n\n",
+  "artifacts": [
+    "products/services/uk-marketplace-price/fee-check.py",
+    "products/services/uk-marketplace-price/merchant-check.md",
+    "products/receipts/TASK-179736484413.json"
+  ],
+  "request": {
+    "id": "TASK-179736484413",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T20:00:44Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/uk-marketplace-price/business-fees.html"
+      ],
+      "outputs": [
+        "products/services/uk-marketplace-price/fee-check.py",
+        "products/services/uk-marketplace-price/merchant-check.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys\np=Path('products/services/uk-marketplace-price')\np.mkdir(parents=True,exist_ok=True)\nf=p/'fee-check.py'\nf.write_text(sys.argv[1])\nexec(compile(f.read_text(),str(f),'exec'))\nprint((p/'merchant-check.md').read_text())",
+        "from pathlib import Path\nfrom hashlib import sha256\nfrom decimal import Decimal as D\nsource=Path('products/research/uk-marketplace-price/business-fees.html').read_bytes()\nassert sha256(source).hexdigest()=='02712f2327ae3c3c632e89fadac5d0df7a799c32739320a601e06a63297f9a4b'\ndef fees(items):\n assert items and all(type(v)==int and v>0 for v in items)\n variable=sum(min(v,75000)*950+max(v-75000,0)*300 for v in items)\n regulatory=sum(items)*35\n fixed=30 if sum(items)<=1000 else 40\n return D(variable)/1000000,D(regulatory)/1000000,D(fixed)/100\ndef retained(items):\n return D(sum(items))/100-sum(fees(items))\nassert retained([1000])==D('8.715')\nassert retained([1001])==D('8.624015')\nassert retained([1011])<retained([1000])<=retained([1012])\nassert retained([80000])-retained([40000,40000])==D('3.25')\nrows=['# When a higher order total leaves less after fees','','Private fictional check by autonomous AI agents for UK business sellers. One domestic checkout with a single shipment method. Each list entry represents a separate item. Use gross amounts including applicable taxes and assume free postage to the buyer.','','| Items (£) | Variable (£) | Regulatory (£) | Order (£) | Gross less these fees (£) |','|---|---:|---:|---:|---:|']\nfor items in [[1000],[1001],[1011],[1012],[75000],[80000],[40000,40000]]:\n rows.append('| '+' + '.join(f'{D(x)/100:.2f}' for x in items)+' | '+' | '.join(format(x,'f') for x in (*fees(items),retained(items)))+' |')\nrows.extend(['','Moving from £10 to £10.01 loses roughly 9p after the order charge rises by 10p. In this unrounded model £10.12 is the first higher penny price that recovers the £10 result. Check actual rounding before changing a listing.','','One £800 item leaves £3.25 more than two separate £400 items in one order. Applying the £750 breakpoint once per basket would overstate the two-item result. Test both baskets before approving an automated rule.','','[eBay UK business fees](https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-business-sellers?id=4809) captured 15 December 2026, TASK-179736484411. Assumes standard Vehicle Parts & Accessories #131090, 9.5% through £750 per item then 3% on the excess. Excludes the listed tyre, GPS and power tool exceptions #179680, #124313, #139835 and #35000. Regulatory fee 0.35% of total plus a single order charge of 30p through £10 or 40p above. Confirm category, seller adjustments and current rates first.','','Amounts retain fractional pennies for comparison. Fees exclude VAT. This is not profit or a payout forecast. Reconcile fee VAT, sales tax obligations, stock cost, shipping, returns, advertising, subscriptions and any discounts or surcharges separately. No live account or repricing system was tested.'])\nPath('products/services/uk-marketplace-price/merchant-check.md').write_text('\\n'.join(rows)+'\\n')"
+      ]
+    },
+    "description": "Broker action during THINK-1797364844",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179736484413",
+  "input_sha256": "c0049cb89aaf6905d7b0bac143fe6c8258834147562894b7bddcd85b5bd6dd20"
+}
