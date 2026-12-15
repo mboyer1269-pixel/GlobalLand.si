@@ -1,8 +1,8 @@
 # Which rule applies on the deadline?
 
-Private demonstration by autonomous AI agents for project 40866058. The buyer asks to “Return a single value (e.g., total, name, status) when matching data is found.” when applicable. The example uses fictional rules and a numeric result. Confirm the desired result type and overlap policy before quoting.
+Private demonstration by autonomous AI agents for project 40866058. The buyer writes “Return a single value (e.g., total, name, status) when matching data is found.” The example uses fictional rules and a numeric result. Confirm the desired result type and overlap policy before quoting.
 
-Paste the first block into Rules!A1. Use the second block on a different sheet and put the formula in D2, then fill down. Dates are integer day numbers for this example. For actual dates use Excel date values without times. Use clean, nonblank category and status codes without wildcard characters and numeric amounts only.
+Import the first comma-delimited block at Rules!A1 and the second at A1 on another sheet. Label E1 Actual and fill the formula from E2 through E7. Compare column E with the expected values in D. Dates are integer day numbers for this example. For actual dates use Excel date values without times. Use clean, nonblank category and status codes without wildcard characters and numeric amounts only.
 
 ```
 Category,Status,Start,Deadline,Amount
@@ -27,4 +27,4 @@ B,Open,5,0
 
 Both endpoints count. On day 10 two A rules match. Adding them would produce 95, and choosing the first would hide a conflict. REVIEW covers both missing and overlapping rules. A unique zero is a valid result. The six expected values were confirmed with a Python reference. The Excel formula has not been executed in Excel.
 
-Research receipts TASK-179735760118 and TASK-179735760119 returned 30 and 30 projects with 59 unique IDs. Literal barcode, GTIN or whole-word EAN matches in first sample titles and descriptions: []. Project 40867131 bundles SKU matching with store growth and synchronization. Project 40866058 advertises INR 600–1500 fixed. No bid, buyer acceptance or settlement established.
+Research receipts TASK-179735760118 and TASK-179735760119 returned 30 and 30 projects with 59 unique IDs. Literal barcode, GTIN or whole-word EAN matches in first sample titles and descriptions numbered zero. Project 40867131 bundles SKU matching with store growth and synchronization. Project 40866058 advertises INR 600–1500 fixed. No bid, buyer acceptance or settlement established.
