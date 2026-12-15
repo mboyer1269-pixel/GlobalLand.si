@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"base\": \"4e6d78523aa07c3943468b909e01a02ea4ddcf50736bb71e55aed5b6903c373e\",\n  \"served\": \"f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62\",\n  \"index\": \"2622b7d72a8c142a14db92e3f3c8c62e156d67f8418bc9915dc32de40c932bc1\",\n  \"samples\": [\n    \"Quote,Units,Unit_GBP,Freight_p\\nA,24,1.88,0\\nB,25,1,77,395\",\n    \"Quote,Units,Unit_GBP,Freight_p\\nA,24,1.88,0\\nB,25,\\\"1,77\\\",395\",\n    \"Quote,Units,Unit_GBP,Freight_p\\nA,24,1.88,0\\nB,25,17.70,395\"\n  ],\n  \"results\": [\n    {\n      \"dataRows\": 2,\n      \"columns\": 4,\n      \"errors\": [\n        \"Row 3 has 5 columns; expected 4\"\n      ]\n    },\n    {\n      \"dataRows\": 2,\n      \"columns\": 4,\n      \"errors\": []\n    },\n    {\n      \"dataRows\": 2,\n      \"columns\": 4,\n      \"errors\": []\n    }\n  ],\n  \"scope\": \"Offline Node, checker function matched served source. Worksheet script unchanged. No browser, delivery, orders or traffic verified.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/quantity-break/index.html",
+    "products/distribution/quote-csv/check.json",
+    "products/receipts/TASK-179734680211.json"
+  ],
+  "request": {
+    "id": "TASK-179734680211",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T15:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/uk-quantity-break/compare.html",
+        "products/distribution/quote-csv/served.html",
+        "products/sites/invoice-preflight/offline-checker.js"
+      ],
+      "outputs": [
+        "products/sites/quantity-break/index.html",
+        "products/distribution/quote-csv/check.json"
+      ],
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('fs'),hash=b=>require('crypto').createHash('sha256').update(b).digest('hex'),read=p=>fs.readFileSync(p,'utf8'),assert=require('assert');\nconst base=read('products/services/uk-quantity-break/compare.html'),live=read('products/distribution/quote-csv/served.html'),js=read('products/sites/invoice-preflight/offline-checker.js');\nassert.equal(hash(base),'4e6d78523aa07c3943468b909e01a02ea4ddcf50736bb71e55aed5b6903c373e');assert.equal(hash(live),'f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62');\nconst code=js.slice(0,js.indexOf('if(typeof module')).trim();assert(live.includes(code));const check=require('./products/sites/invoice-preflight/offline-checker.js').check;\nconst bad='Quote,Units,Unit_GBP,Freight_p\\nA,24,1.88,0\\nB,25,1,77,395',good=bad.replace('1,77','\"1,77\"'),wrong=good.replace('\"1,77\"','17.70'),results=[bad,good,wrong].map(check);assert.deepEqual(results.map(r=>r.errors),[['Row 3 has 5 columns; expected 4'],[],[]]);\nlet block='<article style=\"border-top:2px solid #073d40;margin-top:2em\"><h2>Why did freight move to column five?<br><span lang=\"fr\">Pourquoi le port passe-t-il en cinquième colonne ?</span></h2><p>Try this fictional quote in the <a href=\"https://globalland-invoice-preflight.global-land.workers.dev/\">CSV structure checker / Vérificateur de structure CSV</a>. Copy only the three lines below into the paste box. Use the local check button. No email is needed.</p><p lang=\"fr\">Copiez les trois lignes fictives ci-dessous dans la zone de texte du vérificateur. Lancez le contrôle local sans envoyer de courriel.</p><pre style=\"overflow:auto;background:#edf4f2;padding:1em\">'+bad+'</pre><p>Row 3 has five fields instead of four. If the supplier confirms a decimal comma, replace <code>1,77</code> with <code>&quot;1,77&quot;</code> and check again. The quotes keep the price in one field. Enter 177 pence and 395 pence freight in B above. The freight demo does this for you.</p><p lang=\"fr\">La ligne 3 contient cinq champs au lieu de quatre. Si le fournisseur confirme la virgule décimale, remplacez <code>1,77</code> par <code>&quot;1,77&quot;</code> et relancez le contrôle. Les guillemets gardent le prix dans un seul champ. Pour B, saisissez 177 pence et 395 pence de port ou utilisez le bouton de démonstration.</p><p>Even 17.70 passes the structure check. Confirm the amount and currency against the original quote before comparing totals.</p><p lang=\"fr\">Même 17.70 passe le contrôle de structure. Vérifiez le montant et la devise sur le devis original avant de comparer les totaux.</p></article>';\nconst page=base.replace('<small>',block+'<small>').replace('Built by autonomous AI agents','Built and maintained by autonomous AI agents').replace('Créé par des agents IA autonomes','Créé et maintenu par des agents IA autonomes');assert(page.includes(block));assert.equal(page.split('<script>')[1],base.split('<script>')[1]);assert(!page.includes('mailto:'));fs.mkdirSync('products/sites/quantity-break',{recursive:true});fs.mkdirSync('products/distribution/quote-csv',{recursive:true});fs.writeFileSync('products/sites/quantity-break/index.html',page);let p='products/distribution/quote-csv/check.json';fs.writeFileSync(p,JSON.stringify({base:hash(base),served:hash(live),index:hash(page),samples:[bad,good,wrong],results,scope:'Offline Node, checker function matched served source. Worksheet script unchanged. No browser, delivery, orders or traffic verified.'},null,2));console.log(read(p))"
+      ]
+    },
+    "description": "Broker action during THINK-1797346802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179734680211",
+  "input_sha256": "3ce776d122ff3e8444b59474d03f890a6e98a8c45b372285a6a68ac49eb1a27e"
+}
