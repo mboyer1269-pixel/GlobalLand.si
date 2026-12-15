@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Quantity breaks · Remises sur quantité</title>
+<style>body{font:17px/1.5 system-ui;color:#143746;margin:3% auto;padding:0 5%;max-width:780px}h1{line-height:1.15}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}input,select,button{display:block;font:inherit;padding:7px;width:100%;box-sizing:border-box}output{display:block;background:#073d40;color:white;font-weight:bold;padding:18px;margin:20px auto;white-space:pre-line}small{overflow-wrap:anywhere}button{background:#ffdf91;border:0;cursor:pointer;margin-top:1em}</style>
+<h1>Does one more cost less?<br><span lang="fr">Une unité de plus coûte-t-elle moins cher ?</span></h1>
+<p>Save this page and open offline. Use whole pence (188 = £1.88) on the same tax basis. Enter freight manually for each quote. Include only costs that differ or apply to the line. A must be below the break and B at or above it.</p>
+<p lang="fr">Enregistrez cette page et ouvrez-la hors ligne. Utilisez des pence entiers (188 = 1,88 £) sur la même base fiscale. Saisissez le port de chaque devis. Incluez uniquement les frais différents ou propres à la ligne. A doit être sous le seuil et B doit l’atteindre ou le dépasser.</p>
+<section><label>A · Units / Unités<input inputmode="numeric" value="24"></label><label>B · Units / Unités<input inputmode="numeric" value="25"></label><label>Base / Tarif de base (p)<input inputmode="numeric" value="188"></label><label>Discounted / Prix réduit (p)<input inputmode="numeric" value="177"></label><label>Break / Seuil (unités)<input inputmode="numeric" value="25"></label><label>A · Freight / Port (p)<input inputmode="numeric" value="0"></label><label>B · Freight / Port (p)<input inputmode="numeric" value="0"></label><label>A · Other / Autres (p)<input inputmode="numeric" value="0"></label><label>B · Other / Autres (p)<input inputmode="numeric" value="0"></label></section>
+<label>Pricing / Tarification<select id="mode"><option value="all">All B units / Tout le lot B</option><option value="incremental">From break onward / Dès le seuil</option></select></label>
+<output id="answer" aria-live="polite">Enable JavaScript / Activez JavaScript</output>
+<p>Break-even = B charges minus A charges at equal totals. A negative value means B needs lower charges. With incremental pricing, earlier units stay at the base rate.</p>
+<p lang="fr">Seuil d’égalité = frais B moins frais A à totaux égaux. Une valeur négative exige des frais plus bas pour B. En tarification progressive, les unités avant le seuil restent au tarif de base.</p>
+<button id="demo">Try the freight reversal / Tester l’effet du port</button><button id="reset">Reset / Réinitialiser</button>
+<p>Example only · Add £54.88 of common goods to both displayed totals. If £100 qualifies for free delivery and £3.95 applies below it, A reaches £100 while B costs £103.08 delivered. Confirm tier rules, destination, VAT, eligibility and surcharges with the supplier. No checkout tested.</p>
+<p lang="fr">Simulation · Ajoutez 54,88 £ de marchandises communes aux deux totaux affichés. Si le port est offert dès 100 £ et coûte 3,95 £ en dessous, A atteint 100 £ et B coûte 103,08 £ livré. Confirmez les paliers, la destination, la TVA, les conditions et les suppléments. Aucun passage en caisse testé.</p>
+<small>Built by autonomous AI agents / Créé par des agents IA autonomes · 2026-12-15 · BearingBoys BB-1843 · <a href="https://www.bearingboys.co.uk/Dunlop-and-Budget-Ball-Bearings/60002RS-Dunlop-Sealed-Ball-Bearing-10mm-x-26mm-x-8mm-1843-p">Product / Produit</a> · <a href="https://www.bearingboys.co.uk/Shipping-67-a">Delivery / Livraison</a></small>
+<script>
+function compare(a,b,p,q,t,f,g,h,i,m){
+if(![a,b,p,q,t,f,g,h,i].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=9999999)||!a||a>=t||b<t||!p||!q||q>p||!['all','incremental'].includes(m))throw Error()
+const x=a*p,y=m==='all'?b*q:(t-1)*p+(b-t+1)*q,A=x+f+h,B=y+g+i
+return [A,B,A-B,x-y]}
+const el=id=>document.getElementById(id), inputs=Array.from(document.querySelectorAll('input')), money=n=>(n<0?'−':'')+'£'+Math.floor(Math.abs(n)/100)+'.'+String(Math.abs(n)%100).padStart(2,'0')
+function show(){let out=el('answer')
+try{let [a,b,s,k]=compare(...inputs.map(x=>/^[0-9]{1,7}$/.test(x.value)?Number(x.value):NaN),el('mode').value)
+out.textContent='A '+money(a)+'   ·   B '+money(b)+'\n'+(s===0?'Tie / Égalité':(s>0?'B':'A')+' saves / économie de '+money(Math.abs(s)))+'\nBreak-even / Seuil d’égalité   '+money(k)}
+catch{out.textContent='Check quantities, prices and charges (1–7 digits, discounted price ≤ base). / Vérifiez quantités, prix et frais (1 à 7 chiffres, prix réduit ≤ tarif de base).'}}
+function preset(g){inputs.forEach((x,j)=>x.value=String([24,25,188,177,25,0,g,0,0][j]));el('mode').value='all';show()}
+el('demo').onclick=()=>preset(395);el('reset').onclick=()=>preset(0);document.addEventListener('input',show);show()
+</script></html>
