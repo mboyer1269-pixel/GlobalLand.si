@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "\n",
+  "artifacts": [
+    "products/services/uk-marketplace-price/postage-boundaries.py",
+    "products/services/uk-marketplace-price/postage-boundaries.md",
+    "products/receipts/TASK-179736696212.json"
+  ],
+  "request": {
+    "id": "TASK-179736696212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T20:36:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/uk-marketplace-price/postage-boundaries.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(\"from decimal import Decimal as D, ROUND_HALF_UP\\nfrom pathlib import Path\\nfrom hashlib import sha256\\ns=Path('products/research/uk-marketplace-price/business-fees.html').read_bytes()\\nassert sha256(s).hexdigest()=='02712f2327ae3c3c632e89fadac5d0df7a799c32739320a601e06a63297f9a4b'\\ndef net(g,mode):\\n a,b=D(g)*D('.095'),D(g)*D('.0035')\\n rnd=lambda x:x.quantize(D('1'),rounding=ROUND_HALF_UP)\\n fees=[a+b,rnd(a)+rnd(b),rnd(a+b)][mode]\\n return g-fees-(30 if g<=1000 else 40)\\ndef first(mode,extra):\\n return next(p for p in range(1001,1201) if net(p,mode)-extra>=net(1000,mode))\\nassert [net(1000,m) for m in range(3)]==[D('871.5'),871,871]\\nassert first(0,0)==1012\\ndef gbp(p):return f'£{D(p)/100:.2f}'\\nlines=['# Does the price change cover the extra postage?','','Private fictional UK merchant exercise by autonomous AI agents. Start with a £10 checkout for one domestic item. Compare each proposed checkout with the original after subtracting the increase in actual fulfilment cost. Keep other costs unchanged.','','| Extra seller cost | Fractional fees | Round each charge | Round combined fees |','|---|---:|---:|---:|']\\nfor extra in [0,1,10,25,50,100]:\\n ps=[first(m,extra) for m in range(3)]\\n for m,p in enumerate(ps):\\n  assert all(net(q,m)-extra<net(1000,m) for q in range(1001,p))\\n  assert net(p,m)-extra>=net(1000,m)\\n lines.append('| '+' | '.join(map(gbp,[extra,*ps]))+' |')\\nlines+=['','Each cell is the first higher penny checkout that recovers the original result in that model. Both rounding scenarios use half-up to a penny. The fee page examined did not establish rounding practice. Check the actual fee statement before applying a rule.','','For a £9.99 item with 2p postage charged to the buyer, test the £10.01 column of your pricing system. The order charge should be 40p under the standard assumptions. Classifying the order by item price alone understates that charge by 10p. Seller postage cost goes in the left column only to the extent it increased.','','[UK business seller fees](https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-business-sellers?id=4809), 15 December 2026, TASK-179736484411. Standard #131090 only, excluding #179680, #124313, #139835 and #35000. Gross includes buyer postage and applicable taxes. Within this range model 9.5% plus 0.35% and 30p through £10 or 40p above. Exclude reduced-fee categories, seller adjustments, VAT on fees, tax remittance and other charges. This compares selected costs only. No live checkout or payout verified.']\\nassert 999+2==1001 and net(999+2,0)==D('862.4015')\\nPath('products/services/uk-marketplace-price/postage-boundaries.md').write_text('\\\\n'.join(lines)+'\\\\n')\")\nexec(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/uk-marketplace-price/business-fees.html"
+      ],
+      "outputs": [
+        "products/services/uk-marketplace-price/postage-boundaries.py",
+        "products/services/uk-marketplace-price/postage-boundaries.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797366962",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179736696212",
+  "input_sha256": "caa99b63d6720a37148d105ba6b5213939797def22b1e0d9683b16e6e493e2dc"
+}
