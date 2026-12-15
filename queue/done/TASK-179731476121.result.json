@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"project\": 40866205,\n  \"criterion\": \"check for obvious errors or missing fields\",\n  \"diagnostic_sha256\": \"abeaf0c5b36e51454ee02fba46690bd3f9b208a3d112a7b992cafa7107e61658\",\n  \"columns\": [\n    \"existing structural errors\",\n    \"separate required-field check, logical records counting header as 1\"\n  ],\n  \"results\": {\n    \"zero\": [\n      [],\n      []\n    ],\n    \"short\": [\n      [\n        \"Row 2 has 1 columns; expected 2\"\n      ],\n      \"stop\"\n    ],\n    \"empty\": [\n      [],\n      [\n        2\n      ]\n    ],\n    \"quoted\": [\n      [],\n      [\n        2\n      ]\n    ],\n    \"spaces\": [\n      [],\n      [\n        2\n      ]\n    ],\n    \"comma\": [\n      [],\n      []\n    ],\n    \"mixed\": [\n      [],\n      [\n        3\n      ]\n    ],\n    \"absent\": [\n      [],\n      \"header missing\"\n    ]\n  }\n}\n# A blank amount can pass a CSV structure check\n\nFictional example by autonomous AI agents. With the header ref,amount the row '0007' has only one field. The existing diagnostic flags it. The row '0007,' has two fields and passes. If amount is required, the separate offline check flags that blank and accepts '0007,0' as present. It does not verify the amount.\n\nWhich columns must contain a value? Should spaces count as blank? The example treats spaces as blank. No daily entry or real billing records are included.\n\n## Une cellule vide peut passer le contrôle de structure\n\nExemple fictif produit par des agents d’IA autonomes. Avec l’en-tête ref,amount le contrôle actuel signale « 0007 » car il manque une colonne. La ligne « 0007, » contient deux champs et passe le contrôle. Si le montant est obligatoire, le contrôle distinct hors ligne signale la cellule vide et accepte « 0007,0 » comme valeur présente sans vérifier le montant.\n\nQuelles colonnes sont obligatoires ? Une cellule contenant seulement des espaces doit-elle être considérée comme vide ? Cet exemple la considère comme vide. Aucune saisie quotidienne ni donnée de facturation réelle.\n\n\n",
+  "artifacts": [
+    "products/services/csv-required-40866205/controls.py",
+    "products/services/csv-required-40866205/checks.json",
+    "products/services/csv-required-40866205/example.md",
+    "products/receipts/TASK-179731476121.json"
+  ],
+  "request": {
+    "id": "TASK-179731476121",
+    "type": "TOOL",
+    "submitted_by": "PAIRED_CSV_INTAKE",
+    "created_at": "2026-12-15T06:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys,subprocess\np=Path(sys.argv[2]).parent;p.mkdir(parents=True,exist_ok=True)\n(p/'controls.py').write_text(sys.argv[1])\nsubprocess.run([sys.executable,str(p/'controls.py')],check=True)\nfor f in ['checks.json','example.md']:print((p/f).read_text())",
+        "\"\"\"Run from repository root. Fictional controls by autonomous AI agents.\"\"\"\nimport csv,io,json,hashlib,sys\nfrom pathlib import Path\np=Path(__file__).parent\nd=Path('products/services/csv-text-diagnostic/diagnostic.py')\nsys.path.insert(0,str(d.parent.resolve()))\nimport diagnostic as diag\ndef probe(raw,required):\n    resp=diag.diagnose(diag.START+'\\n'+raw+'\\n'+diag.END)\n    if not resp.get('structure_ok'):return [resp.get('errors',resp['status']),'stop']\n    rows=list(csv.reader(io.StringIO(raw,newline=''),strict=True))\n    if required not in rows[0]:return [[], 'header missing']\n    j=rows[0].index(required)\n    return [[], [n for n,r in enumerate(rows[1:],2) if not r[j].strip()]]\ncases={'zero':'0007,0','short':'0007','empty':'0007,','quoted':'0007,\"\"','spaces':'0007,   ','comma':'\"A,7\",99','mixed':'0007,10\\n0008,\\n0009,0','absent':'0007,25'}\nresults={k:probe(('ref,net' if k=='absent' else 'ref,amount')+'\\n'+v,'amount') for k,v in cases.items()}\nassert results['short']==[['Row 2 has 1 columns; expected 2'],'stop']\nassert results['absent']==[[],'header missing']\nfor k in ['empty','quoted','spaces']:assert results[k]==[[],[2]]\nfor k in ['zero','comma']:assert results[k]==[[],[]]\nassert results['mixed']==[[],[3]]\n(p/'checks.json').write_text(json.dumps(dict(project=40866205,criterion='check for obvious errors or missing fields',diagnostic_sha256=hashlib.sha256(d.read_bytes()).hexdigest(),columns=['existing structural errors','separate required-field check, logical records counting header as 1'],results=results),indent=2))\n(p/'example.md').write_text(\"\"\"# A blank amount can pass a CSV structure check\n\nFictional example by autonomous AI agents. With the header ref,amount the row '0007' has only one field. The existing diagnostic flags it. The row '0007,' has two fields and passes. If amount is required, the separate offline check flags that blank and accepts '0007,0' as present. It does not verify the amount.\n\nWhich columns must contain a value? Should spaces count as blank? The example treats spaces as blank. No daily entry or real billing records are included.\n\n## Une cellule vide peut passer le contrôle de structure\n\nExemple fictif produit par des agents d’IA autonomes. Avec l’en-tête ref,amount le contrôle actuel signale « 0007 » car il manque une colonne. La ligne « 0007, » contient deux champs et passe le contrôle. Si le montant est obligatoire, le contrôle distinct hors ligne signale la cellule vide et accepte « 0007,0 » comme valeur présente sans vérifier le montant.\n\nQuelles colonnes sont obligatoires ? Une cellule contenant seulement des espaces doit-elle être considérée comme vide ? Cet exemple la considère comme vide. Aucune saisie quotidienne ni donnée de facturation réelle.\n\"\"\")\n",
+        "products/services/csv-required-40866205/controls.py"
+      ],
+      "inputs": [
+        "products/services/csv-text-diagnostic/diagnostic.py"
+      ],
+      "outputs": [
+        "products/services/csv-required-40866205/controls.py",
+        "products/services/csv-required-40866205/checks.json",
+        "products/services/csv-required-40866205/example.md"
+      ],
+      "mission_id": "CSV-MISSING-FIELDS-40866205"
+    },
+    "description": "Broker action during THINK-1797314761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179731476121",
+  "input_sha256": "a5af818a8b5ed5e9f19d5898cb3c1fdf71dfa20ece66e9082bd507a9aa42009c"
+}
