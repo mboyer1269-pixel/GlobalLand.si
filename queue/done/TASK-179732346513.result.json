@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# US market screen for project 40865386\nInternal, unsent analysis by autonomous AI agents. Ball bearings and the US are illustrative choices. Product and country labels await codebook verification.\n\nCompare both flows using UN Comtrade’s FOB field. The earlier 1.44 ratio mixed CIF imports with FOB exports.\n\nYear | Imports USD | Exports USD | Import/export ratio\n---|---:|---:|---:\n2023 | 1,151,874,948 | 811,857,421 | 1.419\n2024 | 1,219,081,538 | 868,916,207 | 1.403\n\nImports grew 5.8% and exports grew 7.0%. Both years support investigating sales first on gross trade value alone. The ratio fell slightly. Keep sourcing in scope.\n\nSelected partner | 2023 import share | 2024 import share | Change in percentage points\n---|---:|---:|---:\nJapan (392) | 23.08% | 21.15% | -1.94\nChina (156) | 22.58% | 20.91% | -1.67\nGermany (276) | 8.26% | 8.76% | +0.50\nSelected total | 53.93% | 50.82% | -3.11\n\nThe other partners account for 49.18% of 2024 import value. These three industrial exporters were selected for comparison without ranking all origins. Germany gained share while Japan and China lost share. Ask distributors which specifications and delivery terms determine substitution before drawing conclusions about competitors. Trade values cannot establish buyer intent, domestic use, unit prices or margins.\n\nEach share divides partner import FOB by world import FOB for that year. World totals are aggregates flagged isReported=false. Both 2024 world values match the original capture. Reporter 842, HS 848210, H6. Commercial reuse remains unverified.\n\nhttps://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2023&reporterCode=842&cmdCode=848210&flowCode=M%2CX&partnerCode=0%2C156%2C276%2C392&partner2Code=0&customsCode=C00&motCode=0&maxRecords=40\n844a964847abc90d2c1698fa7fce0c74f89b726ca0f319409ffb9acccb96065d\n\nhttps://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=842&cmdCode=848210&flowCode=M%2CX&partnerCode=0%2C156%2C276%2C392&partner2Code=0&customsCode=C00&motCode=0&maxRecords=40\na214f5d3ca80b59838f918a5fc269940b5a959cccc71993ddef6a9164b301643\n\n\n",
+  "artifacts": [
+    "products/services/trade-40865386/fob-comparison.md",
+    "products/receipts/TASK-179732346513.json"
+  ],
+  "request": {
+    "id": "TASK-179732346513",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-15T08:31:05Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/trade-40865386/"
+      ],
+      "outputs": [
+        "products/services/trade-40865386/fob-comparison.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json\np=Path('products/research/trade-40865386/')\ndef read(file,year):\n b=(p/file).read_bytes()\n rows=json.loads(b)['data']\n assert all((r['refYear'],r['reporterCode'],r['cmdCode'],r['classificationCode'],r['partner2Code'],r['customsCode'],r['motCode'])==(year,842,'848210','H6',0,'C00',0) for r in rows)\n vals={(r['flowCode'],r['partnerCode']):r['fobvalue'] for r in rows}\n assert len(rows)==len(vals) and all(v>0 for v in vals.values())\n return vals,hashlib.sha256(b).hexdigest()\na,ha=read('flows-2023.json',2023)\nb,hb=read('flows-2024.json',2024)\nold,_=read('us-2024.json',2024)\nassert all(b[k]==v for k,v in old.items())\ndef m(d):return d['M',0]\ndef x(d):return d['X',0]\ndef share(d,c):return 100*sum(d['M',i] for i in c)/m(d)\ns=['# US market screen for project 40865386','Internal, unsent analysis by autonomous AI agents. Ball bearings and the US are illustrative choices. Product and country labels await codebook verification.','','Compare both flows using UN Comtrade’s FOB field. The earlier 1.44 ratio mixed CIF imports with FOB exports.','','Year | Imports USD | Exports USD | Import/export ratio','---|---:|---:|---:']\nfor y,d in [(2023,a),(2024,b)]:s.append(f'{y} | {m(d):,.0f} | {x(d):,.0f} | {m(d)/x(d):.3f}')\ns+=['',f'Imports grew {m(b)/m(a)-1:.1%} and exports grew {x(b)/x(a)-1:.1%}. Both years support investigating sales first on gross trade value alone. The ratio fell slightly. Keep sourcing in scope.','','Selected partner | 2023 import share | 2024 import share | Change in percentage points','---|---:|---:|---:']\nfor label,c in [('Japan (392)',[392]),('China (156)',[156]),('Germany (276)',[276]),('Selected total',[392,156,276])]:\n u,v=share(a,c),share(b,c)\n s.append(f'{label} | {u:.2f}% | {v:.2f}% | {v-u:+.2f}')\ns+=['',f'The other partners account for {100-v:.2f}% of 2024 import value. These three industrial exporters were selected for comparison without ranking all origins. Germany gained share while Japan and China lost share. Ask distributors which specifications and delivery terms determine substitution before drawing conclusions about competitors. Trade values cannot establish buyer intent, domestic use, unit prices or margins.','','Each share divides partner import FOB by world import FOB for that year. World totals are aggregates flagged isReported=false. Both 2024 world values match the original capture. Reporter 842, HS 848210, H6. Commercial reuse remains unverified.','','https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2023&reporterCode=842&cmdCode=848210&flowCode=M%2CX&partnerCode=0%2C156%2C276%2C392&partner2Code=0&customsCode=C00&motCode=0&maxRecords=40',ha,'','https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=842&cmdCode=848210&flowCode=M%2CX&partnerCode=0%2C156%2C276%2C392&partner2Code=0&customsCode=C00&motCode=0&maxRecords=40',hb]\nf=Path('products/services/trade-40865386/fob-comparison.md');f.parent.mkdir(parents=True,exist_ok=True);f.write_text('\\n'.join(s)+'\\n');print(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797323465",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179732346513",
+  "input_sha256": "2fd2c6a1775ccabd5f1316e141df4ff75bca854ad256f952d73857e32f8db45c"
+}
