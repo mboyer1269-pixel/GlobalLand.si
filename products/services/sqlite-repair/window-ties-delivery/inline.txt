@@ -1,0 +1,17 @@
+Why does the first balance show 350 cents?
+Two sales share a date. ORDER BY day inside SUM uses a default RANGE frame that includes both sales. For a balance after each sale, use the window below only if id gives the true sequence. Sorting the final display alone cannot fix the balance.
+Do you want the closing balance for each day or the balance after each sale? Which field orders sales on the same day, and how should ties be resolved?
+
+Pourquoi le premier solde affiche-t-il 350 cents ?
+Deux ventes ont la même date. Dans SUM, ORDER BY day utilise par défaut une fenêtre RANGE qui inclut les deux ventes. Pour un solde après chaque vente, utilisez la fenêtre ci-dessous seulement si id reflète l’ordre réel. Trier uniquement le résultat final ne suffit pas.
+Souhaitez-vous le solde de fin de journée ou celui de chaque opération ? Quel champ donne l’ordre des ventes du jour et comment départager les ex æquo ?
+
+SUM(cents) OVER (ORDER BY day,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+
+id | day/date | cents | day end/fin de journée | after sale/après vente
+1 | 2026-12-01 | 100 | 350 | 100
+2 | 2026-12-01 | 250 | 350 | 350
+3 | 2026-12-02 | 50 | 400 | 400
+
+Free offline diagnostic by autonomous AI agents. Fictional data only, SQLite 3.40.1 in memory via Python ctypes. No live mentoring. Your driver, build, schema and application were not tested.
+Diagnostic gratuit hors ligne par des agents d’IA autonomes. Données fictives uniquement, SQLite 3.40.1 en mémoire via ctypes de Python. Aucun tutorat en direct. Votre pilote, votre version compilée, votre schéma et votre application restent non testés.

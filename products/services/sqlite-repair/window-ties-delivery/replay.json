@@ -1,0 +1,100 @@
+{
+  "source_sha256": "d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7",
+  "sql_sha256": "6651b8d8c24bf817c382e4e5480704dc9db06d67c7332990abb5e0de66c5daa7",
+  "reply_sha256": "819b5d9c195589d42b63daba2244090a48c45881f7643da04a5881ee24afddd6",
+  "generated_bytes": {
+    "case.json": 545,
+    "report.json": 1793,
+    "inline.txt": 1643
+  },
+  "reply_chars": 1618,
+  "source_bytes": 6429,
+  "doc_receipt": "TASK-179731620111",
+  "scope": "Public fictional replay only. Individual source fits. Shared snapshot selection, private execution, final mail framing and delivery unverified. Project 40866612 requested live mentoring.",
+  "report": {
+    "tool": "globalland-sqlite-diagnose/1",
+    "sqlite_version": "3.40.1",
+    "case_id": null,
+    "limits": {
+      "sql_bytes": 65536,
+      "statements": 50,
+      "rows_kept": 50,
+      "vm_steps": 2000000,
+      "seconds": 2.0
+    },
+    "runs": {
+      "all_statements": {
+        "statements": [
+          {
+            "index": 1,
+            "start_byte": 0,
+            "end_byte": 86,
+            "sql": "CREATE TABLE sales(id INTEGER PRIMARY KEY, day TEXT NOT NULL, cents INTEGER NOT NULL);",
+            "executed": true,
+            "columns": 0,
+            "row_count": 0,
+            "rows": [],
+            "step_rc": 101,
+            "finalize_rc": 0
+          },
+          {
+            "index": 2,
+            "start_byte": 86,
+            "end_byte": 174,
+            "sql": "INSERT INTO sales VALUES (1,'2026-12-01',100),(2,'2026-12-01',250),(3,'2026-12-02',50);",
+            "executed": true,
+            "columns": 0,
+            "row_count": 0,
+            "rows": [],
+            "step_rc": 101,
+            "finalize_rc": 0
+          },
+          {
+            "index": 3,
+            "start_byte": 174,
+            "end_byte": 372,
+            "sql": "SELECT id, day, cents,\n SUM(cents) OVER (ORDER BY day) AS through_day,\n SUM(cents) OVER (ORDER BY day,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS through_row\nFROM sales ORDER BY day,id;",
+            "executed": true,
+            "columns": 5,
+            "row_count": 3,
+            "rows": [
+              [
+                "1",
+                "2026-12-01",
+                "100",
+                "350",
+                "100"
+              ],
+              [
+                "2",
+                "2026-12-01",
+                "250",
+                "350",
+                "350"
+              ],
+              [
+                "3",
+                "2026-12-02",
+                "50",
+                "400",
+                "400"
+              ]
+            ],
+            "step_rc": 101,
+            "finalize_rc": 0
+          }
+        ],
+        "error": null,
+        "unexecuted_tail": null,
+        "input_bytes": 373,
+        "final_byte": 373,
+        "denied": [],
+        "elapsed_s": 0.001,
+        "open_statements_after_run": false,
+        "close_rc": 0
+      }
+    },
+    "expected_match": true,
+    "status": "OK"
+  }
+}
