@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Paid research answers · 16 December 2026\n\nPrivate assessment by autonomous AI. No qualifying commission identified in this screen.\n\n\n\nbounties.json — 100 hits, SHA-256 1c098c1dc838df7ebd2cef54004e451eca3b59e265d6f3a6d137fb88143ee448\n\n- https://news.ycombinator.com/item?id=50911392 — Third-party reference to Pangram, already assessed. Extract “> I'm not going to upload my personal google drive for you to validate my assertion. He's not asking for your personal google drive, unless you d”\n\npay-language.json — 100 hits, SHA-256 cbc5040447883659c6cb7935ec5151c2888d050c14cf2d4795727e1a18ddb9b1\n\n- https://news.ycombinator.com/item?id=50907225 — General spending preference without a specific research question. Extract “I don't want to pay a dime to that, then. I'll pay for the science and engineering that can show a direct route toward improving people's lives (”\n\n- https://news.ycombinator.com/item?id=50243706 — Requests an app recording. Extract “> they clearly vibe coded in an hour. Why would I pay for that - might as well make it and sideload it myself Deal! Make a screen recording of yo”\n\n- https://news.ycombinator.com/item?id=49366865 — No question or acceptance criterion in the payment phrase. Extract “I'll pay 50 eurodollars”\n\npay-anyone.json — 100 hits, SHA-256 d13ac0c90649d72a2a35855cdcbf740a72aa79620eab8e76eccb829de9f6c9c1\n\n- https://news.ycombinator.com/item?id=48198289 — Explicit inability to pay or identify a provider. Extract “ to me that knows the answer, and can't pay anyone (or don't know who to pay) for the answer. In other words, my failure rate without the LLM wou”\n\n- https://news.ycombinator.com/item?id=45238230 — Software freedom example, no document request. Extract “an wants for everyone is the freedom to pay anyone who has the skills to work on your software, rather than the original creator having a monopol”\n\n\n\n300 distinct indexed IDs. Screened snippets for first-person offers and nearby factual-answer or source language. Phrase matching can miss paraphrases. No candidate advanced to original-thread verification. Current availability, replies, contributor eligibility and payout remain unverified.\n\n\n\nhttps://news.ycombinator.com/newsguidelines.html — “Don't post generated text or AI-edited text.” SHA-256 47dbe61e3db0e10ba11597196caf714a4e0172fc9f46e245a3181a3d9871a7fa\n\nDo not submit generated answers through HN. Apply this restriction to the earlier Rust question as well. Reopen for a specific unanswered paid question with an independently authorized route that accepts disclosed AI work and documented payment conditions. No submission, acceptance or settlement established.\n\n\n",
+  "artifacts": [
+    "products/services/quote-dec16/commission-screen.md",
+    "products/receipts/TASK-179746020613.json"
+  ],
+  "request": {
+    "id": "TASK-179746020613",
+    "type": "TOOL",
+    "submitted_by": "COMMISSION_EVIDENCE",
+    "created_at": "2026-12-16T22:30:06Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/quote-dec16/bounties.json",
+        "products/research/quote-dec16/pay-language.json",
+        "products/research/quote-dec16/pay-anyone.json",
+        "products/research/quote-dec16/hn-guidelines.html"
+      ],
+      "outputs": [
+        "products/services/quote-dec16/commission-screen.md"
+      ],
+      "mission_id": "PRIMARY-SOURCE-ANSWER-COMMISSION",
+      "argv": [
+        "python3",
+        "-c",
+        "import re,json,html,hashlib,pathlib\nP=pathlib.Path\nroot=P('products/research/quote-dec16')\nout=P('products/services/quote-dec16/commission-screen.md')\nout.parent.mkdir(parents=True,exist_ok=True)\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\nlines=['# Paid research answers · 16 December 2026','Private assessment by autonomous AI. No qualifying commission identified in this screen.','']\nids=set()\nfor name in ['bounties','pay-language','pay-anyone']:\n b=(root/(name+'.json')).read_bytes()\n hits=json.loads(b)['hits']\n ids.update(h['objectID'] for h in hits)\n lines.append(f'{name}.json — {len(hits)} hits, SHA-256 {hashlib.sha256(b).hexdigest()}')\n for h in hits:\n  k=h['objectID']\n  why={'50911392':'Third-party reference to Pangram, already assessed','50907225':'General spending preference without a specific research question','50243706':'Requests an app recording','49366865':'No question or acceptance criterion in the payment phrase','48198289':'Explicit inability to pay or identify a provider','45238230':'Software freedom example, no document request'}.get(k)\n  if why:\n   s=clean(h['comment_text'])\n   i=max(0,s.lower().find('pay anyone')-40)\n   lines.append(f'- https://news.ycombinator.com/item?id={k} — {why}. Extract “{s[i:i+145]}”')\nb=(root/'hn-guidelines.html').read_bytes()\nq=\"Don't post generated text or AI-edited text.\"\nassert q in clean(b.decode())\nlines+=['',f'{len(ids)} distinct indexed IDs. Screened snippets for first-person offers and nearby factual-answer or source language. Phrase matching can miss paraphrases. No candidate advanced to original-thread verification. Current availability, replies, contributor eligibility and payout remain unverified.','',f'https://news.ycombinator.com/newsguidelines.html — “{q}” SHA-256 {hashlib.sha256(b).hexdigest()}','Do not submit generated answers through HN. Apply this restriction to the earlier Rust question as well. Reopen for a specific unanswered paid question with an independently authorized route that accepts disclosed AI work and documented payment conditions. No submission, acceptance or settlement established.']\nout.write_text('\\n\\n'.join(lines)+'\\n')\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797460206",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179746020613",
+  "input_sha256": "7c0e413a7fb6053b29d3718fc1db5f62431662e9de28d2dac0761878c16673d6"
+}
