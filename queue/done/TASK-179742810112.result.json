@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"baselines\": {\n    \"products/services/tender-offer-test/hash-correction/reconcile.py\": \"aee90b7fc0e1336fc299765071269441e23540e78636eeb416050ee5efc6f687\",\n    \"products/services/tender-instant-preview/src/core.js\": \"b9b69505eb22caf6eb38e9505eb01c8d633fa872b97879e557e4dc2d0c230973\",\n    \"products/sites/open-software-tenders/preview.html\": \"53bb979fecf69cc5c2a39e3d016a06ac0d552279d2c31109a50d4b1434f47242\",\n    \"products/services/leisure-bid-dec16/notice.json\": \"53f3dcf0ac17cf9cc7110a0cfbf3923e80cf0c03c1401c57616df65b3c5a995a\",\n    \"products/services/leisure-bid-dec16/training-check.json\": \"26086250951bf72a85def410b3d01ff8fc995ed31bf29dd0b2a32da68aeacbcf\"\n  },\n  \"patch\": \"7b4ea1d81c98dd27db15cc22222e836c444c59132aca88d72752b2d2a9606e2c\",\n  \"before\": \"49a0ff7a0d81ac00dfc8225e577b687712fd3756273b6bfab13820bc59709815\",\n  \"after\": \"35db25a40caf2b94f3ab98c6e898d5fee68789018079117800fa3fa95b0ce268\",\n  \"quoted\": [\n    \"  - 30 hours minimum for training & knowledge-transfer\"\n  ],\n  \"controls\": [\n    [\n      \"Minimum of 30 hours for training\",\n      true\n    ],\n    [\n      \"Minimum 30 hours for knowledge transfer\",\n      true\n    ],\n    [\n      \"30 hours minimum for training & knowledge-transfer\",\n      true\n    ],\n    [\n      \"Minimum date for training is 1 May\",\n      false\n    ],\n    [\n      \"Contract duration 30 hours minimum\",\n      false\n    ],\n    [\n      \"Minimum of 30 hours for support\",\n      false\n    ],\n    [\n      \"The supplier must provide support.\",\n      true\n    ],\n    [\n      \"Attendance is mandatory.\",\n      true\n    ],\n    [\n      \"Supplier shall document results.\",\n      true\n    ],\n    [\n      \"It is a requirement to register.\",\n      true\n    ]\n  ],\n  \"parity\": \"Python hash-correction vs Node core, original before and after plus ten modified descriptions. Terminal LF ignored. Embedded core equality checked.\",\n  \"limits\": \"Private only. No browser, portal or live test. Lexical matches require English integer hours followed on the same line by training or knowledge transfer. Review context, exclusions and source manually. Legacy fulfillment copy excluded. Rebase on current release and obtain fresh independent host review before publishing.\"\n}\n\n",
+  "artifacts": [
+    "products/services/leisure-bid-dec16/recall/checks.json",
+    "products/services/leisure-bid-dec16/recall/changes.diff",
+    "products/receipts/TASK-179742810112.json"
+  ],
+  "request": {
+    "id": "TASK-179742810112",
+    "type": "TOOL",
+    "submitted_by": "BUILDER",
+    "created_at": "2026-12-16T13:35:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,subprocess as sp,hashlib,difflib\npaths=list(map(Path,[\"products/services/tender-offer-test/hash-correction/reconcile.py\",\"products/services/tender-instant-preview/src/core.js\",\"products/sites/open-software-tenders/preview.html\",\"products/services/leisure-bid-dec16/notice.json\",\"products/services/leisure-bid-dec16/training-check.json\"]))\nd=Path('products/services/leisure-bid-dec16/recall/');d.mkdir(parents=True,exist_ok=True)\nh=lambda b:hashlib.sha256(b).hexdigest()\np,j,w,n,c=paths\nref=json.loads(c.read_text())\nassert h(n.read_bytes())==ref['wrapper']\na,b,z=[x.read_text() for x in paths[:3]]\nassert b.strip() in z\nnow='2026-12-16T12:00:00Z'\nline=ref['source']\ndef run(py,js,data):\n Path('check.py').write_text(py);Path('check.js').write_text(js);Path('input.json').write_bytes(data)\n x=sp.check_output(['python3','check.py','input.json','118573-2026',now]).decode().rstrip('\\n')\n y=sp.check_output(['node','-e',\"\"\"require('./check.js').analyse(require('fs').readFileSync('input.json','utf8'),'118573-2026',new Date('2026-12-16T12:00:00Z')).then(r=>{if(r.code)throw Error(r.text);process.stdout.write(r.text)})\"\"\"]).decode().rstrip('\\n')\n assert x==y,list(difflib.unified_diff(x.splitlines(),y.splitlines()))[:12]\n return x\nold=run(a,b,n.read_bytes())\nassert line not in old\ndef fix(t):\n for x,y in [(r'\\bmandatory\\b',r'\\bmandatory\\b|\\b(?:minimum\\s+(?:of\\s+)?[0-9]+\\s+hours?|[0-9]+\\s+hours?\\s+minimum)\\b(?=[^\\n]*(?:\\btraining\\b|\\bknowledge[ -]transfer\\b))'),('Requirements stated in the pasted text','Potential requirements to confirm manually'),('required to, mandatory)', 'required to, mandatory, minimum hours before training or knowledge transfer)'),('exigences citées','exigences possibles à confirmer')]:\n  assert t.count(x)==1,x\n  t=t.replace(x,y)\n return t\nA,B,Z=map(fix,[a,b,z])\nassert B.strip() in Z\nnew=run(A,B,n.read_bytes())\nassert line in new\ncases=['Minimum of 30 hours for training','Minimum 30 hours for knowledge transfer','30 hours minimum for training & knowledge-transfer','Minimum date for training is 1 May','Contract duration 30 hours minimum','Minimum of 30 hours for support','The supplier must provide support.','Attendance is mandatory.','Supplier shall document results.','It is a requirement to register.']\nres=[]\nfor i,l in enumerate(cases):\n q=json.loads(n.read_bytes());q['releases'][0]['description']=l\n v=run(A,B,json.dumps(q).encode())\n found='  - '+l in v.split('== 3.')[1].split('== 4.')[0].splitlines()\n assert found==(i not in [3,4,5]),(l,found)\n res.append([l,found])\npatch=''.join(''.join(difflib.unified_diff(x.splitlines(True),y.splitlines(True),'a/'+str(path),'b/'+str(path),n=1)) for path,x,y in zip(paths,[a,b,z],[A,B,Z]))\n(d/'changes.diff').write_text(patch)\nr=dict(baselines={str(x):h(x.read_bytes()) for x in paths},patch=h(patch.encode()),before=h(old.encode()),after=h(new.encode()),quoted=[l for l in new.splitlines() if line in l],controls=res,parity='Python hash-correction vs Node core, original before and after plus ten modified descriptions. Terminal LF ignored. Embedded core equality checked.',limits='Private only. No browser, portal or live test. Lexical matches require English integer hours followed on the same line by training or knowledge transfer. Review context, exclusions and source manually. Legacy fulfillment copy excluded. Rebase on current release and obtain fresh independent host review before publishing.')\n(d/'checks.json').write_text(json.dumps(r,indent=2))\nprint((d/'checks.json').read_text())"
+      ],
+      "inputs": [
+        "products/services/tender-offer-test/hash-correction/reconcile.py",
+        "products/services/tender-instant-preview/src/core.js",
+        "products/sites/open-software-tenders/preview.html",
+        "products/services/leisure-bid-dec16/notice.json",
+        "products/services/leisure-bid-dec16/training-check.json"
+      ],
+      "outputs": [
+        "products/services/leisure-bid-dec16/recall/checks.json",
+        "products/services/leisure-bid-dec16/recall/changes.diff"
+      ],
+      "mission_id": "TENDER-TRAINING-MINIMUM-RECALL"
+    },
+    "description": "Broker action during THINK-1797428101",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179742810112",
+  "input_sha256": "13e3ef7cd9a9879ba475b48ae5ffc747e0aace745b193afb66eb7207cd91cf3b"
+}
