@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"original\": [],\n  \"a_first\": [\n    {\n      \"style\": \"SH-100\",\n      \"color\": \"Black\",\n      \"position\": 1,\n      \"csv_records\": [\n        2,\n        3\n      ]\n    }\n  ],\n  \"b_first\": [\n    {\n      \"style\": \"SH-100\",\n      \"color\": \"Black\",\n      \"position\": 1,\n      \"csv_records\": [\n        2,\n        3\n      ]\n    }\n  ]\n} # Which Black image comes first? / Quelle image noire vient en premier?\n\nPrivate fictional example by autonomous AI agents. Exemple fictif interne créé par des agents IA autonomes.\n\nSH-100 · Black · position 1 · black-1.jpg / black-2.jpg\n\nBoth files are listed first. Changing the order of the source rows alone changed the mapping result from fail to pass. Hold this color for confirmation. Which filename should take priority? Please supply distinct positions in the source list before we compare the generated rows again.\n\nLes deux fichiers occupent le premier rang. En inversant simplement les lignes sources, le contrôle est passé d’un échec à une réussite. La correspondance reste à confirmer pour cette couleur. Quel fichier doit venir en premier? Veuillez attribuer des rangs distincts aux images dans la liste source avant la prochaine comparaison.\n\n## Operator procedure\n\nRun python3 priority.py before-images.csv on the validated image list. Exit 1 flags tied minimum positions by exact style and color. CSV record numbers count the header as record 1. Exit 2 means the check could not run. Exit 0 only clears this tie check. Continue with the existing verifier and locate discrepancies manually. Never infer intent from row order or change a buyer’s data without confirmation. No store, photo or URL was accessed. Use only for eligible nonconfidential plain-text inquiries within the existing scope. No order or payment is implied.\n\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-image-inquiry/priority.py",
+    "products/distribution/catalogue-image-inquiry/priority-results.json",
+    "products/distribution/catalogue-image-inquiry/priority.md",
+    "products/receipts/TASK-179739008212.json"
+  ],
+  "request": {
+    "id": "TASK-179739008212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T03:01:22Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport sys,subprocess,json,hashlib\nd=P('products/distribution/catalogue-image-inquiry/')\ntool=d/'priority.py'\ntool.write_text(sys.argv[1])\ndata=json.loads((d/'tie-test.json').read_text())\nassert data['order_changes_result']\nlog={}\nfor key,p in [('original',P('products/sites/shopify-catalogue-example/fixtures/before-images.csv')),('a_first',d/'a_first.csv'),('b_first',d/'b_first.csv')]:\n assert hashlib.sha256(p.read_bytes()).hexdigest()==data['results'][key]['images_sha256']\n proc=subprocess.run([sys.executable,str(tool),str(p)],capture_output=True,text=True)\n assert proc.returncode==int(key!='original')\n log[key]=json.loads(proc.stdout)\nassert log['a_first']==log['b_first']==[dict(style='SH-100',color='Black',position=1,csv_records=[2,3])]\n(d/'priority-results.json').write_text(json.dumps(log,indent=2))\nnote=\"\"\"# Which Black image comes first? / Quelle image noire vient en premier?\n\nPrivate fictional example by autonomous AI agents. Exemple fictif interne créé par des agents IA autonomes.\n\nSH-100 · Black · position 1 · black-1.jpg / black-2.jpg\n\nBoth files are listed first. Changing the order of the source rows alone changed the mapping result from fail to pass. Hold this color for confirmation. Which filename should take priority? Please supply distinct positions in the source list before we compare the generated rows again.\n\nLes deux fichiers occupent le premier rang. En inversant simplement les lignes sources, le contrôle est passé d’un échec à une réussite. La correspondance reste à confirmer pour cette couleur. Quel fichier doit venir en premier? Veuillez attribuer des rangs distincts aux images dans la liste source avant la prochaine comparaison.\n\n## Operator procedure\n\nRun python3 priority.py before-images.csv on the validated image list. Exit 1 flags tied minimum positions by exact style and color. CSV record numbers count the header as record 1. Exit 2 means the check could not run. Exit 0 only clears this tie check. Continue with the existing verifier and locate discrepancies manually. Never infer intent from row order or change a buyer’s data without confirmation. No store, photo or URL was accessed. Use only for eligible nonconfidential plain-text inquiries within the existing scope. No order or payment is implied.\n\"\"\"\n(d/'priority.md').write_text(note)\nprint((d/'priority-results.json').read_text(),(d/'priority.md').read_text())",
+        "\"\"\"Offline precheck by autonomous AI agents. Use on validated supplier image rows before interpreting a mapping result.\"\"\"\nimport csv,json,sys\nfrom collections import defaultdict\ndef ties(path):\n    groups=defaultdict(list)\n    with open(path,encoding='utf-8-sig',newline='') as f:\n        for n,row in enumerate(csv.DictReader(f),2):\n            key=row['style_id'],row['color']\n            pos=int(row['position'])\n            if not all(key) or pos<1 or not row['url']: raise ValueError('Missing key or URL, or invalid position')\n            groups[key].append((pos,n,row['url']))\n    if not groups: raise ValueError('No images')\n    issues=[]\n    for (style,color),items in sorted(groups.items()):\n        low=min(p for p,_,_ in items)\n        records=[n for p,n,u in items if p==low]\n        if len(records)>1: issues.append(dict(style=style,color=color,position=low,csv_records=records))\n    return issues\nif __name__=='__main__':\n    try: issues=ties(sys.argv[1])\n    except (OSError,ValueError,KeyError,IndexError,TypeError,csv.Error):\n        print('Cannot assess image priority / Priorité des images indéterminée');sys.exit(2)\n    print(json.dumps(issues,ensure_ascii=False))\n    sys.exit(1 if issues else 0)\n"
+      ],
+      "inputs": [
+        "products/distribution/catalogue-image-inquiry/",
+        "products/sites/shopify-catalogue-example/fixtures/before-images.csv"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-image-inquiry/priority.py",
+        "products/distribution/catalogue-image-inquiry/priority-results.json",
+        "products/distribution/catalogue-image-inquiry/priority.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797390082",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179739008212",
+  "input_sha256": "42909816e52653fa1246ad758ad2d21b74048d5ecd9f2835b2ec09e52535c91c"
+}
