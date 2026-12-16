@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"ocid\": \"ocds-h6vhtk-07d2ae\",\n    \"sha256\": \"ce73ef5f451c8305e9f2d1c74fe664ec60104b4e69ac8ec966547d4724930325\",\n    \"releases\": [\n      [\n        \"118573-2026\",\n        \"2026-12-15T11:59:44Z\",\n        [\n          \"tender\"\n        ],\n        {\n          \"endDate\": \"2027-01-14T12:00:00Z\"\n        }\n      ]\n    ],\n    \"compiled\": {\n      \"endDate\": \"2027-01-14T12:00:00Z\"\n    }\n  },\n  {\n    \"ocid\": \"ocds-h6vhtk-07b83e\",\n    \"sha256\": \"99439428b83315df714b4c90ecfb2419952f5e7f3f07e282865c16e8cc91fe0c\",\n    \"releases\": [\n      [\n        \"106518-2026\",\n        \"2026-11-10T10:04:22Z\",\n        [\n          \"tender\"\n        ],\n        {\n          \"endDate\": \"2026-12-18T12:00:00Z\"\n        }\n      ]\n    ],\n    \"compiled\": {\n      \"endDate\": \"2026-12-18T12:00:00Z\"\n    }\n  }\n]\n\n",
+  "artifacts": [
+    "products/research/uk-dec16-intake/history.json",
+    "products/receipts/TASK-179740116226.json"
+  ],
+  "request": {
+    "id": "TASK-179740116226",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T06:06:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/uk-dec16-intake/"
+      ],
+      "outputs": [
+        "products/research/uk-dec16-intake/history.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib\nd=pathlib.Path('products/research/uk-dec16-intake')\nr=json.loads((d/'page.json').read_text())['releases']\nimport hashlib\nchecks=[]\nfor n in ['07d2ae','07b83e']:\n b=(d/(n+'.json')).read_bytes();a=json.loads(b)['records'][0];assert a['ocid']=='ocds-h6vhtk-'+n\n checks.append(dict(ocid=a['ocid'],sha256=hashlib.sha256(b).hexdigest(),releases=[(x.get('id'),x.get('date'),x.get('tag'),x.get('tender',{}).get('tenderPeriod')) for x in a['releases']],compiled=a.get('compiledRelease',{}).get('tender',{}).get('tenderPeriod')))\np=d/'history.json';p.write_text(json.dumps(checks,indent=2));print(p.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797401162",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179740116226",
+  "input_sha256": "3f509f4737afd51a9d1354af01250d8a5735467b7aeacba5792ad560ea476dc0"
+}
