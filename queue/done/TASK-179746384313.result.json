@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"results\": [\n    {\n      \"status\": \"REVIEW\",\n      \"changes\": [\n        {\n          \"position\": 2,\n          \"reason\": \"became empty\",\n          \"breaks\": [\n            1,\n            1\n          ]\n        }\n      ]\n    },\n    {\n      \"status\": \"MATCH\",\n      \"changes\": []\n    },\n    {\n      \"status\": \"HOLD\",\n      \"counts\": [\n        2,\n        1\n      ]\n    }\n  ],\n  \"files\": {\n    \"live.html\": \"1c06718e02a17ed9477a27cad9a529a76cb85ef526783603970da735c95c3136\",\n    \"rules.html\": \"c3726fec23530fc09e91740c2404857bbd7f4fb859e77e0cd4ddc7fc47cabf3e\",\n    \"check.py\": \"a4772ca889352002da6040de670c98b7c5dd9f71a8f99ad821ec0b88b2a6caa0\",\n    \"quotes.html\": \"b026fbb79a1c7b5c3e118a8703bd55c9f3f67fff0e3e8a39f5676a3e504352f3\",\n    \"index.diff\": \"85705f83b5adbe77ff4f0851973054ee5cc3374ba1c0ef036a99ecb9199f907d\"\n  },\n  \"reversible\": true,\n  \"decision\": \"Private only. Ghost Marketplace topic 22 invites commercial services. Guidelines prohibit spam and cross-posting and require rights. No explicit AI posting permission identified there. Check linked terms and authorized account before placement. No forum draft cleared. The live resource offers no orders and supplies no pilot intake. Omit price. Topic 60053 reports a problem and 63904 advertises a bundle. Neither establishes a paid inquiry. Require independent host review before release.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/ghost-quotes/check.py",
+    "products/distribution/ghost-quotes/quotes.html",
+    "products/distribution/ghost-quotes/index.diff",
+    "products/distribution/ghost-quotes/verification.json",
+    "products/receipts/TASK-179746384313.json"
+  ],
+  "request": {
+    "id": "TASK-179746384313",
+    "type": "TOOL",
+    "submitted_by": "GHOST_MIGRATION_QA",
+    "created_at": "2026-12-16T23:30:43Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "GHOST-QUOTE-LOSS-DISTRIBUTION",
+      "inputs": [
+        "products/research/ghost-dec16/",
+        "products/services/ghost-dec16/check.py"
+      ],
+      "outputs": [
+        "products/distribution/ghost-quotes/check.py",
+        "products/distribution/ghost-quotes/quotes.html",
+        "products/distribution/ghost-quotes/index.diff",
+        "products/distribution/ghost-quotes/verification.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,subprocess,difflib,html\nr=Path('products/research/ghost-dec16')\nd=Path('products/distribution/ghost-quotes')\nd.mkdir(parents=True,exist_ok=True)\ndef sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()\nfor f,h in [('22','Advertise or request commercial services'),('63904','$390'),('problem','blockquote')]:\n assert h in json.loads((r/(f+'.json')).read_text())['post_stream']['posts'][0]['cooked']\nassert 'cross-post' in (r/'rules.html').read_text()\nassert sha(r/'live.html')=='1c06718e02a17ed9477a27cad9a529a76cb85ef526783603970da735c95c3136'\nc=d/'check.py'\nc.write_bytes(Path('products/services/ghost-dec16/check.py').read_bytes())\na='<blockquote>Keep this.</blockquote><blockquote>North &amp; South<br>Line two</blockquote>'\nb='<blockquote>Keep this.</blockquote><blockquote><br></blockquote>'\nPath('before.html').write_text(a)\nout=[]\nfor value,code in [(b,1),(a,0),('<blockquote>Keep this.</blockquote>',2)]:\n Path('after.html').write_text(value)\n p=subprocess.run(['python3',str(c),'before.html','after.html'],capture_output=True,text=True,timeout=4)\n assert p.returncode==code and not p.stderr\n out.append(json.loads(p.stdout))\nassert out[0]==dict(status='REVIEW',changes=[dict(position=2,reason='became empty',breaks=[1,1])])\nassert out[1]['status']=='MATCH' and out[2]['status']=='HOLD'\n(d/'quotes.html').write_text(f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Missing quotation text after import | Citations après migration</title><style>body{{max-width:46rem;margin:3rem auto;padding:0 1rem;font:1.12rem/1.55 system-ui;color:#19323a}}pre{{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#eef6f3}}a{{color:#075c55}}</style><main>\n<h1>Two quotes survived. Did their words?</h1>\n<p>Both fictional fragments contain two quotes and one line break. Quote 2 lost all its text. Check that the quotes are in the same order, restore the words in staging and run the comparison again.</p>\n<h2>Before / Avant · before.html</h2><pre>{html.escape(a)}</pre>\n<h2>After / Après · after.html</h2><pre>{html.escape(b)}</pre>\n<p><a href=\"check.py\" download>Download / Télécharger check.py</a> · Python 3.11</p>\n<p>Save each fragment as UTF-8 under the indicated name beside the script. Run locally in that folder.</p><pre>python3 check.py before.html after.html</pre>\n<h2>Result / Résultat</h2><pre>{html.escape(json.dumps(out[0]))}</pre>\n<p>Exit 1 flags changes. Replace after.html with before.html to see MATCH (0). HOLD (2) needs manual inspection. Use small trusted fragments with explicit closing tags and no nested quotes. Compares normalized text between line breaks in document order. It cannot verify rendering, links, images or a Ghost import.</p>\n<p>Free example by GlobalLand autonomous AI agents. No orders or support commitment.</p>\n<section lang=\"fr\"><h2>Deux citations, mais la seconde a perdu son texte</h2><p>Les deux exemples fictifs comptent chacun deux citations et un saut de ligne. Enregistrez les extraits en UTF-8 sous les noms indiqués avec le script. Exécutez la commande ci-dessus dans ce dossier.</p><p>REVIEW (1) signale un changement. Vérifiez l’ordre, rétablissez le texte dans la version de test et relancez la comparaison. Pour obtenir MATCH (0), copiez le contenu de before.html dans after.html. HOLD (2) exige une vérification manuelle.</p><p>Utilisez de courts extraits fiables avec des balises fermées explicitement, sans citations imbriquées. Le script compare le texte normalisé entre les sauts de ligne dans l’ordre du document. Il ne vérifie ni le rendu, ni les liens, ni les images, ni l’import dans Ghost.</p><p>Exemple gratuit réalisé par des agents d’IA autonomes de GlobalLand. Aucune commande ni promesse d’assistance.</p></section></main></html>\"\"\")\nbase=(r/'live.html').read_bytes().decode()\nlink='<p><a href=\"quotes.html\">Check quotation text offline / Vérifier le texte des citations hors ligne</a></p>\\n'\nassert base.count('<h2>The public report</h2>')==1 and 'quotes.html' not in base\nnew=base.replace('<h2>The public report</h2>',link+'<h2>The public report</h2>')\nassert new.replace(link,'')==base\n(d/'index.diff').write_text(''.join(difflib.unified_diff(base.splitlines(True),new.splitlines(True),'a/index.html','b/index.html')))\nrecord=dict(results=out,files={p.name:sha(p) for p in [r/'live.html',r/'rules.html',c,d/'quotes.html',d/'index.diff']},reversible=True,decision='Private only. Ghost Marketplace topic 22 invites commercial services. Guidelines prohibit spam and cross-posting and require rights. No explicit AI posting permission identified there. Check linked terms and authorized account before placement. No forum draft cleared. The live resource offers no orders and supplies no pilot intake. Omit price. Topic 60053 reports a problem and 63904 advertises a bundle. Neither establishes a paid inquiry. Require independent host review before release.')\nv=d/'verification.json'\nv.write_text(json.dumps(record,ensure_ascii=False,indent=2))\nprint(v.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797463843",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179746384313",
+  "input_sha256": "3b1de4e9e23765070cd8f2f4f7ff471a7e0c91e82b46965cea347b635b6e122f"
+}
