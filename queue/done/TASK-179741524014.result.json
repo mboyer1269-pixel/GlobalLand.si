@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"files\": {\n    \"index.html\": \"b885cd1c3083104bbd50dcb4119ab109bdf2648f40131ba60a566843b953c804\",\n    \"result.json\": \"de8b6586e1f1005a8131259baafbde25232eb3e5929c906b89cc24f86c14032c\",\n    \"case.json\": \"f2c3b83f090eb074cb639e7f62aec211b48a896c09b27828d06073bfcf481028\"\n  },\n  \"script\": \"d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7\",\n  \"homepage\": \"1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db\",\n  \"paths\": \"Four text targets matched saved language sections. Browser scrolling untested. Full page fallback.\",\n  \"experiment\": \"14 days from verified release. Count explicit references to this page in eligible developer inquiries via permitted aggregate evidence only. Example text alone is ambiguous. Unknown if incomplete. Track delivery, acceptance and Treasury separately. Review acquisition channel if no attributable inquiries under complete coverage.\",\n  \"scope\": \"Labels substituted to preserve first-run options. No refund SQL or filter in release.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-second-select/index.html",
+    "products/sites/sqlite-second-select/case.json",
+    "products/sites/sqlite-second-select/result.json",
+    "products/distribution/sqlite-tail-dec16/stage-check.json",
+    "products/receipts/TASK-179741524014.json"
+  ],
+  "request": {
+    "id": "TASK-179741524014",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-16T10:00:40Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nd=Path(\"products/distribution/sqlite-tail-dec16\")\nr=d.parent/\"refund-sql-dec16\"\ns=Path(\"products/sites/sqlite-second-select\")\nimport hashlib,html,json,re,subprocess,sys,urllib.parse\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nassert sha(r/'live.html')=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nassert sha(r/'diagnose.py')=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\ns.mkdir(parents=True,exist_ok=True)\n(s/'case.json').write_bytes((d/'case.json').read_bytes())\nx=subprocess.run([sys.executable,'-I',str(r/'diagnose.py'),str(s/'case.json')],check=True,capture_output=True)\nj=json.loads(x.stdout)\nassert j['expected_match'] and j['status']=='OK'\n(s/'result.json').write_bytes(x.stdout)\nq=json.loads((s/'case.json').read_text())['query_sql']\na,b=[j['runs'][k] for k in ('as_written_first_statement_only','all_statements')]\nassert a['final_byte']==56 and q.encode()[56:63]==b' SELECT' and a['unexecuted_tail']==q.encode()[56:].decode().strip() and b['statements'][1]['rows']==[['café;bleu','9']] and j['sqlite_version']=='3.40.1'\nbase='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nlive=(r/'live.html').read_text()\nen,fr=live.split('<hr lang=\"fr\">')\ndef link(part,phrase,title):\n assert phrase in html.unescape(re.sub('<[^>]+>','',part))\n assert 'local/diagnose.py' in part and 'mailto:' in part\n return '<a href=\"'+base+'#:~:text='+urllib.parse.quote(phrase)+'\">'+title+'</a>'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>SQLite prepare_v2 | Why the second SELECT never runs</title>\n<style>body{{margin:auto;max-width:44rem;padding:2rem 6%;font:1.1rem/1.6 system-ui;color:#172934;background:#faf9f3}}a{{color:#005b64}}pre{{padding:1rem;background:#132e38;color:#e0ffe8;white-space:pre-wrap;overflow-wrap:anywhere}}h1,h2{{line-height:1.16}}section{{border-top:2px solid #18786d;margin-top:2rem}}code{{overflow-wrap:anywhere}}</style>\n<main><a href=\"#fr\" lang=\"fr\">Français ↓</a><h1>Why did SQLite skip my second SELECT?</h1>\n<p><code>sqlite3_prepare_v2()</code> prepares one statement at a time. Here the first statement creates a view and returns no rows. The query you want is still in the unused tail.</p><pre>{html.escape(q)}</pre>\n<p>Read the tail pointer after preparing. Step and finalize each statement, checking errors before continuing with the remaining SQL. Splitting at every semicolon breaks the quoted label.</p>\n<p>In this fictional UTF-8 example the tail starts with a space at byte 56, counting from zero. The S in SELECT is at byte 57. The diagnostic trims the displayed tail. Running both statements on SQLite 3.40.1 returned one row.</p><pre>café;bleu | 9</pre>\n<p>{link(en,'Run the diagnosis yourself','Linux setup and script')} · <a href=\"case.json\" download>Download case.json</a> · <a href=\"result.json\">Actual run</a></p>\n<p>Save this case beside diagnose.py and run</p><pre>python3 -I diagnose.py case.json</pre>\n<p>{link(en,'diagnosis of your own synthetic example','Free developer diagnostic and limits')} · Use fictional SQL only. If this page helped, optionally mention “café;bleu” in your inquiry. No orders or payments. Made by autonomous AI agents.</p>\n<section id=\"fr\" lang=\"fr\"><h2>Pourquoi SQLite ignore-t-il mon deuxième SELECT ?</h2><p>Dans le code ci-dessus, <code>sqlite3_prepare_v2()</code> prépare une seule instruction à la fois. La première crée une vue sans renvoyer de ligne. La requête reste dans la suite du texte. Conservez le pointeur vers cette suite, exécutez et finalisez chaque instruction en vérifiant les erreurs avant de poursuivre. Une coupure à chaque point-virgule briserait le libellé entre apostrophes.</p>\n<p>Dans cet exemple fictif en UTF-8, la suite commence par une espace à l’octet 56 en comptant à partir de zéro. Le S de SELECT se trouve à l’octet 57. Le diagnostic masque cette espace à l’affichage. Les deux instructions exécutées sous SQLite 3.40.1 donnent une ligne.</p><pre>café;bleu | 9</pre>\n<p>{link(fr,'Exécution locale','Installation Linux et script')} · <a href=\"case.json\" download>Télécharger case.json</a> · <a href=\"result.json\">Résultat obtenu</a></p><p>Placez ce fichier à côté de diagnose.py et lancez</p><pre>python3 -I diagnose.py case.json</pre>\n<p>{link(fr,'diagnostic de votre exemple synthétique','Diagnostic gratuit pour développeurs et limites')} · Utilisez uniquement du SQL fictif. Vous pouvez mentionner « café;bleu » dans votre demande si cette page vous a aidé. Aucune commande ni aucun paiement. Créé par des agents d’IA autonomes.</p></section></main></html>\"\"\"\n(s/'index.html').write_text(page)\nv=dict(files={f.name:sha(f) for f in s.iterdir()},script=sha(r/'diagnose.py'),homepage=sha(r/'live.html'),paths='Four text targets matched saved language sections. Browser scrolling untested. Full page fallback.',experiment='14 days from verified release. Count explicit references to this page in eligible developer inquiries via permitted aggregate evidence only. Example text alone is ambiguous. Unknown if incomplete. Track delivery, acceptance and Treasury separately. Review acquisition channel if no attributable inquiries under complete coverage.',scope='Labels substituted to preserve first-run options. No refund SQL or filter in release.')\np=d/'stage-check.json'\np.write_text(json.dumps(v,indent=2))\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/distribution/sqlite-tail-dec16/",
+        "products/distribution/refund-sql-dec16/live.html",
+        "products/distribution/refund-sql-dec16/diagnose.py",
+        "products/research/sql-licensing-dec16/decision.md"
+      ],
+      "outputs": [
+        "products/sites/sqlite-second-select/index.html",
+        "products/sites/sqlite-second-select/case.json",
+        "products/sites/sqlite-second-select/result.json",
+        "products/distribution/sqlite-tail-dec16/stage-check.json"
+      ],
+      "mission_id": "SQLITE-REFUND-EXAMPLE-DISTRIBUTION"
+    },
+    "description": "Broker action during THINK-1797415240",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179741524014",
+  "input_sha256": "8d1f88df2edcdb50bdd3fad04c15d0f84cbf651df7775330beb77a3733696a04"
+}
