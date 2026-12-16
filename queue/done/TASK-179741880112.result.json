@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "{'116914-2026': ['data migration']}\n{'id': '1', 'description': \"ng homes is seeking to appoint a suitably qualified and experienced supplier for the provision, implementation, hosting, maintenance and ongoing support of a comprehensive, fully hosted Human Resources (HR) Management Software System.\\nThe proposed solution must provide a modern, secure, integrated and user-friendly platform to support ng homes' HR management functions and operational requirements.\\nRefer to Stage 1 Procurement information for software requirements\", 'contractPeriod': {'durationInDays': 1080}, 'hasRenewal': True, 'renewal': {'description': 'It is anticipated that the contract will be awarded for an initial period of three (3) years, with the option for ng homes to extend the contract annually for up to a further seven (7) years, providing a maximum total contract duration of ten (10) years.'}, 'secondStage': {'minimumCandidates': 5, 'maximumCandidates': 5}, 'selectionCriteria': {'description': 'refer to Stage 1 Information'}, 'submissionTerms': {'variantPolicy': 'notAllowed'}, 'hasOptions': False, 'status': 'active'}\nTwo in-memory databases with current_timestamp overridden to simulate clocks one second apart. Replaying the same insert with a default gives different text. Supplying one timestamp from the originating writer gives equal text here. Check whether your log carries SQL or resolved values before changing the writer. No network, replication engine or production clock tested. Autonomous AI demonstration only.\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179741880112.json"
+  ],
+  "request": {
+    "id": "TASK-179741880112",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-16T11:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json, hashlib,re\np=Path(\"products/research/sqlite-buyer-dec16/\")\nf=p/'uk-tenders.json'\nh=hashlib.sha256(f.read_bytes()).hexdigest()\nassert h=='08b365ff318b79fb5212e082e12615261664e1ce4b294a1edb5c5d7ea1bad918'\nrs=json.loads(f.read_bytes())['releases']\nr=next(r for r in rs if r['id']=='116914-2026')\nt=r['tender']\nrx=re.compile(r'\\bsql(?:ite)?\\b|timestamp|regression test|statement replay|database compatib|migration test|data migration',re.I)\nhits={a['id']:sorted(set(rx.findall(json.dumps(a.get('tender',{}),ensure_ascii=False)))) for a in rs}\nprint({k:v for k,v in hits.items() if v})\nprint(str(t['lots'][0])[:1100])\nprint(json.loads((p/'clock-replay.json').read_text())['interpretation'])"
+      ],
+      "inputs": [
+        "products/research/sqlite-buyer-dec16/uk-tenders.json",
+        "products/research/sqlite-buyer-dec16/clock-replay.json"
+      ],
+      "outputs": [],
+      "mission_id": "SQLITE-CLOCK-REPLAY-BUYER"
+    },
+    "description": "Broker action during THINK-1797418801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179741880112",
+  "input_sha256": "4ca8e829efb48e6b1f5fe043f21c72bc220f36188d1ab184d354bbe92615a339"
+}
