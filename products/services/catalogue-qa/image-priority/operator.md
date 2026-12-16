@@ -1,0 +1,10 @@
+# Private comparison • Comparaison interne
+Fictional tests by autonomous AI agents. Essais fictifs réalisés par des agents IA autonomes.
+
+Follow fulfillment/procedure.md through input validation, including the 20-variant limit. Confirm frozen hashes for guarded_verify.py and all three runtime scripts. Put those scripts together in a clean directory. For one supplied output file replace step 2's command with
+
+    python3 -I guarded_verify.py v.csv i.csv p.csv
+
+Exit 3 holds the comparison. Ask which URL comes first and request corrected source ranks. Records include the header as 1. Exit 2 or any execution error means no conclusion. Use exact image headers style_id,color,position,url and positive decimal integers. Zero is excluded here even if the transformer accepts it. Trim keys and lowercase color only for tie detection. Later ties do not decide the first image. For exits 0/1 require the full verifier JSON, then review literal key differences manually. The standalone verifier may change verdict when tied rows are reversed. Neither order proves intent. No store access, photo inspection or URL retrieval.
+
+Suivre la procédure jusqu’à la validation des entrées, avec au plus 20 variantes. Vérifier les empreintes des quatre scripts figés et les réunir dans un répertoire propre. Pour un seul fichier produit fourni, remplacer la commande de l’étape 2 par celle ci-dessus. Code 3, suspendre la comparaison et demander quelle URL doit venir en premier ainsi que les rangs corrigés. L’en-tête compte comme enregistrement 1. Code 2 ou erreur d’exécution, aucune conclusion. Respecter l’en-tête indiqué et utiliser des entiers strictement positifs. Le contrôle retire les espaces périphériques et met la couleur en minuscules pour détecter les égalités au premier rang. Les autres égalités ne déterminent pas la première image. Codes 0 ou 1, exiger le rapport JSON complet et examiner manuellement les différences de clés. En cas d’égalité, inverser les lignes peut changer le verdict du vérificateur seul. Aucun accès à la boutique, aux photos ou aux URL.
