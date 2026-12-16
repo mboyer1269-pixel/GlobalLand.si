@@ -1,0 +1,36 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"/workspace/products/services/catalogue-barcode-list/exceptions.py\", line 35, in <module>\n    write(o,out);run('verify_example.py',v,i,o)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/products/services/catalogue-barcode-list/exceptions.py\", line 13, in run\n    assert r.returncode==0,(r.stdout,r.stderr)\n           ^^^^^^^^^^^^^^^\nAssertionError: ('{\\n \"rows\": 12,\\n \"products\": 2,\\n \"checks\": {\\n  \"utf8_no_bom_lf_only\": false,\\n  \"header_matches_documented_names\": true,\\n  \"no_product_split_across_files\": true,\\n  \"handle_rows_contiguous\": true,\\n  \"title_only_on_first_row\": true,\\n  \"sku_unique\": true,\\n  \"identifiers_preserved_sku_barcode_color_size_price\": true,\\n  \"color_size_combo_unique_per_product\": true,\\n  \"image_positions_1_to_n\": true,\\n  \"all_input_images_present_once_per_product\": true,\\n  \"variant_image_is_first_image_of_its_color\": true,\\n  \"image_only_rows_have_no_variant_fields\": true\\n },\\n \"failed\": [\\n  \"utf8_no_bom_lf_only\"\\n ]\\n}\\n', '')\nTraceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n  File \"/usr/lib/python3.11/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/bin/python3', '-B', PosixPath('products/services/catalogue-barcode-list/exceptions.py')]' returned non-zero exit status 1.\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179743684612",
+    "type": "TOOL",
+    "submitted_by": "BARCODE_EXCEPTION_DELIVERY",
+    "created_at": "2026-12-16T16:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/catalogue-barcode-list/exceptions.py');p.write_text(sys.argv[1]);subprocess.run([sys.executable,'-B',p],check=True)",
+        "from pathlib import Path\nimport csv,subprocess,sys,hashlib,tempfile\nfrom guard import check\nd=Path(__file__).parent\nroot=Path('products/sites/shopify-catalogue-example')\ndef read(p):\n with p.open(newline='') as f:return list(csv.DictReader(f))\ndef write(p,rows):\n with p.open('w',newline='') as f:\n  w=csv.DictWriter(f,fieldnames=list(rows[0]));w.writeheader();w.writerows(rows)\ndef run(name,*args):\n r=subprocess.run([sys.executable,'-B',root/name,*args],text=True,capture_output=True,timeout=6)\n assert r.returncode==0,(r.stdout,r.stderr)\ndef groups(rows,key,col):\n g={}\n for row in rows:\n  if row[key].strip():g.setdefault(row[key],[]).append(row[col])\n return g\ndef compare(s,o):\n a=groups(s,'sku','barcode');b=groups(o,'SKU','Barcodes')\n for k in keys:\n  x,y=a.get(k,[]),b.get(k,[])\n  if len(x)!=1 or len(y)!=1:\n   yield f'{k} | {len(x)} → {len(y)} | HOLD / À vérifier. Which row belongs to this SKU? Quelle ligne correspond à cette référence ?'\n   continue\n  t=check('default',x[0],y[0],k in [keys[0],keys[2]])\n  q={'confirm_one_literal_identifier':'One identifier including the semicolon, or two identifiers? Un identifiant avec le point-virgule ou deux identifiants ?','different_single_value_encoding':'Can you regenerate the output with the literal semicolon escaped? Pouvez-vous régénérer le résultat en échappant le point-virgule littéral ?'}\n  yield f\"{k} | {x[0]} → {y[0]} | \"+('HOLD / À vérifier. '+ ' '.join(q[i] for i in t['issues']) if t['issues'] else 'Exact for confirmed literal / Conforme à la valeur littérale confirmée')\nwith tempfile.TemporaryDirectory() as tmp:\n v=Path(tmp)/'source.csv';o=Path(tmp)/'output.csv';i=root/'fixtures/before-images.csv'\n s=read(root/'fixtures/before-variants.csv');keys=[x['sku'] for x in s[:4]]\n for row,val in zip(s,['A;01','0001;0002','00012345678905;00012345678912']):row['barcode']=val\n write(v,s);run('transform.py','--variants',v,'--images',i,'--out',o)\n out=read(o);z=next(x for x in out if x['SKU']==keys[2]);assert '\\\\;' in z['Barcodes'];z['Barcodes']=z['Barcodes'].replace('\\\\;',';')\n write(o,out);run('verify_example.py',v,i,o)\n dup=next(x for x in out if x['SKU']==keys[3]);write(o,out+[dup])\n before=[f.read_bytes() for f in [v,i,o]]\n s,out=read(v),read(o);assert len(s)<=20\n lines=list(compare(s,out));assert 'Exact' in lines[0] and 'One identifier' in lines[1] and 'regenerate' in lines[2] and '1 → 2' in lines[3]\n assert '2 → 1' in list(compare(s+[s[0]],out))[0]\n assert before==[f.read_bytes() for f in [v,i,o]]\n report=\"\"\"Fictional catalogue • Catalogue fictif | AI agents / agents IA autonomes\nFour selected SKUs, default mode. Source → output. Counts only for ambiguous matches.\nQuatre références choisies, mode par défaut. Source → résultat. Seuls les nombres de lignes figurent en cas d’ambiguïté.\n\"\"\"+'\\n'.join(lines)+\"\"\"\nThe original check passed after the escape was removed, before adding the duplicate. No edits during comparison, GTIN validation or store import.\nLe contrôle initial a réussi après le retrait du caractère d’échappement, avant l’ajout du doublon. Aucune modification lors de la comparaison, validation GTIN ou importation en boutique.\n\"\"\"\n (d/'exceptions.txt').write_text(report)\n print(report,len(s),[hashlib.sha256(f).hexdigest() for f in before])"
+      ],
+      "inputs": [
+        "products/services/catalogue-barcode-list/guard.py",
+        "products/sites/shopify-catalogue-example/fixtures/",
+        "products/sites/shopify-catalogue-example/verify.py",
+        "products/sites/shopify-catalogue-example/transform.py",
+        "products/sites/shopify-catalogue-example/verify_example.py"
+      ],
+      "outputs": [
+        "products/services/catalogue-barcode-list/exceptions.py",
+        "products/services/catalogue-barcode-list/exceptions.txt"
+      ],
+      "mission_id": "CATALOGUE-BARCODE-EXCEPTION-REPORT"
+    },
+    "description": "Broker action during THINK-1797436846",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179743684612",
+  "input_sha256": "41388919483d7d04d511c8adec023bb011b51cc0e8a0a2008e4277566cf2d64a"
+}
