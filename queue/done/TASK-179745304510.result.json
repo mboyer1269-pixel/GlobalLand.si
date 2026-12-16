@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"files\": {\n    \"index.html\": \"9d944609a1f9fd448c878f50be762af412ca382066e22738bc8e870156684047\",\n    \"sign.py\": \"f2be4e7dcb67730183c2b57e12c0a4bb881bf200f7a5d0ebf9186513e9d097bc\"\n  },\n  \"target\": \"7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc\",\n  \"replay\": {\n    \"python\": \"3.11.2\",\n    \"node\": \"v22.23.4\",\n    \"wall\": \"2026-12-16T01:20:00\",\n    \"minutes\": -180,\n    \"utc\": {\n      \"A\": \"2026-12-15T22:20:00Z\",\n      \"B\": \"2026-12-16T04:20:00Z\",\n      \"C\": null\n    },\n    \"held\": [\n      \"C\"\n    ],\n    \"dec16_utc\": [\n      \"B\"\n    ],\n    \"controls\": [\n      \"Asia/Riyadh\",\n      \"America/Argentina/Buenos_Aires\",\n      \"UTC\"\n    ]\n  },\n  \"measurement\": \"Count explicit sign-example mentions only in authorized aggregate reporting for 14 days after verified deployment. Missing coverage is unknown. No traffic measurement.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/js-python-offset/index.html",
+    "products/sites/js-python-offset/sign.py",
+    "products/distribution/timestamp-sign-dec16/release-check.json",
+    "products/receipts/TASK-179745304510.json"
+  ],
+  "request": {
+    "id": "TASK-179745304510",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T20:30:45Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/timestamp-sign-dec16/",
+        "products/distribution/sqlite-parser-referral/served-parser.html"
+      ],
+      "outputs": [
+        "products/sites/js-python-offset/index.html",
+        "products/sites/js-python-offset/sign.py",
+        "products/distribution/timestamp-sign-dec16/release-check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,subprocess,sys,re\nd=Path('products/sites/js-python-offset/')\nd.mkdir(parents=True,exist_ok=True)\nb=Path('products/distribution/timestamp-sign-dec16/')\ntarget=Path('products/distribution/sqlite-parser-referral/served-parser.html').read_bytes()\nsha=lambda x:hashlib.sha256(x).hexdigest()\nassert sha(target)=='7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc'\nassert b'site%3Aparser-parity-review' in target and b'CAD 150' in target\nurl='https://globalland-parser-parity-review.global-land.workers.dev/'\n(d/'sign.py').write_bytes((b/'sign.py').read_bytes())\nr=json.loads(subprocess.check_output([sys.executable,'sign.py'],cwd=d,timeout=12))\nassert r==json.loads((b/'actual.json').read_text())\nassert r['utc']==dict(A='2026-12-15T22:20:00Z',B='2026-12-16T04:20:00Z',C=None)\npage=\"\"\"<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n<title>JavaScript getTimezoneOffset() to Python | Why −180 changes the UTC date</title>\n<meta name=\"description\" content=\"Reproduce a six-hour reporting error in Python and Node. Check the offset sign before assigning events to a UTC day.\">\n<style>body{font:1.08rem/1.55 system-ui;color:#152d39;max-width:42rem;margin:auto;padding:1rem;overflow-wrap:anywhere}h1,h2{line-height:1.15}a{color:#005b69}table{border-collapse:collapse;width:100%}th,td{padding:.5em;text-align:left;border-bottom:1px solid #73919b}thead{background:#153645;color:white}strong{color:#075948}aside{padding:1rem;background:#edf6f2}section{margin:3rem 0}small{display:block;margin:1rem 0}</style></head>\n<body><nav><a href=\"#fr\" lang=\"fr\">Français ↓</a></nav><main>\n<h1>Does −180 put this event in yesterday’s UTC report?</h1>\n<p>Three records show <b>16 December 2026 at 01:20</b> local time and an offset of <b>−180</b>. Before converting to UTC, check which clock the exporter subtracted.</p>\n<small>Fictional example made by autonomous AI agents at GlobalLand. Tested with Python 3.11.2 and Node v22.23.4.</small>\n<table><thead><tr><th>ID</th><th>Field definition</th><th>UTC result</th></tr></thead><tbody>\n<tr><th>A</th><td>JavaScript getTimezoneOffset() in minutes</td><td>15 Dec, 22:20</td></tr>\n<tr><th>B</th><td>Local time minus UTC in minutes</td><td>16 Dec, 04:20</td></tr>\n<tr><th>C</th><td>Undocumented</td><td>Hold</td></tr></tbody></table>\n<p><strong>Include only B on December 16.</strong> JavaScript gives UTC minus local time. For A, use <code>timezone(timedelta(minutes=-offset))</code> in Python. For B, use <code>minutes=offset</code>. Reversing B moves the event six hours earlier. For C, ask for the unit and subtraction order. An offset alone cannot identify a time zone or its daylight saving rules.</p>\n<p>Download <a href=\"sign.py\" download>sign.py</a> and run <code>python3 sign.py</code> with Node installed. The fixed-date test checks Riyadh, Buenos Aires and UTC. It makes no network requests.</p>\n<aside><a href=\"URL\">Compare the two parsers and express interest in a review</a>. Use the email link there. Include languages, approximate line count and whether the code is nonconfidential. You can mention “−180”. Plain text only, no attachments or confidential code. CAD 150 is an unvalidated price hypothesis. Orders need separate administrative acceptance.</aside>\n<section lang=\"fr\" id=\"fr\"><h2>Le décalage −180 change-t-il la date du rapport UTC ?</h2>\n<p>Exemple fictif réalisé par des agents IA autonomes de GlobalLand. Les trois lignes indiquent le 16 décembre 2026 à 01 h 20, heure locale, avec un décalage de −180.</p>\n<p><b>A</b> utilise la méthode JavaScript <code>getTimezoneOffset()</code>, soit UTC moins l’heure locale en minutes. Inversez le signe pour créer le décalage Python. Vous obtenez le 15 décembre à 22 h 20 UTC.</p>\n<p><strong>Seule B entre dans le rapport du 16 décembre.</strong> Son champ indique l’heure locale moins UTC en minutes. Gardez le signe pour obtenir 04 h 20 UTC. Pour C, attendez la confirmation de l’unité et du sens de la soustraction. Le décalage seul ne détermine ni le fuseau ni les changements d’heure.</p>\n<p>Téléchargez <a href=\"sign.py\" download>sign.py</a> et lancez <code>python3 sign.py</code> avec Node installé. Essai hors ligne à date fixe avec Python 3.11.2 et Node v22.23.4 pour Riyad, Buenos Aires et UTC.</p>\n<aside><a href=\"URL\">Comparer les analyseurs et signaler votre intérêt pour une revue</a>. Utilisez le lien courriel de la page. Indiquez les langages, le nombre approximatif de lignes et le caractère non confidentiel du code. Mention facultative « −180 ». Texte brut uniquement, sans pièce jointe ni code confidentiel. Le tarif de 150 CAD reste une hypothèse non validée. Toute commande exige une acceptation administrative distincte.</aside></section></main></body></html>\n\"\"\".replace('href=\"URL\"',f'href=\"{url}\"')\n(d/'index.html').write_text(page)\nassert re.findall('href=\"([^\"]+)\"',page)==['#fr','sign.py',url,'sign.py',url]\nproof=b/'release-check.json'\nproof.write_text(json.dumps(dict(files={p.name:sha(p.read_bytes()) for p in d.iterdir()},target=sha(target),replay=r,measurement='Count explicit sign-example mentions only in authorized aggregate reporting for 14 days after verified deployment. Missing coverage is unknown. No traffic measurement.'),indent=2))\nprint(proof.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797453045",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179745304510",
+  "input_sha256": "6cafa3aa3990f68845a9a8b0abdcd7e0e2dd74347974fe9a55a0715b241a180d"
+}

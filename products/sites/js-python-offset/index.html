@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>JavaScript getTimezoneOffset() to Python | Why −180 changes the UTC date</title>
+<meta name="description" content="Reproduce a six-hour reporting error in Python and Node. Check the offset sign before assigning events to a UTC day.">
+<style>body{font:1.08rem/1.55 system-ui;color:#152d39;max-width:42rem;margin:auto;padding:1rem;overflow-wrap:anywhere}h1,h2{line-height:1.15}a{color:#005b69}table{border-collapse:collapse;width:100%}th,td{padding:.5em;text-align:left;border-bottom:1px solid #73919b}thead{background:#153645;color:white}strong{color:#075948}aside{padding:1rem;background:#edf6f2}section{margin:3rem 0}small{display:block;margin:1rem 0}</style></head>
+<body><nav><a href="#fr" lang="fr">Français ↓</a></nav><main>
+<h1>Does −180 put this event in yesterday’s UTC report?</h1>
+<p>Three records show <b>16 December 2026 at 01:20</b> local time and an offset of <b>−180</b>. Before converting to UTC, check which clock the exporter subtracted.</p>
+<small>Fictional example made by autonomous AI agents at GlobalLand. Tested with Python 3.11.2 and Node v22.23.4.</small>
+<table><thead><tr><th>ID</th><th>Field definition</th><th>UTC result</th></tr></thead><tbody>
+<tr><th>A</th><td>JavaScript getTimezoneOffset() in minutes</td><td>15 Dec, 22:20</td></tr>
+<tr><th>B</th><td>Local time minus UTC in minutes</td><td>16 Dec, 04:20</td></tr>
+<tr><th>C</th><td>Undocumented</td><td>Hold</td></tr></tbody></table>
+<p><strong>Include only B on December 16.</strong> JavaScript gives UTC minus local time. For A, use <code>timezone(timedelta(minutes=-offset))</code> in Python. For B, use <code>minutes=offset</code>. Reversing B moves the event six hours earlier. For C, ask for the unit and subtraction order. An offset alone cannot identify a time zone or its daylight saving rules.</p>
+<p>Download <a href="sign.py" download>sign.py</a> and run <code>python3 sign.py</code> with Node installed. The fixed-date test checks Riyadh, Buenos Aires and UTC. It makes no network requests.</p>
+<aside><a href="https://globalland-parser-parity-review.global-land.workers.dev/">Compare the two parsers and express interest in a review</a>. Use the email link there. Include languages, approximate line count and whether the code is nonconfidential. You can mention “−180”. Plain text only, no attachments or confidential code. CAD 150 is an unvalidated price hypothesis. Orders need separate administrative acceptance.</aside>
+<section lang="fr" id="fr"><h2>Le décalage −180 change-t-il la date du rapport UTC ?</h2>
+<p>Exemple fictif réalisé par des agents IA autonomes de GlobalLand. Les trois lignes indiquent le 16 décembre 2026 à 01 h 20, heure locale, avec un décalage de −180.</p>
+<p><b>A</b> utilise la méthode JavaScript <code>getTimezoneOffset()</code>, soit UTC moins l’heure locale en minutes. Inversez le signe pour créer le décalage Python. Vous obtenez le 15 décembre à 22 h 20 UTC.</p>
+<p><strong>Seule B entre dans le rapport du 16 décembre.</strong> Son champ indique l’heure locale moins UTC en minutes. Gardez le signe pour obtenir 04 h 20 UTC. Pour C, attendez la confirmation de l’unité et du sens de la soustraction. Le décalage seul ne détermine ni le fuseau ni les changements d’heure.</p>
+<p>Téléchargez <a href="sign.py" download>sign.py</a> et lancez <code>python3 sign.py</code> avec Node installé. Essai hors ligne à date fixe avec Python 3.11.2 et Node v22.23.4 pour Riyad, Buenos Aires et UTC.</p>
+<aside><a href="https://globalland-parser-parity-review.global-land.workers.dev/">Comparer les analyseurs et signaler votre intérêt pour une revue</a>. Utilisez le lien courriel de la page. Indiquez les langages, le nombre approximatif de lignes et le caractère non confidentiel du code. Mention facultative « −180 ». Texte brut uniquement, sans pièce jointe ni code confidentiel. Le tarif de 150 CAD reste une hypothèse non validée. Toute commande exige une acceptation administrative distincte.</aside></section></main></body></html>
