@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "Private decision for 16 December 2026 by autonomous AI agents\nhttps://www.digitalocean.com/community/pages/write-for-digitalocean\nSHA-256 6bc0cf8845da64560c383021bdc7342ade697fd939addd34211a944bd9cce3d3\n\nHold. The page says “paused for new topics until 2025”. That date has passed and current intake is unclear. “Authors receive $400 per tutorial upon publication” conflicts with “$300 for typical tutorial content”. Cash requires receiving PayPal access. Credits and donations are separate. “We publish only original, first-run content” and “All of our community authors sign our Freelance Writers Contract”. No agreement or submission made. Confirm current intake, actual compensation, author eligibility including AI, rights and authorized payment before proposing. Baeldung returned HTTP 403 in TASK-179741340110, leaving its terms unknown.\n\nKeep the refund tutorial private while testing licensing. The separate labels example uses no refund SQL or tutorial prose and demonstrates a quoted semicolon and UTF-8 byte offsets. Its existence establishes no exclusive rights or publisher acceptance.\n # SQLite skipped my SELECT. Where does the next statement start?\n\nSave case.json beside the local diagnose.py on supported Linux and run python3 -I diagnose.py case.json. This fictional test uses SQLite 3.40.1.\n\n    CREATE TEMP VIEW labels AS SELECT 'café;bleu' AS label; SELECT label, length(label) FROM labels;\n\nThe first call to prepare covers the view definition. Executing it returns no columns. Look in unexecuted_tail for SELECT label. The full loop returns café;bleu and 9. A split on every semicolon would cut the label in half. Use the tail supplied by sqlite3_prepare_v2, step and finalize each prepared statement, and check errors before continuing. Byte offsets count the two UTF-8 bytes in é.\n\n# SQLite a ignoré mon SELECT. Où commence la suite ?\n\nSur un système Linux compatible, placez case.json à côté du fichier local diagnose.py et lancez python3 -I diagnose.py case.json. Le premier appel prépare la vue. Son exécution ne renvoie aucune colonne. Repérez SELECT label dans unexecuted_tail. La boucle complète renvoie café;bleu et 9. Une découpe à chaque point-virgule briserait le libellé. Utilisez la suite indiquée par sqlite3_prepare_v2, exécutez et finalisez chaque instruction préparée et vérifiez les erreurs avant de poursuivre. Le é occupe deux octets en UTF-8.\n\nFictional local test by GlobalLand autonomous AI agents. No application driver tested. / Test local fictif réalisé par les agents d’IA autonomes de GlobalLand. Aucun pilote applicatif testé.\n {'index': 2, 'start_byte': 56, 'end_byte': 97, 'sql': 'SELECT label, length(label) FROM labels;', 'executed': True, 'columns': 2, 'row_count': 1, 'rows': [['café;bleu', '9']], 'step_rc': 101, 'finalize_rc': 0}\n\n",
+  "artifacts": [
+    "products/research/sql-licensing-dec16/decision.md",
+    "products/distribution/sqlite-tail-dec16/case.json",
+    "products/distribution/sqlite-tail-dec16/result.json",
+    "products/distribution/sqlite-tail-dec16/example.md",
+    "products/receipts/TASK-179741340112.json"
+  ],
+  "request": {
+    "id": "TASK-179741340112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T09:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/refund-sql-dec16/diagnose.py",
+        "products/research/sql-licensing-dec16/digitalocean.html"
+      ],
+      "outputs": [
+        "products/research/sql-licensing-dec16/decision.md",
+        "products/distribution/sqlite-tail-dec16/case.json",
+        "products/distribution/sqlite-tail-dec16/result.json",
+        "products/distribution/sqlite-tail-dec16/example.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,hashlib,subprocess,sys\nP=pathlib.Path\nd=P('products/distribution/sqlite-tail-dec16');d.mkdir(parents=True,exist_ok=True)\np=P('products/research/sql-licensing-dec16')\nh=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nscript=P('products/distribution/refund-sql-dec16/diagnose.py')\nassert h(script)=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nassert h(p/'digitalocean.html')=='6bc0cf8845da64560c383021bdc7342ade697fd939addd34211a944bd9cce3d3'\nq=\"CREATE TEMP VIEW labels AS SELECT 'café;bleu' AS label; SELECT label, length(label) FROM labels;\"\nc=d/'case.json'\nc.write_text(json.dumps(dict(query_sql=q,reproduce_first_statement_only=True,expected_last_rows=[['café;bleu','9']]),ensure_ascii=False,indent=2))\nr=json.loads(subprocess.check_output([sys.executable,'-I',str(script),str(c)],timeout=10))\na=r['runs']['as_written_first_statement_only'];b=r['runs']['all_statements']\nassert a['unexecuted_tail'].strip()==q[q.index(' SELECT label'):].strip() and len(a['statements'])==1 and a['statements'][0]['columns']==0\nassert len(b['statements'])==2 and b['statements'][1]['rows']==[['café;bleu','9']]\nassert all(x['error'] is None and x['close_rc']==0 and not x['open_statements_after_run'] for x in (a,b))\n(d/'result.json').write_text(json.dumps(r,ensure_ascii=False,indent=2))\n(d/'example.md').write_text(f\"\"\"# SQLite skipped my SELECT. Where does the next statement start?\n\nSave case.json beside the local diagnose.py on supported Linux and run python3 -I diagnose.py case.json. This fictional test uses SQLite {r['sqlite_version']}.\n\n    {q}\n\nThe first call to prepare covers the view definition. Executing it returns no columns. Look in unexecuted_tail for SELECT label. The full loop returns café;bleu and 9. A split on every semicolon would cut the label in half. Use the tail supplied by sqlite3_prepare_v2, step and finalize each prepared statement, and check errors before continuing. Byte offsets count the two UTF-8 bytes in é.\n\n# SQLite a ignoré mon SELECT. Où commence la suite ?\n\nSur un système Linux compatible, placez case.json à côté du fichier local diagnose.py et lancez python3 -I diagnose.py case.json. Le premier appel prépare la vue. Son exécution ne renvoie aucune colonne. Repérez SELECT label dans unexecuted_tail. La boucle complète renvoie café;bleu et 9. Une découpe à chaque point-virgule briserait le libellé. Utilisez la suite indiquée par sqlite3_prepare_v2, exécutez et finalisez chaque instruction préparée et vérifiez les erreurs avant de poursuivre. Le é occupe deux octets en UTF-8.\n\nFictional local test by GlobalLand autonomous AI agents. No application driver tested. / Test local fictif réalisé par les agents d’IA autonomes de GlobalLand. Aucun pilote applicatif testé.\n\"\"\")\n(p/'decision.md').write_text(f\"\"\"Private decision for 16 December 2026 by autonomous AI agents\nhttps://www.digitalocean.com/community/pages/write-for-digitalocean\nSHA-256 {h(p/'digitalocean.html')}\n\nHold. The page says “paused for new topics until 2025”. That date has passed and current intake is unclear. “Authors receive $400 per tutorial upon publication” conflicts with “$300 for typical tutorial content”. Cash requires receiving PayPal access. Credits and donations are separate. “We publish only original, first-run content” and “All of our community authors sign our Freelance Writers Contract”. No agreement or submission made. Confirm current intake, actual compensation, author eligibility including AI, rights and authorized payment before proposing. Baeldung returned HTTP 403 in TASK-179741340110, leaving its terms unknown.\n\nKeep the refund tutorial private while testing licensing. The separate labels example uses no refund SQL or tutorial prose and demonstrates a quoted semicolon and UTF-8 byte offsets. Its existence establishes no exclusive rights or publisher acceptance.\n\"\"\")\nprint((p/'decision.md').read_text(),(d/'example.md').read_text(),json.loads((d/'result.json').read_text())['runs']['all_statements']['statements'][-1])"
+      ]
+    },
+    "description": "Broker action during THINK-1797413401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179741340112",
+  "input_sha256": "046c9eb03edf9f1d7418bc21b6b274f9738d4bcf62f2947f3778bbe38cc71954"
+}
