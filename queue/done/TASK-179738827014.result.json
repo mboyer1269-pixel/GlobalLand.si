@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "export 988\nformat 35318\nmage column to add variant images. Image position Enter the number that represents the order in which you want the image to display on the product's page. The images display in ascending order, starting from an image position value of 1 . F\n length is 125 characters or fewer Variant image URL Enter the URL for the variant images. Ensure added URLs are functioning image URLs. Gift card Indicates whether the product is a gift card. Valid values are: false (default): the product \nuse a custom fulfillment service . Barcodes All of the barcodes, up to a maximum of 20, for the product or variant. This can be a single barcode, or multiple barcodes. Separate multiple barcodes with a semicolon. To set the industry standar\nut publishing to an online store . Status Indicates whether the product is available to your customers. If this column is present, then it needs a value. If the column isn't present, then the product status is automatically uploaded as acti\nlitextension 18607\n–$150) FREE all Additional Options Migration Testing Done by yourself Completed by LitExtension experts using in-house automated testing system Technical Support 60-day technical support (after Full Migration is completed) Upto 60-day techn\nTitle,URL handle,Vendor,Type,Tags,SKU,Barcodes,Option1 name,Option1 value,Option2 name,Option2 value,Price,Product image URL,Image position,Image alt text,Variant image URL\nOxford Leather Shoe,oxford-leather-shoe-sh-100,Example Vendor,Shoes,leather,SH100-BLA-40,2000000000015,Color,Black,Size,40,120.00,https://cdn.example.com/sh-100/black-\nstyle_id,title,vendor,product_type,tags,color,size,sku,barcode,price\nSH-100,Oxford Leather Shoe,Example Vendor,Shoes,leather,Black,40,SH100-BLA-40,2000000000015,120.00\nSH-100,Oxford Leather Shoe,Example Vendor,Shoes,leather,Black,41,SH100-BLA-41,2000000000022,120.00\nSH-100,Oxford Leather Shoe,Example Vendor,Shoes,leather,Black,42,SH100-BL\nstyle_id,color,position,url\nSH-100,Brown,5,https://cdn.example.com/sh-100/brown-5.jpg\nSH-100,Brown,4,https://cdn.example.com/sh-100/brown-4.jpg\nSH-100,Brown,3,https://cdn.example.com/sh-100/brown-3.jpg\nSH-100,Brown,2,https://cdn.example.com/sh-100/brown-2.jpg\nSH-100,Brown,1,https://cdn.example.com/sh-100/brown-1.jpg\nSH-100,Black,5,https:/\n\n                ok['image_only_rows_have_no_variant_fields'] &= not any(r[c] for c in ('Option1 value', 'Option2 value', 'Price', 'Barcodes', 'Variant image URL', 'Title'))\n    chk.update(ok)\n    return chk, len(rows), len(groups)\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179738827014.json"
+  ],
+  "request": {
+    "id": "TASK-179738827014",
+    "type": "TOOL",
+    "submitted_by": "PAIRED_CSV_INTAKE",
+    "created_at": "2026-12-16T02:31:10Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib\nd=Path('products/sites/shopify-catalogue-example/')\np=Path('products/research/migration-qa-pricing/')\ndef read(n):\n s=(p/(n+'.html')).read_text()\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'<(script|style)\\b.*?</\\1>',' ',s,flags=re.S|re.I))).split())\nfor n in ['export','format','litextension']:\n s=read(n)\n print(n,len(s))\n for k in ['export your products','Image position','Variant image URL','Barcodes','Status','Migration Testing Done']:\n  i=s.lower().find(k.lower())\n  if i>=0:print(s[i-35:i+205])\nfor f in (d/'fixtures').glob('*'):print(f.read_text()[:340])\nprint((d/'verify.py').read_text()[3800:])"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/research/migration-qa-pricing/"
+      ],
+      "outputs": [],
+      "mission_id": "DIY-MIGRATION-EXPORT-FIT"
+    },
+    "description": "Broker action during THINK-1797388270",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179738827014",
+  "input_sha256": "ba20715c10bf34e1113ae1e06d3256d7739811c772ff2a8e183b6f10feaa5273"
+}
