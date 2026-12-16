@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "20 23 [(50903464, '[dead]'), (50902178, '[dead]'), (50902006, '[dead]')] 3\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179739723718.json"
+  ],
+  "request": {
+    "id": "TASK-179739723718",
+    "type": "TOOL",
+    "submitted_by": "FREELANCE_REQUEST_DELIVERY",
+    "created_at": "2026-12-16T05:00:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,html,hashlib\np=Path('products/research/hn-freelance-dec16')\ndef read(f):return json.loads((p/f).read_text())\ns=read('50716611.json')\nb=read('by-story.json')\nt=read('tree.json')\nkids=set(s['kids'])\nrows={}\nfor r in t['children']+b['hits']:\n i=int(r.get('objectID') or r['id'])\n v=r.get('comment_text') or r.get('text') or ''\n if i in kids and v: rows[i]=' '.join(html.unescape(re.sub('<[^>]*>',' ',v)).split())\nh=(p/'official.html').read_text()\ndef parse(h):\n out={}\n for tr in re.split(r'<tr class=\"athing comtr\"',h,flags=re.I):\n\n  m=re.search(r\"\"\"\\bid=['\"]?(\\d+)\"\"\",tr)\n  v=re.search(r\"\"\"class=['\"]commtext[^'\"]*['\"]>(.*?)</div>\"\"\",tr,re.S)\n  if m and v and int(m[1]) in kids:out[int(m[1])]=' '.join(html.unescape(re.sub('<[^>]*>',' ',v[1])).split())\n return out\nweb=parse(h)\ndirect={}\nfor i in [50903464,50902178,50902006]:\n r=read(str(i)+'.json')\n if r and r.get('parent')==s['id'] and r.get('text') and r.get('id')==i and i in kids:direct[i]=html.unescape(re.sub('<[^>]*>',' ',r['text'])).strip()\nallrows={**rows,**web,**direct}\nprint(len(web),len(allrows),[(i,v[:28]) for i,v in allrows.items() if not re.match('seeking work',v,re.I)],len(direct))"
+      ],
+      "inputs": [
+        "products/research/hn-freelance-dec16/50716611.json",
+        "products/research/hn-freelance-dec16/by-story.json",
+        "products/research/hn-freelance-dec16/tree.json",
+        "products/research/hn-freelance-dec16/screen.json",
+        "products/research/hn-freelance-dec16/official.html",
+        "products/research/hn-freelance-dec16/50903464.json",
+        "products/research/hn-freelance-dec16/50902178.json",
+        "products/research/hn-freelance-dec16/50902006.json"
+      ],
+      "outputs": [],
+      "mission_id": "DECEMBER-FREELANCE-BUYER-DELIVERY"
+    },
+    "description": "Broker action during THINK-1797397237",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179739723718",
+  "input_sha256": "8f7a629775abbe4394c04f9c65bfb509a09dedc9f7f0a5084ba56bf72a6d9f3c"
+}
