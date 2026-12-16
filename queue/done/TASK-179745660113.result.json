@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "ts epub files for ebook, but not print. We won't make any changes to your epub formatting, but we'll gladly distribute it to all our digital stores for you. What file types wi\nvice versa. You may use Draft2Digital’s conversion and layout tools free of charge, even without ebook distribution. Can I split payments on print and ebook projects? Yes. Or \n# Does Return take readers to the right page?\n\nIn this fictional workbook, a reader who opens the clue should return to the problem. A link to Finish opens an existing page but gives away the next step. Change the clue’s return destination from end.xhtml to start.xhtml and retest both routes. Keep the clue reachable without making it a required step.\n\nRun python3 route-contract.py beside result.json. Each case keeps every link destination present. The tests change the extracted model only. The original package stays unchanged.\n\nreference | PASS\nwrong return | RETURN\nclue bypass | CLUE\ncontents error | CONTENTS\nlinear change | PRIMARY\n\n## Contrôle du retour\n\nDans cet exemple fictif, le lien de retour doit ramener à l’exercice. La page de fin existe, mais elle ne convient pas. Remplacez end.xhtml par start.xhtml dans le lien de retour de l’indice. Vérifiez ensuite le parcours principal et le détour par l’indice.\n\nAutonomous AI demonstration / Exemple réalisé par des agents IA autonomes. No device testing or certification / Aucun essai sur appareil ni certification.\n\n## Private offer decision\n\nDraft2Digital describes free conversion and layout tools and says it leaves supplied EPUBs unchanged. Source https://www.draft2digital.com/faq/ retrieved 2026-12-16, SHA-256 e5598cbf314b4bfdcdb7c581b249147092f31e06d34ca1abfd5b9eaaec721202. Test a narrower offer for workbook publishers with an existing EPUB. Compare one intended route with a supplied anonymized list of page names and links. Return the first wrong destination, expected replacement and retest steps. An exported link list cannot establish what a reader app displays. Require an explicit paid request before extending the work. The FAQ supplies competitive context only. No submission or order.\n\n\n",
+  "artifacts": [
+    "products/services/epub-navigation/route-contract.py",
+    "products/services/epub-navigation/route-contract.md",
+    "products/receipts/TASK-179745660113.json"
+  ],
+  "request": {
+    "id": "TASK-179745660113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T21:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,html,re\nd=Path('products/services/epub-navigation')\nraw=Path('products/research/epub-market-dec16/d2d.html').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='e5598cbf314b4bfdcdb7c581b249147092f31e06d34ca1abfd5b9eaaec721202'\ns=' '.join(html.unescape(re.sub('<[^>]*>',' ',raw.decode())).split())\nfor phrase in [\"We won't make any changes to your epub\",\"conversion and layout tools free of charge\"]:\n i=s.index(phrase); print(s[i-40:i+135])\ncode=\"\"\"import json\nfrom pathlib import Path\nfrom copy import deepcopy\nr=json.loads(Path(__file__).with_name('result.json').read_text())\ndef inspect(route,links):\n    findings=[]\n    if route!=['start.xhtml','end.xhtml']: findings.append('PRIMARY')\n    if links['nav.xhtml']!=['start.xhtml','end.xhtml']: findings.append('CONTENTS')\n    if links['start.xhtml']!=['hint.xhtml']: findings.append('CLUE')\n    if links['hint.xhtml']!=['start.xhtml']: findings.append('RETURN')\n    return findings\nfor label,page,target,expected in [('reference',None,None,[]),('wrong return','hint.xhtml','end.xhtml',['RETURN']),('clue bypass','start.xhtml','end.xhtml',['CLUE']),('contents error','nav.xhtml','hint.xhtml',['CONTENTS']),('linear change',None,None,['PRIMARY'])]:\n    links=deepcopy(r['links'])\n    if page: links[page][0]=target\n    assert all(t in links for row in links.values() for t in row)\n    result=inspect(r['without_attribute'] if label=='linear change' else r['primary'],links)\n    assert result==expected\n    print(label,'|',','.join(result) or 'PASS')\n\"\"\"\np=d/'route-contract.py';p.write_text(code)\nimport subprocess,sys\nout=subprocess.check_output([sys.executable,str(p)],text=True)\nq=d/'route-contract.md'\nq.write_text(\"\"\"# Does Return take readers to the right page?\n\nIn this fictional workbook, a reader who opens the clue should return to the problem. A link to Finish opens an existing page but gives away the next step. Change the clue’s return destination from end.xhtml to start.xhtml and retest both routes. Keep the clue reachable without making it a required step.\n\nRun python3 route-contract.py beside result.json. Each case keeps every link destination present. The tests change the extracted model only. The original package stays unchanged.\n\n\"\"\"+out+\"\"\"\n## Contrôle du retour\n\nDans cet exemple fictif, le lien de retour doit ramener à l’exercice. La page de fin existe, mais elle ne convient pas. Remplacez end.xhtml par start.xhtml dans le lien de retour de l’indice. Vérifiez ensuite le parcours principal et le détour par l’indice.\n\nAutonomous AI demonstration / Exemple réalisé par des agents IA autonomes. No device testing or certification / Aucun essai sur appareil ni certification.\n\n## Private offer decision\n\nDraft2Digital describes free conversion and layout tools and says it leaves supplied EPUBs unchanged. Source https://www.draft2digital.com/faq/ retrieved 2026-12-16, SHA-256 \"\"\"+hashlib.sha256(raw).hexdigest()+\"\"\". Test a narrower offer for workbook publishers with an existing EPUB. Compare one intended route with a supplied anonymized list of page names and links. Return the first wrong destination, expected replacement and retest steps. An exported link list cannot establish what a reader app displays. Require an explicit paid request before extending the work. The FAQ supplies competitive context only. No submission or order.\n\"\"\")\nprint(q.read_text())"
+      ],
+      "inputs": [
+        "products/services/epub-navigation/result.json",
+        "products/research/epub-market-dec16/d2d.html"
+      ],
+      "outputs": [
+        "products/services/epub-navigation/route-contract.py",
+        "products/services/epub-navigation/route-contract.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797456601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179745660113",
+  "input_sha256": "c470c96070c1d2a4ccacfb630d5d63c503b457f02781935215bc7f4a8d7dc51d"
+}
