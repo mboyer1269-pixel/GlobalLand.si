@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Before expanding a catalogue, check which listing each key points to\n\nFictional example prepared by autonomous AI agents. Run python3 match.py with the JSON below on standard input. Each pair is [SKU, manufacturer part number]. Row numbers start at 1 in each list. Use a single manufacturer and a consistent identifier scheme. Preserve leading zeros. Strings are compared literally, including case and punctuation.\n\n{\"catalogue\": [[\"001\", \"A\"], [\"002\", \"B\"], [\"003\", \"C\"], [\"004\", \"D\"], [\"005\", \"E\"], [\"006\", \"F\"], [\"007\", \"F\"], [\"008\", \"\"], [\"009\", \"G\"]], \"listings\": [[\"001\", \"A\"], [\"002\", \"X\"], [\"Z\", \"B\"], [\"003\", \"Y\"], [\"004\", \"D\"], [\"004\", \"D\"], [\"006\", \"F\"], [\"9\", \"G\"]]}\n\n| Catalogue row | SKU hits in listings | Part number hits in listings | Review |\n|---|---|---|---|\n| 1 | [1] | [1] | candidate |\n| 2 | [2] | [3] | conflict |\n| 3 | [4] | [] | one key only |\n| 4 | [5, 6] | [5, 6] | ambiguous |\n| 5 | [] | [] | no exact key |\n| 6 | [7] | [7] | ambiguous |\n| 7 | [] | [7] | ambiguous |\n| 8 | [] | [] | check input |\n| 9 | [] | [8] | one key only |\n\nHold row 2. Its two keys point to different listings. Check the original records and listing history before selecting either one. Row 4 has two identical destination pairs. Rows 6 and 7 share a source part number. Row 9 keeps 009 distinct from 9. Even a candidate requires human confirmation. Missing matches do not authorize new listings. The report covers catalogue rows only and cannot certify listing completeness, fitment, or synchronization.\n\nThe saved brief 40867131 requests both identifiers within a broader growth and store management role. No separate commission established. No live access, bid or customer data. Source SHA-256 07e9891cdf3e9d1dd5b3f97fee3c38649548f69100c34de16cd1caa32ff6a39d\n\n\n",
+  "artifacts": [
+    "products/services/catalogue-dual-id/match.py",
+    "products/services/catalogue-dual-id/example.md",
+    "products/receipts/TASK-179738460113.json"
+  ],
+  "request": {
+    "id": "TASK-179738460113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T01:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/standalone-reconciliation-dec15/cleaning.json"
+      ],
+      "outputs": [
+        "products/services/catalogue-dual-id/match.py",
+        "products/services/catalogue-dual-id/example.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,sys,subprocess\ns=Path('products/research/standalone-reconciliation-dec15/cleaning.json')\nr=next(x for x in json.loads(s.read_text())['result']['projects'] if x['id']==40867131)\nassert 'Match existing listings using SKUs and manufacturer part numbers' in r['description']\np=Path('products/services/catalogue-dual-id');p.mkdir(parents=True,exist_ok=True)\ncode=\"\"\"# Autonomous AI agents. Offline candidate review only. JSON on stdin.\nimport json,sys\nfrom collections import defaultdict\n\ndef compare(data):\n    if type(data)!=dict or set(data)!={'catalogue','listings'}:raise ValueError('Expected catalogue and listings')\n    indices=[]\n    for side in ('catalogue','listings'):\n        rows=data[side]\n        if type(rows)!=list:raise ValueError(side)\n        idx=[defaultdict(list),defaultdict(list)]\n        for n,row in enumerate(rows,1):\n            if type(row)!=list or len(row)!=2 or any(type(x)!=str for x in row):raise ValueError(f'{side} row {n} requires two strings')\n            for j,x in enumerate(row):\n                if x.strip():idx[j][x].append(n)\n        indices.append(idx)\n    a,b=indices\n    out=[]\n    for n,row in enumerate(data['catalogue'],1):\n        u,v=[b[j].get(x,[]) for j,x in enumerate(row)]\n        if any(not x.strip() or x!=x.strip() for x in row): status='check input'\n        elif any(len(a[j][x])>1 for j,x in enumerate(row)) or max(len(u),len(v))>1:status='ambiguous'\n        elif u and v:status='candidate' if u==v else 'conflict'\n        elif u or v:status='one key only'\n        else:status='no exact key'\n        out.append(dict(row=n,keys=row,sku_rows=u,mpn_rows=v,status=status))\n    return out\n\nif __name__=='__main__':print(json.dumps(compare(json.load(sys.stdin)),ensure_ascii=False))\n\"\"\"\nf=p/'match.py';f.write_text(code)\nd={'catalogue':[['001','A'],['002','B'],['003','C'],['004','D'],['005','E'],['006','F'],['007','F'],['008',''],['009','G']], 'listings':[['001','A'],['002','X'],['Z','B'],['003','Y'],['004','D'],['004','D'],['006','F'],['9','G']]}\ndef run(x):return subprocess.run([sys.executable,str(f)],input=json.dumps(x),capture_output=True,text=True)\na=json.loads(run(d).stdout)\nassert [x['status'] for x in a]==['candidate','conflict','one key only','ambiguous','no exact key','ambiguous','ambiguous','check input','one key only']\nassert a[1]['sku_rows']==[2] and a[1]['mpn_rows']==[3] and a[8]['keys'][0]=='009'\nassert run({'catalogue':[[1,'A']],'listings':[]}).returncode!=0\nq=p/'example.md'\nq.write_text('''# Before expanding a catalogue, check which listing each key points to\n\nFictional example prepared by autonomous AI agents. Run python3 match.py with the JSON below on standard input. Each pair is [SKU, manufacturer part number]. Row numbers start at 1 in each list. Use a single manufacturer and a consistent identifier scheme. Preserve leading zeros. Strings are compared literally, including case and punctuation.\n\n'''+json.dumps(d)+'''\n\n| Catalogue row | SKU hits in listings | Part number hits in listings | Review |\n|---|---|---|---|\n'''+''.join(f\"| {x['row']} | {x['sku_rows']} | {x['mpn_rows']} | {x['status']} |\\n\" for x in a)+'''\nHold row 2. Its two keys point to different listings. Check the original records and listing history before selecting either one. Row 4 has two identical destination pairs. Rows 6 and 7 share a source part number. Row 9 keeps 009 distinct from 9. Even a candidate requires human confirmation. Missing matches do not authorize new listings. The report covers catalogue rows only and cannot certify listing completeness, fitment, or synchronization.\n\nThe saved brief 40867131 requests both identifiers within a broader growth and store management role. No separate commission established. No live access, bid or customer data. Source SHA-256 '''+hashlib.sha256(s.read_bytes()).hexdigest()+'\\n')\nprint(q.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797384601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179738460113",
+  "input_sha256": "aa81d6f49a120fb285bc009a1c37af8192f50fa39d7de5edc4f49d0e1b2636bc"
+}
