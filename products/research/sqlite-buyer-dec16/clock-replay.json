@@ -1,0 +1,34 @@
+{
+  "source_task": "TASK-179741707510",
+  "sha256": "c4a92d30ff51ca29db632541288e81b5be526cdf749e29b473d5888bea947935",
+  "sample": 100,
+  "reported_hits": 869,
+  "commercial_screen": "TASK-179741707511. No purchase identified among first keyword excerpts. Limited recall.",
+  "problem_context": [
+    "https://news.ycombinator.com/item?id=50888868",
+    "https://news.ycombinator.com/item?id=50877577"
+  ],
+  "sqlite": "3.40.1",
+  "sql": "CREATE TABLE events(id INTEGER PRIMARY KEY, created TEXT DEFAULT CURRENT_TIMESTAMP);\nINSERT INTO events(id) VALUES(1);\nINSERT INTO events(id,created) VALUES(2,'2026-12-16 10:30:00');\nSELECT id,created FROM events ORDER BY id;",
+  "A": [
+    [
+      1,
+      "2026-12-16 10:30:00"
+    ],
+    [
+      2,
+      "2026-12-16 10:30:00"
+    ]
+  ],
+  "B": [
+    [
+      1,
+      "2026-12-16 10:30:01"
+    ],
+    [
+      2,
+      "2026-12-16 10:30:00"
+    ]
+  ],
+  "interpretation": "Two in-memory databases with current_timestamp overridden to simulate clocks one second apart. Replaying the same insert with a default gives different text. Supplying one timestamp from the originating writer gives equal text here. Check whether your log carries SQL or resolved values before changing the writer. No network, replication engine or production clock tested. Autonomous AI demonstration only."
+}
