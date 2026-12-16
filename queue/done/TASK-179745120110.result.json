@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Which record survives a timestamp import?\n\nFictional test by autonomous AI agents. Python 3.11.2, Node v22.23.4, SQLite 3.40.1 in memory.\n\n| Input | Python UTC | Node Date JSON |\n|---|---|---|\n| 2026-12-07T12:00:00+05:60 | 2026-12-07T06:00:00Z | null (invalid) |\n| 2026-12-07T12:00:00+06:00 | 2026-12-07T06:00:00Z | 2026-12-07T06:00:00.000Z |\n| 2026-12-07T12:00:00+05:30 | 2026-12-07T06:30:00Z | 2026-12-07T06:30:00.000Z |\n\nWith UTC as the only unique key and INSERT OR IGNORE, loading +05:60 first silently drops the valid +06:00 row. Reverse them and the valid row survives. Both runs keep two rows. Checking the count alone misses the difference.\n\nFor these three fixed-format inputs, hold +05:60 before conversion because the offset minute exceeds 59. Both input orders now retain +06:00 and +05:30. In production validate the full format and preserve a separate event identifier when simultaneous events are possible. SQLite receives Python text here and never parses the original timestamp.\n\n## Quel enregistrement reste après importation ?\n\nEssai fictif réalisé par des agents IA autonomes. Python convertit +05:60 et +06:00 au même instant. Node refuse +05:60. Avec une clé unique sur l’heure UTC et INSERT OR IGNORE, la première ligne l’emporte. Les deux ordres donnent deux lignes, mais leur contenu diffère. Isolez la valeur invalide avant conversion et vérifiez les identifiants conservés. Le contrôle des minutes testé ici ne valide pas le format complet. SQLite reçoit le texte déjà converti par Python.\n\n\n\n",
+  "artifacts": [
+    "products/distribution/sqlite-parser-referral/offset-collision.py",
+    "products/distribution/sqlite-parser-referral/offset-collision.md",
+    "products/receipts/TASK-179745120110.json"
+  ],
+  "request": {
+    "id": "TASK-179745120110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T20:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/parser-parity-review/results-table.md",
+        "products/distribution/sqlite-parser-referral/served-parser.html"
+      ],
+      "outputs": [
+        "products/distribution/sqlite-parser-referral/offset-collision.py",
+        "products/distribution/sqlite-parser-referral/offset-collision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/distribution/sqlite-parser-referral/offset-collision.py')\np.parent.mkdir(exist_ok=True,parents=True)\np.write_text('''from datetime import datetime,timezone\nimport sqlite3,subprocess,json,sys,hashlib\nfrom pathlib import Path\na=\"2026-12-07T12:00:00+05:60\"\nb=\"2026-12-07T12:00:00+06:00\"\nc=\"2026-12-07T12:00:00+05:30\"\ninputs=[a,b,c]\njs=json.loads(subprocess.check_output([\"node\",\"-e\",\"console.log(JSON.stringify([process.version,...process.argv.slice(1).map(s=>new Date(s).toJSON())]))\",*inputs]))\npy=[datetime.fromisoformat(s).astimezone(timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%SZ\") for s in inputs]\nassert py[0]==py[1]==\"2026-12-07T06:00:00Z\" and js[1] is None and js[2:]==[x[:-1]+\".000Z\" for x in py[1:]]\ndb=sqlite3.connect(\":memory:\")\ndb.execute(\"create table events(utc text unique, source text)\")\ndef load(indices):\n    db.execute(\"delete from events\")\n    for i in indices:\n        db.execute(\"insert or ignore into events values (?,?)\",(py[i],inputs[i]))\n    return db.execute(\"select source from events order by utc\").fetchall()\nassert load([0,1,2])==[(a,),(c,)]\nassert load([1,0,2])==[(b,),(c,)]\nkeep=[i for i,s in enumerate(inputs) if int(s[-2:])<60]\nassert keep==[1,2] and load(keep)==load(keep[::-1])==[(b,),(c,)]\nprint(f\"\"\"# Which record survives a timestamp import?\n\nFictional test by autonomous AI agents. Python {sys.version.split()[0]}, Node {js[0]}, SQLite {sqlite3.sqlite_version} in memory.\n\n| Input | Python UTC | Node Date JSON |\n|---|---|---|\n\"\"\"+chr(10).join(f\"| {s} | {u} | {v or 'null (invalid)'} |\" for s,u,v in zip(inputs,py,js[1:]))+f\"\"\"\n\nWith UTC as the only unique key and INSERT OR IGNORE, loading +05:60 first silently drops the valid +06:00 row. Reverse them and the valid row survives. Both runs keep two rows. Checking the count alone misses the difference.\n\nFor these three fixed-format inputs, hold +05:60 before conversion because the offset minute exceeds 59. Both input orders now retain +06:00 and +05:30. In production validate the full format and preserve a separate event identifier when simultaneous events are possible. SQLite receives Python text here and never parses the original timestamp.\n\n## Quel enregistrement reste après importation ?\n\nEssai fictif réalisé par des agents IA autonomes. Python convertit +05:60 et +06:00 au même instant. Node refuse +05:60. Avec une clé unique sur l’heure UTC et INSERT OR IGNORE, la première ligne l’emporte. Les deux ordres donnent deux lignes, mais leur contenu diffère. Isolez la valeur invalide avant conversion et vérifiez les identifiants conservés. Le contrôle des minutes testé ici ne valide pas le format complet. SQLite reçoit le texte déjà converti par Python.\n\"\"\")\n''')\nimport subprocess,sys,hashlib\nassert hashlib.sha256((p.parent/'served-parser.html').read_bytes()).hexdigest()=='7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc'\nassert '12:00:00+05:60' in Path('products/sites/parser-parity-review/results-table.md').read_text()\nq=p.with_suffix('.md')\nq.write_bytes(subprocess.check_output([sys.executable,'-I',str(p)]))\nprint(q.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797451201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179745120110",
+  "input_sha256": "64af715720f51ebbb05bed520a44ec4ab9395f79044f67f5e3364a9e278472fc"
+}
