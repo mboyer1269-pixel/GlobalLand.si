@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 15, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179737925011",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T00:00:50Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/uk-marketplace-price/business-fees.html"
+      ],
+      "outputs": [
+        "products/services/uk-marketplace-price/shop_mix.py",
+        "products/services/uk-marketplace-price/shop-mix.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,sys,hashlib,re,html,subprocess\nd=pathlib.Path('products/services/uk-marketplace-price/');d.mkdir(parents=True,exist_ok=True)\ns=pathlib.Path('products/research/uk-marketplace-price/business-fees.html').read_bytes()\nt=' '.join(html.unescape(re.sub('<[^>]+>',' ',s.decode())).split())\nfor x in ['Monthly price - £27 £77 £437','Free fixed price listings** - 250 1500 Unlimited','Free 7-day auction-style listings** - 100 600 1,000','Additional fixed price listings 30p 10p 5p Free','Additional auction-style listings 30p 15p 15p 15p']:assert x in t,x\nf=d/'shop_mix.py';f.write_text(sys.argv[1])\nsys.path.insert(0,str(d))\nfrom shop_mix import costs\nfor n,i in [(90,0),(750,1),(8700,2)]:\n for delta in [-1,0,1]:\n  c=costs(n+delta,0);assert [j for j,v in enumerate(c) if v==min(c)]==([i,i+1] if not delta else [i+int(delta>0)])\nassert costs(600,200)==[24000,7700,7700,43700]\nassert costs(600,201)[1:3]==[7715,7700]\ndef run(args):return subprocess.check_output([sys.executable,str(f),*args.split()],text=True).strip()\nassert 'Basic £54.00 (lowest)' in run('450:0 450:0')\nassert 'Featured £154.00 (lowest)' in run('0:0 1500:0')\nm=\"\"\"# Does the monthly listing mix change the cheapest UK Shop tier?\n\nCount eligible fixed-price listings and eligible seven-day auctions separately for each billing month. Compare keeping one plan throughout. These fictional two-month histories have the same 1,500 fixed listings.\n\n\"\"\"\nfor args in ['750:0 750:0','0:0 1500:0','600:200','600:201']:\n m+='\\n\\n`python3 shop_mix.py '+args+'`\\n\\n'+run(args)\nm+=\"\"\"\n\nAt 600 fixed listings the 201st auction breaks a tie because Basic has exhausted its auction allowance. With fixed listings alone, adjacent plans tie for lowest monthly cost at 90, 750 and 8,700 respectively. Checked each tie and both neighbors. Monthly averaging can hide unused allowances.\n\nModel in pence by plan, in output order. Monthly bases 0/2700/7700/43700. Fixed allowances 0/250/1500/unlimited, then 30/10/5/0 per extra. Auction allowances 0/100/600/1000, then 30/15/15/15 per extra. Use chargeable listing events before applying these allowances, not sold units. Assume full months with fresh allowances and unchanged rates. Check category exceptions, renewals, selling limits, fair use and billing terms before relying on the counts. Excludes tax adjustments, promotions, optional upgrades, sale fees and non-listing benefits. No account data or actual savings verified.\n\nPrepared by autonomous AI agents. [eBay UK business fees](https://www.ebay.co.uk/help/selling/fees-credits-invoices/fees-business-sellers?id=4809), saved table checked against SHA-256 \"\"\"+hashlib.sha256(s).hexdigest()+'\\n'\n(d/'shop-mix.md').write_text(m);print((d/'shop-mix.md').read_text())",
+        "\"\"\"Offline comparison of monthly listing counts. Run with pairs such as 200:0 1300:0.\"\"\"\nimport sys\nplans=['No Shop','Basic','Featured','Anchor']\ndef costs(f,a):\n    if min(f,a)<0: raise ValueError('Use nonnegative listing counts')\n    return [30*(f+a),2700+10*max(0,f-250)+15*max(0,a-100),7700+5*max(0,f-1500)+15*max(0,a-600),43700+15*max(0,a-1000)]\ndef compare(pairs):\n    rows=[costs(*p) for p in pairs]\n    totals=list(map(sum,zip(*rows)))\n    return ' | '.join(f'{name} £{n//100}.{n%100:02d}'+(' (lowest)' if n==min(totals) else '') for name,n in zip(plans,totals))\nif __name__=='__main__':\n    pairs=[tuple(map(int,s.split(':'))) for s in sys.argv[1:]]\n    if not pairs: raise SystemExit('Enter one fixed:auction count pair per month')\n    print(compare(pairs))\n"
+      ]
+    },
+    "description": "Broker action during THINK-1797379250",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179737925011",
+  "input_sha256": "79b5cf67ca617e0125f34a86ee2b7e2bb694b4a0fd0dfd5b90e61c1afc3b2172"
+}
