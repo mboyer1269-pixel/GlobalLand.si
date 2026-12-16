@@ -1,0 +1,14 @@
+{
+  "query_sql": "CREATE TEMP TABLE audit AS WITH expected(id,pence) AS (\n VALUES ('001',500),('002',800),('003',400)\n), posted(id,pence) AS (\n VALUES ('001',200),('001',300),('002',600),('003',600)\n), credits AS (\n SELECT id, SUM(pence) AS paid FROM posted GROUP BY id\n), keys AS (\n SELECT id FROM expected UNION SELECT id FROM credits\n)\nSELECT id, pence, paid, paid-pence AS delta,\n CASE WHEN pence IS NULL THEN 'unexpected'\n      WHEN paid IS NULL THEN 'missing'\n      WHEN paid<>pence THEN 'review' ELSE 'match' END AS finding\nFROM keys LEFT JOIN expected USING(id)\nLEFT JOIN credits USING(id) ORDER BY id; SELECT id,delta FROM audit WHERE finding='review' ORDER BY id;",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "002",
+      "-200"
+    ],
+    [
+      "003",
+      "200"
+    ]
+  ]
+}

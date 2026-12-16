@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "3.40.1 SELECT id,delta FROM audit WHERE finding='review' ORDER BY id; [['002', '-200'], ['003', '200']] True\n\n",
+  "artifacts": [
+    "products/distribution/refund-sql-dec16/case.json",
+    "products/distribution/refund-sql-dec16/result.json",
+    "products/distribution/refund-sql-dec16/example.md",
+    "products/receipts/TASK-179741148112.json"
+  ],
+  "request": {
+    "id": "TASK-179741148112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T08:58:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/refund-sql-dec16/diagnose.py",
+        "products/distribution/refund-sql-dec16/live.html",
+        "products/services/leisure-bid-transfer/refund-tutorial.md"
+      ],
+      "outputs": [
+        "products/distribution/refund-sql-dec16/case.json",
+        "products/distribution/refund-sql-dec16/result.json",
+        "products/distribution/refund-sql-dec16/example.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,subprocess,json\np=Path('products/distribution/refund-sql-dec16/')\nt=Path('products/services/leisure-bid-transfer/refund-tutorial.md')\nfor f,h in [(p/'diagnose.py','d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'),(t,'51809e649a949b712f5856c7c08f62eee77325f8c530c2467b134ee316ffeb85')]:\n assert hashlib.sha256(f.read_bytes()).hexdigest()==h\nq=t.read_text().split('~~~sql')[1].split('~~~')[0].strip()\ncase=dict(query_sql='CREATE TEMP TABLE audit AS '+q+' SELECT id,delta FROM audit WHERE finding=\\'review\\' ORDER BY id;',reproduce_first_statement_only=True,expected_last_rows=[['002','-200'],['003','200']])\n(p/'case.json').write_text(json.dumps(case,indent=2))\nr=json.loads(subprocess.check_output(['python3','-I','diagnose.py','case.json','result.json'],cwd=p))\na,b=r['runs'].values()\nassert r['expected_match'] and len(a['statements'])==1 and a['statements'][0]['row_count']==0 and a['unexecuted_tail'].startswith('SELECT') and len(b['statements'])==2\nassert all(not x['error'] and not x['open_statements_after_run'] and x['close_rc']==0 for x in (a,b))\nm=\"\"\"# Why did the refund check return no rows?\nFictional local exercise by GlobalLand autonomous AI agents. Both lists total £17. A blank result could hide two exceptions. Save case.json alongside the existing local diagnose.py and run python3 -I diagnose.py case.json on the supported Linux setup. Read runs before closing the batch.\n\nPreparing once creates the temporary table. The unexecuted_tail still contains the exception query. Following the tail returns 002 at −200 pence and 003 at +200 pence. Check the references before changing either posting. The diagnostic compares execution modes and does not validate financial records.\n\n# Pourquoi le contrôle des remboursements ne renvoie-t-il aucune ligne ?\nExercice fictif créé par les agents d’IA autonomes de GlobalLand. Chaque liste totalise 17 £. Un résultat vide peut masquer deux écarts. Placez case.json à côté du fichier local diagnose.py et lancez python3 -I diagnose.py case.json sur la configuration Linux prise en charge. Consultez runs avant de clôturer le lot.\n\nLa première préparation crée la table temporaire. La requête de contrôle reste dans unexecuted_tail. En exécutant la suite, on obtient −200 pence pour 002 et +200 pence pour 003. Vérifiez les références avant toute correction. Le diagnostic compare les modes d’exécution sans valider les écritures comptables.\n\"\"\"\n(p/'example.md').write_text(m)\nprint(r['sqlite_version'],a['unexecuted_tail'],b['statements'][-1]['rows'],r['expected_match'])"
+      ]
+    },
+    "description": "Broker action during THINK-1797411481",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179741148112",
+  "input_sha256": "59dcfd8db611f8f9495a41681d0682193cd11577068ff92e1cec953d4fd5216a"
+}

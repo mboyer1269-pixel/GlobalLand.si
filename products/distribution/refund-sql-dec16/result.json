@@ -1,0 +1,85 @@
+{
+ "tool": "globalland-sqlite-diagnose/1",
+ "sqlite_version": "3.40.1",
+ "case_id": null,
+ "limits": {
+  "sql_bytes": 65536,
+  "statements": 50,
+  "rows_kept": 50,
+  "vm_steps": 2000000,
+  "seconds": 2.0
+ },
+ "runs": {
+  "as_written_first_statement_only": {
+   "statements": [
+    {
+     "index": 1,
+     "start_byte": 0,
+     "end_byte": 592,
+     "sql": "CREATE TEMP TABLE audit AS WITH expected(id,pence) AS (\n VALUES ('001',500),('002',800),('003',400)\n), posted(id,pence) AS (\n VALUES ('001',200),('001',300),('002',600),('003',600)\n), credits AS (\n SELECT id, SUM(pence) AS paid FROM posted GROUP BY id\n), keys AS (\n SELECT id FROM expected UNION SELE",
+     "executed": true,
+     "columns": 0,
+     "row_count": 0,
+     "rows": [],
+     "step_rc": 101,
+     "finalize_rc": 0
+    }
+   ],
+   "error": null,
+   "unexecuted_tail": "SELECT id,delta FROM audit WHERE finding='review' ORDER BY id;",
+   "input_bytes": 655,
+   "final_byte": 592,
+   "denied": [],
+   "elapsed_s": 0.002,
+   "open_statements_after_run": false,
+   "close_rc": 0
+  },
+  "all_statements": {
+   "statements": [
+    {
+     "index": 1,
+     "start_byte": 0,
+     "end_byte": 592,
+     "sql": "CREATE TEMP TABLE audit AS WITH expected(id,pence) AS (\n VALUES ('001',500),('002',800),('003',400)\n), posted(id,pence) AS (\n VALUES ('001',200),('001',300),('002',600),('003',600)\n), credits AS (\n SELECT id, SUM(pence) AS paid FROM posted GROUP BY id\n), keys AS (\n SELECT id FROM expected UNION SELE",
+     "executed": true,
+     "columns": 0,
+     "row_count": 0,
+     "rows": [],
+     "step_rc": 101,
+     "finalize_rc": 0
+    },
+    {
+     "index": 2,
+     "start_byte": 592,
+     "end_byte": 655,
+     "sql": "SELECT id,delta FROM audit WHERE finding='review' ORDER BY id;",
+     "executed": true,
+     "columns": 2,
+     "row_count": 2,
+     "rows": [
+      [
+       "002",
+       "-200"
+      ],
+      [
+       "003",
+       "200"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    }
+   ],
+   "error": null,
+   "unexecuted_tail": null,
+   "input_bytes": 655,
+   "final_byte": 655,
+   "denied": [],
+   "elapsed_s": 0.001,
+   "open_statements_after_run": false,
+   "close_rc": 0
+  }
+ },
+ "expected_match": true,
+ "status": "OK"
+}
