@@ -1,0 +1,48 @@
+{
+  "status": "DONE",
+  "output": "16 280 11\n('40858867', 'QuickBooks Amazon UK Reconciliation Specialist and Tutor', 'eBay')\n('40867131', 'eBay Automotive Parts Growth Specialist | Shopify | 300,000+ Products', 'eBay')\n('40866666', 'DROPSIL Marketplace Growth Partner', 'product listings')\n('40866505', 'Versatile Virtual Assistant and Design Support - 14/12/2026 13:34 EST', 'Product listing')\n('40866423', 'Create Shopify Beauty Product Listing', 'Shopify')\n('40866319', 'Custom Shopify Wellness Site Development', 'Shopify')\n('40866249', 'AI UGC Ads for Shopify Brand', 'Shopify')\n('40866783', 'Website & ERP Product Support Specialist (Part-Time, LA Hours)', 'Shopify')\n('40860000', 'Virtual Assistant — E-Commerce Product Listings (Rob.XXX / Win Driven)', 'Product Listings')\n('40864810', 'Shopify Dropshipping Product Research Expert', 'Shopify')\n('40865605', 'Build Luxury Shopify Pet Wellness Store', 'Shopify')\n\n",
+  "artifacts": [
+    "products/research/uk-shop-buyer/saved-briefs.json",
+    "products/receipts/TASK-179738460112.json"
+  ],
+  "request": {
+    "id": "TASK-179738460112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T01:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/catalogue-fixed-dec15/csv.json",
+        "products/research/catalogue-fixed-dec15/search.json",
+        "products/research/quote-comparison-dec15/procurement.json",
+        "products/research/quote-comparison-dec15/projects.json",
+        "products/research/quote-comparison-dec15/sku.json",
+        "products/research/spreadsheet-handoff/reconciliation-active-dec15.json",
+        "products/research/sqlite-dec15/active.json",
+        "products/research/sqlite-dec15/csv.json",
+        "products/research/sqlite-offline-demand-dec15/active.json",
+        "products/research/sqlite-offline-demand-dec15/sql-query.json",
+        "products/research/sqlite-quote-demand-dec15/active.json",
+        "products/research/sqlite-quote-demand-dec15/query.json",
+        "products/research/standalone-reconciliation-dec15/cleaning.json",
+        "products/research/standalone-reconciliation-dec15/fixed.json",
+        "products/research/static-report-dec15/csv.json",
+        "products/research/static-report-dec15/inventory.json"
+      ],
+      "outputs": [
+        "products/research/uk-shop-buyer/saved-briefs.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,re,hashlib\nseen={}; sources={}\nfor p in sorted(pathlib.Path('products/research').rglob('*.json')):\n d=json.loads(p.read_bytes()); rows=d.get('result',{}).get('projects',[]) if isinstance(d,dict) and isinstance(d.get('result'),dict) else []\n sources[str(p)]=[len(rows),hashlib.sha256(p.read_bytes()).hexdigest()]\n for r in rows:\n  k=str(r['id']); desc=r.get('description') or r.get('preview_description') or ''\n  if k not in seen or len(desc)>len(seen[k][1]):seen[k]=(r.get('title',''),desc,str(p))\nhits=[]\nfor k,(t,d,p) in seen.items():\n s=t+' '+d\n m=re.search(r'(?i)\\bebay\\b|marketplace fees?|listing fees?|shop subscription|shopify|product listings?|seller fees?',s)\n if m:hits.append(dict(id=k,title=t,match=m[0],excerpt=s[max(0,m.start()-85):m.end()+170],source=p))\nhits.sort(key=lambda x:'ebay' not in x['match'].lower())\nout=pathlib.Path('products/research/uk-shop-buyer/saved-briefs.json');out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(dict(sources=sources,unique=len(seen),hits=hits,scope='Saved December 15 records only. Descriptions may be truncated. No current opening or eligibility verified.'),indent=2))\na=json.loads(out.read_text());print(len(sources),a['unique'],len(hits));print(*[(x['id'],x['title'],x['match']) for x in a['hits']],sep='\\n')"
+      ]
+    },
+    "description": "Broker action during THINK-1797384601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179738460112",
+  "input_sha256": "0b0192eea0bf3a6cf8218509877d59213766f314790494188ad8cd8deaa73ae9"
+}
