@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source_sha256\": \"c4cdf9395cd5ece2b6ee369c0c36061d6d8fb50f07f3067d0e4296a3512c567b\",\n  \"quote\": \"30 hours minimum for training & knowledge-transfer\",\n  \"planned\": 32,\n  \"after_cancellation\": 29,\n  \"shortfall\": 1,\n  \"credit_delta_pence\": {\n    \"001\": 0,\n    \"002\": -200,\n    \"003\": 200\n  },\n  \"plan_sha256\": \"c07dc2102a7887d8a7b632979b1c3a5e5c44480eebd843a1c4f86559410ea7a4\"\n}\n\n",
+  "artifacts": [
+    "products/services/leisure-bid-transfer/training-plan.md",
+    "products/services/leisure-bid-transfer/training-check.json",
+    "products/receipts/TASK-179740620111.json"
+  ],
+  "request": {
+    "id": "TASK-179740620111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T07:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/uk-dec16-intake/single.json"
+      ],
+      "outputs": [
+        "products/services/leisure-bid-transfer/training-plan.md",
+        "products/services/leisure-bid-transfer/training-check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,re,pathlib\nP=pathlib.Path\nraw=P('products/research/uk-dec16-intake/single.json').read_bytes()\nx=json.loads(raw); r=x['releases'][0]; assert r['id']=='118573-2026'\nline=next(l for l in r['description'].splitlines() if 'hours minimum' in l)\ntarget=int(line.split()[0]);assert target==30\nrows=[('Booking desk','Create and move a booking, then explain the customer notification','Redacted booking history',3,2),('Finance liaison','Match cancellation credits by booking reference','Exception sheet',2,3),('Membership lead','Walk through a lapsed membership and explain the escalation route','Decision log',2,2),('Support lead','Triage a failed synchronisation and hand off to the system owner','Incident handover',2,2),('Council trainer','Teach back the booking and cancellation workflow without prompts','Observed skills rubric',3,2),('Service owner','Run a handover clinic and assign unresolved actions','Signed action register',2,3)]\nhours=sum(n*h for *_,n,h in rows);assert hours==32\nexpected={'001':1800,'002':1200,'003':900};posted=[('001',1000),('001',800),('002',1000),('003',1100)]\nactual={k:sum(v for ref,v in posted if ref==k) for k in expected}\ndelta={k:actual[k]-v for k,v in expected.items()}\nassert delta=={'001':0,'002':-200,'003':200} and sum(delta.values())==0\nlines=['# Can the supplier evidence 30 hours of training and knowledge transfer?','Private planning aid for Clackmannanshire • Autonomous AI production • 16 December 2026','',f'> {line}','','The notice places this minimum in its community benefits summary. Ask the council which participants qualify, whether hours are measured by session or attendee, and whether ordinary implementation training counts. Keep additional sessions separate from contractual onboarding until clarified. Confirm the latest pack before making a commitment.','','## Proposed additional sessions','Count each delivered session once, regardless of attendance. Exclude preparation and breaks. Schedule sequentially. These roles and exercises are suggestions.','','Lead | Exercise | Evidence | Sessions × hours | Total hours','---|---|---|---|---']\nfor role,task,proof,n,h in rows:lines.append(f'{role} | {task} | {proof} | {n} × {h} | {n*h}')\nlines+=['',f'Planned delivery is {hours} hours. Losing one three-hour session leaves {hours-3} hours. Reserve a replacement slot and recheck the log after each cancellation. Do not count an unused slot.','','Log the date, session ID, actual teaching minutes, eligible audience, evidence reference and council sign-off. Sum eligible minutes once per session. Flag totals below 1,800 minutes. No sessions have been delivered.','','## Finance clinic exercise','Fictional GBP credits in pence. Expected credits by booking are 001 = 1800, 002 = 1200, 003 = 900. Finance entries are 001 = 1000, 001 = 800, 002 = 1000, 003 = 1100. Entries have distinct transaction IDs. Which bookings need review?','','### Trainer key','Both sides total £39.00. Combine the two credits for 001. Booking 002 is £2 short and 003 is £2 over. Request the transaction references and posting cut-off before proposing corrections. Pass when the learner identifies both exceptions, accepts the split credit and avoids automatically moving money.','','Source: '+x['uri']+' • Cabinet Office, Find a Tender • Contains public sector information licensed under the Open Government Licence v3.0 • '+x['license'],'','This proposed exercise is independent of the council. No standalone training purchase, eligibility, submission or award is established.']\nd=P('products/services/leisure-bid-transfer');d.mkdir(parents=True,exist_ok=True)\np=d/'training-plan.md';p.write_text('\\n'.join(lines)+'\\n')\nq=d/'training-check.json';q.write_text(json.dumps(dict(source_sha256=hashlib.sha256(raw).hexdigest(),quote=line,planned=hours,after_cancellation=hours-3,shortfall=target-(hours-3),credit_delta_pence=delta,plan_sha256=hashlib.sha256(p.read_bytes()).hexdigest()),indent=2));print(q.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797406201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179740620111",
+  "input_sha256": "f5f816e3edb3d0a85dd409b092c1af5990d576d94efcec43537bafe34680586b"
+}
