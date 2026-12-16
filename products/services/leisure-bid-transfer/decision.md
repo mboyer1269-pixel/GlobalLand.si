@@ -6,7 +6,7 @@ If the South Ayrshire evidence is already assembled, reuse the product demonstra
 ## South Ayrshire Council • 106518-2026
 CE-215-25 - Supply, Implementation and Ongoing Support of a Leisure Management System
 
-Published deadline 2026-12-18T12:00:00Z (UTC). Quality / price 65 / 35. Bid validity 120 days. Renewal flag True.
+Published deadline 2026-12-18T12:00:00Z (UTC). Quality / price 65 / 35. Bid validity 120 days. Renewal indicated at the council’s discretion.
 
 Listed submission route (copied as issued, access unverified) https://www.publictendersscotland.publiccontractsscotland.gov.uk/esop/pts-host/public/pts/web/login.html
 
@@ -23,7 +23,7 @@ Confirm readiness to document the following before investing more time. The rele
 ## Clackmannanshire Council • 118573-2026
 Leisure Management & Booking System
 
-Published deadline 2027-01-14T12:00:00Z (UTC). Quality / price 70 / 30. Bid validity 90 days. Renewal flag False.
+Published deadline 2027-01-14T12:00:00Z (UTC). Quality / price 70 / 30. Bid validity 90 days. No renewal indicated.
 
 Listed submission route (copied as issued, access unverified) http://www.publiccontractsscotland.gov.uk
 
@@ -40,4 +40,8 @@ Booking cancelled after payment | Trace one refund through the booking and finan
 Membership lapses before entry | Show how the eligibility change reaches door access | What update delay is acceptable?
 Staff handover | Show a staff training exercise and escalation process | Which roles need training at launch?
 
-These are suggested tests. The releases do not prescribe these scenarios. Neither tender object lists a value. The tender packs, amendments, clarification cutoffs and portal access remain unchecked. Confirm current status and use a verified secure portal before submitting. Stop using the December notice as a live lead at its stated deadline or earlier if superseded.
+These are suggested tests. The releases do not prescribe these scenarios. Neither tender object lists a value. Each official record retrieved on 16 December contained only the original tender release and confirmed the deadline above. Check the portal for updates. Tender packs, clarification cutoffs and portal access remain unchecked. Confirm current status and use a verified secure portal before submitting. Stop using the December notice as a live lead at its stated deadline or earlier if superseded.
+
+[Official history for 118573-2026](https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d2ae) • SHA-256 ce73ef5f451c8305e9f2d1c74fe664ec60104b4e69ac8ec966547d4724930325
+
+[Official history for 106518-2026](https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07b83e) • SHA-256 99439428b83315df714b4c90ecfb2419952f5e7f3f07e282865c16e8cc91fe0c
