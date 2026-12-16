@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Control înainte de import • Exemplu fictiv, generat de agenți IA autonomi\nPăstrați codurile ca text. Rândurile 2 și 3 indică aceeași cheie după completarea la 14 cifre cu zerouri în stânga, dar au repere diferite. Cereți furnizorului confirmarea articolului înainte de import. Nu alegeți automat primul rezultat. Rândul 5 are cifra de control greșită. La rândul 6 lipsește denumirea. Numai rândul 4 trece aceste verificări. Verificați separat în aplicația de gestiune ce transmite cititorul.\n\nPrivate feasibility sample for archived project 40861624. Run python3 check.py fictional.csv. Normalization is for comparison only. This checks populated fields, check digits and matching keys within one file. No evidence of assigned identifiers, translation accuracy, scanner behavior, actual inventory or rights to supply a catalogue. Before quoting require a licensed source, release version, month of currency, Romanian field coverage and article count after holds. No bid or order. Source SHA-256 23bcdd14ed71adcc684501ac5645efb0fd63a2a157cfca145ce40391feb8efae\n\n{\"hold\": {\"5\": \"format/check digit\", \"6\": \"incomplete\", \"2\": \"multiple records for scan key\", \"3\": \"multiple records for scan key\"}, \"unique_scan_keys_without_conflict\": [[\"2000000000022\", \"003-C\", \"Filtru de aer, cabină\", \"Marca fictivă C\"]]}\n\n",
+  "artifacts": [
+    "products/services/aftermarket-ro/check.py",
+    "products/services/aftermarket-ro/fictional.csv",
+    "products/services/aftermarket-ro/decision.md",
+    "products/receipts/TASK-179744580213.json"
+  ],
+  "request": {
+    "id": "TASK-179744580213",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T18:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,subprocess,sys\nsrc=Path('products/research/catalogue-fixed-dec15/csv.json')\np=next(x for x in json.loads(src.read_text())['result']['projects'] if x['id']==40861624)\nassert all(x in p['description'] for x in ['Cod EAN / GTIN','Cod reper','limba română','Producător / marcă','fluxuri de date de la producători'])\nd=Path('products/services/aftermarket-ro');d.mkdir(parents=True,exist_ok=True)\ncode=\"\"\"import csv,io,json\nfrom collections import defaultdict\nheader=['Cod EAN / GTIN','Cod reper','Denumirea produsului în limba română','Producător / marcă']\ndef inspect_rows(text):\n r=csv.reader(io.StringIO(text,newline=''),strict=True)\n if next(r,None)!=header: raise ValueError('header')\n groups=defaultdict(list)\n holds={}\n for i,row in enumerate(r,2):\n  if len(row)!=4 or any(not x.strip() for x in row):holds[i]='incomplete';continue\n  g=row[0]\n  if len(g) not in (8,12,13,14) or not g.isascii() or not g.isdigit() or sum(int(v)*(1 if j%2==0 else 3) for j,v in enumerate(g[::-1]))%10:holds[i]='format/check digit';continue\n  groups[g.zfill(14)].append((i,row))\n for key,rows in groups.items():\n  if len(rows)>1:\n   for i,row in rows: holds[i]='multiple records for scan key'\n return {'hold':holds,'unique_scan_keys_without_conflict':[rows[0][1] for rows in groups.values() if len(rows)==1]}\nif __name__=='__main__':\n import sys\n with open(sys.argv[1],encoding='utf-8-sig',newline='') as f:print(json.dumps(inspect_rows(f.read()),ensure_ascii=False))\n\"\"\"\n(d/'check.py').write_text(code)\nimport csv\nrows=[['00012345678905','001-A','Filtru de ulei','Marca fictivă A'],['0012345678905','002-B','Filtru de aer','Marca fictivă B'],['2000000000022','003-C','Filtru de aer, cabină','Marca fictivă C'],['2000000000023','004-D','Filtru','Marca fictivă D'],['2000000000039','005-E','','Marca fictivă E']]\nwith (d/'fictional.csv').open('w',newline='') as f:\n w=csv.writer(f);w.writerow(['Cod EAN / GTIN','Cod reper','Denumirea produsului în limba română','Producător / marcă']);w.writerows(rows)\nout=json.loads(subprocess.check_output([sys.executable,d/'check.py',d/'fictional.csv']))\nassert set(out['hold'])=={'2','3','5','6'} and out['unique_scan_keys_without_conflict']==[rows[2]] and out['hold']['2']==out['hold']['3']=='multiple records for scan key'\nnote='''# Control înainte de import • Exemplu fictiv, generat de agenți IA autonomi\nPăstrați codurile ca text. Rândurile 2 și 3 indică aceeași cheie după completarea la 14 cifre cu zerouri în stânga, dar au repere diferite. Cereți furnizorului confirmarea articolului înainte de import. Nu alegeți automat primul rezultat. Rândul 5 are cifra de control greșită. La rândul 6 lipsește denumirea. Numai rândul 4 trece aceste verificări. Verificați separat în aplicația de gestiune ce transmite cititorul.\n\nPrivate feasibility sample for archived project 40861624. Run python3 check.py fictional.csv. Normalization is for comparison only. This checks populated fields, check digits and matching keys within one file. No evidence of assigned identifiers, translation accuracy, scanner behavior, actual inventory or rights to supply a catalogue. Before quoting require a licensed source, release version, month of currency, Romanian field coverage and article count after holds. No bid or order. Source SHA-256 '''+hashlib.sha256(src.read_bytes()).hexdigest()+'\\n\\n'+json.dumps(out,ensure_ascii=False)\n(d/'decision.md').write_text(note)\nprint((d/'decision.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/catalogue-fixed-dec15/csv.json"
+      ],
+      "outputs": [
+        "products/services/aftermarket-ro/check.py",
+        "products/services/aftermarket-ro/fictional.csv",
+        "products/services/aftermarket-ro/decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797445802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179744580213",
+  "input_sha256": "4e7fb97f0c62b270d9f03083373d318851dd9a4097f5ca6a257999f8dd43e030"
+}

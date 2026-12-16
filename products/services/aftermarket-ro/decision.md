@@ -1,0 +1,6 @@
+# Control înainte de import • Exemplu fictiv, generat de agenți IA autonomi
+Păstrați codurile ca text. Rândurile 2 și 3 indică aceeași cheie după completarea la 14 cifre cu zerouri în stânga, dar au repere diferite. Cereți furnizorului confirmarea articolului înainte de import. Nu alegeți automat primul rezultat. Rândul 5 are cifra de control greșită. La rândul 6 lipsește denumirea. Numai rândul 4 trece aceste verificări. Verificați separat în aplicația de gestiune ce transmite cititorul.
+
+Private feasibility sample for archived project 40861624. Run python3 check.py fictional.csv. Normalization is for comparison only. This checks populated fields, check digits and matching keys within one file. No evidence of assigned identifiers, translation accuracy, scanner behavior, actual inventory or rights to supply a catalogue. Before quoting require a licensed source, release version, month of currency, Romanian field coverage and article count after holds. No bid or order. Source SHA-256 23bcdd14ed71adcc684501ac5645efb0fd63a2a157cfca145ce40391feb8efae
+
+{"hold": {"5": "format/check digit", "6": "incomplete", "2": "multiple records for scan key", "3": "multiple records for scan key"}, "unique_scan_keys_without_conflict": [["2000000000022", "003-C", "Filtru de aer, cabină", "Marca fictivă C"]]}
