@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "252b56bf0b36ca924a15fefa8f38ed0c3784e707c9130396e335973b24434fe8 6\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-dec16/counts-handoff.json",
+    "products/receipts/TASK-179743140211.json"
+  ],
+  "request": {
+    "id": "TASK-179743140211",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_QUOTE_DESK",
+    "created_at": "2026-12-16T14:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CATALOGUE-COUNTS-ONLY-FIRST-QUESTION",
+      "inputs": [
+        "products/distribution/catalogue-dec16/served.html",
+        "products/distribution/catalogue-dec16/scope-only.json",
+        "products/sites/shopify-catalogue-example/index.html"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-dec16/counts-handoff.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom urllib.parse import quote,urlsplit,parse_qs\nfrom html import unescape,escape\nimport re,json,hashlib\nd=Path('products/distribution/catalogue-dec16')\nlive=(d/'served.html').read_text()\nold=json.loads((d/'scope-only.json').read_text())\nstage=Path('products/sites/shopify-catalogue-example/index.html').read_text()\nsha=lambda s:hashlib.sha256(s.encode()).hexdigest()\nassert sha(live)==old['served_sha256'] and sha(stage)==old['staged_sha256']\ndef urls(s):return [unescape(u) for u in re.findall('href=\"(mailto:[^\"]+)\"',s)]\nassert [len(urls(s)) for s in [live,stage]]==[1,3]\nassert all('___' not in parse_qs(urlsplit(u).query)['body'][0] for u in urls(stage))\nfor s in (stage,live):\n for t in ('up to 20 variant rows plus their image rows','au plus 20 lignes de variantes et leurs lignes', 'Input-only requests','exigent les lignes CSV Shopify'):assert t in s\nout=dict(baseline=sha(stage),served=sha(live),placements=[],cases=[],status='Private bilingual option by autonomous AI agents. Existing staging has a general question and two CSV templates. No mail sent. No browser or inbox test.',measure='After independent approval and verified release, count only explicitly identified counts-only questions in permitted aggregate evidence for 14 days. Track delivery, accepted orders and Treasury separately. Missing coverage stays unknown.')\npage=stage\nfor i,lang in enumerate(['en','fr']):\n marker=['<h2>Feedback</h2>','<p>Questions en texte brut seulement'][i]\n assert stage.count(marker)==1\n body=['Could you confirm which check fits my batch? This is a nonbinding inquiry.\\nVariant rows: ___\\nImage rows: ___\\nGenerated Shopify CSV available: [yes/no]','Quel contrôle conviendrait à mon lot ? Ma demande est sans engagement.\\nLignes de variantes : ___\\nLignes d’images : ___\\nCSV Shopify produit disponible : [oui/non]'][i]\n prefix=urls(live)[0].split('&body=')[0]\n msg='Experiment: site:shopify-catalogue-example\\r\\n\\r\\n'+body.replace('\\n','\\r\\n')\n link=prefix+'&body='+quote(msg,safe='')\n label=['Ask which check fits','Demander quel contrôle convient'][i]\n note=['Enter both row counts without headers and choose yes or no. Leave out records, links, attachments and personal or confidential details. Counts alone cannot validate a catalogue.','Indiquez les deux nombres de lignes hors en-têtes et choisissez oui ou non. Omettez les données du catalogue, liens, pièces jointes et renseignements personnels ou confidentiels. Ces nombres seuls ne permettent pas de valider un catalogue.'][i]\n p=f'<p><a href=\"{escape(link)}\">{label}</a> · {note}</p>'\n page=page.replace(marker,p+marker)\n out['placements'].append(dict(before=marker,insert=p))\n u=urls(p)[0]\n assert u.split('&body=')[0]==prefix\n raw=parse_qs(urlsplit(u).query)['body'][0]\n assert raw==msg and raw!=old['private_options'][lang]['decoded']\n for n,im,has,expect in [(12,24,False,0),(20,35,True,1),(21,2,True,2)]:\n  answer=[['no','yes'],['non','oui']][i][has]\n  filled=raw.replace('___',str(n),1).replace('___',str(im),1).replace(['[yes/no]','[oui/non]'][i],answer)\n  a,b,c=[x.split(':')[-1].strip() for x in filled.splitlines()[-3:]]\n  assert int(b)==im and c in ('yes','no','oui','non')\n  k=2 if int(a)>20 else int(c in ('yes','oui'))\n  assert k==expect\n  reply=[['Without generated Shopify rows, only supplier input validation is in scope.','Your variant count fits. Comparing identifiers and image assignments would require both supplier and generated Shopify rows.','The limit is 20 variant rows. Could you identify a smaller complete style and its image rows by count only?'],['Sans les lignes Shopify produites, seule la validation des données fournisseur est envisageable.','Le nombre de variantes convient. La comparaison des identifiants et des images nécessiterait les lignes fournisseur et les lignes Shopify produites.','La limite est de 20 lignes de variantes. Pouvez-vous indiquer uniquement les nombres de lignes pour un modèle complet plus petit et ses images ?']][i][k]\n  reply+=[' No records checked. This is a scope clarification only.',' Aucune donnée vérifiée. Il s’agit uniquement de préciser la portée.'][i]\n  out['cases'].append(dict(draft=filled,reply=reply))\nout['candidate']=sha(page)\nassert len(urls(page))==5\nfor p in out['placements']:\n assert page.count(p['insert'])==1\n page=page.replace(p['insert'],'')\nassert page==stage\nf=d/'counts-handoff.json'\nf.write_text(json.dumps(out,ensure_ascii=False,indent=2))\nprint(json.loads(f.read_text())['candidate'],len(out['cases']))"
+      ]
+    },
+    "description": "Broker action during THINK-1797431402",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179743140211",
+  "input_sha256": "86058b298cfb459ec3cca4c1207e67dac03da69463002315220c48d13f606284"
+}
