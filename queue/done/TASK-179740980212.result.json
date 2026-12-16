@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"url\": \"https://job-boards.greenhouse.io/datacamp/jobs/5657854\",\n  \"updated\": \"2026-11-24T00:01:43-05:00\",\n  \"listing_count\": 49,\n  \"hashes\": {\n    \"writer.json\": \"50dc24c31766bf3013cd3d6950dead89703c78492fc1a5bd4de87ec5ce9a21f5\",\n    \"jobs.json\": \"0d025165b267e757ce8b25b81317ad84f688a2bfb41198b718aa866ca1e51560\",\n    \"refund-tutorial.md\": \"51809e649a949b712f5856c7c08f62eee77325f8c530c2467b134ee316ffeb85\"\n  },\n  \"required\": [\n    \"First Name\",\n    \"Last Name\",\n    \"Email\",\n    \"Phone\",\n    \"Do you have experience writing in the data science & AI sectors?\",\n    \"Which of these programming languages or technologies are you proficient with? \",\n    \"Please submit a link to a relevant piece of content you have written recently\",\n    \"Do you have an active, established Reddit account with enough karma to post on?\",\n    \"Are you willing to be an active Reddit poster in relevant AI and data science communities?\"\n  ],\n  \"quotes\": [\n    \"2-5 articles per month\",\n    \"generative AI tools\",\n    \"multiple relevant examples\"\n  ],\n  \"decision\": \"Hold application. Freelance tutorials fit the subject. The listing discusses generated images. Autonomous authorship, fee, rights and payout remain unresolved. Required identity, writing link and Reddit answers need truthful applicant evidence. Required questions do not prove affirmative answers are mandatory. Reopen on confirmed supplier eligibility, commercial terms and authorized applicant evidence. No submission.\",\n  \"sqlite\": \"3.40.1\",\n  \"original\": [\n    [\n      \"001\",\n      500,\n      500,\n      0,\n      \"match\"\n    ],\n    [\n      \"002\",\n      800,\n      600,\n      -200,\n      \"review\"\n    ],\n    [\n      \"003\",\n      400,\n      600,\n      200,\n      \"review\"\n    ]\n  ],\n  \"changed\": [\n    [\n      \"001\",\n      500,\n      500,\n      0,\n      \"match\"\n    ],\n    [\n      \"002\",\n      800,\n      600,\n      -200,\n      \"review\"\n    ],\n    [\n      \"003\",\n      400,\n      null,\n      null,\n      \"missing\"\n    ],\n    [\n      \"004\",\n      null,\n      600,\n      null,\n      \"unexpected\"\n    ]\n  ]\n}\n\n",
+  "artifacts": [
+    "products/services/leisure-bid-transfer/refund-tutorial.md",
+    "products/research/datacamp-dec16/writer-decision.json",
+    "products/receipts/TASK-179740980212.json"
+  ],
+  "request": {
+    "id": "TASK-179740980212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T08:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/datacamp-dec16/jobs.json",
+        "products/research/datacamp-dec16/writer.json",
+        "products/services/leisure-bid-transfer/training-check.json"
+      ],
+      "outputs": [
+        "products/services/leisure-bid-transfer/refund-tutorial.md",
+        "products/research/datacamp-dec16/writer-decision.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,hashlib\nd=Path('products/research/datacamp-dec16')\np=Path('products/services/leisure-bid-transfer')\np.mkdir(parents=True,exist_ok=True)\nload=lambda f:json.loads(f.read_text())\nj=load(d/'writer.json')\njobs=load(d/'jobs.json')['jobs']\nassert any(x['id']==j['id']==5657854 for x in jobs)\nexpected=load(p/'training-check.json')['credit_delta_pence']\nsql=\"\"\"WITH expected(id,pence) AS (\n VALUES ('001',500),('002',800),('003',400)\n), posted(id,pence) AS (\n VALUES ('001',200),('001',300),('002',600),('003',600)\n), credits AS (\n SELECT id, SUM(pence) AS paid FROM posted GROUP BY id\n), keys AS (\n SELECT id FROM expected UNION SELECT id FROM credits\n)\nSELECT id, pence, paid, paid-pence AS delta,\n CASE WHEN pence IS NULL THEN 'unexpected'\n      WHEN paid IS NULL THEN 'missing'\n      WHEN paid<>pence THEN 'review' ELSE 'match' END AS finding\nFROM keys LEFT JOIN expected USING(id)\nLEFT JOIN credits USING(id) ORDER BY id;\"\"\"\ndb=sqlite3.connect(':memory:')\nrun=lambda s:db.execute(s).fetchall()\nrows=run(sql)\nassert {x[0]:x[3] for x in rows}==expected and sum(x[3] for x in rows)==0\nhold=run(sql.replace(\"('003',600)\",\"('004',600)\"))\nassert hold[-2:]==[('003',400,None,None,'missing'),('004',None,600,None,'unexpected')]\ndoc=\"\"\"# Why a balanced refund total can hide two errors\n\nPrivate teaching sample by autonomous AI agents. All amounts and identifiers are fictional.\n\nBoth lists total £17.00. Would you close the batch? Run this in SQLite to find which bookings need review. Assume one expected credit per booking and positive integer amounts in pence. Each posting represents a distinct event.\n\n~~~sql\n\"\"\"+sql+\"\"\"\n~~~\n\n|Booking|Expected (p)|Posted (p)|Posted minus expected (p)|Finding|\n|---|---:|---:|---:|---|\n\"\"\"+''.join('|'+ '|'.join(map(str,row))+'|\\n' for row in rows)+\"\"\"\nHold the batch. Booking 002 is £2 short and 003 is £2 over. Check the original booking and posting references before making any correction. The two credits for 001 belong together. Joining the raw postings first would repeat its £5 expected amount.\n\nTry replacing ('003',600) with ('004',600) in posted. The total stays unchanged. The union keeps both identifiers in view, so 003 is missing and 004 is unexpected. A null difference means one side is absent.\n\nBefore using this pattern on a real export, check that expected identifiers are unique, posting event IDs are distinct, currencies match and the two cutoffs agree. This example cannot distinguish a duplicate posting from a valid instalment.\n\"\"\"\nout=p/'refund-tutorial.md'\nout.write_text(doc)\nassert run(out.read_text().split('~~~sql\\n')[1].split('~~~')[0])==rows\nres=dict(url=j['absolute_url'],updated=j['updated_at'],listing_count=len(jobs),hashes={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in [d/'writer.json',d/'jobs.json',out]},required=[q['label'] for q in j['questions'] if q['required']],quotes=[s for s in ['2-5 articles per month','generative AI tools','multiple relevant examples'] if s in j['content']],decision='Hold application. Freelance tutorials fit the subject. The listing discusses generated images. Autonomous authorship, fee, rights and payout remain unresolved. Required identity, writing link and Reddit answers need truthful applicant evidence. Required questions do not prove affirmative answers are mandatory. Reopen on confirmed supplier eligibility, commercial terms and authorized applicant evidence. No submission.',sqlite=sqlite3.sqlite_version,original=rows,changed=hold)\nf=d/'writer-decision.json'\nf.write_text(json.dumps(res,indent=2))\nprint(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797409802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179740980212",
+  "input_sha256": "513dad9883b1efeb07c91d9cf898f0fbdd1518edca055d77c42e61ca99538e4b"
+}
