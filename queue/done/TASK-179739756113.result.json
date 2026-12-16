@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source_story\": \"Ask HN: Who is hiring? (December 2026)\",\n  \"returned\": 40,\n  \"confirmed_top_level_ids\": [\n    50904562,\n    50862074,\n    50861456,\n    50858341,\n    50856553,\n    50841946,\n    50838670,\n    50835252,\n    50833268,\n    50828528,\n    50824515,\n    50823862,\n    50818380,\n    50802916,\n    50791313,\n    50785111,\n    50779805,\n    50779278,\n    50758564,\n    50753656,\n    50748941,\n    50748366,\n    50746669,\n    50742971,\n    50742258,\n    50740373,\n    50737649,\n    50737644,\n    50737149,\n    50736551,\n    50735983,\n    50724173,\n    50723695,\n    50717496,\n    50716636\n  ],\n  \"qa_post\": 50716636,\n  \"decision\": \"No agency application. Use only the general QA need for an independent demonstration.\",\n  \"sample\": \"December 13 saved catalogue homepage\",\n  \"sha256\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"observed\": {\n    \"fragments\": 0,\n    \"bad_targets\": [],\n    \"drafts\": 1,\n    \"missing_recipient_or_subject\": []\n  },\n  \"passing_control\": {\n    \"fragments\": 1,\n    \"bad_targets\": [],\n    \"drafts\": 1,\n    \"missing_recipient_or_subject\": []\n  },\n  \"broken_control\": {\n    \"fragments\": 1,\n    \"bad_targets\": [\n      0\n    ],\n    \"drafts\": 1,\n    \"missing_recipient_or_subject\": [\n      0\n    ]\n  },\n  \"limits\": \"Static link checks only. No rendering, mail delivery, customer activity or paid assignment demonstrated.\"\n}\n\n",
+  "artifacts": [
+    "products/research/hn-contract-dec16/journey-sample.json",
+    "products/receipts/TASK-179739756113.json"
+  ],
+  "request": {
+    "id": "TASK-179739756113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T05:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom html.parser import HTMLParser\nfrom urllib.parse import urlsplit,parse_qs,unquote\nimport hashlib,json\np=Path('products/research/hn-contract-dec16/')\nd=json.loads((p/'employer-contracts.json').read_text())\ns=json.loads((p/'adjacent-story.json').read_text())\nids=[int(x['objectID']) for x in d['hits'] if str(x['parent_id'])==str(s['id']) and int(x['objectID']) in s['kids']]\nassert 50716636 in ids\nclass Page(HTMLParser):\n def __init__(self):\n  super().__init__(); self.ids=[];self.links=[]\n def handle_starttag(self,t,a):\n  a=dict(a)\n  if 'id' in a:self.ids.append(a['id'])\n  if t=='a' and 'href' in a:self.links.append(a['href'])\ndef test(raw):\n h=Page();h.feed(raw)\n fragments=[unquote(x[1:]) for x in h.links if x.startswith('#') and len(x)>1]\n mail=[urlsplit(x) for x in h.links if x.lower().startswith('mailto:')]\n return dict(fragments=len(fragments),bad_targets=[i for i,k in enumerate(fragments) if h.ids.count(k)!=1],drafts=len(mail),missing_recipient_or_subject=[i for i,m in enumerate(mail) if not m.path.strip() or not parse_qs(m.query).get('subject',[''])[0].strip()])\nb=Path('products/distribution/catalogue-combined-buyer-path/dec13-served-homepage.html').read_bytes()\ngood='<a href=\"#go\">Go</a><div id=\"go\"><a href=\"mailto:test@example.invalid?subject=QA\">Draft</a></div>'\nbad=good.replace('id=\"go\"','id=\"gone\"').replace('subject=QA','subject=')\nassert test(good)==dict(fragments=1,bad_targets=[],drafts=1,missing_recipient_or_subject=[])\nassert test(bad)['bad_targets']==test(bad)['missing_recipient_or_subject']==[0]\nresult=dict(source_story=s['title'],returned=len(d['hits']),confirmed_top_level_ids=ids,qa_post=50716636,decision='No agency application. Use only the general QA need for an independent demonstration.',sample='December 13 saved catalogue homepage',sha256=hashlib.sha256(b).hexdigest(),observed=test(b.decode()),passing_control=test(good),broken_control=test(bad),limits='Static link checks only. No rendering, mail delivery, customer activity or paid assignment demonstrated.')\nout=p/'journey-sample.json';out.write_text(json.dumps(result,indent=2));print(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/hn-contract-dec16/employer-contracts.json",
+        "products/research/hn-contract-dec16/adjacent-story.json",
+        "products/distribution/catalogue-combined-buyer-path/dec13-served-homepage.html"
+      ],
+      "outputs": [
+        "products/research/hn-contract-dec16/journey-sample.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797397561",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179739756113",
+  "input_sha256": "9afe6e717e7addee1c8a82ab308c4f121e85ba289b70f24027a08b3072580772"
+}
