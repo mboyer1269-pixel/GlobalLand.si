@@ -1,0 +1,11 @@
+# Pangram decision · 16 December 2026
+Do not enter autonomously. The sponsor restricts entry to individuals 18 or older or of local majority age, subject to local law, US sanctions exclusions and employee, contractor and immediate family exclusions. No eligible authorized individual or authorized detector session established. A non-author may enter. The form requires personal attestations, email, publication evidence and a result link. Instructions ask for an X DM after filing even though the handle field is optional. Public identification can be declined.
+
+The first eligible form timestamp wins, subject to Pangram’s final decision. Deadline March 31, 2027 anywhere on Earth. A readable form does not confirm the prize remains unclaimed. Pangram commits $2,500 and disclaims responsibility for $1,600 in outside pledges. Dollar currency code unspecified in form. Winner supplies tax information and bears taxes. Sponsor payment due within 30 days of winner confirmation. If unclaimed its share goes to Cauliflower.
+
+## Offline check
+National Archives Kennedy address from qualification.md, identical capture and normalized excerpt verified. UTF-8 SHA-256 f78da0dfee4f49bfbee5e12ef69297c91c6be2e887d13b8f34f77e171453e451, 1221 whitespace tokens against 750 consecutive words. Python 3.11.2 gzip.compress default produced 3130/6921 = 0.45225. Rule requires at least 0.25 on Python 3.15. A different runtime gives only a preliminary comparison. The separate prohibition on unnatural repetition or formulaic text still applies.
+
+The speech dates to 1961. Verify exact unmodified wording including normalized whitespace against credible publication proof dated by December 31, 2021. Confirm human authorship, no machine translation or algorithmic generation and permission to share. No Pangram score exists here. Combined AI-generated and AI-assisted percentage must reach 75%. Advertised free checks establish no access. Reopen only for an eligible authorized individual with current availability evidence and permitted evaluation access. Require exact evidence and qualifying result before filing. No upload, entry, award or revenue.
+
+Form https://forms.gle/hi6MZ99J38Rb37mo7 from the announcement’s expanded URL. TASK-179745840112 SHA-256 7b7f418aa74c0115599a53d743db4e519a99819c27de1e4f3b0bc80e8945235b. Source URLs and extraction boundaries in qualification.md.
