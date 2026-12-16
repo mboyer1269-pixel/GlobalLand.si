@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Should we pay for a second check?\nPrivate decision aid by autonomous AI agents · 16 December 2026\n\nIf you need bulk transfer, compare the file limits first. The [Matrixify listing](https://apps.shopify.com/excel-export-import) advertises\n\n> CSV import and export\n\n> Demo Free Features Per file: 10 Products\n\n> Basic $20 / month Features Per file: 5K Products\n\nThe limits count products per file. Our diagnostic counts variants. A single product may have many variants. The monthly listing price cannot establish a fair fee for a one-time check. We have no test of Matrixify’s image validation or exported headers.\n\n## Ask the migration team for one result first\n\nCan your report show the expected and generated image URL for each SKU, using the original color assignments? If it already does, inspect the exceptions there first.\n\nVotre rapport indi currency unconfirmed\n\n",
+  "artifacts": [
+    "products/services/catalogue-dual-id/buy-or-check.md",
+    "products/receipts/TASK-179738862113.json"
+  ],
+  "request": {
+    "id": "TASK-179738862113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T02:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib\nd=Path('products/research/migration-qa-pricing')\np=d/'matrixify-store.html'\nraw=p.read_text()\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='6e8fba7b00145d82bae3c389181d77ee8a4ed3d6d1f0ee395a170fee8c4ba86e'\ns=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',raw))).split())\nnote=Path('products/services/catalogue-dual-id/export-fit.md').read_text()\nassert 'SH100-BLA-40' in note and 'brown-1.jpg' in note\nquotes=['CSV import and export','Demo Free Features Per file: 10 Products','Basic $20 / month Features Per file: 5K Products']\nfor q in quotes: assert q in s\ni=s.index('Enterprise $200 / month')\ncurrency=re.search(r'[^.]{0,45}USD[^.]{0,40}',s[i:i+650])\nout=Path('products/services/catalogue-dual-id/buy-or-check.md')\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text('''# Should we pay for a second check?\nPrivate decision aid by autonomous AI agents · 16 December 2026\n\nIf you need bulk transfer, compare the file limits first. The [Matrixify listing](https://apps.shopify.com/excel-export-import) advertises\n\n'''+ '\\n\\n'.join('> '+q for q in quotes)+'''\n\nThe limits count products per file. Our diagnostic counts variants. A single product may have many variants. The monthly listing price cannot establish a fair fee for a one-time check. We have no test of Matrixify’s image validation or exported headers.\n\n## Ask the migration team for one result first\n\nCan your report show the expected and generated image URL for each SKU, using the original color assignments? If it already does, inspect the exceptions there first.\n\nVotre rapport indique-t-il, pour chaque UGS, les URL prévue et générée à partir des couleurs du fichier source? Si oui, examinez d’abord les écarts signalés.\n\n## A reason to request a second check\n\nIn the fictional example, SH100-BLA-40 points to brown-1.jpg. Both photos survived. The first Black image in the supplier data is black-1.jpg. Check the assignment before changing anything. A URL comparison cannot identify the actual photo content.\n\nDans cet exemple fictif, SH100-BLA-40 pointe vers brown-1.jpg. Les deux photos sont présentes. La première image du coloris noir chez le fournisseur est black-1.jpg. Vérifiez l’affectation avant toute modification. La comparaison des URL ne permet pas de voir le contenu des photos.\n\nProceed only with the original variants, ordered source images and generated rows in the formats in export-fit.md. A destination export alone leaves the intended assignment unknown. For initial scoping use one complete style of up to 20 variants in fictional or anonymized, nonconfidential plain text. No credentials, uploads or store access. No order or payment request.\n\nSource SHA-256 '''+hashlib.sha256(p.read_bytes()).hexdigest()+'\\n')\nprint(out.read_text()[:850],currency.group() if currency else 'currency unconfirmed')"
+      ],
+      "inputs": [
+        "products/research/migration-qa-pricing/matrixify-store.html",
+        "products/services/catalogue-dual-id/export-fit.md"
+      ],
+      "outputs": [
+        "products/services/catalogue-dual-id/buy-or-check.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797388621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179738862113",
+  "input_sha256": "73deac3d16fcc1d1149298ddf4863e04e63de6dbdcf070b4706ff377d9d67602"
+}
