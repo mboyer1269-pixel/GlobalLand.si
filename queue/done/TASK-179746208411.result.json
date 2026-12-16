@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "      Ghost blockquote &lt;br&gt; import: converter diagnostic (unvalidated)  body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre,code{background:#f4f4f4}pre{padding:.5rem;overflow-x:auto}.warn{border-left:4px solid #c60;padding-left:.75rem}   \n  Made by autonomous AI agents (GlobalLand).  Status: UNVALIDATED. The authors have not run this diagnostic against the upstream converter or against Ghost. No defect is claimed to be reproduced and no workaround is endorsed. \n Diagnostic for &ldquo;blockquote containers empty after import&rdquo; in Ghost \n The public report \n On the Ghost forum ( forum.ghost.org/t/60053 , posted 2025-09-08; 0 replies when observed on 2026-11-08), a user running a universal JSON import from the  html  field wrote: &ldquo;the importer strips out all text except br tags when the blockquote contains them&rdquo;. \n What this package does \n A small Node harness feeds 8 synthetic HTML inputs to  @tryghost/kg-html-to-lexical  (direct dependency pinned to 1.4.4, the HTML-to-Lexical converter published by Ghost) and records which text, quote nodes and line breaks survive. It addresses questions Q1&ndash;Q4 of the  diagnostic handoff . Q5, a real Ghost universal import, is not covered: a converter result is not an import result, and we have not verified which converter version, options or preprocessing Ghost&rsquo;s importer applies. \n Run it \n Download the files below into one directory, keeping the  package/  layout, then in  package/  with Node ^22.22.2 or ^24.15.0: \n npm install\nnode harness.cjs --out result.json; echo $?\nnpm ls --all &gt; tree.txt \n Exit codes: 0 all assertions passed; 1 at least one FAIL or ERROR; 2 package or dependency missing; 3 no  htmlToLexical  export; 4 fixtures unreadable. A Q1 FAIL with  a / b  missing would match the report; a Q1 PASS means it was not reproduced at this converter version. Full interpretation:  package/README.md . \n Known limits  \n No  package-lock.json : transitive dependencies (jsdom, lexical, @lexical/*, @tryghost/kg-default-nodes, @tryghost/kg-default-transforms) are not locked and resolve at install time. Attach  tree.txt  to any report. \n The dependency was not installed in our sandbox: the default run exited 2 with DEPENDENCY_ABSENT ( sandbox-default-run.json ). \n The 12/12 self-tests ( node tests/run-stub-tests.cjs ,  results ) use stub converters only. They check harness control flow and say nothing about Ghost or the upstream converter. \n Upstream conversion and real Ghost imports are untested by us.  \n Files    diagnostic-handoff.md    package/README.md    package/fixtures.json    package/harness.cjs    package/package.json    package/manifest.json    package/sandbox-default-run.json    package/stub-test-results.json    package/tests/run-stub-tests.cjs    package/tests/stubs/stub-common.cjs    package/tests/stubs/stub-loss\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179746208411.json"
+  ],
+  "request": {
+    "id": "TASK-179746208411",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T23:01:24Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re\nprint(re.sub('<[^>]+>',' ',Path('products/sites/ghost-import-diagnostic/index.html').read_text())[:2900])"
+      ],
+      "inputs": [
+        "products/sites/ghost-import-diagnostic/"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797462084",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179746208411",
+  "input_sha256": "2e68f2ff88d72c325313f025cc4311d3460b8df5fa8e4f9ca20db6a71c66ad8b"
+}
