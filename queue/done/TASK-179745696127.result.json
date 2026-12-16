@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Historical text eligibility check · 16 December 2026\nHold. The November 30 announcement describes a $4100 pool rolled over after a repetitive poem. The visible requirements specify 750 consecutive words and a combined AI-generated and AI-assisted percentage of at least 75. The publication cutoff is truncated. Repetition exclusions, complete eligibility, current availability, currency of the entire pool and collection terms need confirmation. Submission requires a Google form and a subsequent X direct message. Neither step was taken. No authorized detector session or submission access established.\nhttps://x.com/max_spero_/status/2127543031503179814\nCapture SHA-256 6ea3b337fde71f70727aa0578561a9335c34931db521f7bd7921d70af3edbf19\n\n## Source candidate for manual validation\nhttps://www.archives.gov/milestone-documents/president-john-f-kennedys-inaugural-address\n1961 address. From the transcript salutation through the sentence before “And so, my fellow Americans”. Strip markup and scripts, decode HTML entities and collapse whitespace to single spaces. Preserve punctuation and case. The resulting contiguous passage has 1221 whitespace tokens. Source SHA-256 2f39d2ba15e9f23bc25354232192e94e34917af79dff587bdae314fb6a247b71. Passage UTF-8 SHA-256 f78da0dfee4f49bfbee5e12ef69297c91c6be2e887d13b8f34f77e171453e451.\nVerify exact publication history, transcription, reuse rights and all rules before any external use. No detector score. Length alone cannot qualify a claim. No submission, award or settlement.\n\n## Separate $100 question\nhttps://news.ycombinator.com/item?id=50878293 requires explicit coverage of compiler bugs. Screening the Rust Reference on undefined behavior, Rustonomicon chapters Meet Safe and Unsafe, What Unsafe Rust Can Do and Working with Unsafe, and Rust Book chapter 20.1 yielded no qualifying quote identified. Do not submit a general language guarantee. Other sources remain unassessed.\n\n\n",
+  "artifacts": [
+    "products/services/pangram-dec16/qualification.md",
+    "products/receipts/TASK-179745696127.json"
+  ],
+  "request": {
+    "id": "TASK-179745696127",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T21:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json\nd=Path('products/research/quote-dec16')\ndef visible(f):\n t=(d/(f+'.html')).read_text()\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'<(script|style)\\b.*?</\\1>','',t,flags=re.S))).split())\ns=visible('archives').split('Transcript Vice President Johnson,')[-1]\np=Path('products/services/pangram-dec16/qualification.md')\np.parent.mkdir(parents=True,exist_ok=True)\nt=visible('terms')\nassert all(x in t for x in ['$4100','750 consecutive words','75% or greater','DM @max_spero_', 'updated rules to exclude repetitive text'])\nassert 'Transcript Vice President Johnson,' in visible('archives') and '1961' in visible('archives')\nsample='Vice President Johnson,'+s.split('And so, my fellow Americans:')[0].rstrip()\nassert 'And so, my fellow Americans:' in s and len(sample.split())>=750\ndef sha(b):return hashlib.sha256(b).hexdigest()\ninfo=f'''# Historical text eligibility check · 16 December 2026\nHold. The November 30 announcement describes a $4100 pool rolled over after a repetitive poem. The visible requirements specify 750 consecutive words and a combined AI-generated and AI-assisted percentage of at least 75. The publication cutoff is truncated. Repetition exclusions, complete eligibility, current availability, currency of the entire pool and collection terms need confirmation. Submission requires a Google form and a subsequent X direct message. Neither step was taken. No authorized detector session or submission access established.\nhttps://x.com/max_spero_/status/2127543031503179814\nCapture SHA-256 {sha((d/'terms.html').read_bytes())}\n\n## Source candidate for manual validation\nhttps://www.archives.gov/milestone-documents/president-john-f-kennedys-inaugural-address\n1961 address. From the transcript salutation through the sentence before “And so, my fellow Americans”. Strip markup and scripts, decode HTML entities and collapse whitespace to single spaces. Preserve punctuation and case. The resulting contiguous passage has {len(sample.split())} whitespace tokens. Source SHA-256 {sha((d/'archives.html').read_bytes())}. Passage UTF-8 SHA-256 {sha(sample.encode())}.\nVerify exact publication history, transcription, reuse rights and all rules before any external use. No detector score. Length alone cannot qualify a claim. No submission, award or settlement.\n\n## Separate $100 question\nhttps://news.ycombinator.com/item?id=50878293 requires explicit coverage of compiler bugs. Screening the Rust Reference on undefined behavior, Rustonomicon chapters Meet Safe and Unsafe, What Unsafe Rust Can Do and Working with Unsafe, and Rust Book chapter 20.1 yielded no qualifying quote identified. Do not submit a general language guarantee. Other sources remain unassessed.\n'''\np.write_text(info)\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/quote-dec16/"
+      ],
+      "outputs": [
+        "products/services/pangram-dec16/qualification.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797456961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179745696127",
+  "input_sha256": "618364095377494e72b07cc98f2333e6a0bf457d1235eb64fdd5cb3075dd81d0"
+}
