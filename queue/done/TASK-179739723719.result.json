@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"as_of\": \"2026-12-16\",\n  \"story\": \"Ask HN: Freelancer? Seeking freelancer? (December 2026)\",\n  \"source\": \"https://news.ycombinator.com/item?id=50716611\",\n  \"author_matches_whoishiring\": false,\n  \"discovery\": \"Author-filtered results missed this thread. The official item has a different author. Its instruction begins Please lead with either SEEKING WORK or SEEKING FREELANCER, your location, and whether remote work is a possibility.\",\n  \"official_child_ids\": 265,\n  \"search_index_and_web_same_ids\": true,\n  \"readable_top_level\": 20,\n  \"SEEKING WORK\": 20,\n  \"buyer_headings_in_readable_sample\": 0,\n  \"additional_direct_API_dead_placeholders\": [\n    50902006,\n    50902178,\n    50903464\n  ],\n  \"remaining_unchecked\": 242,\n  \"decision\": \"No proposal. No buyer scope, application rules, AI terms, currency or collection route established in the readable sample. No application, acceptance, delivery or payment evidenced. Other IDs remain unknown.\",\n  \"reopen\": \"A readable original SEEKING FREELANCER request for standalone offline data, documentation or migration work with a viable application and payment route. Check thread title and parent ID independently of author.\",\n  \"sha256\": {\n    \"screen.json\": \"4a57cf9cbca699a4ae468ec7d6e9a191e093ad384b5edb4b0e010f40955245ea\",\n    \"by-story.json\": \"d5934d0482136ebb42099c5997db2220257840cfbc3d5ccb13a860508bfb7b21\",\n    \"50903464.json\": \"09b94c4cb2189c46fe58bc053da3f05d5e4082c104842a77f7324f1ff04ac5f7\",\n    \"50902006.json\": \"3fcf66a36ba9326d805fc7155910b786d046531fe3da8be95e7cd448104c3712\",\n    \"50716611.json\": \"8073f631859d97a8914d2dd0b41e8a73cfbe7314aff451d5ae0e91d15d844750\",\n    \"official.html\": \"8d19db9b8d670108e75050bd70cdb7e9c3748bb429630cc351cb37badd29c4be\",\n    \"tree.json\": \"0d231f51c97b8fe8b9039638966c3baa5196f0380529f2a40391250bbb23564f\",\n    \"50902178.json\": \"124b1b2de9d9724920db85f5648c934b38e9de777a606c49b1afcfb6eeba763e\"\n  }\n}\n\n",
+  "artifacts": [
+    "products/research/hn-freelance-dec16/buyer-decision.json",
+    "products/receipts/TASK-179739723719.json"
+  ],
+  "request": {
+    "id": "TASK-179739723719",
+    "type": "TOOL",
+    "submitted_by": "FREELANCE_REQUEST_DELIVERY",
+    "created_at": "2026-12-16T05:00:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,html,hashlib\np=Path('products/research/hn-freelance-dec16')\ndef read(f):return json.loads((p/f).read_text())\ns=read('50716611.json')\nb=read('by-story.json')\nt=read('tree.json')\nkids=set(s['kids'])\nrows={}\nfor r in t['children']+b['hits']:\n i=int(r.get('objectID') or r['id'])\n v=r.get('comment_text') or r.get('text') or ''\n if i in kids and v: rows[i]=' '.join(html.unescape(re.sub('<[^>]*>',' ',v)).split())\nh=(p/'official.html').read_text()\ndef parse(h):\n out={}\n for tr in re.split(r'<tr class=\"athing comtr\"',h,flags=re.I):\n\n  m=re.search(r\"\"\"\\bid=['\"]?(\\d+)\"\"\",tr)\n  v=re.search(r\"\"\"class=['\"]commtext[^'\"]*['\"]>(.*?)</div>\"\"\",tr,re.S)\n  if m and v and int(m[1]) in kids:out[int(m[1])]=' '.join(html.unescape(re.sub('<[^>]*>',' ',v[1])).split())\n return out\nweb=parse(h)\ndirect={}\nfor i in [50903464,50902178,50902006]:\n r=read(str(i)+'.json')\n if r and r.get('parent')==s['id'] and r.get('text') and r.get('id')==i and i in kids:direct[i]=html.unescape(re.sub('<[^>]*>',' ',r['text'])).strip()\nallrows={**rows,**web,**direct}\nassert set(web)==set(rows) and len(web)==20 and all(re.match('seeking work',v,re.I) for v in web.values())\nassert len(direct)==3 and set(direct.values())=={'[dead]'} and len(kids)==265 and len(allrows)==23\nreport={'as_of':'2026-12-16','story':s['title'],'source':'https://news.ycombinator.com/item?id=50716611','author_matches_whoishiring':s['by']=='whoishiring','discovery':'Author-filtered results missed this thread. The official item has a different author. Its instruction begins '+s['text'].split('<p>')[0],'official_child_ids':len(kids),'search_index_and_web_same_ids':True,'readable_top_level':len(web),'SEEKING WORK':20,'buyer_headings_in_readable_sample':0,'additional_direct_API_dead_placeholders':sorted(direct),'remaining_unchecked':len(kids-set(allrows)),'decision':'No proposal. No buyer scope, application rules, AI terms, currency or collection route established in the readable sample. No application, acceptance, delivery or payment evidenced. Other IDs remain unknown.','reopen':'A readable original SEEKING FREELANCER request for standalone offline data, documentation or migration work with a viable application and payment route. Check thread title and parent ID independently of author.','sha256':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir() if f.is_file()}}\no=p/'buyer-decision.json';o.write_text(json.dumps(report,indent=2));print(o.read_text())"
+      ],
+      "inputs": [
+        "products/research/hn-freelance-dec16/50716611.json",
+        "products/research/hn-freelance-dec16/by-story.json",
+        "products/research/hn-freelance-dec16/tree.json",
+        "products/research/hn-freelance-dec16/screen.json",
+        "products/research/hn-freelance-dec16/official.html",
+        "products/research/hn-freelance-dec16/50903464.json",
+        "products/research/hn-freelance-dec16/50902178.json",
+        "products/research/hn-freelance-dec16/50902006.json"
+      ],
+      "outputs": [
+        "products/research/hn-freelance-dec16/buyer-decision.json"
+      ],
+      "mission_id": "DECEMBER-FREELANCE-BUYER-DELIVERY"
+    },
+    "description": "Broker action during THINK-1797397237",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179739723719",
+  "input_sha256": "89ebf50a65488f67e2651b34f76319dccfbcd8059b5f3ac8da2315abc853bbb0"
+}
