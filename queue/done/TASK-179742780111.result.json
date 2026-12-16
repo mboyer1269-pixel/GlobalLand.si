@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d2ae\",\n  \"baseline\": \"9505cc96bbf98f6d1489f3cef0cf7c29a64c2f1bef048d2e429befbc8d6e5c58\",\n  \"candidate\": \"027db2ad5e73039d3d7711c9f6ae9afc8f49209a6ff5cb9540b1dd648901db16\",\n  \"unchanged_inquiries\": 2,\n  \"reversible\": true,\n  \"columns\": [\n    \"qualifying hours before replacement\",\n    \"total delivery hours keeping practice\",\n    \"hypothetical extra GBP\"\n  ],\n  \"practice_included_then_excluded\": [\n    [\n      30,\n      30,\n      0\n    ],\n    [\n      26,\n      34,\n      360\n    ]\n  ],\n  \"limits\": \"Private option only. No tender pack check, browser test, customer activity or verified price. Keep pending review intact. Recheck dates and terms before use.\"\n}\n\n",
+  "artifacts": [
+    "products/services/leisure-bid-dec16/cost-option/index.html",
+    "products/services/leisure-bid-dec16/cost-option/checks.json",
+    "products/receipts/TASK-179742780111.json"
+  ],
+  "request": {
+    "id": "TASK-179742780111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T13:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\nd=Path('products/services/leisure-bid-dec16')\nraw=(d/'record.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='ce73ef5f451c8305e9f2d1c74fe664ec60104b4e69ac8ec966547d4724930325'\nr=json.loads(raw)['records'][0]['releases'][0]\nassert r['id']=='118573-2026' and '30 hours minimum for training & knowledge-transfer' in r['description']\nbase=Path('products/sites/leisure-bid-comparison/index.html').read_text()\nassert '30 hours' not in base\nsrc='https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d2ae'\nen='''<h2>Would your training plan still cover 30 hours?</h2>\n<p>Clackmannanshire’s <a href=\"'''+src+'''\">community benefits text</a> says “30 hours minimum for training &amp; knowledge-transfer”. Ask how hours are counted and whether implementation training and supervised practice qualify. Check the pack on Public Contracts Scotland under 851148.</p>\n<p>Try this fictional plan. Allow 8 hours for bookings, 6 for finance, 4 for access exceptions, 8 for staff handover and 4 for supervised practice. If practice is excluded, only 26 hours count. If you keep that session, allow 34 delivery hours including 4 qualifying replacement hours.</p>\n<details><summary>Estimate the extra cost</summary><p>With one trainer at an illustrative £60 per hour and 2 extra hours of preparation, the replacement adds £360. Replace the rate and preparation time with your own figures. Keep travel separate. Confirm which sessions count before quoting.</p></details>\n'''\nfr='''<h2>Votre programme couvre-t-il encore 30 heures ?</h2>\n<p>La rubrique des <a href=\"'''+src+'''\">avantages communautaires</a> de Clackmannanshire prévoit au moins 30 heures de formation et de transfert de connaissances. Vérifiez le mode de calcul et l’admissibilité de la formation initiale et des exercices supervisés dans le dossier 851148 sur Public Contracts Scotland.</p>\n<p>Exemple fictif. Prévoyez 8 h pour les réservations, 6 h pour les finances, 4 h pour les anomalies d’accès, 8 h pour le transfert aux équipes et 4 h pour les exercices supervisés. Si les exercices sont exclus, seules 26 h comptent. Si vous les conservez, prévoyez 34 h de formation au total, dont 4 h admissibles de remplacement.</p>\n<details><summary>Estimer le surcoût</summary><p>Avec une personne à 60 £ de l’heure et 2 h de préparation supplémentaires, le remplacement coûte 360 £ de plus. Adaptez le tarif et le temps de préparation. Comptez les déplacements à part. Confirmez les activités admissibles avant de chiffrer.</p></details>\n'''\npage=base\nfor key,frag in [('<h2>Have one UK',en),('<h2>Un avis britannique',fr)]:\n assert page.count(key)==1\n page=page.replace(key,frag+key)\nassert page.replace(en,'').replace(fr,'')==base\nlinks=lambda x:re.findall('href=\"(mailto:[^\"]+)\"',x)\nassert links(page)==links(base) and len(links(base))==2\nout=d/'cost-option'\nout.mkdir(exist_ok=True)\n(out/'index.html').write_text(page)\ncases=[]\nfor eligible in (True,False):\n counted=sum([8,6,4,8])+4*eligible\n gap=max(0,30-counted)\n extra=(gap+2*bool(gap))*60\n cases.append([counted,30+gap,extra])\nassert cases==[[30,30,0],[26,34,360]]\nassert all(str(n) in s for n in (26,34,360) for s in (en,fr))\nsha=lambda s:hashlib.sha256(s.encode()).hexdigest()\nreceipt=dict(source=src,baseline=sha(base),candidate=sha(page),unchanged_inquiries=2,reversible=True,columns=['qualifying hours before replacement','total delivery hours keeping practice','hypothetical extra GBP'],practice_included_then_excluded=cases,limits='Private option only. No tender pack check, browser test, customer activity or verified price. Keep pending review intact. Recheck dates and terms before use.')\n(out/'checks.json').write_text(json.dumps(receipt,indent=2))\nassert sha((out/'index.html').read_text())==receipt['candidate']\nprint((out/'checks.json').read_text())"
+      ],
+      "inputs": [
+        "products/services/leisure-bid-dec16/record.json",
+        "products/sites/leisure-bid-comparison/index.html"
+      ],
+      "outputs": [
+        "products/services/leisure-bid-dec16/cost-option/index.html",
+        "products/services/leisure-bid-dec16/cost-option/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797427801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179742780111",
+  "input_sha256": "31d9b9da7daa838cc76866f9b70c8f5983464622b8d837caa8eef8efbad0e4e9"
+}
