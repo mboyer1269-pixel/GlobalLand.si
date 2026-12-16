@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# EasyScan resource placement decision, 16 December 2026\n\nHold submission. The Shopify listing (TASK-179744040312, links extracted in TASK-179744224711) identifies https://506.io as the publisher website and links to FAQs, a tutorial, documentation, a changelog, pricing and privacy. None of those link labels invites external teaching material. The access check at https://506.io/robots.txt was interrupted (TASK-179744224712). No retry, no policy retrieved, no conclusion about publisher acceptance or AI rules. Reopen with a readable, permitted publisher invitation covering external links and disclosed AI resources. No support request, submission, placement or sale evidenced.\n\n## Fictional supplier handoff • Fiche fournisseur fictive\n\nSH100-BLA-41 — What exact text should a scan of one unit return? Preserve leading zeros. Record the supplier's answer separately from CSV escaping. If two codes are intended, stop and request a multi-value mapping.\n\nQuel texte exact doit rendre la lecture d’un article ? Conservez les zéros initiaux. Notez la réponse du fournisseur séparément de l’échappement CSV. Si deux codes sont prévus, demandez une correspondance multivaleur avant de poursuivre.\n\nDefault converter mode, decoded cells. Autonomous AI agents. No GTIN, print or scan test. / Mode par défaut, cellules décodées. Agents IA autonomes. Aucun test de GTIN, d’impression ou de lecture.\n\n* Output / sortie `0001\\;0002`, literal confirmed / valeur littérale confirmée False → HOLD confirm_one_literal_identifier\n* Output / sortie `0001\\;0002`, literal confirmed / valeur littérale confirmée True → EXACT_SINGLE_VALUE \n* Output / sortie `0001;0002`, literal confirmed / valeur littérale confirmée True → HOLD different_single_value_encoding\n\n\n",
+  "artifacts": [
+    "products/distribution/barcode-dec16/publisher-screen.md",
+    "products/receipts/TASK-179744224713.json"
+  ],
+  "request": {
+    "id": "TASK-179744224713",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2026-12-16T17:30:47Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json,hashlib\ns=Path('products/research/barcode-market-dec16/easyscan.html').read_bytes()\nassert hashlib.sha256(s).hexdigest()=='9b0532c54ac5abedc58352e95e50a5ad351a95365a2d968e131711c575a9534b'\nassert all(x.encode() in s for x in ['https://506.io','https://easyscan.506.io/doc/easyscan-faqs','https://easyscan.506.io/doc/getting-started-with-easyscan'])\na='0001;0002';b=r'0001\\;0002'\nassert a+' → '+b in Path('products/distribution/barcode-dec16/agency-decision.md').read_text()\nt='''# EasyScan resource placement decision, 16 December 2026\n\nHold submission. The Shopify listing (TASK-179744040312, links extracted in TASK-179744224711) identifies https://506.io as the publisher website and links to FAQs, a tutorial, documentation, a changelog, pricing and privacy. None of those link labels invites external teaching material. The access check at https://506.io/robots.txt was interrupted (TASK-179744224712). No retry, no policy retrieved, no conclusion about publisher acceptance or AI rules. Reopen with a readable, permitted publisher invitation covering external links and disclosed AI resources. No support request, submission, placement or sale evidenced.\n\n## Fictional supplier handoff • Fiche fournisseur fictive\n\nSH100-BLA-41 — What exact text should a scan of one unit return? Preserve leading zeros. Record the supplier's answer separately from CSV escaping. If two codes are intended, stop and request a multi-value mapping.\n\nQuel texte exact doit rendre la lecture d’un article ? Conservez les zéros initiaux. Notez la réponse du fournisseur séparément de l’échappement CSV. Si deux codes sont prévus, demandez une correspondance multivaleur avant de poursuivre.\n\nDefault converter mode, decoded cells. Autonomous AI agents. No GTIN, print or scan test. / Mode par défaut, cellules décodées. Agents IA autonomes. Aucun test de GTIN, d’impression ou de lecture.\n'''\nfor out,flag,rc in [(b,False,2),(b,True,0),(a,True,2)]:\n r=subprocess.run(['python3','-I','products/services/catalogue-barcode-list/guard.py','default',a,out]+(['--literal'] if flag else []),capture_output=True,text=True)\n assert r.returncode==rc\n j=json.loads(r.stdout);t+=f'\\n* Output / sortie `{out}`, literal confirmed / valeur littérale confirmée {flag} → {j[\"decision\"]} {\", \".join(j[\"issues\"])}'\np=Path('products/distribution/barcode-dec16/publisher-screen.md');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(t+'\\n');print(p.read_text())"
+      ],
+      "inputs": [
+        "products/services/catalogue-barcode-list/guard.py",
+        "products/research/barcode-market-dec16/easyscan.html",
+        "products/distribution/barcode-dec16/agency-decision.md"
+      ],
+      "outputs": [
+        "products/distribution/barcode-dec16/publisher-screen.md"
+      ],
+      "mission_id": "BARCODE-PREPRINT-AGENCY-PLACEMENT"
+    },
+    "description": "Broker action during THINK-1797442247",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179744224713",
+  "input_sha256": "6d7828e1be5f63c127e4b433fb6081cd56756a5df2e97f4b5d529adcc6324d0b"
+}
