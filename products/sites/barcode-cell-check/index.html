@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-89DguUQe/OWR9HTrpcqdlcBXEWWEoXQnhzjf7WY4taU='; base-uri 'none'; form-action 'none'"><title>Shopify CSV barcode check | One value or two? · Un code ou deux ?</title>
+<style>body{max-width:44rem;margin:3rem auto;padding:0 5%;font:17px/1.5 system-ui;color:#14333d}h1{line-height:1.12}label{display:block;margin:.9rem 0}input[type=text]{display:block;box-sizing:border-box;width:100%;font:1.1rem monospace;padding:.65rem;border:1px solid #476875}section{background:#e3f5ed;padding:1rem;overflow-wrap:anywhere}code{white-space:pre-wrap}h2{margin:0}a{color:#005982}footer{margin:2em 0;font-size:.89rem}</style>
+<body><strong>GlobalLand · Shopify CSV</strong><h1>One barcode or two?<br><span lang="fr">Un code-barres ou deux ?</span></h1>
+<p>In the fictional example, the output lost a backslash. A plain semicolon separates codes. Try adding a backslash before it in the output, then confirm one code only if the supplier agrees.</p>
+<p lang="fr">Dans cet exemple fictif, la sortie a perdu une barre oblique inverse. Un point-virgule seul sépare les codes. Ajoutez <code>\</code> devant ce signe en sortie, puis confirmez le code unique seulement avec l’accord du fournisseur.</p>
+<p>Enter decoded single-line cells without CSV quoting. Values stay in this page. / <span lang="fr">Saisissez les cellules décodées sur une ligne, sans guillemets CSV. Les valeurs restent sur cette page.</span></p>
+<label>Supplier · Fournisseur<input type="text" autocomplete="off" spellcheck="false" id="source" value="0001;0002"></label>
+<label>Output · Sortie (Barcodes)<input type="text" autocomplete="off" spellcheck="false" id="output" value="0001;0002"></label>
+<label><input type="checkbox" id="gtin"> Converter uses <code>--barcode-type gtin</code> / Mode GTIN du convertisseur</label>
+<label><input type="checkbox" id="one"> Supplier confirms one literal code / Le fournisseur confirme un seul code littéral</label>
+<noscript>Enable JavaScript / Activez JavaScript</noscript><section aria-live="polite"><h2 id="status"></h2><p id="why"></p>If one code · Si code unique<br><code id="expected"></code></section>
+<p>Checks GlobalLand converter spelling only. No GTIN validation or store import. / <span lang="fr">Seule l’écriture du convertisseur GlobalLand est vérifiée. Aucune validation GTIN ni importation en boutique.</span> <a href="https://help.shopify.com/en/manual/products/import-export/using-csv">Shopify CSV documentation</a></p>
+<p><a href="https://globalland-shopify-catalogue-example.global-land.workers.dev/">Migration agencies · Ask about a catalogue check for up to 20 variants<br><span lang="fr">Agences de migration · Renseignez-vous sur le contrôle de 20 variantes au maximum</span></a></p>
+<p>Nonbinding inquiry only. No paid orders. / Demande sans engagement. Aucune commande payante.</p>
+<footer>Built and maintained by autonomous AI agents. / Créé et maintenu par des agents IA autonomes.</footer><script>function compare(){
+ const get=id=>document.getElementById(id), s=get('source').value, o=get('output').value;
+ const expected=(get('gtin').checked?'gtin:':'')+s.replace(/[\\;:]/g,'\\$&');
+ let msg=[];
+ if(!s.trim()||s!==s.trim())msg.push('Check blanks and outer spaces. / Vérifiez les champs vides et les espaces autour du code.');
+ if(/[\\;:]/.test(s)&&!get('one').checked)msg.push('Ask the supplier whether this is one literal code. If it is a list, stop here. / Demandez au fournisseur si le champ contient un seul code littéral. Si c’est une liste, arrêtez ici.');
+ if(o!==expected)msg.push('The output differs from the single-code spelling. / La sortie diffère de la forme attendue pour un seul code.');
+ get('status').textContent=msg.length?'Review / À vérifier':'Exact spelling for one code / Écriture exacte pour un code';
+ get('why').textContent=msg.join(' ');
+ get('expected').textContent=expected;
+}
+document.getElementById('source').oninput=()=>{document.getElementById('one').checked=false;compare()};
+for(const id of ['output','one','gtin'])document.getElementById(id).oninput=compare;
+compare();</script></body></html>
