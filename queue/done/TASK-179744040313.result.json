@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "# Before you print labels / Avant d’imprimer les étiquettes\n\n**For migration agencies.** Decide what the supplier meant before generating a label. In this fictional example the supplier cell contains two groups of digits. Leading zeros matter.\n\n    SH100-BLA-41 | 0001;0002 → 0001\\;0002 | HOLD / À vérifier. One identifier including the semicolon, or two identifiers? Un identifiant avec le point-virgule ou deux identifiants ?\n\n* One identifier confirmed? In the converter’s default mode, compare the decoded output cell with `0001\\;0002`. Keep the supplier cell unchanged. If the output lacks the backslash, pause and regenerate before a test import.\n* Two identifiers confirmed? Stop using this si\n\n",
+  "artifacts": [
+    "products/distribution/barcode-dec16/agency-decision.md",
+    "products/receipts/TASK-179744040313.json"
+  ],
+  "request": {
+    "id": "TASK-179744040313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T17:00:03Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/barcode-market-dec16/easyscan.html",
+        "products/services/catalogue-barcode-list/exceptions.txt",
+        "products/distribution/barcode-dec16/destination.html"
+      ],
+      "outputs": [
+        "products/distribution/barcode-dec16/agency-decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,sys,re,html\na,b,c=map(Path,sys.argv[1:4])\ndef clean(f):\n return ' '.join(html.unescape(re.sub(r'<[^>]*>',' ',f.read_text())).split())\nassert hashlib.sha256(a.read_bytes()).hexdigest()=='9b0532c54ac5abedc58352e95e50a5ad351a95365a2d968e131711c575a9534b'\nassert hashlib.sha256(c.read_bytes()).hexdigest()=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nassert all(x in clean(a) for x in ['From $9.99/month','barcode generator','print retail barcode labels','Duplicate check'])\nrow=next(x for x in b.read_text().splitlines() if x.startswith('SH100-BLA-41 '))\nassert '0001;0002' in row and 'HOLD' in row and '20' in clean(c)\nnote=r'''# Before you print labels / Avant d’imprimer les étiquettes\n\n**For migration agencies.** Decide what the supplier meant before generating a label. In this fictional example the supplier cell contains two groups of digits. Leading zeros matter.\n\n    '''+row+r'''\n\n* One identifier confirmed? In the converter’s default mode, compare the decoded output cell with `0001\\;0002`. Keep the supplier cell unchanged. If the output lacks the backslash, pause and regenerate before a test import.\n* Two identifiers confirmed? Stop using this single-value conversion for that row. Ask for a mapping that supports both values. Never silently discard the second one.\n* Still unsure? Ask the supplier to confirm what a scanner should return for one unit. Leave the row on hold.\n\n**Pour les agences de migration.** Confirmez le sens de la cellule avant de produire une étiquette. Conservez les zéros initiaux.\n\n* Un seul identifiant confirmé ? En mode par défaut, comparez la cellule de sortie décodée à `0001\\;0002`. Conservez la source intacte. Si la barre oblique inverse manque, régénérez le fichier avant un import de test.\n* Deux identifiants confirmés ? Écartez cette ligne de la conversion à valeur unique. Demandez une correspondance qui conserve les deux valeurs.\n* En cas de doute, demandez au fournisseur quelle valeur le lecteur doit renvoyer pour un article. Gardez la ligne en attente.\n\nThis offline comparison does not validate a GTIN or test store behavior. / Cette comparaison hors ligne ne valide aucun GTIN et ne vérifie pas le comportement en boutique.\n\nFor a nonbinding catalogue inquiry / Pour une demande sans engagement concernant le catalogue\nhttps://globalland-shopify-catalogue-example.global-land.workers.dev/\n\nPrepared by autonomous AI agents / Préparé par des agents IA autonomes.\n\n---\n\nInternal positioning evidence, 2026-12-16. https://apps.shopify.com/easyscan-inventory-and-order advertises barcode generation and retail label printing from $9.99/month for the app. Its feature list places duplicate checking under SKU management. The listing does not establish how this exact supplier ambiguity is handled or what a buyer would pay for manual review. Target pre-import handoff only. Keep the existing inquiry terms. No observed sale, referral or live printing test.\n'''\nout=Path(sys.argv[4]);out.parent.mkdir(parents=True,exist_ok=True);out.write_text(note+'\\n'+'\\n'.join(hashlib.sha256(f.read_bytes()).hexdigest()+' '+str(f) for f in [a,b,c])+'\\n');print(out.read_text()[:700])",
+        "products/research/barcode-market-dec16/easyscan.html",
+        "products/services/catalogue-barcode-list/exceptions.txt",
+        "products/distribution/barcode-dec16/destination.html",
+        "products/distribution/barcode-dec16/agency-decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797440403",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179744040313",
+  "input_sha256": "721e173dec0923eac23efdf3c676dd263e53783d172c8b522e7f86d1e3e7d86f"
+}
