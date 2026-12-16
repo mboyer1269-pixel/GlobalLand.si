@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "[['SH-100', 'Black', '1', 'https://cdn.example.com/sh-100/black-1.jpg'], ['SH-100', 'Black', '1', 'https://cdn.example.com/sh-100/black-2.jpg']] [('original', 0, []), ('a_first', 1, ['variant_image_is_first_image_of_its_color']), ('b_first', 0, [])]\nCSV order sensitivity True\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-image-inquiry/a_first.csv",
+    "products/distribution/catalogue-image-inquiry/b_first.csv",
+    "products/distribution/catalogue-image-inquiry/tie-test.json",
+    "products/receipts/TASK-179739008211.json"
+  ],
+  "request": {
+    "id": "TASK-179739008211",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-16T03:01:22Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport csv,subprocess,json,hashlib,sys\nbase=P('products/sites/shopify-catalogue-example')\ndest=P('products/distribution/catalogue-image-inquiry/')\ndef read(p):\n with p.open(newline='') as f:return list(csv.reader(f))\ndef write(p,rows):\n with p.open('w',newline='') as f:csv.writer(f,lineterminator='\\n').writerows(rows)\ndef sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()\nv,i,o=[base/'fixtures'/x for x in ['before-variants.csv','before-images.csv','after-shopify.csv']]\nim=read(i)\ngroup=[r for r in im[1:] if r[:2]==['SH-100','Black']]\na,b=sorted(group,key=lambda r:int(r[2]))[:2]\nassert a[2]=='1' and b[2]=='2'\nb[2]='1'\nrest=[r for r in im[1:] if r not in (a,b)]\nresults={}\nfor name,first in [('original',None),('a_first',[a,b]),('b_first',[b,a])]:\n p=P('case.csv')\n write(p,read(i) if first is None else [im[0],*first,*rest])\n t=subprocess.run([sys.executable,str(base/'verify_example.py'),str(v),str(p),str(o)],capture_output=True,text=True)\n j=json.loads(t.stdout)\n results[name]=dict(exit=t.returncode,failed=j['failed'],images_sha256=sha(p),checks=j['checks'])\n if first:write(dest/(name+'.csv'),read(p))\nassert sorted(read(dest/'a_first.csv')[1:])==sorted(read(dest/'b_first.csv')[1:])\nchanged=results['a_first']['failed']!=results['b_first']['failed']\nassert not results['original']['failed']\nout=dict(source={str(x):sha(x) for x in [v,i,o,base/'verify.py',base/'verify_example.py',dest/'dec16.html']},tied=[a,b],order_changes_result=changed,results=results)\n(dest/'tie-test.json').write_text(json.dumps(out,indent=2))\nprint(json.loads((dest/'tie-test.json').read_text())['tied'],[(k,r['exit'],r['failed']) for k,r in results.items()])\nprint('CSV order sensitivity',changed)\n"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/distribution/catalogue-image-inquiry/dec16.html"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-image-inquiry/a_first.csv",
+        "products/distribution/catalogue-image-inquiry/b_first.csv",
+        "products/distribution/catalogue-image-inquiry/tie-test.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797390082",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179739008211",
+  "input_sha256": "48c4f87a9ce17e4ed66b92cefb0f405929540e5a40e1f8193a3c6d8b8aec1524"
+}
