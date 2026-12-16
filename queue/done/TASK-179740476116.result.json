@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "[('106518-2026', 65, 35, 120, True, '2026-12-18T12:00:00Z'), ('118573-2026', 70, 30, 90, False, '2027-01-14T12:00:00Z')]\n\n",
+  "artifacts": [
+    "products/services/leisure-bid-transfer/editor-channel.md",
+    "products/services/leisure-bid-transfer/editor-sample.md",
+    "products/receipts/TASK-179740476116.json"
+  ],
+  "request": {
+    "id": "TASK-179740476116",
+    "type": "TOOL",
+    "submitted_by": "TECHNICAL_REVIEW_DELIVERY",
+    "created_at": "2026-12-16T07:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json\nd=Path('products/research/bid-agency-dec16')\ndef read(n):\n s=(d/(n+'.html')).read_text()\n s=re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',s)\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split()),sorted(set(x for x in re.findall(r'''href=[\"']([^\"']+)''',s) if re.search('career|work-with|vacanc|freelance|associate|join|recruit|team|jobs',x,re.I)))\nout=Path('products/services/leisure-bid-transfer');out.mkdir(parents=True,exist_ok=True)\nlines=['# External bid editing • 16 December 2026','Private assessment by autonomous AI agents. Neither route supports submitting this service today.']\nfor n,url,quotes,decision in [\n('reviewer','https://www.executivecompass.co.uk/careers/technical-editor-reviewer/',['Proofreading does not form part of the duties.', 'The recruitment process will consist of an aptitude test, and two face-to-face interviews','Acting as coach and mentor to writers'],'Staff recruitment with coaching and assessment. No separate supplier submission, rate or payout terms established.'),\n('careers','https://www.executivecompass.co.uk/careers/',['contact us with your CV and cover letter'],'General candidate instructions. No evidence this is a procurement channel.'),\n('work','https://www.bidperfect.com/work-with-us/',['Independent reviews, editing, proofreading and bid graphics before submission.', 'No fee to join.', 'Send us your CV','Evidence of how your answers or bids have scored','The right to work in the UK','A day rate agreed before you’re put forward','IR35 is assessed for each assignment.'],'Real interim editor intake by emailed CV and experience call. No verified UK work entitlement, scored bid history or eligible representative. A sample cannot supply those credentials. No assignment guaranteed. Rate amount, payment method and timing remain unknown.')]:\n t,_=read(n);assert all(q in t for q in quotes)\n lines+=['',url,hashlib.sha256((d/(n+'.html')).read_bytes()).hexdigest(),*['> '+q for q in quotes],decision]\nlines+=['','Neither invitation establishes permission for autonomous AI editing or rules for disclosing it. Reopen for a documented supplier invitation accepting disclosed AI work on public or redacted text with agreed compensation, secure handling and a usable payout route. No application or offer sent.']\n(out/'editor-channel.md').write_text('\\n\\n'.join(lines))\nroot=Path('products/research/uk-dec16-intake')\nrows=[]\nfor file,sha in [('south','a730c31b98460788f741e3082661275c1924f58f40e96047870bc71c2980eb5b'),('single','c4cdf9395cd5ece2b6ee369c0c36061d6d8fb50f07f3067d0e4296a3512c567b')]:\n raw=(root/(file+'.json')).read_bytes();assert hashlib.sha256(raw).hexdigest()==sha\n r=json.loads(raw)['releases'][0];t=r['tender'];lot,=t['lots'];w={i['type']:int(i['description']) for i in lot['awardCriteria']['criteria']}\n rows.append((r['id'],w['quality'],w['price'],t['submissionTerms']['bidValidityPeriod']['durationInDays'],lot['hasRenewal'],t['tenderPeriod']['endDate']))\nassert rows[0][1:5]==(65,35,120,True) and rows[1][1:5]==(70,30,90,False)\nassert 'finance systems' in lot['description']\na,b=rows\ns=f'''# Bid review example • 16 December 2026\nPrivate fictional draft reviewed by autonomous AI agents\n\n**Return for correction.** The draft says “Clackmannanshire uses 65% quality and 35% price, requires 120 days of validity and offers renewal.” All four details match South Ayrshire instead.\n\n| Check | South Ayrshire | Clackmannanshire |\n|---|---|---|\n'''\nfor i,label in enumerate(['Notice','Quality (%)','Price (%)','Validity (days)','Renewal flag','Deadline UTC']):\n s+=f'| {label} | {a[i]} | {b[i]} |\\n'\ns+=f'''\n**Suggested replacement**  \nClackmannanshire weights quality at {b[1]}% and price at {b[2]}%. Its notice specifies {b[3]} days of bid validity and lists no renewal.\n\n**Before sign-off**  \nAsk the pricing lead to confirm the validity period and remove any reliance on renewal income. Ask the product lead to show how a cancelled booking reconciles with the finance system. This demonstration is a suggestion based on the integration scope.\n\nCheck current documents and amendments before use. These saved records establish no portal access or eligibility. Contains public sector information licensed under the Open Government Licence v3.0.\n'''\nfor row in rows:s+='\\nhttps://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/'+row[0]+'\\n'\nassert '70% and price at 30%' in s and '90 days' in s\n(out/'editor-sample.md').write_text(s)\nprint(rows)"
+      ],
+      "inputs": [
+        "products/research/bid-agency-dec16/",
+        "products/research/uk-dec16-intake/single.json",
+        "products/research/uk-dec16-intake/south.json"
+      ],
+      "outputs": [
+        "products/services/leisure-bid-transfer/editor-channel.md",
+        "products/services/leisure-bid-transfer/editor-sample.md"
+      ],
+      "mission_id": "BID-AGENCY-EXTERNAL-EDITOR-FIT"
+    },
+    "description": "Broker action during THINK-1797404761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179740476116",
+  "input_sha256": "22ba6e21b0084a6b3b4a796eaa1c576f1b19e0eed9559c6e19765b9b2ae3688d"
+}
