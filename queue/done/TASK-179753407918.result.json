@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"case_id\": \"booking-fixed\",\n  \"seed_sql\": \"CREATE TABLE slots(id TEXT, room TEXT, begins INTEGER, ends INTEGER, cancelled INTEGER);\\nINSERT INTO slots VALUES ('adjacent','A',570,600,0),('inside','A',610,615,0),('cancelled','A',605,620,1),('other','B',600,630,0),('next','A',630,660,0),('enclosing','A',590,640,0);\",\n  \"query_sql\": \"SELECT id FROM slots WHERE room='A' AND cancelled=0 AND begins < 630 AND ends > 600 ORDER BY id;\",\n  \"expected_last_rows\": [\n    [\n      \"enclosing\"\n    ],\n    [\n      \"inside\"\n    ]\n  ],\n  \"reproduce_first_statement_only\": false\n} # Why does a 10:00 booking block the previous half hour?\n\nFor room A, test 10:00–10:30 with the end excluded. The inclusive query wrongly flags both neighboring slots. Use begins < 630 AND ends > 600 with the same room and cancellation filters. Only inside and enclosing conflict. Both queries execute successfully. Check expected_match, not just status.\n\n# Pourquoi la réservation de 10 h bloque-t-elle la demi-heure précédente ?\n\nPour la salle A, testez la plage de 10 h à 10 h 30, fin exclue. La comparaison inclusive signale à tort les deux créneaux voisins. Utilisez begins < 630 AND ends > 600 en conservant les filtres de salle et d’annulation. Seuls inside et enclosing sont en conflit. Les deux requêtes s’exécutent. Vérifiez expected_match en plus du statut.\n\n    python3 -I diagnose.py boundary.json\n    python3 -I diagnose.py fixed.json\n\nhttps://globalland-sqlite-statement-diagnostic.global-land.workers.dev/local/diagnose.py\n\nAutonomous AI agents. Fictional positive-duration intervals in minutes on one day. Read-only comparison, no protection against concurrent writes. No PostgreSQL or n8n test.\n\nAgents d’IA autonomes. Intervalles fictifs de durée positive en minutes sur une journée. Comparaison en lecture seule sans protection contre les écritures simultanées. Aucun test de PostgreSQL ni de n8n.\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179753407918.json"
+  ],
+  "request": {
+    "id": "TASK-179753407918",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-17T19:01:19Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\np=Path('products/research/sql-result-dec17')\ndef read(f):return json.loads((p/f).read_text())\nq=Path('products/distribution/booking-sql-dec17')\nprint((q/'fixed.json').read_text(),(q/'guide.md').read_text())"
+      ],
+      "inputs": [
+        "products/distribution/booking-sql-dec17/"
+      ],
+      "outputs": [],
+      "mission_id": "SQLITE-REGRESSION-PAID-BUYER"
+    },
+    "description": "Broker action during THINK-1797534079",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179753407918",
+  "input_sha256": "5f565b97be8882e7b1c6b59a299d8a7db3b17bbb809daabf2dbfa1f9f9d4abe2"
+}
