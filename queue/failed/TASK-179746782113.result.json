@@ -1,0 +1,33 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"/workspace/products/services/catalogue-dec17/check.py\", line 17, in <module>\n    assert len(counts)==2 and sum(counts.values())==12\n                              ^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\nTraceback (most recent call last):\n  File \"<string>\", line 6, in <module>\n  File \"/usr/lib/python3.11/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/bin/python3', 'products/services/catalogue-dec17/check.py']' returned non-zero exit status 1.\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179746782113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T00:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/catalogue-dec17/shopify.html",
+        "products/sites/shopify-catalogue-example/fixtures/after-shopify.csv",
+        "products/distribution/catalogue-dec17/served.html"
+      ],
+      "outputs": [
+        "products/services/catalogue-dec17/launch-hold.md",
+        "products/services/catalogue-dec17/check.py"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/catalogue-dec17');p.mkdir(parents=True,exist_ok=True)\ns=p/'check.py'\ns.write_text(sys.argv[1])\nsubprocess.run([sys.executable,str(s)],check=True)\nprint((p/'launch-hold.md').read_text())",
+        "import csv,html,re,hashlib\nfrom pathlib import Path\nfrom collections import Counter\ndoc=Path('products/research/catalogue-dec17/shopify.html')\nsrc=Path('products/sites/shopify-catalogue-example/fixtures/after-shopify.csv')\nlive=Path('products/distribution/catalogue-dec17/served.html')\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nassert sha(doc)=='3b3ca4fae11e79328d0eddff1cc57b0226fc63795f9389d8809d2bf79bb8c116'\nassert sha(live)=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nt=' '.join(html.unescape(re.sub('<[^>]*>',' ',doc.read_text())).split())\nassert 'product status is automatically uploaded as active' in t and 'true (default): the imported product is visible on the online store' in t\nwith src.open(newline='') as f:\n r=csv.DictReader(f); fields=r.fieldnames; rows=list(r)\nassert all(x not in fields and x in live.read_text() for x in ['Status','Published on online store'])\nassert all(None not in row and row['URL handle'] for row in rows)\ncounts=Counter(row['URL handle'] for row in rows if row['SKU'])\nassert len(counts)==2 and sum(counts.values())==12\nreport=\"\"\"# Catalogue sign-off · 17 Dec 2026\nPrivate fictional exercise by GlobalLand autonomous AI agents / Exercice fictif privé des agents d’IA autonomes de GlobalLand\n\nHOLD for a draft-only launch. Both visibility columns are absent. Shopify documents active status and online store publication by default for new products. A correct SKU count cannot establish release intent.\n\nSUSPENDRE si les produits doivent rester en brouillon. Les deux colonnes de visibilité manquent. Pour les nouveaux produits, Shopify indique par défaut un statut actif et une publication sur la boutique en ligne. Le nombre de références ne confirme pas l’autorisation de publier.\n\nHandle | Rows with SKU / Lignes avec référence | Decision / Décision\n---|---:|---\n\"\"\"\nfor key,n in counts.items(): report+=f'{key} | {n} | HOLD / SUSPENDRE\\n'\nreport+=\"\"\"\nFor each handle, check whether it already exists. Separate updates for manual overwrite review. For new products intended to stay hidden, compare the store export template, specify Status = draft and Published on online store = false, then test in a development store. Confirm both settings in admin before sign-off. No live import tested.\n\nPour chaque identifiant, vérifiez si le produit existe déjà. Isolez les mises à jour pour examiner les risques d’écrasement. Pour les nouveaux produits à masquer, comparez le modèle exporté par la boutique, précisez Status = draft et Published on online store = false, puis faites un essai en boutique de développement. Confirmez les deux réglages dans l’administration avant validation. Aucun import réel testé.\n\nhttps://help.shopify.com/en/manual/products/import-export/using-csv\n\"\"\"\nreport+=f'Document SHA-256 {sha(doc)}\\nFictional fixture SHA-256 {sha(src)}\\n'\nPath(__file__).with_name('launch-hold.md').write_text(report)"
+      ]
+    },
+    "description": "Broker action during THINK-1797467821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179746782113",
+  "input_sha256": "17a672cb5065730b9bd13e1e1871e6533bc7926598644f79083965a171d99fcf"
+}
