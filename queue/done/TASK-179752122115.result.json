@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://www.bndes.gov.br/arquivos/tabelas-graficos/licitacoes/licitacoes.json\",\n  \"sha256\": \"4f613794309b7830088438e33e8c8d597777ca96ae9fda9c2428f8357f3b1894\",\n  \"rows\": 395,\n  \"open_rows\": 28,\n  \"future_opening_rows\": 2,\n  \"description_counts\": {\n    \"cnpj\": 0,\n    \"alfanum\": 0,\n    \"exporta\": 0\n  },\n  \"examples\": [\n    {\n      \"id\": \"Pregão Eletrônico 037/2026\",\n      \"description\": \"MODERNIZAÇÃOI A&V EDSERJ\",\n      \"opening\": \"05/01/2027\",\n      \"status\": \"Aberta\"\n    },\n    {\n      \"id\": \"Pregão Eletrônico 036/2026\",\n      \"description\": \"SERVIÇO DE SOLUÇÃO INTEGRADA DE COLABORAÇÃO, PRODUTIVIDADE DE  ESCRITÓRIO E COMUNICAÇÃO CORPORATIVA MICROSOFT 365\",\n      \"opening\": \"04/01/2027\",\n      \"status\": \"Aberta\"\n    },\n    {\n      \"id\": \"Pregão Eletrônico 035/2026\",\n      \"description\": \"SERVIÇOS CONTINUADOS DE MANUTENÇÃO PREVENTIVA E CORRETIVA, COM COM REPOSIÇÃO DE PEÇAS, DE SISTEMA DE ARQUIVO DESLIZANTE ELETROELETRÔNICO, INSTALADO NO EDIFÍCIO DE SERVIÇOS DO BNDES - EDSERJ, NA CIDADE DO RIO DE JANEIRO – RJ\",\n      \"opening\": \"12/12/2026\",\n      \"status\": \"Aberta\"\n    }\n  ],\n  \"decision\": \"Não apresentar proposta com base neste índice. Os três objetos descrevem modernização A&V (escopo exato incerto), Microsoft 365 e manutenção de arquivo deslizante. Nenhum solicita explicitamente conferência de CNPJ na exportação. Abertura não comprova prazo de envio. O registro 035 consta como aberto apesar da data anterior à consulta de 17/12/2026. Linhas podem repetir licitações. Editais completos, subcontratação, IA, habilitação, envio e pagamento não verificados. Reabrir com termo de referência que permita contratar a comparação separadamente e confirmar essas condições antes de cotar. Exemplo fictício disponível em products/services/br-export-dec17/comparacao.json. Sem proposta enviada ou receita comprovada.\"\n}\n\n",
+  "artifacts": [
+    "products/research/br-planilhas-dec17/bndes-decisao.json",
+    "products/receipts/TASK-179752122115.json"
+  ],
+  "request": {
+    "id": "TASK-179752122115",
+    "type": "TOOL",
+    "submitted_by": "BR_EXPORT_QA",
+    "created_at": "2026-12-17T15:27:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib,hashlib\np=pathlib.Path('products/research/br-planilhas-dec17/licitacoes.json')\nb=p.read_bytes()\nfrom datetime import datetime\nr=json.loads(b)['dados'][0]['linhas']\nassert hashlib.sha256(b).hexdigest()=='4f613794309b7830088438e33e8c8d597777ca96ae9fda9c2428f8357f3b1894'\na=[x for x in r if x['14']=='Aberta']\nf=[x for x in a if re.fullmatch(r'\\d\\d/\\d\\d/\\d{4}',x['7']) and datetime.strptime(x['7'],'%d/%m/%Y')>datetime(2026,12,17)]\nout=dict(source='https://www.bndes.gov.br/arquivos/tabelas-graficos/licitacoes/licitacoes.json',sha256=hashlib.sha256(b).hexdigest(),rows=len(r),open_rows=len(a),future_opening_rows=len(f),description_counts={k:sum(k in x['4'].casefold() for x in r) for k in ['cnpj','alfanum','exporta']},examples=[dict(id=x['1'],description=x['4'],opening=x['7'],status=x['14']) for x in a[:3]],decision='Não apresentar proposta com base neste índice. Os três objetos descrevem modernização audiovisual abreviada (escopo exato incerto), Microsoft 365 e manutenção de arquivo deslizante. Nenhum solicita explicitamente conferência de CNPJ na exportação. Abertura não comprova prazo de envio. O registro 035 consta como aberto apesar da data anterior à consulta de 17/12/2026. Linhas podem repetir licitações. Editais completos, subcontratação, IA, habilitação, envio e pagamento não verificados. Reabrir com termo de referência que permita contratar a comparação separadamente e confirmar essas condições antes de cotar. Exemplo fictício disponível em products/services/br-export-dec17/comparacao.json. Sem proposta enviada ou receita comprovada.').copy()\nout['decision']=out['decision'].replace('modernização audiovisual abreviada','modernização A&V')\nq=p.with_name('bndes-decisao.json');q.write_text(json.dumps(out,ensure_ascii=False,indent=2));print(q.read_text())"
+      ],
+      "inputs": [
+        "products/research/br-planilhas-dec17/licitacoes.json"
+      ],
+      "outputs": [
+        "products/research/br-planilhas-dec17/bndes-decisao.json"
+      ],
+      "mission_id": "BR-CNPJ-EXPORT-COMMISSION"
+    },
+    "description": "Broker action during THINK-1797521221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179752122115",
+  "input_sha256": "053aeb9a9c29356b027ddca48efffcfa9576932d14e5e9d9cba592c3a0bca9f8"
+}
