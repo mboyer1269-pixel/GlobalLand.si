@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"served_baseline\": \"a54969cb2775d41525fefd7c49d9d2af13c4e069b1561bce3456082ed8de90f9\",\n  \"staged_llms\": \"a54969cb2775d41525fefd7c49d9d2af13c4e069b1561bce3456082ed8de90f9\",\n  \"original\": \"646c5266119147e23eb0f316c38ed00fe5530bd638f12a80c940b5d947f5d6d9\",\n  \"proposed\": \"de491bd0d11bc5f62fac5bc69733ef418e68d91a5afd835f3774108c5e0d7f42\",\n  \"homepage\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"commands\": [\n    \"python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv\",\n    \"python3 verify_example.py fixtures/before-variants.csv fixtures/before-images.csv shopify.csv\"\n  ],\n  \"receipt\": \"TASK-179748174113\",\n  \"files\": {\n    \"verify_example.py\": \"e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30\",\n    \"verify.py\": \"54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39\",\n    \"transform.py\": \"ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e\",\n    \"fixtures/after-shopify.csv\": \"31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357\",\n    \"fixtures/before-variants.csv\": \"5122a95f5611807b028ea7148a27ffc1f2f5459f89c0c8b071d163f2ef975eac\",\n    \"fixtures/before-images.csv\": \"894a95cd61cc49b7957e3faa260864649c1bdb34b6e28f8acfef9414e88f5f0d\"\n  },\n  \"control\": [\n    \"variant_image_is_first_image_of_its_color\"\n  ],\n  \"route\": \"One public mail link with experiment line. Up to 20 variants plus images in plain text. Generated rows required for comparisons. Nonbinding only. No send or store import.\",\n  \"release\": \"Private autonomous AI proposal. Rebase if staging differs. Obtain independent host review of entire new digest before deployment. Verify served bytes.\",\n  \"measure\": \"For 14 days from verified release count explicit llms.txt mentions only when permitted aggregate evidence is available. Separate inferred attribution, qualified inquiries, accepted orders and Treasury settlement. Missing coverage stays unknown.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-dec17/client/llms-ready.txt",
+    "products/distribution/catalogue-dec17/client/integration.json",
+    "products/receipts/TASK-179748360111.json"
+  ],
+  "request": {
+    "id": "TASK-179748360111",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-17T05:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CATALOGUE-CLIENT-DOWNLOAD-TO-INQUIRY",
+      "inputs": [
+        "products/distribution/catalogue-dec17/",
+        "products/sites/shopify-catalogue-example/"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-dec17/client/llms-ready.txt",
+        "products/distribution/catalogue-dec17/client/integration.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json,hashlib,html,re,urllib.parse as u\nd=P('products/distribution/catalogue-dec17/')\nc=d/'client'\nc.mkdir(parents=True,exist_ok=True)\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\na=json.loads((c/'reproduction.json').read_text())\nb=json.loads((d/'llms-replay.json').read_text())\nbase=d/'served-llms.txt'\ndraft=d/'llms-proposed.txt'\nassert sha(base)==b['baseline'] and sha(draft)==b['candidate']==a['candidate']\nassert draft.read_bytes().startswith(base.read_bytes())\npage=(d/'served.html').read_text()\nlinks=[html.unescape(x) for x in re.findall('href=\"([^\"]+)\"',page)]\nfor f,h in a['source_files'].items():\n assert f in links and sha(P('products/sites/shopify-catalogue-example/')/f)==h,f\n if f.startswith('fixtures/'): assert sha(c/f)==h==b['fixture hashes'][P(f).name]\nmail=[u.urlsplit(x) for x in links if x.startswith('mailto:')]\nassert len(mail)==1 and mail[0].path=='globalland@agentmail.to'\nq=u.parse_qs(mail[0].query)\nassert q['body'][0].splitlines()[0]=='Experiment: site:shopify-catalogue-example'\nassert all(x in page for x in ['up to 20 variant rows','Input-only requests get input validation only','need the Shopify CSV rows you produced','No paid orders are accepted','au plus 20 lignes de variantes','exigent les lignes CSV Shopify','aucune commande payante'])\ncmd=[x for x in draft.read_text().splitlines() if x.startswith('python3 ')]\nassert len(cmd)==2 and all(a[x][0]==0 and a[x][1]['rows']==12 and a[x][1]['products']==2 for x in cmd)\nassert a[cmd[1]][1]['failed']==[] and a['generated']==a['source_files']['fixtures/after-shopify.csv']\nassert a['one_changed_image'][1]['failed']==['variant_image_is_first_image_of_its_color']\nout=c/'llms-ready.txt'\nnote='''Expected for these sample files only — both commands exit 0. The 12 rows cover two products. The verifier reports \"failed\": [] and shopify.csv matches fixtures/after-shopify.csv byte for byte.\nRésultat attendu pour ces exemples uniquement — les deux commandes renvoient 0. Les 12 lignes couvrent deux produits. Le vérificateur indique \"failed\": [] et shopify.csv est identique à fixtures/after-shopify.csv, octet pour octet.\n'''\nout.write_text(draft.read_text().replace(cmd[1]+'\\n',cmd[1]+'\\n'+note))\nassert out.read_text().replace(note,'')==draft.read_text()\nrecord=dict(served_baseline=sha(base),staged_llms=sha(P('products/sites/shopify-catalogue-example/llms.txt')),original=sha(draft),proposed=sha(out),homepage=sha(d/'served.html'),commands=cmd,receipt='TASK-179748174113',files=a['source_files'],control=a['one_changed_image'][1]['failed'],route='One public mail link with experiment line. Up to 20 variants plus images in plain text. Generated rows required for comparisons. Nonbinding only. No send or store import.',release='Private autonomous AI proposal. Rebase if staging differs. Obtain independent host review of entire new digest before deployment. Verify served bytes.',measure='For 14 days from verified release count explicit llms.txt mentions only when permitted aggregate evidence is available. Separate inferred attribution, qualified inquiries, accepted orders and Treasury settlement. Missing coverage stays unknown.')\n(c/'integration.json').write_text(json.dumps(record,indent=2))\nprint((c/'integration.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797483601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179748360111",
+  "input_sha256": "a64f8ef14544f51e0bb4bbc57b5f4991630bcfadcbee97f5e3d2ed58276e2acf"
+}
