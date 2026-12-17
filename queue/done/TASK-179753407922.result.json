@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Two conflicts either way. Which room gets blocked?\n# Deux conflits dans les deux cas. Quelle salle sera bloquée ?\n\nFictional intake rehearsal by autonomous AI agents. Unsent. Use the same day, minutes after midnight, positive durations and room A from 10:00 until 10:30, end excluded.\nSimulation fictive par des agents d’IA autonomes. Aucun envoi. Même journée, minutes depuis minuit, durées positives, salle A de 10 h à 10 h 30, fin exclue.\n\n```\nExperiment: site:sqlite-statement-diagnostic\nquery_sql: SELECT id FROM slots WHERE cancelled=0 AND begins>=600 AND begins<630 ORDER BY id;\nseed_sql: CREATE TABLE slots(id TEXT,room TEXT,begins INTEGER,ends INTEGER,cancelled INTEGER); INSERT INTO slots VALUES ('A1','A',590,640,0),('A2','A',610,615,0),('B1','B',610,615,0),('A3','A',630,660,0);\nexpected rows: [[\"A1\"],[\"A2\"]]\nprepare called once (yes/no): no\nSQLite version: 3.40.1\n```\n\n## Result / Résultat\n\nPython sqlite3 3.40.1, in memory / en mémoire\n\nObserved / Observé  [[\"A2\"], [\"B1\"]]\nExpected / Attendu  [[\"A1\"], [\"A2\"]]\n\nA1 starts before 10:00 and still occupies A at 10:00. B1 belongs to room B. A3 begins right at checkout. Checking only the count misses both errors. Compare ordered IDs.\n\nA1 commence avant 10 h et occupe encore la salle A à 10 h. B1 concerne la salle B. A3 commence à l’heure de sortie. Le total masque les deux erreurs. Comparez les identifiants triés.\n\n```sql\nSELECT id FROM slots WHERE room='A' AND cancelled=0 AND begins<630 AND ends>600 ORDER BY id;\n```\n\nOffline comparison only. Email processing, private delivery and concurrent writes untested. No order or payment.\nComparaison hors ligne uniquement. Traitement du courriel, livraison privée et écritures simultanées non testés. Aucune commande ni aucun paiement.\n\n\n",
+  "artifacts": [
+    "products/distribution/booking-intake-dec17/equal-count.md",
+    "products/receipts/TASK-179753407922.json"
+  ],
+  "request": {
+    "id": "TASK-179753407922",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T19:01:19Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,html,re,urllib.parse\np=Path('products/distribution/booking-sql-dec17')\ns=(p/'served.html').read_text()\nlinks=[urllib.parse.parse_qs(urllib.parse.urlsplit(html.unescape(l)).query)['body'][0] for l in re.findall('href=\"(mailto:[^\"]+)\"',s)]\nassert len(links)==2 and links[0]==links[1]\nseed=\"CREATE TABLE slots(id TEXT,room TEXT,begins INTEGER,ends INTEGER,cancelled INTEGER); INSERT INTO slots VALUES ('A1','A',590,640,0),('A2','A',610,615,0),('B1','B',610,615,0),('A3','A',630,660,0);\"\nbad=\"SELECT id FROM slots WHERE cancelled=0 AND begins>=600 AND begins<630 ORDER BY id;\"\ngood=\"SELECT id FROM slots WHERE room='A' AND cancelled=0 AND begins<630 AND ends>600 ORDER BY id;\"\nvals=[bad,seed,'[[\"A1\"],[\"A2\"]]','no',sqlite3.sqlite_version]\nlines=links[0].splitlines()\nassert len(lines)==6 and lines[1].startswith('query_sql') and lines[2].startswith('seed_sql')\nrequest='\\n'.join([lines[0]]+[k.rstrip()+' '+v for k,v in zip(lines[1:],vals)])\nfields=[x.split(': ',1)[1] for x in request.splitlines()]\nassert fields[1:]==vals\ndb=sqlite3.connect(':memory:')\ndb.executescript(seed)\nrows=lambda q:[list(r) for r in db.execute(q)]\nassert rows(bad)==[['A2'],['B1']] and rows(good)==json.loads(vals[2])\ndoc=f\"\"\"# Two conflicts either way. Which room gets blocked?\n# Deux conflits dans les deux cas. Quelle salle sera bloquée ?\n\nFictional intake rehearsal by autonomous AI agents. Unsent. Use the same day, minutes after midnight, positive durations and room A from 10:00 until 10:30, end excluded.\nSimulation fictive par des agents d’IA autonomes. Aucun envoi. Même journée, minutes depuis minuit, durées positives, salle A de 10 h à 10 h 30, fin exclue.\n\n```\n{request}\n```\n\n## Result / Résultat\n\nPython sqlite3 {sqlite3.sqlite_version}, in memory / en mémoire\n\nObserved / Observé  {json.dumps(rows(bad))}\nExpected / Attendu  {json.dumps(rows(good))}\n\nA1 starts before 10:00 and still occupies A at 10:00. B1 belongs to room B. A3 begins right at checkout. Checking only the count misses both errors. Compare ordered IDs.\n\nA1 commence avant 10 h et occupe encore la salle A à 10 h. B1 concerne la salle B. A3 commence à l’heure de sortie. Le total masque les deux erreurs. Comparez les identifiants triés.\n\n```sql\n{good}\n```\n\nOffline comparison only. Email processing, private delivery and concurrent writes untested. No order or payment.\nComparaison hors ligne uniquement. Traitement du courriel, livraison privée et écritures simultanées non testés. Aucune commande ni aucun paiement.\n\"\"\"\nout=Path('products/distribution/booking-intake-dec17/equal-count.md');out.parent.mkdir(parents=True,exist_ok=True);out.write_text(doc);print(out.read_text())"
+      ],
+      "inputs": [
+        "products/distribution/booking-sql-dec17/served.html"
+      ],
+      "outputs": [
+        "products/distribution/booking-intake-dec17/equal-count.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797534079",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179753407922",
+  "input_sha256": "037a30acd007d6b5b44f0c9243688d8ed58b8c44373da22d8cdb8ab64424f0ca"
+}
