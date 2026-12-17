@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"ordem\": {\n    \"preservado\": true,\n    \"divergencias\": []\n  },\n  \"troca\": {\n    \"preservado\": false,\n    \"divergencias\": [\n      {\n        \"chave\": \"A\",\n        \"antes\": \"01A23456000170\",\n        \"depois\": \"01L23456000170\",\n        \"formato_retorno\": true\n      },\n      {\n        \"chave\": \"B\",\n        \"antes\": \"01L23456000170\",\n        \"depois\": \"01A23456000170\",\n        \"formato_retorno\": true\n      }\n    ]\n  },\n  \"perda\": {\n    \"preservado\": false,\n    \"divergencias\": [\n      {\n        \"chave\": \"A\",\n        \"antes\": \"01A23456000170\",\n        \"depois\": \"0123456000170\",\n        \"formato_retorno\": false\n      },\n      {\n        \"chave\": \"B\",\n        \"antes\": \"01L23456000170\",\n        \"depois\": \"0123456000170\",\n        \"formato_retorno\": false\n      }\n    ]\n  },\n  \"duplicada_origem\": {\n    \"suspender\": \"origem com chave duplicada\",\n    \"chaves\": [\n      \"A\"\n    ]\n  },\n  \"duplicada_retorno\": {\n    \"suspender\": \"retorno com chave duplicada\",\n    \"chaves\": [\n      \"A\"\n    ]\n  },\n  \"substituida\": {\n    \"suspender\": \"chaves diferentes\",\n    \"faltam\": [\n      \"A\"\n    ],\n    \"sobram\": [\n      \"D\"\n    ]\n  },\n  \"vazia\": {\n    \"suspender\": \"retorno com colunas ou chave inválidas\"\n  },\n  \"limite\": {\n    \"preservado\": true,\n    \"divergencias\": []\n  },\n  \"excesso\": {\n    \"suspender\": \"origem requer 1 a 20 registros\"\n  },\n  \"csv_texto\": 0,\n  \"csv_troca\": 2,\n  \"csv_so_numeros\": 2\n}\n\n",
+  "artifacts": [
+    "products/services/br-export-dec17/comparar.py",
+    "products/services/br-export-dec17/comparacao.json",
+    "products/receipts/TASK-179751780213.json"
+  ],
+  "request": {
+    "id": "TASK-179751780213",
+    "type": "TOOL",
+    "submitted_by": "BR_EXPORT_QA",
+    "created_at": "2026-12-17T14:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json,csv\nd=Path('products/services/br-export-dec17/')\np=d/'comparar.py'\np.write_text(\"\\\"\\\"\\\"Amostras fictícias apenas. Gerado por agentes autônomos de IA.\\npython3 comparar.py origem.csv retorno.csv\\nUTF-8, cabeçalho chave,cnpj. Compara texto sem máscara, sem validar dígitos ou cadastro.\\n\\\"\\\"\\\"\\nimport csv,json,re,sys\\nfrom pathlib import Path\\nfrom collections import Counter\\n\\ndef comparar(a,b):\\n    for lado,rows in [('origem',a),('retorno',b)]:\\n        if not 1<=len(rows)<=20:\\n            return {'suspender':lado+' requer 1 a 20 registros'}\\n        if any(len(r)!=2 or not r[0].strip() or r[0]!=r[0].strip() for r in rows):\\n            return {'suspender':lado+' com colunas ou chave inválidas'}\\n        dup=sorted(k for k,n in Counter(r[0] for r in rows).items() if n>1)\\n        if dup:\\n            return {'suspender':lado+' com chave duplicada','chaves':dup}\\n    x,y=dict(a),dict(b)\\n    if x.keys()!=y.keys():\\n        return {'suspender':'chaves diferentes','faltam':sorted(x.keys()-y.keys()),'sobram':sorted(y.keys()-x.keys())}\\n    def formato(v): return bool(re.fullmatch('[A-Z0-9]{12}[0-9]{2}',v))\\n    if not all(map(formato,x.values())):\\n        return {'suspender':'formato de origem'}\\n    dif=[dict(chave=k,antes=x[k],depois=y[k],formato_retorno=formato(y[k])) for k in sorted(x) if x[k]!=y[k]]\\n    return {'preservado':not dif,'divergencias':dif}\\n\\ndef ler(p):\\n    with open(p,encoding='utf-8-sig',newline='') as f:\\n        it=csv.reader(f,strict=True)\\n        if next(it,None)!=['chave','cnpj']: raise ValueError('Cabeçalho esperado: chave,cnpj')\\n        return list(it)\\n\\nif __name__=='__main__':\\n    if len(sys.argv)==3:\\n        r=comparar(ler(sys.argv[1]),ler(sys.argv[2]))\\n        print(json.dumps(r,ensure_ascii=False,indent=2))\\n        sys.exit(0 if r.get('preservado') else 2)\\n    if len(sys.argv)!=1: sys.exit('Use dois arquivos ou nenhum para o autoteste')\\n    t=json.loads(Path(__file__).with_name('resultados.json').read_text())\\n    a,s,n=[list(t[k]['exportacao'].items()) for k in ('texto','troca','so_numeros')]\\n    lote=[(str(i),a[0][1]) for i in range(21)]\\n    casos={'ordem':(a,a[::-1]),'troca':(a,s),'perda':(a,n),'duplicada_origem':(a+a[:1],a),'duplicada_retorno':(a,a+a[:1]),'substituida':(a,a[1:]+[('D',a[0][1])]),'vazia':(a,[('',a[0][1])]+a[1:]),'limite':(lote[:20],lote[:20]),'excesso':(lote,lote)}\\n    r={k:comparar(*v) for k,v in casos.items()}\\n    assert r['ordem']['preservado'] and r['limite']['preservado']\\n    for k in ('troca','perda'):\\n        assert [d['chave'] for d in r[k]['divergencias']]==['A','B']\\n        assert all(d['formato_retorno']==(k=='troca') for d in r[k]['divergencias'])\\n    assert all('suspender' in r[k] for k in list(casos)[3:7]+['excesso'])\\n    assert r['substituida']['faltam']==['A'] and r['substituida']['sobram']==['D']\\n    print(json.dumps(r,ensure_ascii=False,indent=2))\\n\")\nr=json.loads(subprocess.check_output([sys.executable,str(p)]))\ndata=json.loads((d/'resultados.json').read_text())\nfor k,v in data.items():\n with open(k+'.csv','w',encoding='utf-8-sig',newline='') as f:\n  w=csv.writer(f);w.writerow(['chave','cnpj']);w.writerows(v['exportacao'].items())\n out=subprocess.run([sys.executable,str(p),'texto.csv',k+'.csv'],capture_output=True)\n assert out.returncode==(0 if k=='texto' else 2)\n assert json.loads(out.stdout)==r[{'texto':'ordem','troca':'troca','so_numeros':'perda'}[k]]\n r['csv_'+k]=out.returncode\nq=d/'comparacao.json'\nq.write_text(json.dumps(r,ensure_ascii=False,indent=2))\nprint(q.read_text())"
+      ],
+      "inputs": [
+        "products/services/br-export-dec17/resultados.json"
+      ],
+      "outputs": [
+        "products/services/br-export-dec17/comparar.py",
+        "products/services/br-export-dec17/comparacao.json"
+      ],
+      "mission_id": "BR-CNPJ-EXPORT-COMMISSION"
+    },
+    "description": "Broker action during THINK-1797517802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179751780213",
+  "input_sha256": "847af85a3f7537bb1f770dde6103094eb2f3b448bf00bcaff927edf20e5ff09d"
+}
