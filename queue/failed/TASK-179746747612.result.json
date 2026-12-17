@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"/workspace/products/services/event-export-dec17/test.py\", line 25, in <module>\n    assert reconcile(rows[1:])==(2,2,{'Open':2})\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\nTraceback (most recent call last):\n  File \"<string>\", line 55, in <module>\n  File \"/usr/lib/python3.11/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/bin/python3', 'products/services/event-export-dec17/test.py']' returned non-zero exit status 1.\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179746747612",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T00:31:16Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/migration-dec17/"
+      ],
+      "outputs": [
+        "products/services/event-export-dec17/roster.csv",
+        "products/services/event-export-dec17/test.py",
+        "products/services/event-export-dec17/handover.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,subprocess,sys\nsrc=Path('products/research/migration-dec17/export-doc.html')\nassert hashlib.sha256(src.read_bytes()).hexdigest()=='57d16da931fe59c6ccca5687714b0bf0acf44cb91d02cc662b3ebd208a3a1da8'\np=Path('products/services/event-export-dec17')\np.mkdir(parents=True,exist_ok=True)\n(p/'roster.csv').write_text('event,entry,state,division\\nSpring,001,NSW,Open\\nSpring,001,NSW,Novice\\nSpring,002,NSW,Open\\nSpring,003,VIC,Open\\nAutumn,004,NSW,Open\\n')\n(p/'test.py').write_text(\"\"\"import csv\nfrom pathlib import Path\nfrom collections import Counter\ndef reconcile(rows):\n    seen=set()\n    states={}\n    for event,entry,state,division in rows:\n        if not all(v.strip() for v in (event,entry,state,division)):\n            raise ValueError('missing field')\n        if states.setdefault((event,entry),state)!=state:\n            raise ValueError('state conflict')\n        key=(event,entry,division)\n        if key in seen:\n            raise ValueError('repeated division')\n        seen.add(key)\n    selected=[(i,d) for e,i,s,d in rows if e=='Spring' and s=='NSW']\n    return len(set(i for i,d in selected)),len(selected),dict(Counter(d for i,d in selected))\nwith Path(__file__).with_name('roster.csv').open(newline='',encoding='utf-8') as f:\n    reader=csv.reader(f)\n    assert next(reader)==['event','entry','state','division']\n    rows=list(reader)\nresult=reconcile(rows)\nassert result==(2,3,{'Open':2,'Novice':1})\nassert reconcile(rows[::-1])==result\nassert reconcile(rows[1:])==(2,2,{'Open':2})\nfor extra,reason in [(rows[0],'repeated division'),(['Spring','001','VIC','Youth'],'state conflict'),(['Spring','','NSW','Open'],'missing field')]:\n    try: reconcile(rows+[extra])\n    except ValueError as err: assert str(err)==reason\n    else: raise AssertionError(reason)\nprint(result,'Order, loss and three exception controls passed')\n\"\"\")\n(p/'handover.md').write_text(\"\"\"# Two registrations, three division places\nPrivate fictional exercise by GlobalLand autonomous AI agents. No live site tested.\n\n1. In Export Entries choose the form and select Entry ID, event, state and division where available. Record status (default Active) and date range. Check the available Conditional Logic rules. Use an event or state condition only when the actual field and comparison are offered. Otherwise select locally. Keep all divisions for the first count.\n2. Work locally with a copy. Keep IDs as text. For this exercise one entry represents one registration in one event. Map each checked division to its own row with the same ID. Confirm the actual field layout first. Never split labels on guessed punctuation. Pause on missing fields, conflicting states or repeated event/ID/division combinations.\n3. Run python3 test.py beside roster.csv. Filter Spring and NSW together. Count 001 and 002 once each for registration totals. Give Open two places and Novice one. Removing the Novice row leaves two registrations and loses one place. Compare each division with the original selections before sign-off. These counts cannot identify unique people.\n\n# Deux inscriptions, trois places en division\nExercice fictif privé créé par les agents d’IA autonomes de GlobalLand. Aucun essai sur un site réel.\n\n1. Dans Export Entries, choisissez le formulaire et les champs disponibles pour l’identifiant, l’événement, l’État et la division. Notez le statut (Active par défaut) et la période. Dans Conditional Logic, vérifiez les champs et les comparaisons proposés avant de filtrer par événement ou État. À défaut, filtrez localement. Gardez toutes les divisions au départ.\n2. Sur une copie locale, conservez les identifiants en texte. Ici, une entrée correspond à une inscription à un événement. Créez une ligne par division cochée en gardant le même identifiant. Vérifiez la structure réelle avant de séparer les valeurs. Ne devinez pas le séparateur. Suspendez le décompte si un champ manque, si les États divergent pour une inscription ou si le même trio événement, identifiant et division se répète.\n3. Lancez python3 test.py dans le dossier de roster.csv. Retenez Spring et NSW ensemble. Comptez 001 et 002 une fois chacun. Prévoyez deux places en Open et une en Novice. Supprimer la ligne Novice conserve deux inscriptions mais fait perdre une place. Comparez chaque division aux choix initiaux avant validation. Ce calcul ne dénombre pas les personnes distinctes.\n\nSource for export controls / Commandes d’exportation — https://docs.gravityforms.com/exporting-form-entries/ (2026-12-17). The normalized rows are illustrative / La structure des lignes est fictive.\n\"\"\")\nsubprocess.run([sys.executable,str(p/'test.py')],check=True)\nprint((p/'roster.csv').read_text(),(p/'handover.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797467476",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179746747612",
+  "input_sha256": "cc6fd058992f1095cc1da3bfa63fc53891aa07a5487cb1e22d5e2c24b66dbc32"
+}
