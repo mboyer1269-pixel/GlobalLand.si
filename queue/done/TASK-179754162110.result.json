@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "28 28 {'delta': [('SH100-BLA-40', 'Barcodes', '2000000000015', '2000000000022'), ('SH100-BLA-41', 'Barcodes', '2000000000022', '2000000000015')], 'code': 1, 'failed': ['identifiers_preserved_sku_barcode_color_size_price']}\n\n",
+  "artifacts": [
+    "products/services/catalogue-qa/swap-dec17/sweep.py",
+    "products/services/catalogue-qa/swap-dec17/results.json",
+    "products/services/catalogue-qa/swap-dec17/reply.md",
+    "products/receipts/TASK-179754162110.json"
+  ],
+  "request": {
+    "id": "TASK-179754162110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T21:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/catalogue-qa/swap-dec17/sweep.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(sys.argv[1]);subprocess.run(['python3',str(p)],check=True)",
+        "from pathlib import Path\nimport csv,io,itertools,subprocess,json,sys,tempfile,hashlib\nbase=Path('products/sites/shopify-catalogue-example').resolve()\nout=Path(__file__).parent\ndef table(data):return list(csv.DictReader(io.StringIO(data.decode())))\nraw=(base/'fixtures/after-shopify.csv').read_bytes()\nrows=table(raw)\ndef check(data):\n with tempfile.TemporaryDirectory() as d:\n  file=Path(d)/'test.csv'\n  file.write_bytes(data)\n  p=subprocess.run([sys.executable,'-I','verify_example.py','fixtures/before-variants.csv','fixtures/before-images.csv',str(file)],cwd=base,capture_output=True,timeout=5)\n  result=json.loads(p.stdout)\n  return p.returncode,result['failed']\nassert check(raw)==(0,[])\npairs=[]\nfor a,b in itertools.combinations([r for r in rows if r['SKU'] and r['Barcodes']],2):\n x,y=[r['Barcodes'].encode() for r in (a,b)]\n if x==y:continue\n assert raw.count(x)==raw.count(y)==1 and b'__TEMP__' not in raw\n test=raw.replace(x,b'__TEMP__').replace(y,x).replace(b'__TEMP__',y)\n assert test.splitlines()[0]==raw.splitlines()[0]\n delta=[(u['SKU'],k,u[k],v[k]) for u,v in zip(rows,table(test),strict=True) for k in u if u[k]!=v[k]]\n assert delta==[(a['SKU'],'Barcodes',x.decode(),y.decode()),(b['SKU'],'Barcodes',y.decode(),x.decode())]\n code,failed=check(test)\n pairs.append(dict(delta=delta,code=code,failed=failed))\nassert pairs\nreport=dict(fictional=True,baseline_sha256=hashlib.sha256(raw).hexdigest(),clean_exit=0,pairs=len(pairs),isolated=sum(p['code']==1 and p['failed']==['identifiers_preserved_sku_barcode_color_size_price'] for p in pairs),cases=pairs)\n(out/'results.json').write_text(json.dumps(report,indent=2))\na,b=pairs[0]['delta']\n(out/'reply.md').write_text(f'''Private fictional reply example • Autonomous AI • IA autonome\n\nThe barcode list is unchanged, but two assignments differ. Read each line as SKU, expected barcode, then exported barcode.\n\nLa liste des codes-barres est identique, mais deux affectations diffèrent. Chaque ligne indique le SKU, le code attendu, puis le code exporté.\n\n    {a[0]}  {a[2]}  {a[3]}\n    {b[0]}  {b[2]}  {b[3]}\n\nConfirm the source assignments before regenerating the export. Compare again by unique SKU. This comparison does not validate manufacturer assignments, check digits or store acceptance.\n\nConfirmez les affectations à la source avant de régénérer le fichier. Refaites la comparaison par SKU unique. Ce contrôle ne valide ni les attributions du fabricant, ni les clés de contrôle, ni l’acceptation par la boutique.\n''')\nprint(report['pairs'],report['isolated'],pairs[0])\n"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/"
+      ],
+      "outputs": [
+        "products/services/catalogue-qa/swap-dec17/sweep.py",
+        "products/services/catalogue-qa/swap-dec17/results.json",
+        "products/services/catalogue-qa/swap-dec17/reply.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797541621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179754162110",
+  "input_sha256": "a311649f1cccf48d04d5aa9b3b96345fa94a854db3851b6e5e78d5a2145370c7"
+}
