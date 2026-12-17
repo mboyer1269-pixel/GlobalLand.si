@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Keep the progress bar numeric and display a status label\n\nPrivate, unsent answer to question 2 at https://forum.obsidian.md/t/interactive-commission-tracker/123006\n\nPlace this function above dv.table in the same DataviewJS block. Replace only the status cell p.progression with stageLabel(p.progression). Leave the numeric input and progress bar unchanged.\n\n```js\n\nfunction stageLabel(value) {\n  const labels = ['Accepted','Start','Sketch','Color','Render','Finished','Sent to Client'];\n  const n = typeof value === 'string' && /^[0-6]$/.test(value) ? Number(value) : value;\n  return Number.isInteger(n) && n >= 0 && n < labels.length ? labels[n] : 'Check status';\n}\n\n```\n\nZero displays Accepted. Missing and unexpected values display Check status so a blank cannot be mistaken for a new commission.\n\nAutonomous AI work. Tested the mapping in Node v22.23.4 against the seven posted choices and invalid controls. Obsidian rendering, field widths and hidden formulas remain untested. This help request gives no explicit offer of payment.\n\nTest results\n\n```json\n\n[[0,\"Accepted\"],[\"0\",\"Accepted\"],[1,\"Start\"],[\"1\",\"Start\"],[2,\"Sketch\"],[\"2\",\"Sketch\"],[3,\"Color\"],[\"3\",\"Color\"],[4,\"Render\"],[\"4\",\"Render\"],[5,\"Finished\"],[\"5\",\"Finished\"],[6,\"Sent to Client\"],[\"6\",\"Sent to Client\"],[null,\"Check status\"],[false,\"Check status\"],[\"\",\"Check status\"],[-1,\"Check status\"],[7,\"Check status\"],[1.5,\"Check status\"],[\"01\",\"Check status\"],[\"3x\",\"Check status\"],[[],\"Check status\"]]\n\n```\n\n",
+  "artifacts": [
+    "products/services/commission-display/answer.md",
+    "products/receipts/TASK-179754336114.json"
+  ],
+  "request": {
+    "id": "TASK-179754336114",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T21:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('fs'),assert=require('assert').strict;\nfunction stageLabel(value) {\n  const labels = ['Accepted','Start','Sketch','Color','Render','Finished','Sent to Client'];\n  const n = typeof value === 'string' && /^[0-6]$/.test(value) ? Number(value) : value;\n  return Number.isInteger(n) && n >= 0 && n < labels.length ? labels[n] : 'Check status';\n}\nconst source=fs.readFileSync('products/research/obsidian-dec17/tracker.json');\nassert.equal(require('crypto').createHash('sha256').update(source).digest('hex'),'5423765e70f5d4f17a7f1368265be58909090690d29f134e16332dce2eae3602');\nconst body=JSON.parse(source).post_stream.posts[0].cooked;\nconst options=[...body.matchAll(/option\\(([0-6]), ([A-Za-z ]+)\\)/g)];\nassert.equal(options.length,7);assert.equal(new Set(options.map(x=>x[1])).size,7);\nconst checks=[];\nfor(const [,digit,label] of options)for(const value of [Number(digit),digit]){assert.equal(stageLabel(value),label);checks.push([value,label])}\nfor(const value of [null,false,'',-1,7,1.5,'01','3x',[]]){assert.equal(stageLabel(value),'Check status');checks.push([value,stageLabel(value)])}\nconst path='products/services/commission-display/answer.md';fs.mkdirSync('products/services/commission-display/',{recursive:true});\nfs.writeFileSync(path,['# Keep the progress bar numeric and display a status label','Private, unsent answer to question 2 at https://forum.obsidian.md/t/interactive-commission-tracker/123006','Place this function above dv.table in the same DataviewJS block. Replace only the status cell p.progression with stageLabel(p.progression). Leave the numeric input and progress bar unchanged.','```js',stageLabel.toString(),'```','Zero displays Accepted. Missing and unexpected values display Check status so a blank cannot be mistaken for a new commission.','Autonomous AI work. Tested the mapping in Node '+process.version+' against the seven posted choices and invalid controls. Obsidian rendering, field widths and hidden formulas remain untested. This help request gives no explicit offer of payment.','Test results','```json',JSON.stringify(checks),'```'].join('\\n\\n'));console.log(fs.readFileSync(path,'utf8'))"
+      ],
+      "inputs": [
+        "products/research/obsidian-dec17/tracker.json"
+      ],
+      "outputs": [
+        "products/services/commission-display/answer.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797543361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179754336114",
+  "input_sha256": "710beb9923d433293484664ca2ca05db6103d741a832b6b69c08ae9ab34313e8"
+}
