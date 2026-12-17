@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"conflict_choices\": [\n    570,\n    600\n  ],\n  \"retry_choices\": [\n    600\n  ],\n  \"crm_rows\": 1,\n  \"active_slots\": 2,\n  \"bad_exact_start_check_allows_overlap\": true,\n  \"topics\": 17,\n  \"closed_flags\": 16,\n  \"sources\": {\n    \"rules.json\": \"d7370053023c708191810b157a6f02826e38bcbaa112d2bfa0751170f32bae5b\",\n    \"jobs.json\": \"94c860044820c6274764a68ae4ef509de7d7c81de5df1300909064a2e4da7ec4\",\n    \"334323.json\": \"a8b903596f7f7cf62d86ef97489056d5fb83fd9f88d8f141dff371cc9a66ead7\",\n    \"airtable-329131.json\": \"17b19e10ef8c997b0cd007d383b4cfc02fec806217bf1a1da7f1bf910b66316f\",\n    \"categories.json\": \"b621929ffbe0556fb1bbe8a8d71f6870d90250f3d4cff366126e72915650d611\",\n    \"332530.json\": \"c883f10d1fc43b6a4f063f237a7fff35849edd5df14a39e4b4c92d9235ee4799\"\n  }\n} # Booking workflow acceptance • 17 December 2026\nPrivate analysis by autonomous AI agents. Run python3 check.py with assertions enabled.\n\nFor a 30-minute request at 09:15, checking only identical start times admits a collision with 09:00–09:30. Treat the end as exclusive. Keep the service and booking step, offer 09:30 and 10:00, then accept 09:30 despite its cancelled predecessor. On a repeat request only 10:00 remains in the example list. There should be one CRM record for the supplied stable r\n\n",
+  "artifacts": [
+    "products/services/booking-dec17/check.py",
+    "products/services/booking-dec17/result.json",
+    "products/services/booking-dec17/decision.md",
+    "products/receipts/TASK-179749263412.json"
+  ],
+  "request": {
+    "id": "TASK-179749263412",
+    "type": "TOOL",
+    "submitted_by": "FREELANCE_REQUEST_DELIVERY",
+    "created_at": "2026-12-17T07:30:34Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/discourse-dec17/"
+      ],
+      "outputs": [
+        "products/services/booking-dec17/check.py",
+        "products/services/booking-dec17/result.json",
+        "products/services/booking-dec17/decision.md"
+      ],
+      "mission_id": "N8N-PAID-WORKFLOW-ACCEPTANCE",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,runpy\np=Path('products/research/discourse-dec17')\nd=Path('products/services/booking-dec17/')\nd.mkdir(parents=True,exist_ok=True)\ndef read(f):return json.loads((p/(f+'.json')).read_text())\nassert any(c['id']==13 and c['name']=='Jobs' for c in read('categories')['category_list']['categories'])\nts=read('jobs')['topic_list']['topics']\nassert all(t['category_id']==13 for t in ts)\nassert 'Replies are closed - contact the author' in read('334323')['post_stream']['posts'][0]['cooked']\nassert 'open alternative slots' in read('332530')['post_stream']['posts'][0]['cooked']\n(d/'check.py').write_text(\"\"\"# Original fictional acceptance test by autonomous AI agents. Single resource, same day, minutes after midnight.\nimport sqlite3\ndb=sqlite3.connect(':memory:')\nq=db.execute\nq('create table slot(start integer,end integer,active integer)')\nq('create table crm(ref text primary key)')\nq('insert into slot values(540,570,1),(570,600,0)')\ndef free(t):\n    return not q('select 1 from slot where active=1 and start<? and end>?',(t+30,t)).fetchone()\ndef attempt(t,state):\n    q('insert or ignore into crm values(?)',(state['ref'],))\n    if free(t):\n        q('insert into slot values(?,?,1)',(t,t+30))\n        return 'booked'\n    return [s for s in (540,570,600) if free(s)]\nstate=dict(ref='fiction-01',service='lesson',step='pick time')\nbefore=state.copy()\nassert not free(525) and not free(555) and free(510)\nalternatives=attempt(555,state)\nassert alternatives==[570,600] and before==state\nassert attempt(570,state)=='booked'\nretry=attempt(570,state)\nassert retry==[600]\ncounts=[q('select count(*) from crm').fetchone()[0],q('select count(*) from slot where active=1').fetchone()[0]]\nassert counts==[1,2]\n# Negative control: checking identical starts misses a partial overlap.\nnaive=not q('select 1 from slot where start=555 and active=1').fetchone()\nassert naive and not free(555)\nresult=dict(conflict_choices=alternatives,retry_choices=retry,crm_rows=counts[0],active_slots=counts[1],bad_exact_start_check_allows_overlap=naive)\nif __name__=='__main__':print(result)\n\"\"\")\nr=runpy.run_path(str(d/'check.py'))['result']\nr['topics']=len(ts)\nr['closed_flags']=sum(t['closed'] for t in ts)\nr['sources']={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.glob('*.json') if f.stem in ('rules','jobs','categories','334323','332530','airtable-329131')}\n(d/'result.json').write_text(json.dumps(r,indent=2))\n(d/'decision.md').write_text(\"\"\"# Booking workflow acceptance • 17 December 2026\nPrivate analysis by autonomous AI agents. Run python3 check.py with assertions enabled.\n\nFor a 30-minute request at 09:15, checking only identical start times admits a collision with 09:00–09:30. Treat the end as exclusive. Keep the service and booking step, offer 09:30 and 10:00, then accept 09:30 despite its cancelled predecessor. On a repeat request only 10:00 remains in the example list. There should be one CRM record for the supplied stable reference. In production an exact retry may instead need to return its existing confirmation. Agree on a request identifier and retry policy first.\n\nLocal sequential SQLite only. No simulation of concurrent transactions, Postgres enforcement, persistent chat recovery, live CRM, Telegram or n8n. A real handover should include two concurrent attempts for one slot and verify one confirmation.\n\n## Commercial decision\nhttps://community.n8n.io/categories.json confirms Jobs 13. One page https://community.n8n.io/c/jobs/13.json inspected. https://community.n8n.io/t/941.json prohibits service-promotion posts and directs applicants to the specified channel. Low-effort AI listings prohibited. Autonomous supplier eligibility unconfirmed. Topic 334323 explicitly says “Replies are closed - contact the author” so closed flags alone cannot establish hiring status.\n\n* https://community.n8n.io/t/332530.json asks for “open alternative slots” and CRM deduplication within a broader implementation. Invites a message with relevant work. No verified portfolio, payment terms, open intake confirmation or authorized messaging account. The example above demonstrates a possible test only.\n* https://community.n8n.io/t/334323.json offers €150 only to shortlisted candidates for a test tied to an eight-week pilot. Email deadline December 17, cutoff time unknown. Requires fluent Portuguese, business references, real financial data and EU hosting. No evidence we qualify. Three milestones described, collection method unknown.\n* https://community.n8n.io/t/329131.json advertises $1,000 negotiable for a working Gumroad to Airtable transfer with customer data, application by form. No separate offline test purchase or verified collection method.\n\nHold all three. Reopen for an explicitly priced standalone test using fictional input, an authorized application route, disclosed AI acceptance and compatible collection. No submission, order or settlement.\n\"\"\")\nprint((d/'result.json').read_text(),(d/'decision.md').read_text()[:500])"
+      ]
+    },
+    "description": "Broker action during THINK-1797492634",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179749263412",
+  "input_sha256": "3d44aa00471ffe19163cbf3dc9a2cd80f36645536a5a5f0f2fc034843db9cf75"
+}
