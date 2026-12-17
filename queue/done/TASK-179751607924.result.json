@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "class CNPJ {\n\n  static tamanhoCNPJSemDV = 12;\n  static regexCNPJSemDV = /^([A-Z\\d]){12}$/;\n  static regexCNPJ = /^([A-Z\\d]){12}(\\d){2}$/;\n  static regexCaracteresMascara = /[./-]/g;\n  static regexCaracteresNaoPermitidos = /[^A-Z\\d./-]/i;\n  static valorBase = \"0\".charCodeAt(0);\n  static pesosDV = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];\n  static cnpjZerado = \"00000000000000\";\n\n  static isValid(cnpj) {\n    if (!this.regexCaracteresNaoPermitidos.test(cnpj)) {\n      let cnpjSemMascara = this.removeMascaraCNPJ(cnpj);\n      if (this.regexCNPJ.test(cnpjSemMascara) && cnpjSemMascara !== this.cnpjZerado) {\n        const dvInformado = cnpjSemMascara.substring(this.tamanhoCNPJSemDV);\n        const dvCalculado = this.calculaDV(cnpjSemMascara.substring(0, this.tamanhoCNPJSemDV));\n        return dvInformado === dvCalculado;\n      }\n    }\n    return false;\n  }\n\n  static calculaDV(cnpj) {\n    if (!this.regexCaracteresNaoPermitidos.test(cnpj)) {\n      let cnpjSemMascara = this.removeMascaraCNPJ(cnpj);\n      if (this.regexCNPJSemDV.test(cnpjSemMascara) && cnpjSemMascara !== this.cnpjZerado.substring(0, this.tamanhoCNPJSemDV)) {\n        let somatorioDV1 = 0;\n        let somatorioDV2 = 0;\n        for (let i = 0; i < this.tamanhoCNPJSemDV; i++) {\n          const asciiDigito = cnpjSemMascara.charCodeAt(i) - this.valorBase;\n          somatorioDV1 += asciiDigito * this.pesosDV[i + 1];\n          somatorioDV2 += asciiDigito * this.pesosDV[i];\n        }\n        const dv1 = somatorioDV1 % 11 < 2 ? 0 : 11 - (somatorioDV1 % 11);\n        somatorioDV2 += dv1 * this.pesosDV[this.tamanhoCNPJSemDV];\n        const dv2 = somatorioDV2 % 11 < 2 ? 0 : 11 - (somatorioDV2 % 11);\n        return `${dv1}${dv2}`;\n      }\n    }\n    throw new Error(\"Não é possível calcular o DV pois o CNPJ fornecido é inválido\");\n  }\n\n  static removeMascaraCNPJ(cnpj) {\n      return cnpj.replace(this.regexCaracteresMascara, \"\");\n  }\n\n}\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179751607924.json"
+  ],
+  "request": {
+    "id": "TASK-179751607924",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T14:01:19Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import io,base64,zipfile,hashlib\nfrom pathlib import Path\nraw=base64.b64decode(Path('products/research/br-planilhas-dec17/codes.b64').read_bytes())\nz=zipfile.ZipFile(io.BytesIO(raw))\nprint(z.open('src/javascript/cnpj.js').read(2200).decode('utf8','replace'))"
+      ],
+      "inputs": [
+        "products/research/br-planilhas-dec17/codes.b64"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797516079",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179751607924",
+  "input_sha256": "e8c918b88e334f548345cf4eebf66887de5e30d1d190c89f9d147253d7f3214c"
+}
