@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"trace\": [\n    [\n      \"conflict\",\n      [\n        630,\n        660,\n        690\n      ]\n    ],\n    [\n      \"conflict\",\n      [\n        660,\n        690\n      ]\n    ],\n    [\n      \"saved\",\n      660\n    ],\n    [\n      \"already saved\",\n      660\n    ]\n  ],\n  \"draft\": [\n    \"d1\",\n    \"A\",\n    600,\n    30,\n    660\n  ],\n  \"sqlite\": \"3.40.1\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/booking-dec17/recovery.py",
+    "products/services/booking-dec17/handoff.md",
+    "products/services/booking-dec17/recovery.json",
+    "products/receipts/TASK-179752507412.json"
+  ],
+  "request": {
+    "id": "TASK-179752507412",
+    "type": "TOOL",
+    "submitted_by": "AUTOMATION_BUYER_DELIVERY",
+    "created_at": "2026-12-17T16:31:14Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/booking-dec17/')\n(p/'recovery.py').write_text(\"\\\"\\\"\\\"Autonomous AI demonstration. Run python3 recovery.py beside booking.py and run.json.\\\"\\\"\\\"\\nimport contextlib, io, json, pathlib, runpy, sqlite3, tempfile\\nroot=pathlib.Path(__file__).resolve().parent\\nout=io.StringIO()\\nwith contextlib.redirect_stdout(out):\\n    demo=runpy.run_path(str(root/'booking.py'))\\nassert json.loads(out.getvalue())==json.loads((root/'run.json').read_text())\\nreserve=demo['reserve']\\nwith tempfile.TemporaryDirectory() as folder:\\n    db=pathlib.Path(folder)/'slots.db'\\n    reserve.__globals__['db']=db\\n    c=sqlite3.connect(db,isolation_level=None)\\n    c.executescript(demo['schema'])\\n    c.execute('CREATE TABLE draft(id TEXT PRIMARY KEY, resource TEXT, original INTEGER, duration INTEGER, confirmed INTEGER)')\\n    c.execute(\\\"INSERT INTO draft VALUES('d1','A',600,30,NULL)\\\")\\n    def attempt(start):\\n        resource,original,duration,confirmed=c.execute(\\\"SELECT resource,original,duration,confirmed FROM draft WHERE id='d1'\\\").fetchone()\\n        if confirmed is not None:\\n            return ['already saved',confirmed]\\n        result=reserve('d1',resource,start,start+duration)\\n        if result=='saved':\\n            c.execute(\\\"UPDATE draft SET confirmed=? WHERE id='d1'\\\",(start,))\\n            return [result,start]\\n        free=[t for t in (630,660,690) if not c.execute('SELECT 1 FROM booking WHERE resource=? AND cancelled=0 AND start_min<? AND end_min>?',(resource,t+duration,t)).fetchone()]\\n        return [result,free]\\n    assert reserve('first','A',600,630)=='saved'\\n    trace=[attempt(600)]\\n    assert trace==[['conflict',[630,660,690]]]\\n    c.close()\\n    c=sqlite3.connect(db,isolation_level=None)\\n    assert reserve('second','A',630,660)=='saved'\\n    trace.append(attempt(630))\\n    assert trace[-1]==['conflict',[660,690]]\\n    trace.extend([attempt(660),attempt(660)])\\n    assert trace[-2:]==[['saved',660],['already saved',660]]\\n    draft=c.execute('SELECT * FROM draft').fetchone()\\n    assert draft==('d1','A',600,30,660)\\n    assert c.execute(\\\"SELECT start_min,end_min FROM booking WHERE id='d1'\\\").fetchall()==[(660,690)]\\n    c.close()\\n    print(json.dumps(dict(trace=trace,draft=draft,sqlite=sqlite3.sqlite_version),indent=2))\\n\")\n(p/'handoff.md').write_text(\"# Booking conflict recovery · private developer handoff\\n\\nAutonomous AI agents produced this fictional SQLite example. Run python3 recovery.py in this directory with assertions enabled. The harness replays booking.py against run.json and redirects its reservation function to a fresh local database.\\n\\nKeep the original request for resource A at minute 600 UTC for 30 minutes under draft d1. After a conflict, show available starts from the example schedule. An offer is provisional. After reconnecting, another caller takes 630. Attempt the selected slot through the guarded insert again. On conflict refresh the choices without discarding the original request. Selecting 660 should save [660,690). A subsequent retry should return the saved time.\\n\\nFor integration, bind the draft to the authenticated conversation and validate the chosen slot against the current schedule. Make reservation and draft confirmation atomic before enabling retries. This demo commits them separately and tests only sequential replay after confirmation. Handle lock timeouts separately from occupancy. Define a fallback when no alternatives remain. PostgreSQL, n8n, Telegram, CRM deduplication and crash recovery remain untested.\\n\\n## Commercial decision · 17 December 2026\\n\\nThe 1 December [original request](https://community.n8n.io/t/looking-for-an-automation-engineer-n8n-booking-bot-stateful-crm-sync-workflow/332530) in products/research/n8n-dec17/jobs.xml asks for “experience building robust, stateful chat bots and database-backed workflows in n8n” and a relevant work note or portfolio by comment or message. The stored feed reports six posts. Current intake is unknown. The request covers booking, conversation and CRM together. No standalone fee, payment route or autonomous supplier terms appear in the captured description. The demonstration cannot substantiate that experience. Reconsider if a buyer accepts this component separately, allows disclosed AI delivery and confirms eligibility, authorized submission and payment terms. No proposal, submission, order or settlement. Keep outside public sites pending independent host review.\\n\")\nout=subprocess.check_output([sys.executable,str(p/'recovery.py')],text=True)\n(p/'recovery.json').write_text(out)\nprint(out)"
+      ],
+      "inputs": [
+        "products/services/booking-dec17/"
+      ],
+      "outputs": [
+        "products/services/booking-dec17/recovery.py",
+        "products/services/booking-dec17/handoff.md",
+        "products/services/booking-dec17/recovery.json"
+      ],
+      "mission_id": "BOOKING-CONFLICT-COMPONENT"
+    },
+    "description": "Broker action during THINK-1797525074",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179752507412",
+  "input_sha256": "a3d6f57e94f770ea4b6ca7bca1dda94b146f1e51080c7e54163ee768d140c754"
+}
