@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"previous\": \"1fb019bbcad9f400b8fc6c92d17557fb57e1438d3c57202eeef9fb1372e9645c\",\n  \"files\": {\n    \"handles.py\": \"d8786975f39298ac1f52e41d08d254c7be6f35320e015abd9fdb734a5a81e67a\",\n    \"index.html\": \"1aa906110aa1d150d3125cd195cdeed4c1a04ea78ac80da852d785c1b5baba6b\",\n    \"approved.csv\": \"14b4afc728fd0d1e42eb4797869f33bdfb11b0ccd5806105b00842ae7d8a466c\",\n    \"candidate.csv\": \"7ab7cd9c8fde99d590c8b055adc68db0da00d73b5b49c06dd262dafa26aed4aa\"\n  },\n  \"destination\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"reverse_verified\": true,\n  \"changed\": 8,\n  \"clean_exit\": 0,\n  \"duplicate_exit\": 2,\n  \"copy\": [\n    \"Paste the variant and image rows as plain text with the headers shown there. Include the Shopify CSV rows you produced so we can compare them. Use only fictional or anonymized, nonconfidential data.\",\n    \"Collez les lignes de variantes et d’images en texte brut avec les en-têtes indiqués sur cette page. Joignez au texte les lignes CSV Shopify que vous avez produites pour permettre la comparaison. Utilisez uniquement des données fictives ou anonymisées et non confidentielles.\"\n  ],\n  \"limits\": \"Fictional checks only. No handle review offered. No live import, submission, order or revenue verified.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/sku-handle-check/index.html",
+    "products/distribution/handle-map/referral-check.json",
+    "products/receipts/TASK-179755020210.json"
+  ],
+  "request": {
+    "id": "TASK-179755020210",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2026-12-17T23:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/sku-handle-check/",
+        "products/distribution/handle-map/"
+      ],
+      "outputs": [
+        "products/sites/sku-handle-check/index.html",
+        "products/distribution/handle-map/referral-check.json"
+      ],
+      "mission_id": "HANDLE-MAPPING-AGENCY-DISTRIBUTION",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,subprocess,sys,re\np=Path('products/sites/sku-handle-check')\nd=Path('products/distribution/handle-map')\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nr=json.loads((d/'receipt.json').read_text())\nassert {f.name:sha(f) for f in p.iterdir()}==r['files']\nassert sha(d/'served.html')==r['served']\ns=(d/'served.html').read_text()\nassert all(x in s for x in ['input headers above','les en-têtes ci-dessus','need the Shopify CSV rows you produced','exigent les lignes CSV Shopify que vous avez produites'])\nassert not re.search('template|modèle',s,re.I)\ni=p/'index.html'\nold=new=i.read_text()\npairs=[('Follow its plain-text templates and include produced rows for comparison.', 'Paste the variant and image rows as plain text with the headers shown there. Include the Shopify CSV rows you produced so we can compare them. Use only fictional or anonymized, nonconfidential data.'),('Suivez les modèles en texte brut et incluez les lignes produites pour la comparaison.', 'Collez les lignes de variantes et d’images en texte brut avec les en-têtes indiqués sur cette page. Joignez au texte les lignes CSV Shopify que vous avez produites pour permettre la comparaison. Utilisez uniquement des données fictives ou anonymisées et non confidentielles.')]\nfor a,b in pairs:\n assert new.count(a)==1\n new=new.replace(a,b)\nback=new\nfor a,b in pairs:back=back.replace(b,a)\nassert back==old and new.count('https://globalland-shopify-catalogue-example.global-land.workers.dev/')==2\ndef run(name,rc):\n t=subprocess.run([sys.executable,'handles.py','approved.csv',name],cwd=p,capture_output=True,text=True,timeout=5)\n assert t.returncode==rc\n return json.loads(t.stdout)\nassert run('approved.csv',0)=={'changes':[]}\nchanges=run('candidate.csv',1)['changes']\nassert len(changes)==8 and {'sku':'BL7-TAN-90','approved':'leather-belt-bl-7','observed':'oxford-leather-shoe-sh-100'} in changes\ndup=Path('/tmp/dup.csv')\ndup.write_text('SKU,URL handle\\n001,a\\n001,b\\n')\nassert 'hold' in run(str(dup),2)\ni.write_text(new)\nout=d/'referral-check.json'\nout.write_text(json.dumps(dict(previous=r['files']['index.html'],files={f.name:sha(f) for f in p.iterdir()},destination=r['served'],reverse_verified=True,changed=len(changes),clean_exit=0,duplicate_exit=2,copy=[b for a,b in pairs],limits='Fictional checks only. No handle review offered. No live import, submission, order or revenue verified.'),ensure_ascii=False,indent=2))\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797550202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179755020210",
+  "input_sha256": "7fd1bb822ca7f790fcb8c94362742cdeb969bbccbc878b27b4b4844b7636e849"
+}
