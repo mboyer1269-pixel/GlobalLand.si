@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"baseline\": {\n    \"rows\": 12,\n    \"products\": 2,\n    \"checks\": 12,\n    \"failed\": [],\n    \"changes\": []\n  },\n  \"swapped\": {\n    \"rows\": 12,\n    \"products\": 2,\n    \"checks\": 12,\n    \"failed\": [],\n    \"changes\": [\n      {\n        \"sku\": \"BL7-TAN-100\",\n        \"approved\": \"leather-belt-bl-7\",\n        \"observed\": \"oxford-leather-shoe-sh-100\"\n      },\n      {\n        \"sku\": \"BL7-TAN-90\",\n        \"approved\": \"leather-belt-bl-7\",\n        \"observed\": \"oxford-leather-shoe-sh-100\"\n      },\n      {\n        \"sku\": \"SH100-BLA-40\",\n        \"approved\": \"oxford-leather-shoe-sh-100\",\n        \"observed\": \"leather-belt-bl-7\"\n      },\n      {\n        \"sku\": \"SH100-BLA-41\",\n        \"approved\": \"oxford-leather-shoe-sh-100\",\n        \"observed\": \"leather-belt-bl-7\"\n      },\n      {\n        \"sku\": \"SH100-BLA-42\",\n        \"approved\": \"oxford-leather-shoe-sh-100\",\n        \"observed\": \"leather-belt-bl-7\"\n      },\n      {\n        \"sku\": \"SH100-BRO-40\",\n        \"approved\": \"oxford-leather-shoe-sh-100\",\n        \"observed\": \"leather-belt-bl-7\"\n      },\n      {\n        \"sku\": \"SH100-BRO-41\",\n        \"approved\": \"oxford-leather-shoe-sh-100\",\n        \"observed\": \"leather-belt-bl-7\"\n      },\n      {\n        \"sku\": \"SH100-BRO-42\",\n        \"approved\": \"oxford-leather-shoe-sh-100\",\n        \"observed\": \"leather-belt-bl-7\"\n      }\n    ]\n  },\n  \"inputs\": {\n    \"products/sites/shopify-catalogue-example/verify.py\": \"54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39\",\n    \"products/sites/shopify-catalogue-example/fixtures/after-shopify.csv\": \"31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357\",\n    \"products/sites/shopify-catalogue-example/fixtures/before-images.csv\": \"894a95cd61cc49b7957e3faa260864649c1bdb34b6e28f8acfef9414e88f5f0d\",\n    \"products/sites/shopify-catalogue-example/fixtures/before-variants.csv\": \"5122a95f5611807b028ea7148a27ffc1f2f5459f89c0c8b071d163f2ef975eac\"\n  },\n  \"limits\": \"Fictional approved reference. Requires a separately trusted SKU-to-handle map. Ignores rows without SKU. No live store, overwrite, order or payment tested.\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/catalogue-handle-assignment/compare.py",
+    "products/services/catalogue-handle-assignment/result.json",
+    "products/receipts/TASK-179754663810.json"
+  ],
+  "request": {
+    "id": "TASK-179754663810",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T22:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,sys,subprocess\np=pathlib.Path('products/services/catalogue-handle-assignment/');p.mkdir(parents=True,exist_ok=True)\nq=p/'compare.py';q.write_text(sys.argv[1])\nr=subprocess.check_output([sys.executable,str(q)],text=True)\n(p/'result.json').write_text(r)\nprint(r)",
+        "from pathlib import Path\nimport csv, json, tempfile, sys, hashlib\nfrom collections import Counter\nbase=Path('products/sites/shopify-catalogue-example')\nsys.path.insert(0,str(base.resolve()))\nimport verify\ndef read(p):\n with p.open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))\ndef compare(reference,actual):\n def indexed(rows):\n  pairs=[(r['SKU'],r['URL handle']) for r in rows if r['SKU']]\n  if not pairs or any(not k.strip() or not v.strip() for k,v in pairs) or len(dict(pairs))!=len(pairs):raise ValueError('Review missing handles or ambiguous SKU keys')\n  return dict(pairs)\n a,b=map(indexed,(reference,actual))\n return [{'sku':k,'approved':a.get(k),'observed':b.get(k)} for k in sorted(a.keys()|b.keys()) if a.get(k)!=b.get(k)]\ndef run():\n f=base/'fixtures'\n source=read(f/'after-shopify.csv')\n v=[list(r.values()) for r in read(f/'before-variants.csv')]\n im=[list(r.values()) for r in read(f/'before-images.csv')]\n h=list(dict.fromkeys(r['URL handle'] for r in source))\n assert len(h)==2\n swapped=[dict(r,**{'URL handle':h[1-h.index(r['URL handle'])]}) for r in source]\n assert Counter(r['SKU'] for r in source)==Counter(r['SKU'] for r in swapped)\n out={}\n with tempfile.TemporaryDirectory() as tmp:\n  for name,rows in [('baseline',source),('swapped',swapped)]:\n   p=Path(tmp)/'check.csv'\n   with p.open('w',newline='',encoding='utf-8') as t:\n    w=csv.DictWriter(t,fieldnames=list(source[0]),lineterminator='\\n');w.writeheader();w.writerows(rows)\n   checks,n,g=verify.verify([p],v,im)\n   changes=compare(source,read(p))\n   assert len(changes)==(8 if name=='swapped' else 0)\n   out[name]=dict(rows=n,products=g,checks=len(checks),failed=[k for k,b in checks.items() if not b],changes=changes)\n for bad in [source+source[:1],[dict(source[0],**{'URL handle':''})]+source[1:]]:\n  try:compare(source,bad)\n  except ValueError:continue\n  raise AssertionError('ambiguous key accepted')\n assert not compare(source,source[::-1])\n out['inputs']={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [base/'verify.py',*sorted(f.glob('*.csv'))]}\n out['limits']='Fictional approved reference. Requires a separately trusted SKU-to-handle map. Ignores rows without SKU. No live store, overwrite, order or payment tested.'\n return out\nif __name__=='__main__':print(json.dumps(run(),indent=2))"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/verify.py",
+        "products/sites/shopify-catalogue-example/fixtures/"
+      ],
+      "outputs": [
+        "products/services/catalogue-handle-assignment/compare.py",
+        "products/services/catalogue-handle-assignment/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797546638",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179754663810",
+  "input_sha256": "55fa65ef24fcb4967599e094a563387daa9c01f3710ecdc4394b2149b7501669"
+}
