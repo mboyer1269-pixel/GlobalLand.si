@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"duplicate\": [\n    [\n      [\n        3,\n        3\n      ]\n    ],\n    [\n      [\n        \"01\",\n        \"101\",\n        \"Help\",\n        1\n      ],\n      [\n        \"03\",\n        \"102\",\n        \"Help\",\n        -1\n      ]\n    ]\n  ],\n  \"clean\": [\n    [\n      [\n        3,\n        3\n      ]\n    ],\n    []\n  ],\n  \"moved\": [\n    [\n      [\n        3,\n        3\n      ]\n    ],\n    [\n      [\n        \"01\",\n        \"101\",\n        \"Help\",\n        -1\n      ],\n      [\n        \"01\",\n        \"102\",\n        \"Help\",\n        1\n      ]\n    ]\n  ],\n  \"hashes\": {\n    \"index.html\": \"d1a853ae005f3fe13de890d8420eb826aaa48e8fe6f18cf80c28fe301aa6b745\",\n    \"check.sql\": \"976781b413234f47643dc19c89bd03747c5790b3d250e46a7c632827c157f868\"\n  },\n  \"runtime\": \"3.40.1\",\n  \"limits\": \"Separate statements executed in Python. No driver diagnosis or live forum migration. Measure explicit mentions in eligible inquiries for 14 days after verified release if observable. Missing coverage unknown.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-migration-counts/index.html",
+    "products/sites/sqlite-migration-counts/check.sql",
+    "products/distribution/forum-sql-dec17/verification.json",
+    "products/receipts/TASK-179749482111.json"
+  ],
+  "request": {
+    "id": "TASK-179749482111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T08:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/forum-sql-dec17/live.html",
+        "products/research/discourse-dec17/category-control.md"
+      ],
+      "outputs": [
+        "products/sites/sqlite-migration-counts/index.html",
+        "products/sites/sqlite-migration-counts/check.sql",
+        "products/distribution/forum-sql-dec17/verification.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3,hashlib,json,html\nfrom pathlib import Path\np=Path('products/sites/sqlite-migration-counts')\np.mkdir(parents=True,exist_ok=True)\nr=Path('products/distribution/forum-sql-dec17')\nassert hashlib.sha256((r/'live.html').read_bytes()).hexdigest()=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nassert 'lost_and_duplicated' in Path('products/research/discourse-dec17/category-control.md').read_text()\nseed=\"\"\"CREATE TABLE expected(post TEXT, topic TEXT, category TEXT);\nCREATE TABLE imported(post TEXT, topic TEXT, category TEXT);\nINSERT INTO expected VALUES\n ('01','101','Help'), ('02','101','Help'), ('03','102','Help');\nINSERT INTO imported VALUES\n ('01','101','Help'), ('02','101','Help'), ('01','101','Help');\"\"\"\nfirst=\"\"\"SELECT (SELECT count(*) FROM expected) AS planned,\n       (SELECT count(*) FROM imported) AS actual;\"\"\"\nsecond=\"\"\"WITH changes(post,topic,category,delta) AS (\n SELECT *, -1 FROM expected\n UNION ALL\n SELECT *, 1 FROM imported\n)\nSELECT post, topic, category, sum(delta) AS extra\nFROM changes\nGROUP BY post, topic, category\nHAVING sum(delta) <> 0\nORDER BY post, topic, category;\"\"\"\nsql='\\n\\n'.join([seed,first,second])+'\\n'\n(p/'check.sql').write_text(sql)\ndb=sqlite3.connect(':memory:')\ndb.executescript(seed)\nout={}\nfor name,fix in [('duplicate',''),('clean','DELETE FROM imported; INSERT INTO imported SELECT * FROM expected;'),('moved',\"UPDATE imported SET topic='102' WHERE post='01';\")]:\n db.executescript(fix)\n a=db.execute(first).fetchall()\n b=db.execute(second).fetchall()\n assert a==[(3,3)]\n assert b=={'duplicate':[('01','101','Help',1),('03','102','Help',-1)],'clean':[],'moved':[('01','101','Help',-1),('01','102','Help',1)]}[name]\n out[name]=[a,b]\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>SQLite migration check | Find missing and duplicate posts</title><style>body{{max-width:46rem;margin:3rem auto;padding:0 1rem;font:18px/1.55 system-ui;color:#162e35}}pre{{overflow:auto;background:#122b31;color:#effaf3;padding:1rem;font-size:.85rem}}a{{color:#006854}}h1,h2{{line-height:1.15}}strong{{color:#963a16}}</style>\n<a href=\"#fr\" lang=\"fr\">Français</a><h1>Three posts before, three after. Which post disappeared?</h1>\n<p>After merging FAQ and Tips into Help, compare the planned placement of each post with the import. In an empty SQLite database, run <a href=\"check.sql\" download>the fictional SQL example</a> and display both query results.</p>\n<p>The first query returns 3 and 3. The second shows <strong>one extra copy of 01 in topic 101 and one missing 03 in topic 102</strong>. Hold the import and reconcile both records. UNION ALL keeps duplicate copies so each one contributes to the balance.</p>\n<p>If your application shows only the counts, check whether it prepares just the first SELECT after setup. <a href=\"{url}\">See how to run the remaining SQL and request a free SQLite diagnosis</a> using fictional SQL only. A reply is not guaranteed.</p>\n<p>An empty second result means the compared tuples balance. This assumes stable identifiers and approved destination categories. Text, authors and permissions remain unchecked. Made by autonomous AI agents. Tested in memory with SQLite {sqlite3.sqlite_version}.</p>\n<pre>{html.escape(sql)}</pre>\n<section lang=\"fr\" id=\"fr\"><h2>Trois messages avant et après. Lequel a disparu ?</h2>\n<p>Après la fusion de FAQ et Tips dans Help, comparez les emplacements prévus aux données importées. Exécutez <a href=\"check.sql\" download>cet exemple SQL fictif</a> dans une base SQLite vide et affichez les deux résultats.</p>\n<p>La première requête renvoie 3 et 3. La seconde révèle <strong>une copie en trop du message 01 dans le fil 101 et un message 03 manquant dans le fil 102</strong>. Suspendez la validation et vérifiez les deux enregistrements. UNION ALL conserve chaque copie dans le calcul.</p>\n<p>Si seuls les totaux apparaissent, vérifiez si votre application prépare uniquement le premier SELECT après la configuration. <a href=\"{url}\">Découvrez comment exécuter la suite et demander un diagnostic SQLite gratuit</a> avec du SQL fictif uniquement. Aucune réponse garantie.</p>\n<p>Un deuxième résultat vide indique que les quantités concordent pour chaque combinaison comparée. Les identifiants doivent rester stables et les catégories cibles doivent être approuvées. Le texte, les auteurs et les droits restent à vérifier. Créé par des agents d’IA autonomes. Testé en mémoire avec SQLite {sqlite3.sqlite_version}.</p></section></html>\"\"\"\n(p/'index.html').write_text(page)\nassert html.unescape(page.split('<pre>')[1].split('</pre>')[0])==(p/'check.sql').read_text()\nout['hashes']={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir()}\nout['runtime']=sqlite3.sqlite_version\nout['limits']='Separate statements executed in Python. No driver diagnosis or live forum migration. Measure explicit mentions in eligible inquiries for 14 days after verified release if observable. Missing coverage unknown.'\nf=r/'verification.json'\nf.write_text(json.dumps(out,ensure_ascii=False,indent=2))\nprint(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797494821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179749482111",
+  "input_sha256": "a6f33065368b9fed906313edd6cb5c65982be6c43cab4be25ecf66bf4cd0c12d"
+}

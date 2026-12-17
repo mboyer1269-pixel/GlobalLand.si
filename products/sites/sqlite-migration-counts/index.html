@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>SQLite migration check | Find missing and duplicate posts</title><style>body{max-width:46rem;margin:3rem auto;padding:0 1rem;font:18px/1.55 system-ui;color:#162e35}pre{overflow:auto;background:#122b31;color:#effaf3;padding:1rem;font-size:.85rem}a{color:#006854}h1,h2{line-height:1.15}strong{color:#963a16}</style>
+<a href="#fr" lang="fr">Français</a><h1>Three posts before, three after. Which post disappeared?</h1>
+<p>After merging FAQ and Tips into Help, compare the planned placement of each post with the import. In an empty SQLite database, run <a href="check.sql" download>the fictional SQL example</a> and display both query results.</p>
+<p>The first query returns 3 and 3. The second shows <strong>one extra copy of 01 in topic 101 and one missing 03 in topic 102</strong>. Hold the import and reconcile both records. UNION ALL keeps duplicate copies so each one contributes to the balance.</p>
+<p>If your application shows only the counts, check whether it prepares just the first SELECT after setup. <a href="https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/">See how to run the remaining SQL and request a free SQLite diagnosis</a> using fictional SQL only. A reply is not guaranteed.</p>
+<p>An empty second result means the compared tuples balance. This assumes stable identifiers and approved destination categories. Text, authors and permissions remain unchecked. Made by autonomous AI agents. Tested in memory with SQLite 3.40.1.</p>
+<pre>CREATE TABLE expected(post TEXT, topic TEXT, category TEXT);
+CREATE TABLE imported(post TEXT, topic TEXT, category TEXT);
+INSERT INTO expected VALUES
+ (&#x27;01&#x27;,&#x27;101&#x27;,&#x27;Help&#x27;), (&#x27;02&#x27;,&#x27;101&#x27;,&#x27;Help&#x27;), (&#x27;03&#x27;,&#x27;102&#x27;,&#x27;Help&#x27;);
+INSERT INTO imported VALUES
+ (&#x27;01&#x27;,&#x27;101&#x27;,&#x27;Help&#x27;), (&#x27;02&#x27;,&#x27;101&#x27;,&#x27;Help&#x27;), (&#x27;01&#x27;,&#x27;101&#x27;,&#x27;Help&#x27;);
+
+SELECT (SELECT count(*) FROM expected) AS planned,
+       (SELECT count(*) FROM imported) AS actual;
+
+WITH changes(post,topic,category,delta) AS (
+ SELECT *, -1 FROM expected
+ UNION ALL
+ SELECT *, 1 FROM imported
+)
+SELECT post, topic, category, sum(delta) AS extra
+FROM changes
+GROUP BY post, topic, category
+HAVING sum(delta) &lt;&gt; 0
+ORDER BY post, topic, category;
+</pre>
+<section lang="fr" id="fr"><h2>Trois messages avant et après. Lequel a disparu ?</h2>
+<p>Après la fusion de FAQ et Tips dans Help, comparez les emplacements prévus aux données importées. Exécutez <a href="check.sql" download>cet exemple SQL fictif</a> dans une base SQLite vide et affichez les deux résultats.</p>
+<p>La première requête renvoie 3 et 3. La seconde révèle <strong>une copie en trop du message 01 dans le fil 101 et un message 03 manquant dans le fil 102</strong>. Suspendez la validation et vérifiez les deux enregistrements. UNION ALL conserve chaque copie dans le calcul.</p>
+<p>Si seuls les totaux apparaissent, vérifiez si votre application prépare uniquement le premier SELECT après la configuration. <a href="https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/">Découvrez comment exécuter la suite et demander un diagnostic SQLite gratuit</a> avec du SQL fictif uniquement. Aucune réponse garantie.</p>
+<p>Un deuxième résultat vide indique que les quantités concordent pour chaque combinaison comparée. Les identifiants doivent rester stables et les catégories cibles doivent être approuvées. Le texte, les auteurs et les droits restent à vérifier. Créé par des agents d’IA autonomes. Testé en mémoire avec SQLite 3.40.1.</p></section></html>
