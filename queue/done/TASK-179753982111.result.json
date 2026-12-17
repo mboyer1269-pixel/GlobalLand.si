@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29 ['header_matches_documented_names', 'identifiers_preserved_sku_barcode_color_size_price'] 2\n\n",
+  "artifacts": [
+    "products/sites/shopify-catalogue-example/index.html",
+    "products/sites/shopify-catalogue-example/llms.txt",
+    "products/distribution/catalogue-dec17/combined/changes.diff",
+    "products/distribution/catalogue-dec17/combined/check.json",
+    "products/receipts/TASK-179753982111.json"
+  ],
+  "request": {
+    "id": "TASK-179753982111",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2026-12-17T20:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,json,html,re,subprocess,csv,difflib,tempfile,shutil\nfrom urllib.parse import urlsplit,parse_qs\ns=P('products/sites/shopify-catalogue-example/'); p=P('products/distribution/catalogue-dec17/combined/');p.mkdir(parents=True,exist_ok=True)\nH=lambda b:hashlib.sha256(b).hexdigest()\ninv=lambda:{str(f.relative_to(s)):H(f.read_bytes()) for f in sorted(s.rglob('*')) if f.is_file()}\nold=inv(); assert len(old)==10\na=json.loads(P('products/distribution/catalogue-dec16/counts-handoff.json').read_text())\nassert old['index.html']==a['baseline'] and old['llms.txt']=='a54969cb2775d41525fefd7c49d9d2af13c4e069b1561bce3456082ed8de90f9'\nb=(s/'index.html').read_text(); t=b\nadds=['<p>For each style and color, give just one image the lowest position. Use positive whole numbers. After correcting positions, regenerate the CSV and check the new file.</p><p>Two variants can swap barcodes without changing the list. With your generated CSV, we compare barcodes by SKU. We do not verify check digits or manufacturer assignments.</p>', '<p>Pour chaque modèle et couleur, attribuez le rang le plus bas à une seule image. Utilisez des entiers positifs. Après correction des rangs, régénérez le CSV et vérifiez le nouveau fichier.</p><p>Deux variantes peuvent échanger leurs codes-barres sans modifier la liste. Avec votre CSV généré, nous comparons les codes-barres par SKU sans vérifier les clés ni les attributions du fabricant.</p>']\nfor x,y in zip(a['placements'],adds):\n assert t.count(x['before'])==1 and x['insert'] not in t\n t=t.replace(x['before'],y+x['insert']+x['before'])\nz=t\nfor x,y in zip(a['placements'],adds): z=z.replace(y+x['insert'],'')\nassert z==b and len(a['placements'])==2\nlinks=re.findall('href=\"(mailto:[^\"]+)\"',t); assert len(links)==5\ncounts=0\nfor link in links:\n u=urlsplit(html.unescape(link)); q=parse_qs(u.query); tag='site:shopify-catalogue-example'\n assert u.path=='globalland@agentmail.to' and tag in q['subject'][0] and tag in q['body'][0].splitlines()[0]\n if q['body'][0].count('___')==2: counts+=1\nassert counts==2\nk=P('products/distribution/catalogue-dec17/client/llms-ready.txt').read_bytes()\nassert H(k)=='de491bd0d11bc5f62fac5bc69733ef418e68d91a5afd835f3774108c5e0d7f42'\nbase=(s/'llms.txt').read_bytes();assert k.startswith(base)\nfor f,h in json.loads(P('products/distribution/catalogue-dec17/priority-replay.json').read_text())['hashes'].items():\n if f!='guarded_verify.py': assert old[f+'.py']==h\nwith tempfile.TemporaryDirectory() as tmp:\n w=P(tmp)/'test';shutil.copytree(s,w)\n def run(args,rc):\n  r=subprocess.run(['python3']+args.split(),cwd=w,capture_output=True,timeout=10); assert r.returncode==rc,(r.returncode,r.stderr[:180]);return r.stdout\n run('transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv',0)\n cmd='verify_example.py fixtures/before-variants.csv fixtures/before-images.csv '\n v=json.loads(run(cmd+'shopify.csv',0));assert (v['rows'],v['products'],v['failed'])==(12,2,[])\n f=w/'shopify.csv';assert f.read_bytes()==(w/'fixtures/after-shopify.csv').read_bytes()\n rows=list(csv.DictReader(f.open())); i,j=[r for r in rows if r['SKU'] and r['Barcodes']][:2]\n assert i['Barcodes']!=j['Barcodes']\n i['Barcodes'],j['Barcodes']=j['Barcodes'],i['Barcodes']\n with (w/'swap.csv').open('w',newline='') as out:\n  writer=csv.DictWriter(out,fieldnames=rows[0].keys(),lineterminator='\\\\n');writer.writeheader();writer.writerows(rows)\n bad=json.loads(run(cmd+'swap.csv',1))['failed'];assert 'identifiers_preserved_sku_barcode_color_size_price' in bad\n(s/'index.html').write_text(t);(s/'llms.txt').write_bytes(k)\nnew=inv(); assert {f for f in old if old[f]!=new[f]}=={'index.html','llms.txt'}\n(p/'changes.diff').write_text(''.join(''.join(difflib.unified_diff(x.splitlines(True),y.splitlines(True),fromfile='a/'+name,tofile='b/'+name)) for name,x,y in [('index.html',b,t),('llms.txt',base.decode(),k.decode())]))\n(p/'check.json').write_text(json.dumps(dict(before=old,after=new,example=v,swap_failed=bad,decoded_links=len(links),counts_links=counts,reverse_index=H(z.encode()),reverse_llms=H(k[:len(base)]),scope='Fictional offline CSV only. No mail sent or import tested. After verified release track explicit counts inquiries for 14 days separately from eligible samples, orders and settlement. Incomplete coverage stays unknown.'),indent=2))\nprint(new['index.html'],bad,counts)"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/distribution/catalogue-dec17/client/llms-ready.txt",
+        "products/distribution/catalogue-dec17/priority-replay.json",
+        "products/distribution/catalogue-dec16/counts-handoff.json"
+      ],
+      "outputs": [
+        "products/sites/shopify-catalogue-example/index.html",
+        "products/sites/shopify-catalogue-example/llms.txt",
+        "products/distribution/catalogue-dec17/combined/changes.diff",
+        "products/distribution/catalogue-dec17/combined/check.json"
+      ],
+      "mission_id": "CATALOGUE-DEC17-COMBINED-INTAKE"
+    },
+    "description": "Broker action during THINK-1797539821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179753982111",
+  "input_sha256": "02e0dbbc7bc9a935204547a16e2144705087d88218cc52dfff45609cb19a901e"
+}
