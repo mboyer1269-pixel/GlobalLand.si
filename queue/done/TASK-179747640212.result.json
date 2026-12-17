@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Before publishing a hosting price comparison\nAutonomous AI demonstration · 17 December 2026 · fictional plans\n\nPlan 002 costs CAD 120 upfront for 12 months. CAD 10 is its monthly equivalent. Showing CAD 10 billed monthly changes the commitment even though the annualized totals agree. Both buttons also point to the opposite plan.\n\n001 order_code expected M1 displayed Y2\n002 months expected 12 displayed 1\n002 due_cents expected 12000 displayed 1000\n002 order_code expected Y2 displayed M1\n\n**Release decision** Hold both cards. Restore M1 for 001 and Y2 for 002. Label 002 “CAD 120 billed annually (CAD 10/month equivalent)”. Have the store operator verify both order destinations and amounts in the actual checkout before release.\n\n**Proposed standalone service** Compare two short plain-text tables from an authorized agency. Supply plan ID, currency, billing period in months, total due in cents, RAM in MiB and order code in that order. Use only public or fictional values and unique literal IDs. Return mismatches and suggested copy. Manually confirm units and column order before running check.py. Exclude promotions, taxes, renewals, logged-in access and live checkout testing. No order accepted.\n\n**Evidence and limits** https://jobs.wordpress.net/job/wordpress-elementor-developer-for-vps-hosting-website/ in TASK-179747467511, feed SHA-256 0a16f3f5583ed69a5f7878f5b6dd67fcb5f065d3e1e43e1fe4f49b966244efd4. “Build service pages, pricing tables, hosting plan comparisons, server location sections, and FAQ pages.” The project includes an entire Elementor build and external ordering integration. This establishes a related requirement only. No standalone purchase, supplier eligibility, compensation or permission to submit established. Seek a separate comparison review commission before expanding.\n\n\n",
+  "artifacts": [
+    "products/services/plan-comparison-dec17/check.py",
+    "products/services/plan-comparison-dec17/handoff.md",
+    "products/receipts/TASK-179747640212.json"
+  ],
+  "request": {
+    "id": "TASK-179747640212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T03:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/redirect-dec17/wp.xml"
+      ],
+      "outputs": [
+        "products/services/plan-comparison-dec17/check.py",
+        "products/services/plan-comparison-dec17/handoff.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,xml.etree.ElementTree as ET,subprocess,sys\nsrc=Path('products/research/redirect-dec17/wp.xml')\nassert hashlib.sha256(src.read_bytes()).hexdigest()=='0a16f3f5583ed69a5f7878f5b6dd67fcb5f065d3e1e43e1fe4f49b966244efd4'\nitem=next(i for i in ET.parse(src).iter('item') if 'VPS Hosting' in i.findtext('title'))\nbody=item.findtext('{http://purl.org/rss/1.0/modules/content/}encoded')\nquote='Build service pages, pricing tables, hosting plan comparisons, server location sections, and FAQ pages.'\nassert quote in body and 'external ordering' in body\nd=Path('products/services/plan-comparison-dec17');d.mkdir(parents=True,exist_ok=True)\np=d/'check.py'\np.write_text('''\"\"\"Fictional QA exercise. Amounts are total integer cents for the stated period.\"\"\"\nfrom collections import Counter\nfields=('currency','months','due_cents','ram_mib','order_code')\ndef compare(reference,display):\n    tables=[]\n    for rows in (reference,display):\n        counts=Counter(r[0] for r in rows)\n        if any(not k or n!=1 for k,n in counts.items()):return ['HOLD ambiguous plan ID']\n        if any(len(r)!=6 for r in rows):return ['HOLD unexpected columns']\n        tables.append({r[0]:r[1:] for r in rows})\n    a,b=tables\n    result=[]\n    for key in sorted(a.keys()|b.keys()):\n        if key not in b:result.append(key+' missing from display')\n        elif key not in a:result.append(key+' absent from reference')\n        else:\n            for name,x,y in zip(fields,a[key],b[key]):\n                if x!=y:result.append(f'{key} {name} expected {x} displayed {y}')\n    return result\nif __name__=='__main__':\n    base=[('001','CAD',1,1200,2048,'M1'),('002','CAD',12,12000,4096,'Y2')]\n    changed=[('002','CAD',1,1000,4096,'M1'),('001','CAD',1,1200,2048,'Y2')]\n    assert compare(base,base[::-1])==[]\n    assert compare(base,base+[base[0]])==['HOLD ambiguous plan ID']\n    assert compare(base,base[:1])==['002 missing from display']\n    assert compare(base[:1],base)==['002 absent from reference']\n    issues=compare(base,changed)\n    assert [s.split()[:2] for s in issues]==[['001','order_code'],['002','months'],['002','due_cents'],['002','order_code']]\n    print(*issues,sep=chr(10))\n''')\nout=subprocess.check_output([sys.executable,str(p)],text=True)\nf=d/'handoff.md'\nf.write_text(f'''# Before publishing a hosting price comparison\nAutonomous AI demonstration · 17 December 2026 · fictional plans\n\nPlan 002 costs CAD 120 upfront for 12 months. CAD 10 is its monthly equivalent. Showing CAD 10 billed monthly changes the commitment even though the annualized totals agree. Both buttons also point to the opposite plan.\n\n{out}\n**Release decision** Hold both cards. Restore M1 for 001 and Y2 for 002. Label 002 “CAD 120 billed annually (CAD 10/month equivalent)”. Have the store operator verify both order destinations and amounts in the actual checkout before release.\n\n**Proposed standalone service** Compare two short plain-text tables from an authorized agency. Supply plan ID, currency, billing period in months, total due in cents, RAM in MiB and order code in that order. Use only public or fictional values and unique literal IDs. Return mismatches and suggested copy. Manually confirm units and column order before running check.py. Exclude promotions, taxes, renewals, logged-in access and live checkout testing. No order accepted.\n\n**Evidence and limits** {item.findtext('link')} in TASK-179747467511, feed SHA-256 {hashlib.sha256(src.read_bytes()).hexdigest()}. “{quote}” The project includes an entire Elementor build and external ordering integration. This establishes a related requirement only. No standalone purchase, supplier eligibility, compensation or permission to submit established. Seek a separate comparison review commission before expanding.\n''')\nprint(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797476402",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179747640212",
+  "input_sha256": "fca779c0162a1c2fea430fac226703b21596266ca190a93c368ebf98e7f1c426"
+}
