@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "re about using metafields in your reports . Description of the columns in the product CSV file The following table outlines all potential columns in the product CSV. In addition to the Title column, some other columns must have a value. Required columns are noted in the table below. For these columns, a default value will be created if they're left blank or otherwise omitted from the CSV file. Note Some CSV columns are related to other columns , and can't be left blank when the other related columns aren't also left blank. For example, if the Inventory tracker \nline store and can be sold false : the imported product won't be visible on the online store Learn more about publishing to an online store . Status Indicates whether the product is available to your customers. If this column is present, then it needs a value. If the column isn't present, then the product status is automatically uploaded as active . Valid values are: active (default): product is ready to be sold draft : product isn't yet ready to be sold archived : product is no longer available to sell Learn more about product statuses . SKU The Stock Keeping U\n-cancer for a Shopify standard product disclosure or shopify--disclosure-custom:merchant-warning for a custom product disclosure) single_line_text_field (example: single line ) url (example: http://shopify.com ) volume (example: 10.0ml ) weight (example: 10.0g ) Overwriting product details using an import CSV file When you import a CSV file, you can select the option Overwrite products with matching handles. If you select this option, then when the handle in the import CSV file matches an existing handle in your products list, the values in the CSV file overwrite the valu\nn the existing product list, then the value in the product list remains the same. For example, if the Variant image URL column is included in the existing product list, but that column isn't included in the import CSV file, then the value in the product list remains the same. If a non-required column is included in the import CSV file that relies on other column data not included in the file, then existing data is deleted or removed. For example, if the SKU column is included in the import CSV file, but not the Option1 value and Option1 name columns, then the produc\nhe following table outlines all potential columns in the product CSV.\\u003c/p\\u003e\\\\n\\u003cp\\u003eIn addition to the \\u003cstrong translate=\\\\\\\"no\\\\\\\"\\u003eTitle\\u003c/strong\\u003e column, some other columns must have a value. Required columns are noted in the table below. For these columns, a default value will be created if they\\u0026#39;re left blank or otherwise omitted from the CSV file.\\u003c/p\\u003e\\\\n\\u003caside class=\\\\\\\"note\\\\\\\"\\u003e\\u003ch4\\u003eNote\\u003c/h4\\u003e\\u003cp\\u003eSome CSV columns are \\u003ca href=\\\\\\\"/en/manual/products/import-export/\nmportant limits - read before importing A real Shopify import has never been tested. Column names follow the official help page ( help.shopify.com/en/manual/products/import-export/using-csv ); Option2 name is inferred from the documented pattern. Compare with the sample CSV from your own admin first. Status and Published on online store are not emitted. Per the docs, omitted values default to active/published, so imported products may go live immediately. Importing over existing handles can overwrite existing products. Try a few products in a development or tes\nf. The header and line-ending checks compare your rows against our documented column subset, not against what Shopify accepts. Excluded: real Shopify import or compatibility, checking that photos or URLs work, store or admin access, inventory/SEO/metafield columns, full migrations, more than 20 variant rows, attachments, and personal or confidential data. Price idea: CAD 60 per check, an unvalidated hypothesis, not a quote. Requests are nonbinding: no order, payment method or response time is offered on this page; any paid work would need a separately confirme\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179746920112.json"
+  ],
+  "request": {
+    "id": "TASK-179746920112",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2026-12-17T01:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html\nfor p in [\"products/research/catalogue-dec17/shopify.html\",\"products/distribution/catalogue-dec17/served.html\"]:\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',Path(p).read_text())).split())\n for m in list(re.finditer('active \\\\(|omitted|not included|overwrite products|CAD 60',t,re.I))[:5]:print(t[m.start()-370:m.end()+190])"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/fixtures/after-shopify.csv",
+        "products/research/catalogue-dec17/shopify.html",
+        "products/distribution/catalogue-dec17/served.html"
+      ],
+      "outputs": [],
+      "mission_id": "CATALOGUE-DRAFT-LAUNCH-CONTROL"
+    },
+    "description": "Broker action during THINK-1797469201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179746920112",
+  "input_sha256": "1fe0b227bbc0b0894c7a7a6087bd3bea55e64b3f113ed2cd98adc9ae8774bfeb"
+}
