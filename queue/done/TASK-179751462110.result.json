@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"hold\": \"Verify exercise release, both URLs and invoice review 61 release first. Require new independent review of changed site.\",\n  \"measure\": \"14 days after verified placement. Count eligible paired inquiries explicitly mentioning a swap. Missing coverage unknown. Separate requests, orders and Treasury receipts.\",\n  \"served\": {\n    \"base\": \"f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62\",\n    \"preview\": \"cbea8ef010b2a7e174a7f983f816850134d7b09d48e57c757c7b158c0c3d95bb\",\n    \"reversible\": true,\n    \"unchanged_inquiry_paragraphs\": 2\n  },\n  \"staged\": {\n    \"base\": \"064bf32321fe27da25379d8a4ef28c6013a2e2781aa5f4d6528ea627c7f85c99\",\n    \"preview\": \"5008a3315ade446a3a0681c5c10ca0d2ee02132cef2b15a32ed7a49c5f1e0f2a\",\n    \"reversible\": true,\n    \"unchanged_inquiry_paragraphs\": 2\n  },\n  \"diff\": \"e02eff4c624a061dd5855d7e07e3e397f3b853f37147846812a613541de44cec\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/sku-swap-referral/referral.diff",
+    "products/distribution/sku-swap-referral/integration.json",
+    "products/receipts/TASK-179751462110.json"
+  ],
+  "request": {
+    "id": "TASK-179751462110",
+    "type": "TOOL",
+    "submitted_by": "SKU_SWAP_PLACEMENT",
+    "created_at": "2026-12-17T13:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/sku-swap-referral/",
+        "products/sites/invoice-preflight/index.html",
+        "products/sites/sku-barcode-swap/index.html",
+        "products/distribution/sku-barcode-swap/proof.json"
+      ],
+      "outputs": [
+        "products/distribution/sku-swap-referral/referral.diff",
+        "products/distribution/sku-swap-referral/integration.json"
+      ],
+      "mission_id": "SKU-SWAP-CSV-REFERRAL",
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,json,difflib\nfrom pathlib import Path\nd=Path('products/distribution/sku-swap-referral')\nm=json.loads((d/'placement.json').read_text())\nsha=lambda b:hashlib.sha256(b).hexdigest()\nassert sha(Path('products/sites/sku-barcode-swap/index.html').read_bytes())==m['exercise_sha256']\nassert sha(Path('products/distribution/sku-barcode-swap/proof.json').read_bytes())==m['proof_sha256']\nu='https://globalland-sku-barcode-swap.global-land.workers.dev/'\nadds=[f' Two sizes can trade barcodes without changing the CSV structure. <a href=\"{u}\">Find the two swapped barcodes by SKU</a> in a fictional shoe export.',f' Deux pointures peuvent échanger leurs codes-barres sans modifier la structure du CSV. <a href=\"{u}#fr\">Repérez les deux codes-barres inversés par SKU</a> dans un export fictif de chaussures.']\nresult={'hold':'Verify exercise release, both URLs and invoice review 61 release first. Require new independent review of changed site.','measure':m['observation']}\nfor key,path in [('served',d/'invoice-served.html'),('staged',Path('products/sites/invoice-preflight/index.html'))]:\n b=path.read_bytes()\n assert sha(b)==m[key]['sha256']\n s=b.decode()\n a,c,f,g=m[key]['paragraphs']\n assert all(s.count(t)==1 for t in (a,c,f,g)) and u not in s and 'swap' not in s.lower() and 'inversés' not in s\n v=s.replace(a,a[:-4]+adds[0]+'</p>').replace(f,f[:-4]+adds[1]+'</p>')\n assert v.replace(adds[0],'').replace(adds[1],'').encode()==b and c in v and g in v and v.count(u)==2\n result[key]=dict(base=sha(b),preview=sha(v.encode()),reversible=True,unchanged_inquiry_paragraphs=2)\ndiff=''.join(difflib.unified_diff(s.splitlines(True),v.splitlines(True),'a/index.html','b/index.html',n=0))\n(d/'referral.diff').write_text(diff)\nresult['diff']=sha((d/'referral.diff').read_bytes())\n(d/'integration.json').write_text(json.dumps(result,indent=2))\nprint((d/'integration.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797514621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179751462110",
+  "input_sha256": "0f6b695801e29b308b0173291101e0ba6f1de970fcd830278206c7d7aed03f5a"
+}
