@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"sku\": \"A\",\n    \"expected\": \"012345678906\",\n    \"observed\": \"012345678906\",\n    \"preserved\": true,\n    \"checksum\": false,\n    \"assignment\": null\n  },\n  {\n    \"sku\": \"B\",\n    \"expected\": \"012345678905\",\n    \"observed\": \"012345678912\",\n    \"preserved\": false,\n    \"checksum\": true,\n    \"assignment\": false\n  },\n  {\n    \"sku\": \"C\",\n    \"expected\": \"012345678912\",\n    \"observed\": \"012345678905\",\n    \"preserved\": false,\n    \"checksum\": true,\n    \"assignment\": false\n  }\n]\n\n\n",
+  "artifacts": [
+    "products/services/merchant-gtin-dec17/swap.py",
+    "products/services/merchant-gtin-dec17/results.json",
+    "products/receipts/TASK-179751102117.json"
+  ],
+  "request": {
+    "id": "TASK-179751102117",
+    "type": "TOOL",
+    "submitted_by": "BARCODE_EXCEPTION_DELIVERY",
+    "created_at": "2026-12-17T12:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\nd=Path('products/services/merchant-gtin-dec17/')\nd.mkdir(parents=True,exist_ok=True)\nf=d/'swap.py'\nf.write_text(\"from pathlib import Path\\nimport subprocess,sys,json,tempfile\\nhelper=Path('products/services/catalogue-qa/exact-discrepancy/compare_barcodes.py')\\ndef valid(n):\\n return len(n)==12 and n.isascii() and n.isdigit() and sum(int(x)*(1 if i%2==0 else 3) for i,x in enumerate(n[::-1]))%10==0\\nassert valid('036000291452') and not valid('036000291453')\\n# Fictional manufacturer mapping for B and C only\\nassigned={'B':'012345678905','C':'012345678912'}\\nbefore={'A':'012345678906',**assigned}\\nafter={'A':before['A'],'B':before['C'],'C':before['B']}\\nwith tempfile.TemporaryDirectory() as tmp:\\n files=[]\\n for name,rows in [('expected',before),('observed',after)]:\\n  f=Path(tmp)/(name+'.csv')\\n  f.write_text('SKU,Barcodes\\\\n'+''.join(f'{k},{v}\\\\n' for k,v in rows.items()))\\n  files.append(f)\\n r=subprocess.run([sys.executable,helper,*files],capture_output=True,text=True)\\n assert r.returncode==1\\n diff=json.loads(r.stdout)\\n assert diff==[dict(sku=k,field='Barcodes',expected=before[k],observed=after[k]) for k in 'BC']\\n assert sorted(before.values())==sorted(after.values())\\n result=[dict(sku=k,expected=before[k],observed=v,preserved=before[k]==v,checksum=valid(v),assignment=(assigned[k]==v if k in assigned else None)) for k,v in after.items()]\\n assert [x['checksum'] for x in result]==[False,True,True]\\n assert [x['assignment'] for x in result]==[None,False,False]\\n print(json.dumps(result,indent=2))\\n\")\n(d/'results.json').write_text(subprocess.check_output([sys.executable,f],text=True))\nprint((d/'results.json').read_text())"
+      ],
+      "inputs": [
+        "products/services/catalogue-qa/exact-discrepancy/compare_barcodes.py"
+      ],
+      "outputs": [
+        "products/services/merchant-gtin-dec17/swap.py",
+        "products/services/merchant-gtin-dec17/results.json"
+      ],
+      "mission_id": "MERCHANT-GTIN-CATALOGUE-INQUIRY"
+    },
+    "description": "Broker action during THINK-1797511021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179751102117",
+  "input_sha256": "630155b28cc5a41e95e8727a51aeb1c2f4791fdb9b8ce27d86bd191b50b0bbda"
+}
