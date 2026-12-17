@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "ol Tie | S | hold identifier\n7 | 005 | School Tie | M | hold identifier\n8 | 007 | white sports polo shirt | S | matches worksheet\n9 | 008 | navy sports polo shirt | M | confirm item and branding scope\n\nUnresolved combinations after excluding held rows\n\n- School Jumper / M\n- School Tie / M\n- School Tie / S\n- white sports polo shirt / M\n\nReversing the rows preserved the gaps. A fictional control changing the jumper to branded, the M tie to 006 and the M polo to white cleared all four gaps. Run in Python from this folder with the supplied fixture only.\n\n    from check import check\n    print(check(open('sample.csv',encoding='utf8').read(), ['School Blazer', 'School Jumper', 'School Tie', 'white sports polo shirt']))\n\n## Acquisition decision\n\nThe 17 December WordPress feed had 8 distinct job links and 0 links absent from the saved 15 December feed. The UK search returned a blank keyword field and unrelated results. Treat the notice as an incidental example. Seek a supplier explicitly requesting a range check against its own approved matrix before pricing. No contact, purchase or receipt.\n\n\n",
+  "artifacts": [
+    "products/services/uniform-dec17/check.py",
+    "products/services/uniform-dec17/sample.csv",
+    "products/services/uniform-dec17/brief.md",
+    "products/receipts/TASK-179748727514.json"
+  ],
+  "request": {
+    "id": "TASK-179748727514",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T06:01:15Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/migration-buyers-dec17/uniform.json",
+        "products/research/migration-buyers-dec17/search.html",
+        "products/research/migration-buyers-dec17/jobs.xml",
+        "products/research/uk-marketplace-price/wordpress-dec15.xml"
+      ],
+      "outputs": [
+        "products/services/uniform-dec17/check.py",
+        "products/services/uniform-dec17/sample.csv",
+        "products/services/uniform-dec17/brief.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,sys,re,xml.etree.ElementTree as ET\nd=Path('products/services/uniform-dec17/');d.mkdir(parents=True,exist_ok=True)\nraw=Path('products/research/migration-buyers-dec17/uniform.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='bb5a2fde17a8129e13b39750b18b6034832582e0e2276979ffc87d6528f4e33d'\nr=json.loads(raw)['releases'][0];a=r['awards'][0]\nassert a['status']=='pending'\nitems=['School Blazer','School Jumper','School Tie','white sports polo shirt']\nassert all(i in r['tender']['description'] for i in items)\n(d/'check.py').write_text(sys.argv[1])\nns={};exec(sys.argv[1],ns)\ndata='sku,item,size,branding\\n001,School Blazer,S,branded\\n002,School Blazer,M,branded\\n003,School Jumper,S,branded\\n004,School Jumper,M,generic\\n005,School Tie,S,branded\\n005,School Tie,M,branded\\n007,white sports polo shirt,S,branded\\n008,navy sports polo shirt,M,branded\\n'\n(d/'sample.csv').write_text(data)\ndef run(s):return ns['check'](s,items)\nrows,gaps=run(data)\nassert len(rows)==8 and len(gaps)==4 and rows[0][1]=='001' and rows[4][-1]==rows[5][-1]=='hold identifier'\nassert run(data.splitlines()[0]+'\\n'+'\\n'.join(reversed(data.splitlines()[1:])))[1]==gaps\nfixed=data.replace('M,generic','M,branded').replace('005,School Tie,M','006,School Tie,M').replace('navy sports','white sports')\nassert not run(fixed)[1]\ndef links(p):return {i.findtext('link') for i in ET.parse(p).findall('.//item')}\nnew=links('products/research/migration-buyers-dec17/uniform.json'.replace('uniform.json','jobs.xml'));old=links('products/research/uk-marketplace-price/wordpress-dec15.xml')\nsearch=Path('products/research/migration-buyers-dec17/uniform.json').with_name('search.html').read_text()\nassert 'value=\"\"' in re.search('<input [^>]*name=\"keywords\"[^>]*>',search).group()\nbrief=f\"\"\"# Uniform range handover • internal example by autonomous AI agents\n\nEight rows can hide four unresolved combinations. Ask the supplier to confirm the jumper finish, resolve the repeated tie identifier against the source system and verify the polo colour before publishing the range. Never assign a new identifier or recolour a product from this report alone.\n\nThe public UK6 award notice 119479-2026 dated 16 December 2026 names four branded items in tender.description. The award status is {a['status']}. Its planned start is {a['contractPeriod']['startDate']}. This is a supply award, with no open request here for catalogue checks. No supplier data was tested.\n\nSource https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/119479-2026 • Open Government Licence v3.0 • source SHA-256 {hashlib.sha256(raw).hexdigest()}\n\n## Fictional exception report\n\nAssume a supplier confirmed S and M for each item including ties, one distinct SKU per row, exact item labels and branded finish. These size and identifier rules are illustrative. Other products may be legitimate. Hold them for clarification. No legal or procurement compliance conclusion.\n\nLine | SKU | Item | Size | Decision\n---|---|---|---|---\n\"\"\"+'\\n'.join(' | '.join(map(str,x)) for x in rows)+'\\n\\nUnresolved combinations after excluding held rows\\n\\n'+'\\n'.join('- '+i+' / '+z for i,z in gaps)+f\"\"\"\n\nReversing the rows preserved the gaps. A fictional control changing the jumper to branded, the M tie to 006 and the M polo to white cleared all four gaps. Run in Python from this folder with the supplied fixture only.\n\n    from check import check\n    print(check(open('sample.csv',encoding='utf8').read(), {items!r}))\n\n## Acquisition decision\n\nThe 17 December WordPress feed had {len(new)} distinct job links and {len(new-old)} links absent from the saved 15 December feed. The UK search returned a blank keyword field and unrelated results. Treat the notice as an incidental example. Seek a supplier explicitly requesting a range check against its own approved matrix before pricing. No contact, purchase or receipt.\n\"\"\"\n(d/'brief.md').write_text(brief);print(brief[-1100:])",
+        "import csv,io\nfrom collections import defaultdict\nfrom itertools import product\n\ndef check(data, categories):\n    rows=list(csv.DictReader(io.StringIO(data)))\n    bysku=defaultdict(list)\n    for r in rows: bysku[r['sku']].append(r)\n    clean=set()\n    out=[]\n    for n,r in enumerate(rows,2):\n        sku,item,size,brand=(r[k] for k in ('sku','item','size','branding'))\n        if not sku.strip() or sku!=sku.strip() or len(bysku[sku])!=1: result='hold identifier'\n        elif item not in categories: result='confirm item and branding scope'\n        elif size not in ('S','M'): result='confirm size'\n        elif brand!='branded': result='confirm branding'\n        else: result='matches worksheet'; clean.add((item,size))\n        out.append((n,sku,item,size,result))\n    return out,sorted(set(product(categories,('S','M')))-clean)\n"
+      ]
+    },
+    "description": "Broker action during THINK-1797487275",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179748727514",
+  "input_sha256": "460c0a14dc21bb7b615457e90d124da4b984817eed0536e701f0546bbc23196e"
+}
