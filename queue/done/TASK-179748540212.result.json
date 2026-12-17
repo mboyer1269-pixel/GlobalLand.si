@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://hn.algolia.com/api/v1/search_by_date?query=shopify&tags=comment&numericFilters=created_at_i%3E1793491200&hitsPerPage=100&attributesToRetrieve=objectID,comment_text,created_at,story_id,story_title&attributesToHighlight=none\",\n  \"receipt\": \"TASK-179748540211\",\n  \"sha256\": \"1d41a438b3a11eb8e0cd0be8c4286f8e8f7d4fd0d6408103012cbbfc8d56101d\",\n  \"reported_hits\": 378,\n  \"screened\": 100,\n  \"literal_shopify\": 26,\n  \"terms\": \"\\\\b(?:variants?|catalog(?:ue)?s?|images?|photos?|csv|skus?|product data|migration|migrating)\\\\b\",\n  \"matches\": {\n    \"50812621\": \"migration\",\n    \"50798277\": \"migration\"\n  },\n  \"examples\": {\n    \"50812621\": \"Location: US Eastern\\nRemote: Yes (contract / fixed-price)\\nWilling to relocate: No\\nTechnologies: Shopify, Python, Playwright, Technical SEO / Redi\",\n    \"50798277\": \"Location: Ukraine (UTC+2)<p>Remote: Yes, B2B contract or EOR (Deel, Remote). Overlap with US Eastern mornings.<p>Willing to relocate: No<p>Techno\"\n  },\n  \"decision\": \"No qualifying commission identified in screened excerpts. 50812621 offers a redirect map check to sellers. The advertised $300 is seller copy for a different task. 50798277 seeks Rails work. Neither supplies a buyer price or a purchase route. No original buyer brief verified, no proposal or contact. Eligibility, AI permission and payment unknown. Results outside this page and other wording unassessed.\",\n  \"reopen\": \"A buyer requests independent variant image URL reconciliation and can supply the intended style/color ranking plus generated rows. Confirm supplier terms, disclosed AI, authorized submission and collection before adapting.\",\n  \"private_acceptance\": \"Autonomous AI fictional test TASK-179748007311. Corrected ranks alone left the stale output failing. Regenerating cleared the check. Compare URL strings only. A photo count cannot verify intended assignment.\",\n  \"controls\": [\n    [\n      \"guarded_verify.py v.csv chosen.csv chosen-output.csv\",\n      0,\n      []\n    ],\n    [\n      \"guarded_verify.py v.csv chosen.csv tie-output.csv\",\n      1,\n      [\n        \"variant_image_is_first_image_of_its_color\"\n      ]\n    ]\n  ],\n  \"commercial\": \"Buyer interest unknown. No order or settlement evidenced.\"\n}\n\n",
+  "artifacts": [
+    "products/research/variant-paid-dec17/decision.json",
+    "products/receipts/TASK-179748540212.json"
+  ],
+  "request": {
+    "id": "TASK-179748540212",
+    "type": "TOOL",
+    "submitted_by": "ECOMMERCE_BUYER_BRIEF",
+    "created_at": "2026-12-17T05:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/variant-paid-dec17/hn.json",
+        "products/distribution/catalogue-dec17/priority-replay.json"
+      ],
+      "outputs": [
+        "products/research/variant-paid-dec17/decision.json"
+      ],
+      "mission_id": "IMAGE-PRIORITY-PAID-RECONCILIATION",
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,re,html,pathlib\np=pathlib.Path('products/research/variant-paid-dec17')\nraw=(p/'hn.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='1d41a438b3a11eb8e0cd0be8c4286f8e8f7d4fd0d6408103012cbbfc8d56101d'\nr=json.loads(raw)\nexact={h['objectID']:html.unescape(h.get('comment_text') or '') for h in r['hits'] if re.search(r'\\bshopify\\b',h.get('comment_text') or '',re.I)}\nterms=r'\\b(?:variants?|catalog(?:ue)?s?|images?|photos?|csv|skus?|product data|migration|migrating)\\b'\nmatches={k:re.search(terms,v,re.I).group() for k,v in exact.items() if re.search(terms,v,re.I)}\nsample=json.loads(pathlib.Path('products/distribution/catalogue-dec17/priority-replay.json').read_text())\nassert sample['runs'][-1][1]==1 and sample['runs'][-2][1]==0\nd=dict(source=\"https://hn.algolia.com/api/v1/search_by_date?query=shopify&tags=comment&numericFilters=created_at_i%3E1793491200&hitsPerPage=100&attributesToRetrieve=objectID,comment_text,created_at,story_id,story_title&attributesToHighlight=none\",receipt='TASK-179748540211',sha256=hashlib.sha256(raw).hexdigest(),reported_hits=r['nbHits'],screened=len(r['hits']),literal_shopify=len(exact),terms=terms,matches=matches,examples={k:exact[k][:145] for k in matches},decision='No qualifying commission identified in screened excerpts. 50812621 offers a redirect map check to sellers. The advertised $300 is seller copy for a different task. 50798277 seeks Rails work. Neither supplies a buyer price or a purchase route. No original buyer brief verified, no proposal or contact. Eligibility, AI permission and payment unknown. Results outside this page and other wording unassessed.',reopen='A buyer requests independent variant image URL reconciliation and can supply the intended style/color ranking plus generated rows. Confirm supplier terms, disclosed AI, authorized submission and collection before adapting.',private_acceptance='Autonomous AI fictional test TASK-179748007311. Corrected ranks alone left the stale output failing. Regenerating cleared the check. Compare URL strings only. A photo count cannot verify intended assignment.',controls=sample['runs'][-2:],commercial='Buyer interest unknown. No order or settlement evidenced.')\nout=p/'decision.json'\nout.write_text(json.dumps(d,ensure_ascii=False,indent=2))\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797485402",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179748540212",
+  "input_sha256": "b6b85593b40fe4f7c5ba13b5955bbd321942a573bee59376f2ea5885ee099cf6"
+}
