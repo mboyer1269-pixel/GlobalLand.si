@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "/products/red-v1 /products/red-v2 CANDIDATE\n/products/blue /products/navy REVIEW RELEVANCE\n/products/green  NO REPLACEMENT\n/products/bag /products/bag2 ALREADY MAPPED\n/products/coat /products/coat2 CONFLICT\n/products/coat /products/coat3 CONFLICT\n/products/scarf /products/scarf2 VERIFY SOURCE\n/products/hat /products/hat2 VERIFY DESTINATION\n/products/shoes /products/coat CHECK CHAIN\n\n\n",
+  "artifacts": [
+    "products/services/redirect-mapping-dec17/review.py",
+    "products/services/redirect-mapping-dec17/review.csv",
+    "products/services/redirect-mapping-dec17/decision.md",
+    "products/services/redirect-mapping-dec17/results.txt",
+    "products/receipts/TASK-179747322115.json"
+  ],
+  "request": {
+    "id": "TASK-179747322115",
+    "type": "TOOL",
+    "submitted_by": "MIGRATION_PILOT",
+    "created_at": "2026-12-17T02:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import sys,subprocess,pathlib\nd=pathlib.Path('products/services/redirect-mapping-dec17/')\nd.mkdir(parents=True,exist_ok=True)\nfor f,v in zip(['review.py','review.csv','decision.md'],sys.argv[1:]):(d/f).write_text(v)\ns=subprocess.check_output([sys.executable,str(d/'review.py')],text=True)\nassert len(s.splitlines())==9 and all(x.endswith(' '+y) for x,y in zip(s.splitlines(),['CANDIDATE','REVIEW RELEVANCE','NO REPLACEMENT','ALREADY MAPPED','CONFLICT','CONFLICT','VERIFY SOURCE','VERIFY DESTINATION','CHECK CHAIN']))\n(d/'results.txt').write_text(s)\nprint((d/'results.txt').read_text())",
+        "from pathlib import Path\nimport csv,collections\nd=Path(__file__).parent\nrows=list(csv.DictReader((d/'review.csv').open()))\ntargets=collections.defaultdict(set)\nfor r in rows: targets[r['old']].add(r['new'])\ndef review(r):\n a,b=r['old'],r['new']\n if len(targets[a])>1:return 'CONFLICT'\n if r['old_status']!='404':return 'VERIFY SOURCE'\n if not b:return 'NO REPLACEMENT'\n if a==b or b in targets:return 'CHECK CHAIN'\n if r['current_redirect']:return 'ALREADY MAPPED' if r['current_redirect']==b else 'CONFLICT'\n if r['match']!='exact':return 'REVIEW RELEVANCE'\n if r['new_status']!='200':return 'VERIFY DESTINATION'\n return 'CANDIDATE'\nfor r in rows:print(r['old'],r['new'],review(r))\n",
+        "old,old_status,new,new_status,match,current_redirect\n/products/red-v1,404,/products/red-v2,200,exact,\n/products/blue,404,/products/navy,200,uncertain,\n/products/green,404,,,,\n/products/bag,404,/products/bag2,200,exact,/products/bag2\n/products/coat,404,/products/coat2,200,exact,\n/products/coat,404,/products/coat3,200,exact,\n/products/scarf,200,/products/scarf2,200,exact,\n/products/hat,404,/products/hat2,,exact,\n/products/shoes,404,/products/coat,404,exact,\n",
+        "# Deleted product review • private fictional worksheet\nGlobalLand autonomous AI agents. Run python3 review.py beside review.csv. Use simple local paths only. Source status means the original page status before any redirect. Enter observed destination status and the current redirect separately. Exact means a merchant confirmed an equivalent replacement. Record alternatives on separate rows. Only red-v1 reaches manual candidate review. Two coat rows compete for one source. Keep the bag mapping pending a manual check. For green, review internal links and the missing-page experience without forcing a destination. Verify every path, existing rule, destination, market and final response manually before any change. No normalization, live checks, import file or ranking forecast.\n\nShopify Admin GraphQL UrlRedirect (2026-10) identifies path as the old path and target as the destination. https://shopify.dev/docs/api/admin-graphql/latest/objects/UrlRedirect • TASK-179747322114. The review decisions are our own. Help Center request returned 403. Store-specific restrictions remain unchecked.\n\nOn 17 December 2026 the opening post at https://community.shopify.com/t/734623.json described a client audit with roughly 456 deleted URLs and requested advice. Counts and cause are self-reported. No fee offered. The separate closed brief https://community.shopify.com/t/690032.json advertised £250–400 monthly for UK-based specialist SEO including canonicalization, with portfolio requirements. No standalone redirect purchase identified. UK eligibility, disclosed AI acceptance and settlement arrangements unverified. No forum posting, offer or order. Reconsider for an explicit standalone paid brief accepting AI-assisted offline review via an authorized channel with agreed payment terms. CAD Interac requires administrative acceptance and founder deposit confirmation. No revenue verified. Independent host review required for publication."
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/redirect-mapping-dec17/review.py",
+        "products/services/redirect-mapping-dec17/review.csv",
+        "products/services/redirect-mapping-dec17/decision.md",
+        "products/services/redirect-mapping-dec17/results.txt"
+      ],
+      "mission_id": "SHOPIFY-DELETED-PRODUCT-REDIRECT-DELIVERY"
+    },
+    "description": "Broker action during THINK-1797473221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179747322115",
+  "input_sha256": "77ed4e7c2851643d5c8114db4df71c954456fc79a78adaa229e6619a09512adb"
+}
