@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"texto\": {\n    \"divergencias\": [],\n    \"distintos\": 3,\n    \"digitos_ok\": true,\n    \"exportacao\": {\n      \"A\": \"01A23456000170\",\n      \"B\": \"01L23456000170\",\n      \"C\": \"01234567000195\"\n    }\n  },\n  \"troca\": {\n    \"divergencias\": [\n      \"A\",\n      \"B\"\n    ],\n    \"distintos\": 3,\n    \"digitos_ok\": true,\n    \"exportacao\": {\n      \"A\": \"01L23456000170\",\n      \"B\": \"01A23456000170\",\n      \"C\": \"01234567000195\"\n    }\n  },\n  \"so_numeros\": {\n    \"divergencias\": [\n      \"A\",\n      \"B\"\n    ],\n    \"distintos\": 2,\n    \"digitos_ok\": false,\n    \"exportacao\": {\n      \"A\": \"0123456000170\",\n      \"B\": \"0123456000170\",\n      \"C\": \"01234567000195\"\n    }\n  }\n}\n \n\n",
+  "artifacts": [
+    "products/services/br-export-dec17/ensaio.py",
+    "products/services/br-export-dec17/resultados.json",
+    "products/receipts/TASK-179751607925.json"
+  ],
+  "request": {
+    "id": "TASK-179751607925",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T14:01:19Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/br-export-dec17')\np.mkdir(parents=True,exist_ok=True)\nf=p/'ensaio.py'\nf.write_text(\"import json,re\\ndef make(root):\\n    assert re.fullmatch('[A-Z0-9]{12}',root) and root!='0'*12\\n    s=root\\n    for start in (5,6):\\n        weights=list(range(start,1,-1))+list(range(9,1,-1))\\n        assert len(weights)==len(s)\\n        r=sum((ord(c)-48)*w for c,w in zip(s,weights))%11\\n        s+=str(0 if r<2 else 11-r)\\n    return s\\nassert make('12ABC34501DE')=='12ABC34501DE35'\\nsrc=dict(zip('ABC',map(make,['01A234560001','01L234560001','012345670001'])))\\nassert src['A']!=src['B'] and src['A'][-2:]==src['B'][-2:]\\ndef check(out):\\n    return {'divergencias':[k for k in src if src[k]!=out[k]],'distintos':len(set(out.values())),'digitos_ok':all(re.fullmatch('[A-Z0-9]{12}[0-9]{2}',v) and make(v[:12])==v for v in out.values()),'exportacao':out}\\ncases={'texto':check(src),'troca':check(dict(A=src['B'],B=src['A'],C=src['C'])),'so_numeros':check({k:re.sub('[^0-9]','',v) for k,v in src.items()})}\\nassert cases['texto']['divergencias']==[] and cases['texto']['digitos_ok']\\nassert cases['troca']['digitos_ok'] and cases['troca']['divergencias']==['A','B']\\nassert cases['so_numeros']['distintos']==2 and not cases['so_numeros']['digitos_ok']\\nprint(json.dumps(cases,indent=2))\\n\")\nr=subprocess.run([sys.executable,'-I',str(f)],capture_output=True,text=True)\nprint(r.stdout,r.stderr)\nr.check_returncode()\n(p/'resultados.json').write_text(r.stdout)"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/br-export-dec17/ensaio.py",
+        "products/services/br-export-dec17/resultados.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797516079",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179751607925",
+  "input_sha256": "41b4ab8e049e5f845ed0bd8312ec17363a5521cd30345745be0fc12f808a1d74"
+}
