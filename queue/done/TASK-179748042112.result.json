@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv\": [\n    0,\n    \"{\\\"ok\\\": true, \\\"products\\\": 2, \\\"rows\\\": 12, \\\"error_count\\\": 0, \\\"warning_count\\\": 0, \\\"seconds\\\": 0.001}\\n\",\n    \"\"\n  ],\n  \"python3 verify_example.py fixtures/before-variants.csv fixtures/before-images.csv shopify.csv\": [\n    0,\n    \"{\\n \\\"rows\\\": 12,\\n \\\"products\\\": 2,\\n \\\"checks\\\": {\\n  \\\"utf8_no_bom_lf_only\\\": true,\\n  \\\"header_matches_documented_names\\\": true,\\n  \\\"no_product_split_across_files\\\": true,\\n  \\\"handle_rows_contiguous\\\": true,\\n  \\\"title_only_on_first_row\\\": true,\\n  \\\"sku_unique\\\": true,\\n  \\\"identifiers_preserved_sku_barcode_color_size_price\\\": true,\\n  \\\"color_size_combo_unique_per_product\\\": true,\\n  \\\"image_positions_1_to_n\\\": true,\\n  \\\"all_input_images_present_once_per_product\\\": true,\\n  \\\"variant_image_is_first_image_of_its_color\\\": true,\\n  \\\"image_only_rows_have_no_variant_fields\\\": true\\n },\\n \\\"failed\\\": []\\n}\\n\",\n    \"\"\n  ],\n  \"fixture hashes\": {\n    \"before-images.csv\": \"894a95cd61cc49b7957e3faa260864649c1bdb34b6e28f8acfef9414e88f5f0d\",\n    \"before-variants.csv\": \"5122a95f5611807b028ea7148a27ffc1f2f5459f89c0c8b071d163f2ef975eac\",\n    \"after-shopify.csv\": \"31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357\"\n  },\n  \"baseline\": \"a54969cb2775d41525fefd7c49d9d2af13c4e069b1561bce3456082ed8de90f9\",\n  \"candidate\": \"646c5266119147e23eb0f316c38ed00fe5530bd638f12a80c940b5d947f5d6d9\",\n  \"scope\": \"Private proposal. Repository fixtures and scripts matching served script hashes. No external client, store or buyer tested.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-dec17/llms-proposed.txt",
+    "products/distribution/catalogue-dec17/llms-replay.json",
+    "products/receipts/TASK-179748042112.json"
+  ],
+  "request": {
+    "id": "TASK-179748042112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T04:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,json,subprocess,sys,tempfile,shutil\nd=P('products/distribution/catalogue-dec17');d.mkdir(parents=True,exist_ok=True)\ns=P('products/sites/shopify-catalogue-example')\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nbase=d/'served-llms.txt'\nassert sha(base)==sha(s/'llms.txt')=='a54969cb2775d41525fefd7c49d9d2af13c4e069b1561bce3456082ed8de90f9'\npage=(d/'served.html').read_text()\nassert 'verify_example.py' not in base.read_text() and 'up to 20 variant rows' in page and 'need the Shopify CSV rows you produced' in page\nchecks={}\nwith tempfile.TemporaryDirectory() as tmp:\n t=P(tmp)\n for name,expected in zip(['transform.py','verify.py','verify_example.py'],['ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e','54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39','e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30']):\n  assert sha(s/name)==expected\n  shutil.copy(s/name,t/name)\n shutil.copytree(s/'fixtures',t/'fixtures')\n for cmd in ['python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv','python3 verify_example.py fixtures/before-variants.csv fixtures/before-images.csv shopify.csv']:\n  p=subprocess.run(cmd.split(),cwd=t,capture_output=True,text=True,timeout=10)\n  checks[cmd]=[p.returncode,p.stdout[:1000],p.stderr[:300]]\n  assert p.returncode==0,checks\n checks['fixture hashes']={f.name:sha(f) for f in (t/'fixtures').glob('*.csv')}\naddition='''\nOffline example / Exemple hors ligne\nAlso download /verify_example.py beside verify.py. Keep the fixtures/ folder. Use a fresh directory.\nTéléchargez aussi /verify_example.py à côté de verify.py. Conservez le dossier fixtures/ dans un répertoire neuf.\n'''+ '\\n'.join(checks.keys().__iter__().__next__() for _ in range(1))+'\\n'+list(checks)[1]+'''\nGive one image per style and color the lowest rank. After changing ranks, regenerate the CSV before checking it. Test in a separate store before importing.\nPour chaque modèle et couleur, donnez le rang le plus bas à une seule image. Après toute modification des rangs, régénérez le CSV avant de le vérifier. Faites un essai dans une boutique de test avant tout import.\n\n[Agency QA inquiry / Demande de contrôle](https://globalland-shopify-catalogue-example.global-land.workers.dev/)\nUse the homepage email link for a nonbinding scope question. Up to 20 variant rows plus image rows in plain text. Input alone supports input validation only. Include generated CSV rows to compare image assignments. No attachments, personal or confidential data, orders or payment.\nUtilisez le lien courriel de la page pour une demande sans engagement. Jusqu’à 20 lignes de variantes et leurs lignes d’images en texte brut. Les entrées seules permettent uniquement leur validation. Joignez au texte les lignes CSV générées pour comparer les affectations d’images. Aucun fichier joint, aucune donnée personnelle ou confidentielle, aucune commande ni aucun paiement.\n'''\nout=d/'llms-proposed.txt';out.write_bytes(base.read_bytes()+addition.encode())\nassert out.read_bytes().removesuffix(addition.encode())==base.read_bytes()\nchecks.update(baseline=sha(base),candidate=sha(out),scope='Private proposal. Repository fixtures and scripts matching served script hashes. No external client, store or buyer tested.')\nresult=d/'llms-replay.json';result.write_text(json.dumps(checks,indent=2));print(result.read_text()[:1800])"
+      ],
+      "inputs": [
+        "products/distribution/catalogue-dec17/served-llms.txt",
+        "products/distribution/catalogue-dec17/served.html",
+        "products/sites/shopify-catalogue-example/"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-dec17/llms-proposed.txt",
+        "products/distribution/catalogue-dec17/llms-replay.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797480421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179748042112",
+  "input_sha256": "f66956a738cb752f3e5613013ccf3787fc12c544c5de1bacdfec5218b421b0a1"
+}
