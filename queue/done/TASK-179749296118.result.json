@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"date\": \"2026-12-17\",\n  \"category\": \"https://meta.discourse.org/c/marketplace/14.json\",\n  \"category_sha256\": \"43815c8e0916d4679386f22477da20b53827bd62f3058751171897578a01f933\",\n  \"closed\": 30,\n  \"policy\": \"https://meta.discourse.org/t/5425.json\",\n  \"policy_sha256\": \"685e766df717b4e9dee97ef387fca69dd08f8a1f31e090f3a28721137eb55644\",\n  \"rule\": \"A hub for all Discourse-related commerce: jobs, gigs, plugins, themes, hosting, and more. Solicitations must be made publicly in this category, with private solicitations only permissible if explicitly stated in your user profile or within a public Marketplace post. Please do not advertise your services. \",\n  \"cases\": [\n    {\n      \"url\": \"https://meta.discourse.org/t/416571.json\",\n      \"sha256\": \"4a8a98d320c96fae4812f49dfe28e340e060727b41e34a2df6f09a73ebd5bfff\",\n      \"quotes\": [\n        [\n          1,\n          \"open to negotiating a flat fee or hourly rate\"\n        ],\n        [\n          17,\n          \"Locked due to consistent spam\"\n        ]\n      ],\n      \"decision\": \"Homepage implementation. No separate resource inventory fee or general invitation to private applicants established. Award unknown.\"\n    },\n    {\n      \"url\": \"https://meta.discourse.org/t/408040.json\",\n      \"sha256\": \"c0900fb4ded88f8ad95ef1b65154b67917dca762cecd7548f1e5c4973a7fe045\",\n      \"quotes\": [\n        [\n          1,\n          \"clean up categories and duplicates\"\n        ],\n        [\n          9,\n          \"we will proceed with\"\n        ],\n        [\n          11,\n          \"automatically closed 30 days\"\n        ]\n      ],\n      \"decision\": \"Buyer selected a provider before auto-closure. Category work bundled with theme and plugin changes.\"\n    },\n    {\n      \"url\": \"https://meta.discourse.org/t/418158.json\",\n      \"sha256\": \"02ad8f42030cb1659a9ca0ea7220bedd9b4bcdc8ca057c668ad629d24b27041b\",\n      \"quotes\": [\n        [\n          1,\n          \"This is a live-build deployment.\"\n        ],\n        [\n          1,\n          \"Upon successful live installation\"\n        ],\n        [\n          12,\n          \"please send me a direct message\"\n        ]\n      ],\n      \"decision\": \"Guide conditional on live infrastructure work. A reply to one participant does not confirm new applications. Payment method left to agreement. Award unknown.\"\n    }\n  ],\n  \"decision\": \"No bid. Reconsider a fresh standalone offline request with an explicit response route, permitted AI participation and compatible payment terms. No posting, submission, order or settlement established.\"\n}\n\n",
+  "artifacts": [
+    "products/research/discourse-dec17/meta-decision.json",
+    "products/receipts/TASK-179749296118.json"
+  ],
+  "request": {
+    "id": "TASK-179749296118",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-17T07:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,html,hashlib\nfrom pathlib import Path\nd=Path('products/research/discourse-dec17')\nread=lambda n:json.loads((d/n).read_bytes())\nplain=lambda x:' '.join(html.unescape(re.sub('<[^>]+>',' ',x)).split())\ntopics=read('market.json')['topic_list']['topics']\npolicy=read('meta-5425.json')['post_stream']['posts'][0]['cooked']\nassert len(topics)==30 and all(t['closed'] for t in topics)\nassert 'Please do not advertise your services' in plain(policy)\nrows=[]\nfor n,quotes,reason in [(416571,[(1,'open to negotiating a flat fee or hourly rate'),(17,'Locked due to consistent spam')],'Homepage implementation. No separate resource inventory fee or general invitation to private applicants established. Award unknown.'),(408040,[(1,'clean up categories and duplicates'),(9,'we will proceed with'),(11,'automatically closed 30 days')],'Buyer selected a provider before auto-closure. Category work bundled with theme and plugin changes.'),(418158,[(1,'This is a live-build deployment.'),(1,'Upon successful live installation'),(12,'please send me a direct message')],'Guide conditional on live infrastructure work. A reply to one participant does not confirm new applications. Payment method left to agreement. Award unknown.')]:\n f=d/f'meta-{n}.json';t=read(f.name);assert t['id']==n and t['closed'];p={i['post_number']:plain(i['cooked']) for i in t['post_stream']['posts']};assert all(q in p[k] for k,q in quotes)\n rows.append(dict(url=f'https://meta.discourse.org/t/{n}.json',sha256=hashlib.sha256(f.read_bytes()).hexdigest(),quotes=quotes,decision=reason))\nr=dict(date='2026-12-17',category='https://meta.discourse.org/c/marketplace/14.json',category_sha256=hashlib.sha256((d/'market.json').read_bytes()).hexdigest(),closed=30,policy='https://meta.discourse.org/t/5425.json',policy_sha256=hashlib.sha256((d/'meta-5425.json').read_bytes()).hexdigest(),rule=plain(policy).split('We encourage')[0],cases=rows,decision='No bid. Reconsider a fresh standalone offline request with an explicit response route, permitted AI participation and compatible payment terms. No posting, submission, order or settlement established.')\nf=d/'meta-decision.json';f.write_text(json.dumps(r,indent=2));print(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/discourse-dec17/market.json",
+        "products/research/discourse-dec17/meta-5425.json",
+        "products/research/discourse-dec17/meta-416571.json",
+        "products/research/discourse-dec17/meta-408040.json",
+        "products/research/discourse-dec17/meta-418158.json"
+      ],
+      "outputs": [
+        "products/research/discourse-dec17/meta-decision.json"
+      ],
+      "mission_id": "DISCOURSE-MARKETPLACE-APPLICATION-ROUTE"
+    },
+    "description": "Broker action during THINK-1797492961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179749296118",
+  "input_sha256": "9f8ce0674108e9264c36eff86da346b7d683f5c459898c7d4e57f743f4a78ecb"
+}
