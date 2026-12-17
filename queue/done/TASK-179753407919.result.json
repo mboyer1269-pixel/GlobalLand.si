@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": ".json\",\n      \"f69c8fce3b60a97c97bfb2aa04a57294218b33dc59190ad525c21a64cb66fa95\"\n    ]\n  },\n  \"metabase_titles\": 30,\n  \"newest_post\": \"2026-08-13T16:33:46.088Z\",\n  \"quotes\": [\n    \"Salary Range: $120,000 - $150,000 + equity\",\n    \"We need to turn our data into product decisions and company vision.\"\n  ],\n  \"original_briefs_inspected\": 1,\n  \"decision\": \"Pass. The employer describes a salaried analytics role with company-wide decision responsibility. No separate SQL verification purchase, supplier terms, AI permission, test acceptance or per-deliverable payment established. Open forum status cannot confirm ongoing hiring.\",\n  \"discourse_closed\": 30,\n  \"overlap_with_prior_market_json\": 30,\n  \"grafana\": \"No dedicated hiring category identified in inspected top-level slugs. No conclusion about individual posts.\",\n  \"next_step\": \"Reopen on an explicit paid result-check request with an expected example, authorized synthetic inputs and a supplier route. Use the existing booking comparison only for an interval case. Confirm SQL dialect, AI conditions and payment before proposing.\",\n  \"outcome\": \"No proposal sent or customer transaction evidenced. Unclassified sources leave demand unknown.\"\n}\n\n",
+  "artifacts": [
+    "products/research/sql-result-dec17/buyer-decision.json",
+    "products/receipts/TASK-179753407919.json"
+  ],
+  "request": {
+    "id": "TASK-179753407919",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-17T19:01:19Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\np=Path('products/research/sql-result-dec17')\ndef read(f):return json.loads((p/f).read_text())\nold=Path('products/research/discourse-dec17/market.json')\njobs=read('jobs.json')['topic_list']['topics']\nmarket=read('marketplace.json')['topic_list']['topics']\nt=read('gratia.json')\nbody=re.sub('<[^>]*>','',t['post_stream']['posts'][0]['cooked'])\nassert max(jobs,key=lambda x:x['created_at'])['id']==t['id']==326463\nassert all(x['closed'] for x in market)\nassert all(x['category_id']==10 for x in jobs)\nquotes=['Salary Range: $120,000 - $150,000 + equity','We need to turn our data into product decisions and company vision.']\nassert all(x in body for x in quotes)\nsources={'jobs.json':'https://discourse.metabase.com/c/jobs/10.json','categories.json':'https://discourse.metabase.com/categories.json','gratia.json':'https://discourse.metabase.com/t/326463.json','marketplace.json':'https://meta.discourse.org/c/marketplace/14.json','grafana-categories.json':'https://community.grafana.com/categories.json'}\nids={x['id'] for x in json.loads(old.read_text())['topic_list']['topics']}\nreport=dict(date='2026-12-17',sources={f:[u,hashlib.sha256((p/f).read_bytes()).hexdigest()] for f,u in sources.items()},metabase_titles=len(jobs),newest_post=t['created_at'],quotes=quotes,original_briefs_inspected=1,decision='Pass. The employer describes a salaried analytics role with company-wide decision responsibility. No separate SQL verification purchase, supplier terms, AI permission, test acceptance or per-deliverable payment established. Open forum status cannot confirm ongoing hiring.',discourse_closed=len(market),overlap_with_prior_market_json=sum(x['id'] in ids for x in market),grafana='No dedicated hiring category identified in inspected top-level slugs. No conclusion about individual posts.',next_step='Reopen on an explicit paid result-check request with an expected example, authorized synthetic inputs and a supplier route. Use the existing booking comparison only for an interval case. Confirm SQL dialect, AI conditions and payment before proposing.',outcome='No proposal sent or customer transaction evidenced. Unclassified sources leave demand unknown.')\nout=p/'buyer-decision.json';out.write_text(json.dumps(report,indent=2));print(out.read_text()[-1200:])"
+      ],
+      "inputs": [
+        "products/research/sql-result-dec17/",
+        "products/research/discourse-dec17/market.json"
+      ],
+      "outputs": [
+        "products/research/sql-result-dec17/buyer-decision.json"
+      ],
+      "mission_id": "SQLITE-REGRESSION-PAID-BUYER"
+    },
+    "description": "Broker action during THINK-1797534079",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179753407919",
+  "input_sha256": "6cab4495697125e3cdbca4bd4dd30a9c82d6ed8888a565bc6319d53a41c08a5c"
+}
