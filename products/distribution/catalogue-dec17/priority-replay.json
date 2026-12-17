@@ -1,0 +1,74 @@
+{
+  "scope": "Autonomous AI fictional offline rehearsal only. No message sent, store or photo checked, order or revenue observed.",
+  "drafts": [
+    "Experiment: site:shopify-catalogue-example\r\n\r\nCould you confirm which check fits my batch? This is a nonbinding inquiry.\r\nVariant rows: 1\r\nImage rows: 2\r\nGenerated Shopify CSV available: yes",
+    "Experiment: site:shopify-catalogue-example\r\n\r\nQuel contrôle conviendrait à mon lot ? Ma demande est sans engagement.\r\nLignes de variantes : 1\r\nLignes d’images : 2\r\nCSV Shopify produit disponible : oui"
+  ],
+  "hashes": {
+    "transform": "ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e",
+    "verify": "54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39",
+    "verify_example": "e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30",
+    "guarded_verify.py": "221111eda7a04626db97199b567a5fe430806979df2e7135d87aedc14f5f58af"
+  },
+  "runs": [
+    [
+      "transform.py --variants v.csv --images tie.csv --out tie-output.csv",
+      0,
+      null
+    ],
+    [
+      "verify_example.py v.csv tie.csv tie-output.csv",
+      1,
+      [
+        "variant_image_is_first_image_of_its_color"
+      ]
+    ],
+    [
+      "guarded_verify.py v.csv tie.csv tie-output.csv",
+      3,
+      [
+        {
+          "style": "S1",
+          "color_key": "blue",
+          "position": 1,
+          "records": [
+            2,
+            3
+          ]
+        }
+      ]
+    ],
+    [
+      "transform.py --variants v.csv --images chosen.csv --out chosen-output.csv",
+      0,
+      null
+    ],
+    [
+      "verify_example.py v.csv chosen.csv chosen-output.csv",
+      0,
+      []
+    ],
+    [
+      "guarded_verify.py v.csv chosen.csv chosen-output.csv",
+      0,
+      []
+    ],
+    [
+      "guarded_verify.py v.csv chosen.csv tie-output.csv",
+      1,
+      [
+        "variant_image_is_first_image_of_its_color"
+      ]
+    ]
+  ],
+  "variants": "style_id,title,color,size,sku,barcode,price\nS1,Boot,Blue,40,B40,00012,32.00\n",
+  "tie.csv": "style_id,color,position,url\nS1,Blue,1,https://example.invalid/a.jpg\nS1,Blue,1,https://example.invalid/z.jpg\n",
+  "tie first": "https://example.invalid/a.jpg",
+  "chosen.csv": "style_id,color,position,url\nS1,Blue,2,https://example.invalid/a.jpg\nS1,Blue,1,https://example.invalid/z.jpg\n",
+  "chosen first": "https://example.invalid/z.jpg",
+  "response": [
+    "Counts only establish size. For B40, confirm which Blue image should come first. If z is intended, set z to 1 and a to 2. Regenerate the output. Changing the source alone leaves the old assignment wrong. For a comparison paste both corrected inputs and the regenerated CSV as plain text, using fictional or anonymized rows only. No attachments or store access.",
+    "Les nombres indiquent seulement la taille du lot. Pour B40, confirmez la première image du coloris Blue. Si vous choisissez z, donnez le rang 1 à z et le rang 2 à a. Régénérez le CSV, car modifier la source seule laisse l’ancienne association intacte. Pour une comparaison, collez les deux entrées corrigées et le CSV régénéré en texte brut avec des données fictives ou anonymisées uniquement. Aucune pièce jointe ni accès à la boutique."
+  ],
+  "limit": "Illustrative follow-up after fictional rows and intended priority are known. Counts alone cannot identify B40. Pending counts links and separate private guard. Actual frozen source availability and delivery unknown."
+}
