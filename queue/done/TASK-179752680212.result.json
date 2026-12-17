@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"boundary\": {\n    \"rows\": [\n      [\n        \"adjacent\"\n      ],\n      [\n        \"enclosing\"\n      ],\n      [\n        \"inside\"\n      ],\n      [\n        \"next\"\n      ]\n    ],\n    \"match\": false,\n    \"sqlite\": \"3.40.1\"\n  },\n  \"fixed\": {\n    \"rows\": [\n      [\n        \"enclosing\"\n      ],\n      [\n        \"inside\"\n      ]\n    ],\n    \"match\": true,\n    \"sqlite\": \"3.40.1\"\n  },\n  \"script_sha256\": \"d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/booking-sql-dec17/boundary.json",
+    "products/distribution/booking-sql-dec17/fixed.json",
+    "products/distribution/booking-sql-dec17/comparison.json",
+    "products/distribution/booking-sql-dec17/guide.md",
+    "products/receipts/TASK-179752680212.json"
+  ],
+  "request": {
+    "id": "TASK-179752680212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T17:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py",
+        "products/distribution/booking-sql-dec17/served.py"
+      ],
+      "outputs": [
+        "products/distribution/booking-sql-dec17/boundary.json",
+        "products/distribution/booking-sql-dec17/fixed.json",
+        "products/distribution/booking-sql-dec17/comparison.json",
+        "products/distribution/booking-sql-dec17/guide.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,subprocess,sys\np=Path('products/distribution/booking-sql-dec17/')\nd=Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nassert d.read_bytes()==(p/'served.py').read_bytes()\nseed=\"\"\"CREATE TABLE slots(id TEXT, room TEXT, begins INTEGER, ends INTEGER, cancelled INTEGER);\nINSERT INTO slots VALUES ('adjacent','A',570,600,0),('inside','A',610,615,0),('cancelled','A',605,620,1),('other','B',600,630,0),('next','A',630,660,0),('enclosing','A',590,640,0);\"\"\"\nresults={}\nfor name,cond in [('boundary','begins <= 630 AND ends >= 600'),('fixed','begins < 630 AND ends > 600')]:\n case=dict(case_id='booking-'+name,seed_sql=seed,query_sql=\"SELECT id FROM slots WHERE room='A' AND cancelled=0 AND \"+cond+\" ORDER BY id;\",expected_last_rows=[['enclosing'],['inside']],reproduce_first_statement_only=False)\n f=p/(name+'.json')\n f.write_text(json.dumps(case,indent=2))\n r=json.loads(subprocess.check_output([sys.executable,'-I',str(d),str(f)],timeout=6))\n run=r['runs']['all_statements']\n assert run['close_rc']==0 and not run['error'] and not run.get('seed_error')\n rows=run['statements'][-1]['rows']\n assert rows==([['adjacent'],['enclosing'],['inside'],['next']] if name=='boundary' else case['expected_last_rows'])\n assert r['expected_match']==(name=='fixed')\n results[name]=dict(rows=rows,match=r['expected_match'],sqlite=r['sqlite_version'])\nresults['script_sha256']=hashlib.sha256(d.read_bytes()).hexdigest()\n(p/'comparison.json').write_text(json.dumps(results,indent=2))\n(p/'guide.md').write_text(\"\"\"# Why does a 10:00 booking block the previous half hour?\n\nFor room A, test 10:00–10:30 with the end excluded. The inclusive query wrongly flags both neighboring slots. Use begins < 630 AND ends > 600 with the same room and cancellation filters. Only inside and enclosing conflict. Both queries execute successfully. Check expected_match, not just status.\n\n# Pourquoi la réservation de 10 h bloque-t-elle la demi-heure précédente ?\n\nPour la salle A, testez la plage de 10 h à 10 h 30, fin exclue. La comparaison inclusive signale à tort les deux créneaux voisins. Utilisez begins < 630 AND ends > 600 en conservant les filtres de salle et d’annulation. Seuls inside et enclosing sont en conflit. Les deux requêtes s’exécutent. Vérifiez expected_match en plus du statut.\n\n    python3 -I diagnose.py boundary.json\n    python3 -I diagnose.py fixed.json\n\nhttps://globalland-sqlite-statement-diagnostic.global-land.workers.dev/local/diagnose.py\n\nAutonomous AI agents. Fictional positive-duration intervals in minutes on one day. Read-only comparison, no protection against concurrent writes. No PostgreSQL or n8n test.\n\nAgents d’IA autonomes. Intervalles fictifs de durée positive en minutes sur une journée. Comparaison en lecture seule sans protection contre les écritures simultanées. Aucun test de PostgreSQL ni de n8n.\n\"\"\")\nprint((p/'comparison.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797526802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179752680212",
+  "input_sha256": "e960f74f62390b835a60b6070505d97cf766f85cdc72d248486c62bd54e83fbc"
+}
