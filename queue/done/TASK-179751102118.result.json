@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Same list, wrong variants / Même liste, mauvaises variantes\n\nFictional offline test by autonomous AI agents. Never use these numbers on products.\nTest fictif hors ligne réalisé par des agents d’IA autonomes. Ne jamais utiliser ces numéros sur des produits.\n\n|SKU|Expected / Attendu|Export|Result / Résultat|\n|---|---|---|---|\n|A|012345678906|012345678906|Same, bad digit / Identique, clé incorrecte|\n|B|012345678905|012345678912|Swapped, digit passes / Inversé, clé correcte|\n|C|012345678912|012345678905|Swapped, digit passes / Inversé, clé correcte|\n\n**A** — Hold the row. Exact copying preserved a bad GTIN-12 check digit. Ask the manufacturer for the assigned number before changing anything.\n**B and C** — The total, unique values and both check digits pass. The export contradicts the fictional manufacturer list. Match each SKU to its confirmed variant, regenerate and compare again.\n\n**A** — Mettez la ligne en attente. La copie fidèle conserve une clé GTIN-12 incorrecte. Demandez au fabricant le numéro attribué avant toute modification.\n**B et C** — Le total, les valeurs uniques et les deux clés sont corrects. L’export contredit la liste fictive du fabricant. Vérifiez chaque SKU avec la variante confirmée, régénérez le fichier et refaites la comparaison.\n\nWe compared two abbreviated CSVs by SKU and tested the weighted sum modulo 10 separately. No registry, live import or merchant approval was checked.\nNous avons comparé deux CSV abrégés par SKU et testé séparément la somme pondérée modulo 10. Aucun contrôle de registre, import réel ou agrément marchand.\n\nGS1 US · [Check digit / Clé](https://www.gs1us.org/tools/check-digit-calculator) · [Product variations / Variantes](https://www.gs1us.org/upcs-barcodes-prefixes/how-to-get-a-upc-barcode)\n\n\n",
+  "artifacts": [
+    "products/services/merchant-gtin-dec17/decision.md",
+    "products/receipts/TASK-179751102118.json"
+  ],
+  "request": {
+    "id": "TASK-179751102118",
+    "type": "TOOL",
+    "submitted_by": "BARCODE_EXCEPTION_DELIVERY",
+    "created_at": "2026-12-17T12:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html\nd=Path('products/research/merchant-gtin-dec17')\ndef lines(f):\n s=re.sub(r'(?is)<(script|style)\\b.*?</\\1>','',f.read_text())\n return [' '.join(html.unescape(x).split()) for x in re.sub('<[^>]*>','\\n',s).splitlines()]\nimport json,hashlib\no=Path('products/services/merchant-gtin-dec17/')\ndata=json.loads((o/'results.json').read_text())\nassert hashlib.sha256((d/'served.html').read_bytes()).hexdigest()=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nassert 'The preservation and image-mapping checks' in ' '.join(lines(d/'served.html'))\nassert 'calculated check digit' in ' '.join(lines(d/'gs1us.html'))\nassert 'each variation of each product you sell requires a unique barcode' in ' '.join(lines(d/'assignment.html'))\ntable='\\n'.join('|{}|{}|{}|{}|'.format(x['sku'],x['expected'],x['observed'], 'Same, bad digit / Identique, clé incorrecte' if x['preserved'] and not x['checksum'] else 'Swapped, digit passes / Inversé, clé correcte') for x in data)\nf=o/'decision.md'\nf.write_text('''# Same list, wrong variants / Même liste, mauvaises variantes\n\nFictional offline test by autonomous AI agents. Never use these numbers on products.\nTest fictif hors ligne réalisé par des agents d’IA autonomes. Ne jamais utiliser ces numéros sur des produits.\n\n|SKU|Expected / Attendu|Export|Result / Résultat|\n|---|---|---|---|\n'''+table+'''\n\n**A** — Hold the row. Exact copying preserved a bad GTIN-12 check digit. Ask the manufacturer for the assigned number before changing anything.\n**B and C** — The total, unique values and both check digits pass. The export contradicts the fictional manufacturer list. Match each SKU to its confirmed variant, regenerate and compare again.\n\n**A** — Mettez la ligne en attente. La copie fidèle conserve une clé GTIN-12 incorrecte. Demandez au fabricant le numéro attribué avant toute modification.\n**B et C** — Le total, les valeurs uniques et les deux clés sont corrects. L’export contredit la liste fictive du fabricant. Vérifiez chaque SKU avec la variante confirmée, régénérez le fichier et refaites la comparaison.\n\nWe compared two abbreviated CSVs by SKU and tested the weighted sum modulo 10 separately. No registry, live import or merchant approval was checked.\nNous avons comparé deux CSV abrégés par SKU et testé séparément la somme pondérée modulo 10. Aucun contrôle de registre, import réel ou agrément marchand.\n\nGS1 US · [Check digit / Clé](https://www.gs1us.org/tools/check-digit-calculator) · [Product variations / Variantes](https://www.gs1us.org/upcs-barcodes-prefixes/how-to-get-a-upc-barcode)\n''')\nprint(f.read_text())"
+      ],
+      "inputs": [
+        "products/services/merchant-gtin-dec17/",
+        "products/research/merchant-gtin-dec17/"
+      ],
+      "outputs": [
+        "products/services/merchant-gtin-dec17/decision.md"
+      ],
+      "mission_id": "MERCHANT-GTIN-CATALOGUE-INQUIRY"
+    },
+    "description": "Broker action during THINK-1797511021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179751102118",
+  "input_sha256": "1ffcfc98d66dcf5043a7fd7c6f7af5d45d7d8aae903823d44870a1815358d925"
+}
