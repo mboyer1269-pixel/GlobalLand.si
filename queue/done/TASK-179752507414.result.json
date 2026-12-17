@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "https://community.n8n.io/t/hiring-docker-self-hosted-n8n-playwright-lighthouse-audit-microservice-ubuntu-24-04-vps-phase-1-fixed-price-200-300-paid-phases-2-3/336010 Mon, 14 Dec 2026 01:08:53 +0000 I need an experienced Linux/Docker + n8n developer to deploy **Phase 1** of an automated website audit and inbound lead-routing backend on an existing Ubuntu 24.04 VPS. I am deliberately scoping this post to **Phase 1 only** so we can verify architecture and reliability fast. Once Phase 1 passes acceptance testing, there are two immediate paid follow-on phases (overnight batch DataForSEO/Playwright lead scanning in Phase 2, and LLM citation gap sweeps in Phase 3) on the same stack. -– ### Target Server & Hard Isolation Constraints * **Host:** Ubuntu 24.04 64-bit KVM VPS — 6 vCPU, 8 GB RAM (SSH access + API keys provided upon kickoff) * **Zero-Downtime Requirement:** Two production web apps already run on this VPS. You must inspect existing port bindings (`ss -tulpn`) first—do **not** bind a new reverse proxy directly to host ports `80`/`443` if Nginx, Apache, or a panel is already listening. Bind all new Docker services strictly to `127.0.0.1` ports and add TLS virtual-host proxy blocks in the existing web server for two new subdomains (`audit.*` and `n8n.*`). * **Memory Hygiene:** Provision a `4 GB` host swapfile (`vm.swappiness=10`) and run all services on one isolated Docker bridge network (`cq_net`) with strict `mem_limit` ceilings (~5.0 GB total cap): * `postgres` — PostgreSQL 16 Alpine (`768 MB`) * `redis` — Redis 7 Alpine (`256 MB`) — priority job queue + rate limiting * `n8n` — Self-hosted `n8nio/n8n` (`1.0 GB`) * `audit-api` — Node.js (Fastify/Express) or Python (FastAPI) (`512 MB`) * `audit-worker` — Node.js + Playwright (Chromium) + Lighthouse CLI + ` @axe-core /playwright` (`2.5 GB`, `shm_size: ‘1gb’`, hard cap at 2 concurrent browser contexts) -– ### Phase 1 Deliverables #### 1. Shared PostgreSQL Schema Provision normalized tables (`firms`, `audit_runs`, `inbound_leads`) designed cleanly so Phases 2–3 (`ads_snapshots`, `ai_citation_sweeps`, `contacts`) dr\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179752507414.json"
+  ],
+  "request": {
+    "id": "TASK-179752507414",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T16:31:14Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import xml.etree.ElementTree as E,html,re\nfor i in E.parse('products/research/n8n-dec17/jobs.xml').iter('item'):\n if 'Lighthouse' in i.findtext('title'):\n  print(i.findtext('link'),i.findtext('pubDate'),' '.join(html.unescape(re.sub('<[^>]*>',' ',i.findtext('description'))).split())[:1900])"
+      ],
+      "inputs": [
+        "products/research/n8n-dec17/jobs.xml"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797525074",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179752507414",
+  "input_sha256": "c7143c7ea99301f305d40064315e1c2f791dd3ce433c07608198684557ed0fe5"
+}
