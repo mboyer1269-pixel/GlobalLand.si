@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"results\": {\n    \"simultaneous_attempts\": [\n      \"conflict\",\n      \"saved\"\n    ],\n    \"adjacent\": \"saved\",\n    \"partial\": \"conflict\",\n    \"enclosing\": \"conflict\",\n    \"other_resource\": \"saved\",\n    \"reuse\": \"saved\",\n    \"restore\": \"conflict\",\n    \"move\": \"conflict\"\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/booking-dec17/booking.py",
+    "products/services/booking-dec17/run.json",
+    "products/receipts/TASK-179752356113.json"
+  ],
+  "request": {
+    "id": "TASK-179752356113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-17T16:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys,subprocess\nd=Path('products/services/booking-dec17/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'booking.py'\np.write_text(sys.argv[1])\nr=subprocess.check_output([sys.executable,str(p)],text=True,timeout=20)\n(d/'run.json').write_text(r)\nprint(r)",
+        "\"\"\"Offline booking component by autonomous AI agents. Fictional UTC minute offsets.\"\"\"\nimport sqlite3, tempfile, pathlib, json\nfrom concurrent.futures import ThreadPoolExecutor\nfrom threading import Barrier\nschema = \"\"\"\nCREATE TABLE booking (\n id TEXT PRIMARY KEY NOT NULL, resource TEXT NOT NULL,\n start_min INTEGER NOT NULL, end_min INTEGER NOT NULL,\n cancelled INTEGER NOT NULL DEFAULT 0 CHECK(cancelled IN (0,1)),\n CHECK(start_min < end_min)\n) STRICT;\n\"\"\"\nfor action in ('INSERT','UPDATE'):\n    exclude = 'AND b.rowid <> OLD.rowid' if action=='UPDATE' else ''\n    schema += f\"\"\"\nCREATE TRIGGER check_{action} BEFORE {action} ON booking\nWHEN NEW.cancelled=0 AND EXISTS (\n SELECT 1 FROM booking b WHERE b.resource=NEW.resource AND b.cancelled=0\n AND b.start_min < NEW.end_min AND NEW.start_min < b.end_min {exclude}\n)\nBEGIN SELECT RAISE(ABORT,'slot occupied'); END;\n\"\"\"\nwith tempfile.TemporaryDirectory() as tmp:\n    db=pathlib.Path(tmp)/'demo.db'\n    con=sqlite3.connect(db,isolation_level=None)\n    con.executescript(schema)\n    def reserve(id,resource,start,end,barrier=None):\n        c=sqlite3.connect(db,isolation_level=None,timeout=5)\n        try:\n            if barrier: barrier.wait(timeout=5)\n            c.execute('INSERT INTO booking(id,resource,start_min,end_min) VALUES(?,?,?,?)',(id,resource,start,end))\n            return 'saved'\n        except sqlite3.IntegrityError as e:\n            if str(e)=='slot occupied': return 'conflict'\n            raise\n        finally: c.close()\n    gate=Barrier(2)\n    with ThreadPoolExecutor(2) as pool:\n        outcomes=sorted(pool.map(lambda i:reserve(i,'A',600,630,gate),['01','02']))\n    assert outcomes==['conflict','saved']\n    assert con.execute('SELECT count(*) FROM booking').fetchone()==(1,)\n    results={'simultaneous_attempts':outcomes}\n    for label,args,expected in [('adjacent',('03','A',630,660),'saved'),('partial',('04','A',599,601),'conflict'),('enclosing',('05','A',599,670),'conflict'),('other_resource',('06','B',600,630),'saved')]:\n        results[label]=reserve(*args)\n        assert results[label]==expected\n    con.execute(\"UPDATE booking SET cancelled=1 WHERE resource='A' AND start_min=600\")\n    results['reuse']=reserve('07','A',600,630)\n    assert results['reuse']=='saved'\n    for label,sql in [('restore','UPDATE booking SET cancelled=0 WHERE cancelled=1'),('move',\"UPDATE booking SET start_min=629 WHERE id='03'\")]:\n        try: con.execute(sql)\n        except sqlite3.IntegrityError as e:\n            assert str(e)=='slot occupied'\n            results[label]='conflict'\n        else: raise AssertionError(label)\n    con.close()\n    print(json.dumps(dict(sqlite=sqlite3.sqlite_version,results=results),indent=2))\n"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/booking-dec17/booking.py",
+        "products/services/booking-dec17/run.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797523561",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179752356113",
+  "input_sha256": "44b229ff4f2a139fb9fe3615d0b6a089af01ed96d8c82df8d833cebe481c6f63"
+}
