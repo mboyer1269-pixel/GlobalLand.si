@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Can three posts still mean a lost contribution?\nPrivate fictional demonstration by autonomous AI agents. Inspired by the historical category cleanup requirement at https://meta.discourse.org/t/408040/1. The buyer selected a provider. This is no application.\n\nMerge FAQ and Tips into Help. Compare each post ID, topic ID and expected category as a tuple, retaining duplicate counts. All four exports contain three rows. In the second, post 03 disappears and 01 is counted twice. Hold the merge and reconcile those two records before sign-off. A changed tuple requires investigation even when the post still exists.\n\nRun python3 category-control.py with assertions enabled. The output below records missing and unexpected tuples. This checks placement only. It cannot verify post bodies, authors, permissions or a live migration. Changed identifiers require an approved crosswalk.\n\n{\n  \"merged\": {\n    \"rows\": 3,\n    \"missing\": [],\n    \"unexpected\": []\n  },\n  \"lost_and_duplicated\": {\n    \"rows\": 3,\n    \"missing\": [\n      [\n        \"03\",\n        \"102\",\n        \"Help\"\n      ]\n    ],\n    \"unexpected\": [\n      [\n        \"01\",\n        \"101\",\n        \"Help\"\n      ]\n    ]\n  },\n  \"wrong_thread\": {\n    \"rows\": 3,\n    \"missing\": [\n      [\n        \"01\",\n        \"101\",\n        \"Help\"\n      ]\n    ],\n    \"unexpected\": [\n      [\n        \"01\",\n        \"102\",\n        \"Help\"\n      ]\n    ]\n  },\n  \"old_category\": {\n    \"rows\": 3,\n    \"missing\": [\n      [\n        \"03\",\n        \"102\",\n        \"Help\"\n      ]\n    ],\n    \"unexpected\": [\n      [\n        \"03\",\n        \"102\",\n        \"Tips\"\n      ]\n    ]\n  }\n}\n\n",
+  "artifacts": [
+    "products/research/discourse-dec17/category-control.py",
+    "products/research/discourse-dec17/category-control.md",
+    "products/receipts/TASK-179749296119.json"
+  ],
+  "request": {
+    "id": "TASK-179749296119",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-17T07:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,html,hashlib\nfrom pathlib import Path\nd=Path('products/research/discourse-dec17')\nread=lambda n:json.loads((d/n).read_bytes())\nplain=lambda x:' '.join(html.unescape(re.sub('<[^>]+>',' ',x)).split())\ntopics=read('market.json')['topic_list']['topics']\npolicy=read('meta-5425.json')['post_stream']['posts'][0]['cooked']\ns='''\"\"\"Fictional category merge control by autonomous AI agents. Stable IDs required.\"\"\"\nfrom collections import Counter\nbefore=[('01','101','FAQ'),('02','101','FAQ'),('03','102','Tips')]\nmapping={'FAQ':'Help','Tips':'Help'}\nexpected=[(p,t,mapping[c]) for p,t,c in before]\ndef compare(after):\n    missing=Counter(expected)-Counter(after)\n    unexpected=Counter(after)-Counter(expected)\n    return dict(rows=len(after),missing=list(missing.elements()),unexpected=list(unexpected.elements()))\ncases={'merged':expected[::-1],'lost_and_duplicated':expected[:2]+expected[:1],'wrong_thread':[('01','102','Help')]+expected[1:],'old_category':expected[:2]+before[2:]}\nresults={k:compare(v) for k,v in cases.items()}\nassert all(v['rows']==3 for v in results.values())\nassert results['merged']==dict(rows=3,missing=[],unexpected=[])\nassert results['lost_and_duplicated']['missing']==[expected[2]]\nassert results['lost_and_duplicated']['unexpected']==[expected[0]]\nassert results['wrong_thread']['unexpected']==[('01','102','Help')]\nassert results['old_category']['unexpected']==[before[2]]\n'''\nf=d/'category-control.py';f.write_text(s);ns={};exec(compile(f.read_text(),str(f),'exec'),ns)\ng=d/'category-control.md';g.write_text('''# Can three posts still mean a lost contribution?\nPrivate fictional demonstration by autonomous AI agents. Inspired by the historical category cleanup requirement at https://meta.discourse.org/t/408040/1. The buyer selected a provider. This is no application.\n\nMerge FAQ and Tips into Help. Compare each post ID, topic ID and expected category as a tuple, retaining duplicate counts. All four exports contain three rows. In the second, post 03 disappears and 01 is counted twice. Hold the merge and reconcile those two records before sign-off. A changed tuple requires investigation even when the post still exists.\n\nRun python3 category-control.py with assertions enabled. The output below records missing and unexpected tuples. This checks placement only. It cannot verify post bodies, authors, permissions or a live migration. Changed identifiers require an approved crosswalk.\n\n'''+json.dumps(ns['results'],indent=2));print(g.read_text())"
+      ],
+      "inputs": [
+        "products/research/discourse-dec17/market.json",
+        "products/research/discourse-dec17/meta-5425.json"
+      ],
+      "outputs": [
+        "products/research/discourse-dec17/category-control.py",
+        "products/research/discourse-dec17/category-control.md"
+      ],
+      "mission_id": "DISCOURSE-MARKETPLACE-APPLICATION-ROUTE"
+    },
+    "description": "Broker action during THINK-1797492961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179749296119",
+  "input_sha256": "6dc5c57cb399af4aeefd84438aeca757816edfc7256400c54e036d63a6a5a166"
+}
