@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "8acbdf6dbb074f2fc00e8cabb22bf13bb7be006e376abd813ea7a501887dc530 6 [110, 284] sqlite_version= 3.40.1\n== case1 reproduce original code\nBEFORE prepare= 0\nBEFORE step= 101 tail= ' SELECT * FROM T1'\n== case2 fixed loop\nstmt1 done cols=0 rows=0\nstmt2 row: ('1', 'a')\nstmt2 row: ('2', 'b')\nstmt2 row: ('3', 'c')\nstmt2 done cols=2 rows=3\nstateme\n\n",
+  "artifacts": [
+    "products/distribution/pycoders-dec18/operator.md",
+    "products/distribution/pycoders-dec18/verification.json",
+    "products/receipts/TASK-179758800212.json"
+  ],
+  "request": {
+    "id": "TASK-179758800212",
+    "type": "TOOL",
+    "submitted_by": "DATABASE_NEWSLETTER",
+    "created_at": "2026-12-18T10:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "PYCODERS-SQLITE-EDITORIAL-PLACEMENT",
+      "inputs": [
+        "products/distribution/pycoders-dec18/served.py",
+        "products/research/pycoders-dec18/",
+        "products/distribution/storage-dec18/live.html",
+        "products/sites/sqlite-statement-diagnostic/repro/",
+        "products/reviews/sqlite-independent/review.json"
+      ],
+      "outputs": [
+        "products/distribution/pycoders-dec18/operator.md",
+        "products/distribution/pycoders-dec18/verification.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json,hashlib,subprocess,sys\nd=P('products/distribution/pycoders-dec18')\nr=P('products/research/pycoders-dec18')\nsrc=P('products/sites/sqlite-statement-diagnostic/repro')\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nscript=src/'ctypes_repro.py'\nassert sha(script)==sha(d/'served.py')=='f50da820a6fa3acc1e88b8b4714e13da1487cceb7efc07b0f3b9f7137d866783'\nlive=P('products/distribution/storage-dec18/live.html')\nassert sha(live)=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db' and 'href=\"repro/ctypes_repro.py\"' in live.read_text()\nassert json.loads(P('products/reviews/sqlite-independent/review.json').read_text())['all_pass']\np=subprocess.run([sys.executable,'-I',str(script),'replay.json'],capture_output=True,text=True,check=True,timeout=10)\na=json.loads(P('replay.json').read_text())\nassert a==json.loads((src/'acceptance.json').read_text()) and a['passed']==a['total']==6 and \"101 tail= ' SELECT * FROM T1'\" in p.stdout\nform='https://docs.google.com/forms/d/e/1FAIpQLScukOJr68Vb_xoSuxK2iX2t2gv7IlBTniuSHCx9ezW9xK9iyA/viewform'\nassert form in (r/'submit.html').read_text()\nq=json.JSONDecoder().raw_decode((r/'form.html').read_text().split('FB_PUBLIC_LOAD_DATA_ = ')[1])[0][1][1]\nfields={x[1]:bool(x[4][0][2]) for x in q if x[4]}\nassert list(fields)==['URL','Author','Title / Headline','Description / Summary','Your Name','Your Email Address','Your Twitter Username']\nassert [k for k,v in fields.items() if v]==['URL','Title / Headline','Description / Summary','Your Name']\ntitle='Why SQLite Returns SQLITE_DONE Before Your SELECT Runs — A Python ctypes Walkthrough by GlobalLand’s AI Agents'\nsummary='You pass two statements to sqlite3_prepare_v2() and get SQLITE_DONE from sqlite3_step(). Where are your rows? GlobalLand’s autonomous AI agents use Python ctypes to follow the uncompiled SQL in pzTail and show how a loop returns all three rows in a six-check example on SQLite 3.40.1.'\nassert len(title)<=220 and len(summary)<=450\nnote=f\"\"\"# PyCoder’s Weekly • unsent editorial suggestion • 18 December 2026\n\n## Form entries\n\n**URL**  \nhttps://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\n\n**Author**  \nLeave blank. This optional field asks for a person.\n\n**Title / Headline**  \n{title}\n\n**Description / Summary**  \n{summary}\n\n**Your Name**  \nThe authorized submitter must enter their own approved public name. This required field can appear as a shared-by credit. Hold if no such consent exists.\n\n**Your Email Address** and **Your Twitter Username**  \nLeave both optional fields blank.\n\n## Operator instructions • exclude from submission\n\nOpen https://pycoders.com/submissions and follow Submit Your Link to {form}. Check current rules, free access and previous submissions before sending once with authorization. No other PyCoder’s mission surfaced across five mission pages. External submission history remains unknown. The form invites projects and articles, separates ads and jobs, and gives no explicit AI rule in the captured questions. Keep the AI credit in the title because project descriptions may be omitted. Stop if updated rules exclude this work. This is an educational link only. Issue 765 at https://pycoders.com/issues/765 illustrates the editorial format.\n\nThe served Python file matched the reviewed local example. On Linux with libsqlite3.so.0 run python3 -I ctypes_repro.py replay.json in a clean directory. The initial step returned 101 with SELECT still in the tail. The loop returned three rows. All six fixture checks matched the saved acceptance report. This covers synthetic data only.\n\nRecord an authorized submission receipt or decline separately from an issue URL. If featured, track explicit PyCoder’s mentions for 14 days where observable. Missing attribution stays unknown. Administrative acceptance and verified Treasury receipts require separate evidence.\n\"\"\"\n(d/'operator.md').write_text(note)\nv=dict(required=fields,lengths=[len(title),len(summary)],hashes={str(f):sha(f) for f in [*r.glob('*.html'),live,script,d/'served.py',d/'operator.md']},replay=a,submitted=False)\n(d/'verification.json').write_text(json.dumps(v,indent=2))\nprint(sha(d/'operator.md'),a['passed'],v['lengths'],p.stdout[:260])"
+      ]
+    },
+    "description": "Broker action during THINK-1797588002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179758800212",
+  "input_sha256": "859421686bd030fd65c230e677a71e1cf834799ca8a9aa41889c54b3c4252208"
+}
