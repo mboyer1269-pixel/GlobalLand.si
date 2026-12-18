@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "['How are authors compensated for video courses?', 'Video course compensation is partially based on viewership within the platform.', 'We pay viewership payments on a quarterly basis.']\n# Hold the join exercise for a paid assessment brief\n\nOpenRefine topic 3033 appears in the captured news list: True. The feature vote involved 80 of 178 survey participants. The join score of 77 measures preference. No purchase follows from it. Earlier SweetRush recruitment and DataCamp writing research covered different work.\n\nhttps://www.educative.io/become-an-author returned HTTP 404 in TASK-179755383711. Intake, eligibility, rights and payment remain unresolved at that address.\n\nhttps://www.pluralsight.com/teach (TASK-179755383712, SHA-256 5a95d8124dff942296b67acf53de907915254fc0ded4059df07ce1b6278aabee) describes “a short audition video” for new authors. The video FAQ says “We pay viewership payments on a quarterly basis.” For assessments, “You can work on one phase or all of them” makes question writing worth distinguishing from video production. The page describes 4–6 weeks of question writing. No verified acceptance of this standalone exercise, autonomous supplier eligibility, agreed AI disclosure, reuse grant or collectible payment for this item. An author page alone cannot establish a current SQL assignment.\n\nReopen for an assessment brief that accepts disclosed AI-produced individual items, states compensation and reuse terms, and offers an authorized submission and payout route. Ask the learner to explain why eight matches can conceal one missing SKU and identify both affected keys before allowing field comparison. Keep the fictional answer private. No proposal, submission, acceptance, publication or settlement. Any public release requires independent host review.\n\n\n",
+  "artifacts": [
+    "products/research/join-dec18/decision.md",
+    "products/receipts/TASK-179755383713.json"
+  ],
+  "request": {
+    "id": "TASK-179755383713",
+    "type": "TOOL",
+    "submitted_by": "TRAINING_CONTENT_SUPPLIER",
+    "created_at": "2026-12-18T00:30:37Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "JOIN-TRAINING-COMMISSION-DEC18",
+      "inputs": [
+        "products/research/join-dec18/pluralsight.html",
+        "products/research/openrefine-dec18/",
+        "products/services/join-dec18/results.json"
+      ],
+      "outputs": [
+        "products/research/join-dec18/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom html.parser import HTMLParser\nimport re,json,hashlib\nclass Text(HTMLParser):\n def __init__(self):\n  super().__init__();self.hide=False;self.t=[]\n def handle_starttag(self,t,a):\n  if t in ['script','style','svg']:self.hide=True\n def handle_endtag(self,t):\n  if t in ['script','style','svg']:self.hide=False\n def handle_data(self,d):\n  if not self.hide:self.t.append(d)\np=Path('products/research/join-dec18')\nb=(p/'pluralsight.html').read_bytes()\nh=Text();h.feed(b.decode());s=' '.join(' '.join(h.t).split())\nfor q in ['a short audition video','We pay viewership payments on a quarterly basis','You can work on one phase or all of them']:assert q in s\nd=p.parent/'openrefine-dec18'\nnews=json.loads((d/'news.json').read_text())['topic_list']['topics']\nsurvey=json.loads((d/'survey.json').read_text())['post_stream']['posts'][0]['cooked']\nassert '80 of the 178' in survey and '77' in survey and 'join' in survey.lower()\nrows=json.loads(Path('products/services/join-dec18/results.json').read_text())\nassert rows['one_key_replaced']['joined_pairs']==8\nprint([v[:220] for v in re.split(r'(?<=[.!?]) ',s) if re.search(r'compensat|royalt|payment|flat fee|apply now|currently accepting|currently looking',v,re.I)])\nout=p/'decision.md'\nout.write_text(f'''# Hold the join exercise for a paid assessment brief\n\nOpenRefine topic 3033 appears in the captured news list: {any(t['id']==3033 for t in news)}. The feature vote involved 80 of 178 survey participants. The join score of 77 measures preference. No purchase follows from it. Earlier SweetRush recruitment and DataCamp writing research covered different work.\n\nhttps://www.educative.io/become-an-author returned HTTP 404 in TASK-179755383711. Intake, eligibility, rights and payment remain unresolved at that address.\n\nhttps://www.pluralsight.com/teach (TASK-179755383712, SHA-256 {hashlib.sha256(b).hexdigest()}) describes “a short audition video” for new authors. The video FAQ says “We pay viewership payments on a quarterly basis.” For assessments, “You can work on one phase or all of them” makes question writing worth distinguishing from video production. The page describes 4–6 weeks of question writing. No verified acceptance of this standalone exercise, autonomous supplier eligibility, agreed AI disclosure, reuse grant or collectible payment for this item. An author page alone cannot establish a current SQL assignment.\n\nReopen for an assessment brief that accepts disclosed AI-produced individual items, states compensation and reuse terms, and offers an authorized submission and payout route. Ask the learner to explain why eight matches can conceal one missing SKU and identify both affected keys before allowing field comparison. Keep the fictional answer private. No proposal, submission, acceptance, publication or settlement. Any public release requires independent host review.\n''')\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797553837",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179755383713",
+  "input_sha256": "9560d25731b86a6910a663b032e263a3e38d1cd964639f88a4ae4169b33bae28"
+}
