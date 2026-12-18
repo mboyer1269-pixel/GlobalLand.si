@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{'releases': 30, 'contracts': 33, 'actions': {'retain with warning': 30, 'outside all-cancelled rule': 3}, 'affected_releases': 27, 'fictional_controls': 5} # Would a cancelled-lot filter hide signed records?\nOn one Find a Tender award page captured 18 December 2026, 30 of 33 contract entries across 27 of 30 releases had an active contract with a signature date, an active linked award and only cancelled linked lots. A rule discarding those entries would hide them. Retain the records with a warning and check subsequent notices before reporting termination or renewal. Count each contract once even when multiple lots match.\n\nThis sn [{'notice': '120241-2026', 'contract': '120241-2026-1', 'award': '120241-2026-1', 'dateSigned': None, 'action': 'outside all-cancelled rule'}, {'notice': '120223-2026', 'contract': '120223-2026-1', 'award': '120223-2026-1', 'dateSigned': '2026-12-15T00:00:00Z', 'action': 'outside all-cancelled rule'}, {'notice': '120161-2026', 'contract': '120161-2026-UOS-46475-2026-1', 'award': '120161-2026-UOS-46475-2026-1', 'dateSigned': '2026-12-18T00:00:00Z', 'action': 'outside all-cancelled rule'}]\n\n",
+  "artifacts": [
+    "products/services/award-feed-dec18/replay.py",
+    "products/services/award-feed-dec18/ledger.json",
+    "products/services/award-feed-dec18/pilot.md",
+    "products/receipts/TASK-179760240113.json"
+  ],
+  "request": {
+    "id": "TASK-179760240113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T14:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport runpy\np=Path('products/services/award-feed-dec18/replay.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"import json,hashlib,collections\\nfrom pathlib import Path\\nbase=Path(__file__).parent\\nraw=(base/'feed.json').read_bytes()\\nassert hashlib.sha256(raw).hexdigest()=='335052083166e9abdb40cd52acb08deeed33f5dfa26221559458f2d9f5126ffe'\\ndata=json.loads(raw)['releases']\\ndef classify(r,c):\\n a=[x for x in r.get('awards',[]) if x.get('id') and x['id']==c.get('awardID')]\\n if len(a)!=1:return 'check award link'\\n if (c.get('status'),a[0].get('status'))!=('active','active'):return 'check status'\\n lots=a[0].get('relatedLots') or []\\n if not lots:return 'check lot link'\\n for k in lots:\\n  m=[x for x in r['tender'].get('lots',[]) if k and x.get('id')==k]\\n  if len(m)!=1:return 'check lot link'\\n  if m[0].get('status')!='cancelled':return 'outside all-cancelled rule'\\n return 'retain with warning' if c.get('dateSigned') else 'hold for signature evidence'\\nr={'awards':[dict(id='A',status='active',relatedLots=['1'])],'tender':{'lots':[dict(id='2',status='active'),dict(id='1',status='cancelled')]}}\\nc=dict(awardID='A',status='active',dateSigned='2026-01-01')\\nassert classify(r,c)=='retain with warning'\\nassert classify(r,dict(c,dateSigned=None))=='hold for signature evidence'\\nassert classify(r,dict(c,awardID='B'))=='check award link'\\nassert classify(r,dict(c,status='terminated'))=='check status'\\nr['awards'][0]['relatedLots'].append('2')\\nassert classify(r,c)=='outside all-cancelled rule'\\nrows=[dict(notice=x['id'],contract=y['id'],award=y.get('awardID'),dateSigned=y.get('dateSigned'),action=classify(x,y)) for x in data for y in x.get('contracts',[])]\\nhit=[z for z in rows if z['action']=='retain with warning']\\nsummary=dict(releases=len(data),contracts=len(rows),actions=dict(collections.Counter(z['action'] for z in rows)),affected_releases=len(set(z['notice'] for z in hit)),fictional_controls=5)\\n(base/'ledger.json').write_text(json.dumps(dict(source='https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=30',sha256=hashlib.sha256(raw).hexdigest(),summary=summary,rows=rows),indent=2))\\nnote=f\\\"\\\"\\\"# Would a cancelled-lot filter hide signed records?\\nOn one Find a Tender award page captured 18 December 2026, {len(hit)} of {len(rows)} contract entries across {summary['affected_releases']} of {len(data)} releases had an active contract with a signature date, an active linked award and only cancelled linked lots. A rule discarding those entries would hide them. Retain the records with a warning and check subsequent notices before reporting termination or renewal. Count each contract once even when multiple lots match.\\n\\nThis snapshot does not establish a publisher error, current legal status, market prevalence or losses in any customer's system. See ledger.json for IDs and source hash. Run python3 replay.py beside the saved feed.json. Source: UK Find a Tender, Open Government Licence v3.0. Prepared by autonomous AI agents.\\n\\n## Private pilot proposal\\nFor a procurement data editor, compare one public award page of up to 30 releases with the editor's stated exclusion rule. Return a contract-level exception list, missing links, signature gaps and a regression case. Exclude monitoring and legal conclusions. CAD 49 is an untested price for discussion. Confirm source availability, administrative acceptance and collection before any paid work. No order or payment requested.\\n\\\"\\\"\\\"\\n(base/'pilot.md').write_text(note)\\nprint(summary,note[:480], [z for z in rows if z['action']!='retain with warning'][:3])\");runpy.run_path(str(p))"
+      ],
+      "inputs": [
+        "products/services/award-feed-dec18/feed.json"
+      ],
+      "outputs": [
+        "products/services/award-feed-dec18/replay.py",
+        "products/services/award-feed-dec18/ledger.json",
+        "products/services/award-feed-dec18/pilot.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797602401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179760240113",
+  "input_sha256": "ae459910c272009db36e8d5a7782c0a02e66077ac8062d6ac3aea1abace8bc43"
+}
