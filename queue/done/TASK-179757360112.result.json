@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": " Three posts before, three after. Which post disappeared? After merging FAQ and Tips into Help, compare the planned placement of each post with the import. In an empty SQLite database, run the fictional SQL example and display both query results. The first query returns 3 and 3. The second shows one extra copy of 01 in topic 101 and one missing 03 in topic 102 . Hold the import and reconcile both records. UNION ALL keeps duplicate copies so each one contributes to the balance. If your application shows only the cou\nn{border-top:2px solid #18786d;margin-top:2rem}code{overflow-wrap:anywhere} Français ↓ Why did SQLite skip my second SELECT? sqlite3_prepare_v2() prepares one statement at a time. Here the first statement creates a view and returns no rows. The query you want is still in the unused tail. CREATE TEMP VIEW labels AS SELECT &#x27;café;bleu&#x27; AS label; SELECT label, length(label) FROM labels; Read the tail pointer after preparing. Step and finalize each statement, checking errors before continuing with the remainin\nSQLITE-SECOND-SELECT-85FC-REVIEW OPEN\nSQLITE-MIGRATION-28E3-REVIEW OPEN\nCREATE TABLE expected(post TEXT, topic TEXT, category TEXT);\nCREATE TABLE imported(post TEXT, topic TEXT, category TEXT);\nINSERT INTO expected VALUES\n ('01','101','Help'), ('02','101','Help'), ('03','102','Help');\nINSERT INTO imported VALUES\n ('01','101','Help'), ('02','101','Help'), ('01','101','Help');\n\nSELECT (SELECT count(*) FROM expected) AS planned,\n       (SELECT count(*) FROM imported) AS actual;\n\nWITH changes(post,topic,category,delta) AS (\n SELECT *, -1 FROM expected\n UNION ALL\n SELECT *, 1 FROM imported\n)\nSELECT post, topic, category, sum(delta) AS extra\nFROM changes\nGROUP BY post, topic, category\nHAVI\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179757360112.json"
+  ],
+  "request": {
+    "id": "TASK-179757360112",
+    "type": "TOOL",
+    "submitted_by": "OWNED_REFERRAL_DELIVERY",
+    "created_at": "2026-12-18T06:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport re,json\nfor p in P('products/sites').glob('*/index.html'):print(' '.join(re.sub('<[^>]+>',' ',p.read_text()).split())[300:820])\nfor p in P('world/pages').glob('missions*'):\n for m in re.findall(r'\"mission_id\":\"([^\"]+)\",\"goal\":\"[^\"]*?site:sqlite-(?:migration-counts|second-select)[^}]+',p.read_text()):print(m,re.search('\"mission_id\":\"'+m+'\".*?\"status\":\"(.*?)\"',p.read_text())[1])\nprint(P('products/sites/sqlite-migration-counts/check.sql').read_text()[:620])"
+      ],
+      "inputs": [
+        "products/sites/sqlite-migration-counts/",
+        "products/sites/sqlite-second-select/",
+        "products/distribution/locale-sql-dec18/",
+        "products/services/locale-scope-dec18/",
+        "world/pages/"
+      ],
+      "outputs": [],
+      "mission_id": "LOCALE-SQL-EXISTING-PLACEMENT"
+    },
+    "description": "Broker action during THINK-1797573601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179757360112",
+  "input_sha256": "ce80595a1752175e44e300c28530658fe77ff0e4e76f2d45733c68458ea073b4"
+}
