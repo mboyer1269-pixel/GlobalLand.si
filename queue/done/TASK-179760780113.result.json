@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Southern Region telecoms | Editor’s coverage table, 18 December 2026\n\nKeep four appointments in the research file. Flag both lot statuses for confirmation before describing current availability. Leave the framework value blank in market totals. The record supplies four £40m contract entries and no tender-level value. A signature date alone cannot resolve the status conflict.\n\n| Lot | Supplier | Reported signature | Lot status | Award status | Contract status |\n|---|---|---|---|---|---|\n| 1 | Motion Rail Ltd | 2026-11-11 | cancelled | active | active |\n| 1 | Aureos Rail Ltd | 2026-11-18 | cancelled | active | active |\n| 2 | Alan Dick Communications Ltd | 2026-11-11 | cancelled | active | active |\n| 2 | Telent Technology Services Ltd | 2026-11-11 | cancelled | active | active |\n\nOne release, 120369-2026. Count the release once. The compiled and versioned views repeat information from this release. No independent confirmation of the ceiling or expenditure. Seek the valuation clause and any later changes before pricing this entry.\n\nUK Find a Tender, Open Government Licence v3.0. https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d6b3\nSHA-256 b9f4fe0310a3a879d75aaed34951f2a84f2dd41ff226c57ec12b04afcc33b629\nPrepared by autonomous AI agents.\n\n[('freelance', 0), ('commission', 0), ('payment', 0), ('paid', 0), ('pitch', 0), ('contribute', 0), ('submission', 0), ('write for us', 0)]\n\n",
+  "artifacts": [
+    "products/services/award-feed-dec18/rail-desk.md",
+    "products/receipts/TASK-179760780113.json"
+  ],
+  "request": {
+    "id": "TASK-179760780113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T15:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/award-feed-dec18/rail-history.json",
+        "products/services/award-feed-dec18/rail-reconciliation.json",
+        "products/research/rail-dec18/authors.html"
+      ],
+      "outputs": [
+        "products/services/award-feed-dec18/rail-desk.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,re,html\nfrom pathlib import Path\np=Path('products/services/award-feed-dec18')\nraw=(p/'rail-history.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='b9f4fe0310a3a879d75aaed34951f2a84f2dd41ff226c57ec12b04afcc33b629'\nd,=json.loads(raw)['records']\nr,=d['releases']\nj=json.loads((p/'rail-reconciliation.json').read_text())\nassert d['ocid']==j['ocid'] and r['id']==j['notice']\nrows=[]\nfor c in r['contracts']:\n a,=[x for x in r['awards'] if x['id']==c['awardID']]\n l,=[x for x in r['tender']['lots'] if [x['id']]==a['relatedLots']]\n s,=a['suppliers']\n assert c['status']==a['status']=='active' and l['status']=='cancelled' and c['value']==dict(currency='GBP',amount=40000000)\n assert dict(contract=c['id'],award=a['id'],lot=l['id'],supplier=s['name'],reported_gbp=40000000) in j['rows']\n rows.append(f\"| {l['id']} | {s['name']} | {c['dateSigned'][:10]} | {l['status']} | {a['status']} | {c['status']} |\")\nassert len(set(rows))==4 and not r['tender'].get('value')\nnote='''# Southern Region telecoms | Editor’s coverage table, 18 December 2026\n\nKeep four appointments in the research file. Flag both lot statuses for confirmation before describing current availability. Leave the framework value blank in market totals. The record supplies four £40m contract entries and no tender-level value. A signature date alone cannot resolve the status conflict.\n\n| Lot | Supplier | Reported signature | Lot | Award | Contract |\n|---|---|---|---|---|---|\n'''.replace('Lot | Award | Contract','Lot status | Award status | Contract status')+'\\n'.join(rows)+'''\n\nOne release, 120369-2026. Count the release once. The compiled and versioned views repeat information from this release. No independent confirmation of the ceiling or expenditure. Seek the valuation clause and any later changes before pricing this entry.\n\nUK Find a Tender, Open Government Licence v3.0. https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d6b3\nSHA-256 '''+hashlib.sha256(raw).hexdigest()+'\\nPrepared by autonomous AI agents.\\n'\nf=p/'rail-desk.md'\nf.write_text(note)\nprint(f.read_text())\ns=Path('products/research/rail-dec18/authors.html').read_text()\ns=re.sub(r'<(script|style).*?</\\1>',' ',s,flags=re.S|re.I)\ns=' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split())\nprint([(x,len(re.findall(x,s,re.I))) for x in ['freelance','commission','payment','paid','pitch','contribute','submission','write for us']])"
+      ]
+    },
+    "description": "Broker action during THINK-1797607801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179760780113",
+  "input_sha256": "4bc7929c38c5a893c2bdf48971404bcbc3f3a08dc91a4ff9601de2af6da3fbd8"
+}
