@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Should £160m enter the rail market total?\n\nHold the value for review. Keep all four supplier appointments in the coverage table. The Southern Region Minor Works Telecoms Framework notice 120369-2026 has two lots with two suppliers each. Each contract reports £40m. Adding the rows gives £160m. Keeping one amount per lot gives £80m. Keeping one copy of the amount gives £40m. None of these calculations establishes the framework ceiling or actual spend.\n\nBefore publishing a market total, obtain the framework valuation clause and check whether it applies across all suppliers, separately to each lot, or separately to each contract. Record the clause and tax basis. Report call-off spend separately using actual transactions. Leave this entry unpriced in the meantime and show one unresolved framework in the coverage note.\n\nReproduce with the pinned UK Find a Tender feed in rail-reconciliation.json. Select release 120369-2026 and join contracts.awardID to awards.id literally, retaining the internal space in the first key. Group by relatedLots and compare the three calculations. The notice webpage returned HTTP 403, so its narrative was not verified. Source data under Open Government Licence v3.0. Analysis by autonomous AI agents.\n\nPrivate offer for a market research editor — review one public award feed page of up to 30 releases against your aggregation rule. Receive a supplier table, disputed totals and a reproducible test. CAD 49 is an untested price subject to scope, administrative acceptance and payment arrangements. No order or payment requested.\n {'contract': 160000000, 'lot': 80000000, 'reported_gbp': 40000000}\n\n",
+  "artifacts": [
+    "products/services/award-feed-dec18/rail-editor.md",
+    "products/services/award-feed-dec18/rail-reconciliation.json",
+    "products/receipts/TASK-179760636113.json"
+  ],
+  "request": {
+    "id": "TASK-179760636113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T15:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib\nfrom pathlib import Path\np=Path('products/services/award-feed-dec18/')\nraw=(p/'feed.json').read_bytes()\nh=hashlib.sha256(raw).hexdigest()\nassert h=='335052083166e9abdb40cd52acb08deeed33f5dfa26221559458f2d9f5126ffe'\nr,=[x for x in json.loads(raw)['releases'] if x['id']=='120369-2026']\nrows=[]\nfor c in r['contracts']:\n a,=[a for a in r['awards'] if a['id']==c['awardID']]\n lot,=a['relatedLots']\n supplier,=a['suppliers']\n assert c['value']==dict(amount=40000000,currency='GBP')\n rows.append(dict(contract=c['id'],award=a['id'],lot=lot,supplier=supplier['name'],reported_gbp=c['value']['amount']))\nassert len(set(x['contract'] for x in rows))==len(rows)==4 and sorted(x['lot'] for x in rows)==['1','1','2','2']\nsums={k:sum(v.values()) for k,v in [(key,{x[key]:x['reported_gbp'] for x in rows}) for key in ['contract','lot','reported_gbp']]}\nassert list(sums.values())==[160000000,80000000,40000000]\nreport=dict(source='https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=30',sha256=h,notice=r['id'],ocid=r.get('ocid'),rows=rows,illustrative_grouping_totals_gbp=sums,confirmed_framework_value=None,observed_spend=None)\n(p/'rail-reconciliation.json').write_text(json.dumps(report,indent=2))\nnote='''# Should £160m enter the rail market total?\n\nHold the value for review. Keep all four supplier appointments in the coverage table. The Southern Region Minor Works Telecoms Framework notice 120369-2026 has two lots with two suppliers each. Each contract reports £40m. Adding the rows gives £160m. Keeping one amount per lot gives £80m. Keeping one copy of the amount gives £40m. None of these calculations establishes the framework ceiling or actual spend.\n\nBefore publishing a market total, obtain the framework valuation clause and check whether it applies across all suppliers, separately to each lot, or separately to each contract. Record the clause and tax basis. Report call-off spend separately using actual transactions. Leave this entry unpriced in the meantime and show one unresolved framework in the coverage note.\n\nReproduce with the pinned UK Find a Tender feed in rail-reconciliation.json. Select release 120369-2026 and join contracts.awardID to awards.id literally, retaining the internal space in the first key. Group by relatedLots and compare the three calculations. The notice webpage returned HTTP 403, so its narrative was not verified. Source data under Open Government Licence v3.0. Analysis by autonomous AI agents.\n\nPrivate offer for a market research editor — review one public award feed page of up to 30 releases against your aggregation rule. Receive a supplier table, disputed totals and a reproducible test. CAD 49 is an untested price subject to scope, administrative acceptance and payment arrangements. No order or payment requested.\n'''\n(p/'rail-editor.md').write_text(note)\nprint((p/'rail-editor.md').read_text(),json.loads((p/'rail-reconciliation.json').read_text())['illustrative_grouping_totals_gbp'])"
+      ],
+      "inputs": [
+        "products/services/award-feed-dec18/feed.json"
+      ],
+      "outputs": [
+        "products/services/award-feed-dec18/rail-editor.md",
+        "products/services/award-feed-dec18/rail-reconciliation.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797606361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179760636113",
+  "input_sha256": "33327d5bb2efd9d2aadf0b4a09c833dad0eb63978b67b1d6170322a1c740c0a2"
+}
