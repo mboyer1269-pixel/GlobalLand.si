@@ -1,0 +1,14 @@
+{
+  "case_id": "hard-links",
+  "seed_sql": "CREATE TABLE entries(label TEXT PRIMARY KEY,dev INTEGER,ino INTEGER,n INTEGER,content_id TEXT);\nINSERT INTO entries VALUES ('a',1,10,4,'x'),('alias',1,10,4,'x'),('b',1,11,4,'x'),('c',1,12,2,'y');",
+  "query_sql": "WITH files AS (SELECT DISTINCT dev,ino,n,content_id FROM entries),\ngroups_by_content AS (SELECT content_id,n,count(*) AS copies FROM files GROUP BY content_id,n)\nSELECT (SELECT count(*) FROM entries) AS names,\n(SELECT coalesce(sum(n),0) FROM entries) AS by_name,\n(SELECT coalesce(sum(n),0) FROM files) AS by_file,\ncoalesce(sum((copies-1)*n),0) AS excess FROM groups_by_content;",
+  "expected_last_rows": [
+    [
+      "4",
+      "14",
+      "10",
+      "4"
+    ]
+  ],
+  "reproduce_first_statement_only": false
+}
