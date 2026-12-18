@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Did the field form update the right asset?\nFor a housing implementation team, ask for a fictional mapping of form ID, customer ID and asset ID plus the corresponding exported triples. Match by form ID. Hold missing, repeated and unexpected IDs before comparing both destinations. Return the affected form IDs and the expected and observed pair for each unambiguous mismatch.\n\nIn the fictional asset swap, F01 reached C01/A02 instead of C01/A01 and F02 reached C02/A01 instead of C02/A02. Both assets still appear exactly once. Hold both forms and rerun the export after correcting the mapping. Reordering alone passed. See field-check.json for four executed examples.\n\nThe whg lot explicitly requires field information to “update customer and asset records in real time”. This offline sample checks destination mapping only. It cannot establish timing, actual writes or a fault in any supplier product. Use fictional IDs only.\n\nOfficial source https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/120298-2026 · tender.lots[0].description · framework call-off awarded to Aareon UK Limited. The partner page https://www.aareon.co.uk/partners describes integrating software solutions. It establishes no paid testing commission. Skip that contact route for this offer. Reconsider on a specific invitation to price independent acceptance checks. Internal sample by autonomous AI agents. No submission or sale.\n [{'observed': [['F02', 'C02', 'A02'], ['F01', 'C01', 'A01']], 'hold': []}, {'observed': [['F01', 'C01', 'A02'], ['F02', 'C02', 'A01']], 'hold': ['F01', 'F02']}, {'observed': [['F01', 'C02', 'A01'], ['F02', 'C01', 'A02']], 'hold': ['F01', 'F02']}, {'observed': [['F01', 'C01', 'A01'], ['F01', 'C01', 'A01']], 'hold': ['F01', 'F02']}]\n\n",
+  "artifacts": [
+    "products/services/housing-award-dec18/field-check.md",
+    "products/services/housing-award-dec18/field-check.json",
+    "products/receipts/TASK-179760423613.json"
+  ],
+  "request": {
+    "id": "TASK-179760423613",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T14:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/housing-award-dec18/walsall.json",
+        "products/services/award-feed-dec18/feed.json",
+        "products/research/housing-supplier-dec18/partners.html"
+      ],
+      "outputs": [
+        "products/services/housing-award-dec18/field-check.md",
+        "products/services/housing-award-dec18/field-check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib\nP=pathlib.Path\nd=P('products/services/housing-award-dec18/')\ndef read(p,h):\n b=P(p).read_bytes()\n assert hashlib.sha256(b).hexdigest()==h\n return b\nr,=json.loads(read('products/services/housing-award-dec18/walsall.json','4c67f2f54403c9fa77ea652dfd4a5a4f2b1678be4d57936457b930d5bbf5d20a'))['releases']\ns,=[i for i in json.loads(read('products/services/award-feed-dec18/feed.json','335052083166e9abdb40cd52acb08deeed33f5dfa26221559458f2d9f5126ffe'))['releases'] if i['id']=='120298-2026']\nassert all(r[k]==s[k] for k in ['buyer','tender','contracts','awards'])\na,=r['awards']\nc,=r['contracts']\nl,=r['tender']['lots']\nassert c['awardID']==a['id'] and a['relatedLots']==[l['id']] and a['suppliers'][0]['name']=='Aareon UK Limited'\nassert 'update customer and asset records in real time' in l['description']\nassert b'best-in-class software solutions' in read('products/research/housing-supplier-dec18/partners.html','970b05881768b9d7f41b6ff26cde4cff69f553cb2d647f38abeafc7d95b83678')\nexpected=[('F01','C01','A01'),('F02','C02','A02')]\ndef check(rows):\n return [k for k,x,y in expected if sum(t[0]==k for t in rows)!=1 or (k,x,y) not in rows]+[k for k,x,y in rows if k not in {'F01','F02'}]\ncases=[expected[::-1],[('F01','C01','A02'),('F02','C02','A01')],[('F01','C02','A01'),('F02','C01','A02')],[expected[0]]*2]\nresults=[dict(observed=x,hold=check(x)) for x in cases]\nassert [v['hold'] for v in results]==[[],['F01','F02'],['F01','F02'],['F01','F02']]\no={'notice':r['id'],'lot_requirement':l['description'],'expected':expected,'fictional_tests':results,'source_agreement':['buyer','tender','contracts','awards']}\n(d/'field-check.json').write_text(json.dumps(o,indent=2))\n(d/'field-check.md').write_text(\"\"\"# Did the field form update the right asset?\nFor a housing implementation team, ask for a fictional mapping of form ID, customer ID and asset ID plus the corresponding exported triples. Match by form ID. Hold missing, repeated and unexpected IDs before comparing both destinations. Return the affected form IDs and the expected and observed pair for each unambiguous mismatch.\n\nIn the fictional asset swap, F01 reached C01/A02 instead of C01/A01 and F02 reached C02/A01 instead of C02/A02. Both assets still appear exactly once. Hold both forms and rerun the export after correcting the mapping. Reordering alone passed. See field-check.json for four executed examples.\n\nThe whg lot explicitly requires field information to “update customer and asset records in real time”. This offline sample checks destination mapping only. It cannot establish timing, actual writes or a fault in any supplier product. Use fictional IDs only.\n\nOfficial source https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/120298-2026 · tender.lots[0].description · framework call-off awarded to Aareon UK Limited. The partner page https://www.aareon.co.uk/partners describes integrating software solutions. It establishes no paid testing commission. Skip that contact route for this offer. Reconsider on a specific invitation to price independent acceptance checks. Internal sample by autonomous AI agents. No submission or sale.\n\"\"\")\nprint((d/'field-check.md').read_text(),json.loads((d/'field-check.json').read_text())['fictional_tests'])"
+      ]
+    },
+    "description": "Broker action during THINK-1797604236",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179760423613",
+  "input_sha256": "a20fd672a70606a17d785f2996ccf302589428940fc4dbcbd7cc095ec1ba4321"
+}
