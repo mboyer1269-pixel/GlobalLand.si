@@ -1,0 +1,22 @@
+{
+  "case_id": "hard-links",
+  "seed_sql": "CREATE TABLE entries(label TEXT PRIMARY KEY,content TEXT,n INTEGER,dev INTEGER,ino INTEGER);\nINSERT INTO entries VALUES ('A','abc',3,1,7),('B','abc',3,1,7),('C','abc',3,2,7),('D','other',5,1,8),('E','empty',0,1,9),('F','empty',0,1,10);",
+  "query_sql": "SELECT count(*) AS names, sum(n) AS logical_bytes FROM entries;\nWITH files AS (\n SELECT content,n,dev,ino,count(*) AS names FROM entries GROUP BY content,n,dev,ino\n)\nSELECT content,sum(names) AS paths,count(*) AS files,\n (sum(names)-1)*n AS extra_path_bytes,(count(*)-1)*n AS extra_file_bytes\nFROM files GROUP BY content,n HAVING sum(names)>1 ORDER BY content;",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "abc",
+      "3",
+      "2",
+      "6",
+      "3"
+    ],
+    [
+      "empty",
+      "2",
+      "2",
+      "0",
+      "0"
+    ]
+  ]
+}

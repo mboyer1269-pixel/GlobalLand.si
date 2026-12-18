@@ -1,0 +1,101 @@
+{
+ "tool": "globalland-sqlite-diagnose/1",
+ "sqlite_version": "3.40.1",
+ "case_id": "hard-links",
+ "limits": {
+  "sql_bytes": 65536,
+  "statements": 50,
+  "rows_kept": 50,
+  "vm_steps": 2000000,
+  "seconds": 2.0
+ },
+ "runs": {
+  "as_written_first_statement_only": {
+   "statements": [
+    {
+     "index": 1,
+     "start_byte": 0,
+     "end_byte": 63,
+     "sql": "SELECT count(*) AS names, sum(n) AS logical_bytes FROM entries;",
+     "executed": true,
+     "columns": 2,
+     "row_count": 1,
+     "rows": [
+      [
+       "6",
+       "14"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    }
+   ],
+   "error": null,
+   "unexecuted_tail": "WITH files AS (\n SELECT content,n,dev,ino,count(*) AS names FROM entries GROUP BY content,n,dev,ino\n)\nSELECT content,sum(names) AS paths,count(*) AS files,\n (sum(names)-1)*n AS extra_path_bytes,(count(*)-1)*n AS extra_file_bytes\nFROM files GROUP BY content,n HAVING sum(names)>1 ORDER BY content;",
+   "input_bytes": 360,
+   "final_byte": 63,
+   "denied": [],
+   "elapsed_s": 0.001,
+   "open_statements_after_run": false,
+   "close_rc": 0
+  },
+  "all_statements": {
+   "statements": [
+    {
+     "index": 1,
+     "start_byte": 0,
+     "end_byte": 63,
+     "sql": "SELECT count(*) AS names, sum(n) AS logical_bytes FROM entries;",
+     "executed": true,
+     "columns": 2,
+     "row_count": 1,
+     "rows": [
+      [
+       "6",
+       "14"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    },
+    {
+     "index": 2,
+     "start_byte": 63,
+     "end_byte": 360,
+     "sql": "WITH files AS (\n SELECT content,n,dev,ino,count(*) AS names FROM entries GROUP BY content,n,dev,ino\n)\nSELECT content,sum(names) AS paths,count(*) AS files,\n (sum(names)-1)*n AS extra_path_bytes,(count(*)-1)*n AS extra_file_bytes\nFROM files GROUP BY content,n HAVING sum(names)>1 ORDER BY content;",
+     "executed": true,
+     "columns": 5,
+     "row_count": 2,
+     "rows": [
+      [
+       "abc",
+       "3",
+       "2",
+       "6",
+       "3"
+      ],
+      [
+       "empty",
+       "2",
+       "2",
+       "0",
+       "0"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    }
+   ],
+   "error": null,
+   "unexecuted_tail": null,
+   "input_bytes": 360,
+   "final_byte": 360,
+   "denied": [],
+   "elapsed_s": 0.0,
+   "open_statements_after_run": false,
+   "close_rc": 0
+  }
+ },
+ "expected_match": true,
+ "status": "OK"
+}
