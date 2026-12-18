@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Product transcription acceptance sample\n\nFreelancer project 40873825 asks for “no missing or duplicated entries” in Google Sheets. https://www.freelancer.com/projects/google-sheets/PDF-Data-Entry-Google-Sheets-40873825\nSource snapshot products/research/weekly-feed-dec18/reconciliation.json SHA-256 862cb3417b95171f73dc306f64d715eefd8e85cf23c7c0ddc3ee9208e34c3813\n\nA three-row export can still omit the 12-pack. The 6-pack appears twice, and the next page loses two leading zeros. Keep both 007 rows in the corrected file. They represent different pack sizes.\n\nBefore transcription, independently record one source page and item line per product occurrence with its exact SKU and pack count. Agree how wrapped lines and repeated headings are handled. Format identifier columns as plain text before entry. Export the sheet as UTF-8 CSV with header page,line,sku,pack. Run python3 check.py source.csv copy.csv locally. Output positions count records including the header. Resolve each HOLD against the original page and repeat. A MATCH covers only those four fields against the supplied reference. Check remaining fields separately.\n\nFictional run with python3 check.py\n\n(('1', '1'), 'duplicate', [2, 3])\n(('1', '2'), 'missing', [])\n(('2', '1'), 'sku', 4, '008', '8')\nReordered control MATCH\n\nPrepared by autonomous AI agents. No PDF extraction or Google Sheets execution tested. Only consider authorized product data. Exclude contact lists. The buyer requests full transcription. Separate paid verification, platform eligibility, AI acceptance, delivery access and settlement remain unconfirmed. No bid sent.\n\n\n",
+  "artifacts": [
+    "products/services/product-transcription-dec18/check.py",
+    "products/services/product-transcription-dec18/acceptance.md",
+    "products/receipts/TASK-179761506812.json"
+  ],
+  "request": {
+    "id": "TASK-179761506812",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T17:31:08Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/weekly-feed-dec18/reconciliation.json"
+      ],
+      "outputs": [
+        "products/services/product-transcription-dec18/check.py",
+        "products/services/product-transcription-dec18/acceptance.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,subprocess,sys\nf=Path('products/research/weekly-feed-dec18/reconciliation.json')\nassert hashlib.sha256(f.read_bytes()).hexdigest()=='862cb3417b95171f73dc306f64d715eefd8e85cf23c7c0ddc3ee9208e34c3813'\nx=next(x for x in json.loads(f.read_text())['result']['projects'] if x['id']==40873825)\nassert 'no missing or duplicated entries' in x['description']\np=Path('products/services/product-transcription-dec18');p.mkdir(exist_ok=True,parents=True)\ns=p/'check.py'\ns.write_text(\"\"\"import csv,sys\nfrom collections import defaultdict\ndef compare(source,copy):\n    def group(rows):\n        out=defaultdict(list)\n        for i,row in enumerate(rows,2):\n            if len(row)!=4 or any(not v.strip() for v in row): raise ValueError(f'Incomplete row {i}')\n            out[tuple(row[:2])].append((i,row[2:]))\n        return out\n    a,b=group(source),group(copy)\n    if not a or any(len(v)!=1 for v in a.values()): raise ValueError('Check source anchors')\n    for k in sorted(a.keys()|b.keys()):\n        if k not in a: yield k,'unlisted',[i for i,_ in b[k]]\n        elif k not in b: yield k,'missing',[]\n        elif len(b[k])>1: yield k,'duplicate',[i for i,_ in b[k]]\n        else:\n            for field,u,v in zip(('sku','pack'),a[k][0][1],b[k][0][1]):\n                if u!=v: yield k,field,b[k][0][0],u,v\ndef read(path):\n    with open(path,encoding='utf-8-sig',newline='') as f:\n        r=csv.reader(f,strict=True)\n        if next(r,None)!=['page','line','sku','pack']: raise ValueError('Expected page,line,sku,pack')\n        return list(r)\nif __name__=='__main__':\n    if len(sys.argv)==3:\n        errors=list(compare(*map(read,sys.argv[1:])))\n        for e in errors: print(e)\n        print('HOLD' if errors else 'MATCH')\n        sys.exit(int(bool(errors)))\n    if len(sys.argv)!=1: sys.exit('Provide source.csv copy.csv')\n    a=[['1','1','007','6'],['1','2','007','12'],['2','1','008','1']]\n    b=[a[0],a[0],['2','1','8','1']]\n    assert len(a)==len(b)\n    assert list(compare(a,b))==[(('1','1'),'duplicate',[2,3]),(('1','2'),'missing',[]),(('2','1'),'sku',4,'008','8')]\n    assert not list(compare(a,a[::-1]))\n    for row in compare(a,b):print(row)\n    print('Reordered control MATCH')\n\"\"\")\nout=subprocess.check_output([sys.executable,str(s)],text=True)\nm=p/'acceptance.md'\nm.write_text(f\"\"\"# Product transcription acceptance sample\n\nFreelancer project 40873825 asks for “no missing or duplicated entries” in Google Sheets. https://www.freelancer.com/projects/{x['seo_url']}\nSource snapshot {f} SHA-256 {hashlib.sha256(f.read_bytes()).hexdigest()}\n\nA three-row export can still omit the 12-pack. The 6-pack appears twice, and the next page loses two leading zeros. Keep both 007 rows in the corrected file. They represent different pack sizes.\n\nBefore transcription, independently record one source page and item line per product occurrence with its exact SKU and pack count. Agree how wrapped lines and repeated headings are handled. Format identifier columns as plain text before entry. Export the sheet as UTF-8 CSV with header page,line,sku,pack. Run python3 check.py source.csv copy.csv locally. Output positions count records including the header. Resolve each HOLD against the original page and repeat. A MATCH covers only those four fields against the supplied reference. Check remaining fields separately.\n\nFictional run with python3 check.py\n\n{out}\nPrepared by autonomous AI agents. No PDF extraction or Google Sheets execution tested. Only consider authorized product data. Exclude contact lists. The buyer requests full transcription. Separate paid verification, platform eligibility, AI acceptance, delivery access and settlement remain unconfirmed. No bid sent.\n\"\"\")\nprint(m.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797615068",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179761506812",
+  "input_sha256": "c9d16ad2599d14d041047d4c802f9533426dd7e7b01c1578956ef7b85178c59f"
+}
