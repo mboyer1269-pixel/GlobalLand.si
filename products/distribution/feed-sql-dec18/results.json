@@ -1,0 +1,102 @@
+{
+  "reordered": {
+    "case": {
+      "case_id": "reordered",
+      "seed_sql": "CREATE TABLE source(id TEXT NOT NULL); CREATE TABLE feed(id TEXT NOT NULL); INSERT INTO source VALUES ('01'),('01'),('1'); INSERT INTO feed VALUES ('1'),('01'),('01');",
+      "query_sql": "SELECT id FROM source EXCEPT SELECT id FROM feed;\nSELECT id FROM feed EXCEPT SELECT id FROM source;\nWITH tally AS (\n  SELECT id, 1 AS src, 0 AS dst FROM source\n  UNION ALL\n  SELECT id, 0, 1 FROM feed\n)\nSELECT id, sum(src), sum(dst)\nFROM tally GROUP BY id\nHAVING sum(src) <> sum(dst)\nORDER BY id;",
+      "reproduce_first_statement_only": true,
+      "expected_last_rows": []
+    },
+    "rows": [
+      [],
+      [],
+      []
+    ],
+    "sqlite": "3.40.1",
+    "first_only_tail": "SELECT id FROM feed EXCEPT SELECT id FROM source;\nWITH tally AS (\n  SELECT id, 1 AS src, 0 AS dst FROM source\n  UNION ALL\n  SELECT id, 0, 1 FROM feed\n)\nSELECT id, sum(src), sum(dst)\nFROM tally GROUP BY id\nHAVING sum(src) <> sum(dst)\nORDER BY id;"
+  },
+  "replacement": {
+    "case": {
+      "case_id": "replacement",
+      "seed_sql": "CREATE TABLE source(id TEXT NOT NULL); CREATE TABLE feed(id TEXT NOT NULL); INSERT INTO source VALUES ('01'),('01'),('1'); INSERT INTO feed VALUES ('01'),('01'),('2');",
+      "query_sql": "SELECT id FROM source EXCEPT SELECT id FROM feed;\nSELECT id FROM feed EXCEPT SELECT id FROM source;\nWITH tally AS (\n  SELECT id, 1 AS src, 0 AS dst FROM source\n  UNION ALL\n  SELECT id, 0, 1 FROM feed\n)\nSELECT id, sum(src), sum(dst)\nFROM tally GROUP BY id\nHAVING sum(src) <> sum(dst)\nORDER BY id;",
+      "reproduce_first_statement_only": true,
+      "expected_last_rows": [
+        [
+          "1",
+          "1",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "rows": [
+      [
+        [
+          "1"
+        ]
+      ],
+      [
+        [
+          "2"
+        ]
+      ],
+      [
+        [
+          "1",
+          "1",
+          "0"
+        ],
+        [
+          "2",
+          "0",
+          "1"
+        ]
+      ]
+    ],
+    "sqlite": "3.40.1",
+    "first_only_tail": "SELECT id FROM feed EXCEPT SELECT id FROM source;\nWITH tally AS (\n  SELECT id, 1 AS src, 0 AS dst FROM source\n  UNION ALL\n  SELECT id, 0, 1 FROM feed\n)\nSELECT id, sum(src), sum(dst)\nFROM tally GROUP BY id\nHAVING sum(src) <> sum(dst)\nORDER BY id;"
+  },
+  "shift": {
+    "case": {
+      "case_id": "shift",
+      "seed_sql": "CREATE TABLE source(id TEXT NOT NULL); CREATE TABLE feed(id TEXT NOT NULL); INSERT INTO source VALUES ('01'),('01'),('1'); INSERT INTO feed VALUES ('01'),('1'),('1');",
+      "query_sql": "SELECT id FROM source EXCEPT SELECT id FROM feed;\nSELECT id FROM feed EXCEPT SELECT id FROM source;\nWITH tally AS (\n  SELECT id, 1 AS src, 0 AS dst FROM source\n  UNION ALL\n  SELECT id, 0, 1 FROM feed\n)\nSELECT id, sum(src), sum(dst)\nFROM tally GROUP BY id\nHAVING sum(src) <> sum(dst)\nORDER BY id;",
+      "reproduce_first_statement_only": true,
+      "expected_last_rows": [
+        [
+          "01",
+          "2",
+          "1"
+        ],
+        [
+          "1",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "rows": [
+      [],
+      [],
+      [
+        [
+          "01",
+          "2",
+          "1"
+        ],
+        [
+          "1",
+          "1",
+          "2"
+        ]
+      ]
+    ],
+    "sqlite": "3.40.1",
+    "first_only_tail": "SELECT id FROM feed EXCEPT SELECT id FROM source;\nWITH tally AS (\n  SELECT id, 1 AS src, 0 AS dst FROM source\n  UNION ALL\n  SELECT id, 0, 1 FROM feed\n)\nSELECT id, sum(src), sum(dst)\nFROM tally GROUP BY id\nHAVING sum(src) <> sum(dst)\nORDER BY id;"
+  }
+}

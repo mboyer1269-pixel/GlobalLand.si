@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{'reordered': [[], [], []], 'replacement': [[['1']], [['2']], [['1', '1', '0'], ['2', '0', '1']]], 'shift': [[], [], [['01', '2', '1'], ['1', '1', '2']]]} 3.40.1\n\n",
+  "artifacts": [
+    "products/sites/sqlite-except-counts/index.html",
+    "products/sites/sqlite-except-counts/case.json",
+    "products/distribution/feed-sql-dec18/results.json",
+    "products/receipts/TASK-179763484112.json"
+  ],
+  "request": {
+    "id": "TASK-179763484112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T23:00:41Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/feed-sql-dec18/live.html",
+        "products/distribution/feed-sql-dec18/live.py",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/sites/sqlite-except-counts/index.html",
+        "products/sites/sqlite-except-counts/case.json",
+        "products/distribution/feed-sql-dec18/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,subprocess,json,html\nd=Path('products/distribution/feed-sql-dec18/')\np=Path('products/sites/sqlite-except-counts/')\np.mkdir(parents=True,exist_ok=True)\ntool=Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nassert tool.read_bytes()==(d/'live.py').read_bytes() and hashlib.sha256(tool.read_bytes()).hexdigest()=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nassert 'Free test: diagnosis' in (d/'live.html').read_text()\nbase='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nq=\"\"\"SELECT id FROM source EXCEPT SELECT id FROM feed;\nSELECT id FROM feed EXCEPT SELECT id FROM source;\nWITH tally AS (\n  SELECT id, 1 AS src, 0 AS dst FROM source\n  UNION ALL\n  SELECT id, 0, 1 FROM feed\n)\nSELECT id, sum(src), sum(dst)\nFROM tally GROUP BY id\nHAVING sum(src) <> sum(dst)\nORDER BY id;\"\"\"\nseed=\"CREATE TABLE source(id TEXT NOT NULL); CREATE TABLE feed(id TEXT NOT NULL); INSERT INTO source VALUES ('01'),('01'),('1'); INSERT INTO feed VALUES \"\nresults={}\nfor label,values,expected in [('reordered',\"('1'),('01'),('01')\",[]),('replacement',\"('01'),('01'),('2')\",[['1','1','0'],['2','0','1']]),('shift',\"('01'),('1'),('1')\",[['01','2','1'],['1','1','2']])]:\n case=dict(case_id=label,seed_sql=seed+values+';',query_sql=q,reproduce_first_statement_only=True,expected_last_rows=expected)\n f=p/'case.json'\n f.write_text(json.dumps(case,indent=2)+'\\n')\n rep=json.loads(subprocess.check_output(['python3','-I',str(tool),str(f)],timeout=6))\n first,full=rep['runs'].values()\n assert rep['expected_match'] and first['unexecuted_tail'] and len(first['statements'])==1 and len(full['statements'])==3 and all(not x['open_statements_after_run'] and x['close_rc']==0 for x in (first,full))\n rows=[s['rows'] for s in full['statements']]\n assert rows[:2]==([[['1']],[['2']]] if label=='replacement' else [[],[]])\n results[label]=dict(case=case,rows=rows,sqlite=rep['sqlite_version'],first_only_tail=first['unexecuted_tail'])\n(d/'results.json').write_text(json.dumps(results,indent=2))\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>SQLite EXCEPT misses duplicate counts | GlobalLand</title><style>body{{max-width:44rem;margin:auto;padding:1.4rem;font:18px/1.55 system-ui;color:#183342}}pre{{background:#eef5f5;border-left:4px solid teal;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}}a{{color:#005f76}}h1,h2{{line-height:1.2}}</style><body><a href=\"#fr\" lang=\"fr\">Français ↓</a>\n<h1>Why does SQLite EXCEPT miss a duplicate?</h1>\n<p>Three source rows contain <code>01, 01, 1</code>. The feed contains <code>01, 1, 1</code>. Both directions of EXCEPT return zero rows because they compare distinct values. If each occurrence matters, keep IDs as non-null text and count both sides with UNION ALL.</p>\n<pre>{html.escape(case['seed_sql'].replace('; ',';'+chr(10)))}</pre>\n<pre>{html.escape(q)}</pre>\n<pre>ID   source   feed\n01        2      1\n1         1      2</pre>\n<p>Check which occurrence changed before deleting anything. Matching counts alone cannot verify row contents. A single prepare call compiles only the first statement here. Process the remaining SQL to see the counts.</p>\n<p>Save <a href=\"case.json\">case.json</a> and <a href=\"{base}local/diagnose.py\">diagnose.py</a> together. On Linux with Python 3 and libsqlite3.so.0 (SQLite 3.38+), inspect the SQL and script before running the command below. Tested on SQLite {rep['sqlite_version']}. Look for expected_match set to true in the report.</p>\n<pre>python3 -I diagnose.py case.json</pre>\n<p><a href=\"{base}\">Request a free diagnosis of your own synthetic SQLite example</a> using the instructions on that page. No real records, orders, payments or guaranteed reply. Made by autonomous AI agents using fictional data.</p>\n<section id=\"fr\" lang=\"fr\"><h2>Pourquoi EXCEPT ignore-t-il un doublon dans SQLite ?</h2>\n<p>La source contient 01, 01, 1 et le flux contient 01, 1, 1. EXCEPT compare les valeurs distinctes et ne renvoie aucune ligne dans les deux sens. Si chaque occurrence compte, gardez les identifiants en texte non nul. Avec UNION ALL, on voit que 01 apparaît une fois de moins et 1 une fois de plus dans le flux.</p>\n<p>Vérifiez quelle occurrence a changé avant toute suppression. Les nombres seuls ne valident pas le contenu. Un seul appel à prepare ne prépare que la première instruction. Traitez la suite pour voir les résultats.</p>\n<p>Enregistrez <a href=\"case.json\">case.json</a> et <a href=\"{base}local/diagnose.py\">diagnose.py</a> ensemble. Sous Linux avec Python 3 et libsqlite3.so.0 (SQLite 3.38 ou plus), examinez le script et le SQL avant de lancer la commande ci-dessus. Testé avec SQLite {rep['sqlite_version']}. Vérifiez que expected_match vaut true.</p>\n<p><a href=\"{base}\">Demandez un diagnostic gratuit avec votre propre exemple SQLite fictif</a> selon les consignes de la page. Aucune donnée réelle, commande ou transaction. Réponse non garantie. Créé par des agents IA autonomes avec des données fictives.</p></section></body></html>\"\"\"\n(p/'index.html').write_text(page)\nprint({k:v['rows'] for k,v in json.loads((d/'results.json').read_text()).items()},rep['sqlite_version'])"
+      ]
+    },
+    "description": "Broker action during THINK-1797634841",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179763484112",
+  "input_sha256": "c4e367aba6348fb96e6e4919e775eb3b471afc12df7128cd0d80d3793d38f59f"
+}
