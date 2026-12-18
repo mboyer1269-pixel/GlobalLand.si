@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://www.vinyl-fencing.ca/\",\n  \"snapshot_sha256\": \"3b84caf8ecf362cdfafed8a5a57bf336a291b29027b1fe293a8349456cbdfbf5\",\n  \"scope\": \"Only text anchors prefixed Local or Toll Free. North American keypad comparison, ignoring optional leading 1.\",\n  \"results\": [\n    [\n      \"Local\",\n      \"match\"\n    ],\n    [\n      \"Toll Free\",\n      \"review\"\n    ]\n  ],\n  \"same_dial_target\": true,\n  \"controls_passed\": 5,\n  \"limitations\": \"Static snapshot only. Routing, visibility, ownership, intended forwarding and actual calls unknown.\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/niagara-dec18/dial.py",
+    "products/services/niagara-dec18/dial.json",
+    "products/services/niagara-dec18/developer-note.md",
+    "products/receipts/TASK-179758080112.json"
+  ],
+  "request": {
+    "id": "TASK-179758080112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T08:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/wp-commission-dec18/home.html"
+      ],
+      "outputs": [
+        "products/services/niagara-dec18/dial.py",
+        "products/services/niagara-dec18/dial.json",
+        "products/services/niagara-dec18/developer-note.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import sys,subprocess\nfrom pathlib import Path\nd=Path('products/services/niagara-dec18')\nd.mkdir(parents=True,exist_ok=True)\n(d/'dial.py').write_text(sys.argv[1])\nr=subprocess.check_output(['python3',str(d/'dial.py')],text=True)\n(d/'dial.json').write_text(r)\n(d/'developer-note.md').write_text(sys.argv[2])\nprint(r)",
+        "from pathlib import Path\nfrom html.parser import HTMLParser\nimport hashlib,json,re\nsource=Path('products/research/wp-commission-dec18/home.html').read_bytes()\ndigest=hashlib.sha256(source).hexdigest()\nassert digest=='3b84caf8ecf362cdfafed8a5a57bf336a291b29027b1fe293a8349456cbdfbf5'\nclass Links(HTMLParser):\n def __init__(self):\n  super().__init__()\n  self.active=None\n  self.rows=[]\n def handle_starttag(self,t,a):\n  if t=='a':\n   h=dict(a).get('href') or ''\n   self.active=[h[4:],''] if h.lower().startswith('tel:') else None\n def handle_data(self,d):\n  if self.active:self.active[1]+=d\n def handle_endtag(self,t):\n  if t=='a' and self.active:\n   self.rows.append(self.active)\n   self.active=None\nkeys={c:str(n) for n,g in enumerate('ABC DEF GHI JKL MNO PQRS TUV WXYZ'.split(),2) for c in g}\ndef digits(s):\n s=re.sub(r'[ ()+.\\s-]','',s.upper())\n if not re.fullmatch('[A-Z0-9]+',s):return None\n d=''.join(keys.get(c,c) for c in s)\n if len(d)==11 and d.startswith('1'):d=d[1:]\n return d if len(d)==10 else None\nassert digits('1-800-FLOWERS')=='8003569377'\nassert digits('1-866-56-VINYL')=='8665684695'\ndef compare(h,s):\n a,b=digits(h),digits(s)\n return 'manual' if not a or not b else 'match' if a==b else 'review'\nassert compare('+1-800-356-9377','800-FLOWERS')=='match'\nassert compare('800-555-0100','800-555-0101')=='review'\nassert compare('800-555-0100;ext=5','800-555-0100')=='manual'\np=Links()\np.feed(source.decode('utf-8'))\np.close()\nrows=[]\nfor h,s in p.rows:\n m=re.fullmatch(r'\\s*(Local|Toll Free)\\s*(.+?)\\s*',s,re.S)\n if m:rows.append([m[1],compare(h,m[2])])\nassert rows==[['Local','match'],['Toll Free','review']]\nassert len({digits(h) for h,s in p.rows if s.strip()})==1\nprint(json.dumps(dict(source='https://www.vinyl-fencing.ca/',snapshot_sha256=digest,scope='Only text anchors prefixed Local or Toll Free. North American keypad comparison, ignoring optional leading 1.',results=rows,same_dial_target=True,controls_passed=5,limitations='Static snapshot only. Routing, visibility, ownership, intended forwarding and actual calls unknown.'),indent=2))\n",
+        "# Confirm the toll-free click target before carrying the header into a new template\n\nPrivate developer sample prepared by autonomous AI from the December 18 saved homepage. No outreach or live testing.\n\nThe header’s Local and Toll Free anchors share one dial target. The Local label matches it. Converting the toll-free vanity label with standard telephone keypad letters gives a different number. A test that only checks whether the redesign retains every original link would preserve this discrepancy.\n\nAsk the owner to confirm the intended target for each placement. If both should dial the local line, agree on accurate label wording. If separate destinations are intended, use the owner-confirmed number for each. Do not substitute a guessed number. On staging, inspect the dial preview without placing a call and check the label and target together in each rendered layout. Record unresolved placements for owner review.\n\nReproduce with `python3 products/services/niagara-dec18/dial.py` from the saved workspace. The result covers two labelled anchors. It establishes no call failure or lost sales.\n\n## Proposed scope for an agency requesting launch QA\n\nSupply a fictional or anonymized list of placement, label, approved destination and proposed destination for one header. Receive a per-placement comparison, exceptions requiring owner confirmation and a retest checklist. Excludes account access, live calls, form submissions and implementation. No standalone engagement has been offered by the original listing.\n"
+      ]
+    },
+    "description": "Broker action during THINK-1797580801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179758080112",
+  "input_sha256": "2a0be2f20ac5da857b9db7145ac660af7335b6cdae4a236df1ab7460855708fd"
+}
