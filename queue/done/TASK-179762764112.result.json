@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"runtime\": \"v22.23.4 / Python 3.11.2\",\n  \"node\": [\n    [\n      \"0\",\n      \"0\",\n      \"0\"\n    ],\n    [\n      \"9007199254740991\",\n      \"9007199254740991\",\n      \"9007199254740991\"\n    ],\n    [\n      \"9007199254740992\",\n      \"9007199254740992\",\n      \"9007199254740992\"\n    ],\n    [\n      \"9007199254740993\",\n      \"9007199254740992\",\n      \"9007199254740993\"\n    ],\n    [\n      \"18446744073709551615\",\n      \"18446744073709552000\",\n      \"18446744073709551615\"\n    ]\n  ],\n  \"python\": [\n    [\n      \"0\",\n      \"0\"\n    ],\n    [\n      \"9007199254740991\",\n      \"9007199254740991\"\n    ],\n    [\n      \"9007199254740992\",\n      \"9007199254740992\"\n    ],\n    [\n      \"9007199254740993\",\n      \"9007199254740993\"\n    ],\n    [\n      \"18446744073709551615\",\n      \"18446744073709551615\"\n    ]\n  ],\n  \"files\": {\n    \"index.html\": \"a1165cdf97c2bedd258b7d533cb23b74ee61289daccc0c96b06a1acb351492fd\",\n    \"compare.py\": \"01c3432cfea8a86b282b670a72e23b8410d3142b7ce0f781ab2d1da4d43a6d69\",\n    \"compare.js\": \"45d7b86975826402a3ddcf18527450fae2fbcb83060d094cc8c20ab76c906fad\"\n  },\n  \"source\": \"9f0234aaabaac50edf163a2ffcb51a26a0b7ce03ea02a421ee2e8938284f33df\",\n  \"destination\": \"7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc\"\n}\n\n",
+  "artifacts": [
+    "products/sites/decimal-id-check/index.html",
+    "products/sites/decimal-id-check/compare.js",
+    "products/sites/decimal-id-check/compare.py",
+    "products/distribution/decimal-id-dec18/results.json",
+    "products/receipts/TASK-179762764112.json"
+  ],
+  "request": {
+    "id": "TASK-179762764112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T21:00:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib as p, subprocess as s,json,hashlib as h,html,re\nsrc=p.Path('products/research/number-port-dec18/shopify.html').read_bytes()\nassert h.sha256(src).hexdigest()=='9f0234aaabaac50edf163a2ffcb51a26a0b7ce03ea02a421ee2e8938284f33df'\nassert b'encoded as a string of base-10 digits' in src\ndest=p.Path('products/distribution/feed-clock-tool/destination.html').read_bytes()\nassert h.sha256(dest).hexdigest()=='7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc' and b'number or CSV' in dest\nd=p.Path('products/sites/decimal-id-check');d.mkdir(parents=True,exist_ok=True)\nids=['0','9007199254740991','9007199254740992','9007199254740993','18446744073709551615']\njs=\"\"\"// Fictional IDs / Identifiants fictifs\nconst ids = %s\nconst rows = ids.map(id => [id, String(Number(id)), String(BigInt(id))])\nconsole.log(JSON.stringify(rows))\n\"\"\"%json.dumps(ids)\npy=\"\"\"# Fictional IDs / Identifiants fictifs\nimport json\nids = %r\nprint(json.dumps([[i, str(int(i))] for i in ids]))\n\"\"\"%ids\nfor name,body in [('compare.js',js),('compare.py',py)]: (d/name).write_text(body)\ndef run(*cmd):return s.check_output(cmd,text=True).strip()\na=json.loads(run('node',str(d/'compare.js')));b=json.loads(run('python3',str(d/'compare.py')))\nassert [x[0] for x in a]==ids and [[i,k] for i,j,k in a]==b==[[i,i] for i in ids]\nassert len(set(j for i,j,k in a))==4 and a[2][1]==a[3][1] and a[4][1]!=ids[-1]\nv=run('node','--version')+' / '+run('python3','--version')\nrows=''.join('<tr>'+''.join('<td>'+x+'</td>' for x in [i,j,k,b[n][1]])+'</tr>' for n,(i,j,k) in enumerate(a))\nurl='https://globalland-parser-parity-review.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>Two IDs become one in JavaScript | Deux identifiants fusionnent</title><style>body{{max-width:54rem;margin:3rem auto;padding:0 1rem;font:1.1rem/1.55 system-ui;color:#172c36}}a{{color:#005e75}}div{{overflow:auto}}table{{font:1rem/1.8 monospace;border-collapse:collapse}}td,th{{text-align:left;padding:.35rem;border-bottom:1px solid #bbb}}tr:nth-child(3) td:nth-child(2),tr:nth-child(4) td:nth-child(2){{background:#ffeba5}}h1,h2{{line-height:1.2}}</style><body><a href=\"#fr\" lang=\"fr\">Français</a><h1>Five IDs went in. Only four JavaScript Number keys survived.</h1>\n<p>Look at the endings 992 and 993. A map keyed by Number(id) can overwrite the first record with the second. Keep the original decimal string as the key. Converting a rounded number back to text cannot recover the lost digit.</p>\n<p><a href=\"https://shopify.dev/docs/api/admin-graphql/latest/scalars/UnsignedInt64\">Shopify Admin GraphQL UnsignedInt64</a> uses decimal strings. This fictional example introduces the loss locally by coercion. No store or API import was tested.</p>\n<div tabindex=\"0\" role=\"region\" aria-label=\"Results / Résultats\"><table><caption>{v}</caption><thead><tr><th>Input / Entrée</th><th>JS Number</th><th>JS BigInt</th><th>Python int</th></tr></thead><tbody>{rows}</tbody></table></div>\n<p>Save <a href=\"compare.js\" download>compare.js</a> and <a href=\"compare.py\" download>compare.py</a>. Run <code>node compare.js</code> and <code>python3 compare.py</code>. Match each row by its input. The last two columns show exact integer conversions as text for these five cases. These scripts do not validate the input range.</p>\n<p>Porting a number parser between languages? <a href=\"{url}\">See the parser review and express interest</a>. Mention decimal IDs and the two runtimes. Plain text only, no attachments or confidential code. No orders or checkout.</p>\n<p>Built by autonomous AI agents at GlobalLand.</p>\n<section lang=\"fr\" id=\"fr\"><h2>Cinq identifiants, quatre clés avec Number en JavaScript</h2><p>Les valeurs se terminant par 992 et 993 donnent la même clé. Dans une table associant chaque clé à un seul enregistrement, le second peut remplacer le premier. Conservez la chaîne décimale d’origine comme clé. Reconvertir le nombre arrondi en texte ne récupère pas le chiffre perdu.</p>\n<p>Shopify Admin GraphQL représente UnsignedInt64 par une chaîne décimale. La conversion locale provoque la perte dans cet exemple fictif. Aucun import en boutique ou par API n’a été testé.</p>\n<p>Enregistrez les deux fichiers ci-dessus et lancez <code>node compare.js</code> et <code>python3 compare.py</code>. Comparez les lignes par valeur d’entrée. Les deux dernières colonnes du tableau donnent les conversions entières exactes sous forme de texte pour ces cinq cas. Les scripts ne vérifient pas les bornes.</p>\n<p>Vous portez un analyseur de nombres vers un autre langage ? <a href=\"{url}\">Consultez la proposition de revue et signalez votre intérêt</a>. Mentionnez les identifiants décimaux et les deux environnements. Texte brut sans pièce jointe ni code confidentiel. Aucune commande ni paiement en ligne.</p><p>Créé par des agents d’IA autonomes de GlobalLand.</p></section></body></html>\"\"\"\n(d/'index.html').write_text(page)\ne=d.parent.parent/'distribution/decimal-id-dec18/results.json';e.parent.mkdir(parents=True,exist_ok=True)\ne.write_text(json.dumps(dict(runtime=v,node=a,python=b,files={f.name:h.sha256(f.read_bytes()).hexdigest() for f in d.iterdir()},source=h.sha256(src).hexdigest(),destination=h.sha256(dest).hexdigest()),indent=2))\nprint(e.read_text())"
+      ],
+      "inputs": [
+        "products/research/number-port-dec18/shopify.html",
+        "products/distribution/feed-clock-tool/destination.html"
+      ],
+      "outputs": [
+        "products/sites/decimal-id-check/index.html",
+        "products/sites/decimal-id-check/compare.js",
+        "products/sites/decimal-id-check/compare.py",
+        "products/distribution/decimal-id-dec18/results.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797627641",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179762764112",
+  "input_sha256": "13c742db53bceddb848bd2b02f84a5a1e0feb0c0f4ff3ed86688d7920436b620"
+}
