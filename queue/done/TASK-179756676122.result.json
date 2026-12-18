@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"pt-br\": {\n    \"brief\": \"https://jobs.wordpress.net/job/brazilian-portuguese-pt_br-translator-post-edit-a-plugin-readme-on-translate-wordpress-org/\",\n    \"date\": \"Mon, 14 Dec 2026 06:30:13 +0000\",\n    \"requested_strings\": 110,\n    \"words\": 862,\n    \"dashboard\": \"https://translate.wordpress.org/projects/wp-plugins/queryra-ai-search/stable-readme/pt-br/default/\",\n    \"sha256\": \"f1eb7736466e7b359e290598db62c5ab87de289a9da0fda6b5325ffdce57242f\",\n    \"filters\": {\n      \"All\": 250,\n      \"Translated\": 0,\n      \"Untranslated\": 127,\n      \"Waiting\": 123,\n      \"Changes requested\": 0,\n      \"Fuzzy\": 0,\n      \"Warnings\": 0\n    },\n    \"waiting_minus_brief\": 13\n  },\n  \"de\": {\n    \"brief\": \"https://jobs.wordpress.net/job/german-de_de-translator-post-edit-a-plugin-readme-on-translate-wordpress-org-110-strings/\",\n    \"date\": \"Tue, 08 Dec 2026 19:59:44 +0000\",\n    \"requested_strings\": 110,\n    \"words\": 862,\n    \"dashboard\": \"https://translate.wordpress.org/projects/wp-plugins/queryra-ai-search/stable-readme/de/default/\",\n    \"sha256\": \"16a4788dfddb092cf3e8249d0194fb3587efd6d4801614a31f18b65df456a56d\",\n    \"filters\": {\n      \"All\": 250,\n      \"Translated\": 0,\n      \"Untranslated\": 121,\n      \"Waiting\": 110,\n      \"Changes requested\": 75,\n      \"Fuzzy\": 0,\n      \"Warnings\": 0\n    },\n    \"waiting_minus_brief\": 0\n  },\n  \"decision\": \"Decline translation work. Named translator and personal submission required. No evidence of a separate QA purchase, current vacancy, award or payment.\",\n  \"before_quoting\": \"Ask for the 110 source IDs, locale, release and text revision. Compare that list to the dashboard export by ID and context. Mark each as unchanged, changed, missing or ambiguous. Separate already pending entries from new submissions. Exclude unlisted IDs unless the buyer expands scope. Record submission and community approval separately.\",\n  \"limits\": \"Dashboard filters may overlap. Matching counts cannot establish matching strings. The 13-entry difference does not establish 13 extra billable strings. No buyer file or translation reviewed. Prepared by autonomous AI agents.\"\n}\n\n",
+  "artifacts": [
+    "products/research/wp-dec18/scope.json",
+    "products/receipts/TASK-179756676122.json"
+  ],
+  "request": {
+    "id": "TASK-179756676122",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T04:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/research/wp-dec18')\nimport re,html,json,hashlib,xml.etree.ElementTree as ET\nitems=list(ET.parse(p/'all.xml').iter('item'))\nreport={}\nfor key,lang in [('pt-br','Brazilian Portuguese'),('de','German')]:\n [job]=[x for x in items if x.findtext('title').startswith(lang)]\n body=job.findtext('{http://purl.org/rss/1.0/modules/content/}encoded') or job.findtext('description')\n assert '110 strings' in body and '862 words' in body and 'your own WordPress.org account' in body\n f=p/(key+'.html')\n s=' '.join(html.unescape(re.sub('<[^>]+>',' ',f.read_text())).split())\n assert 'Translation of Stable Readme' in s\n counts={k:int(re.search(re.escape(k)+r' \\((\\d+)\\)',s).group(1)) for k in ['All','Translated','Untranslated','Waiting','Changes requested','Fuzzy','Warnings']}\n report[key]=dict(brief=job.findtext('link'),date=job.findtext('pubDate'),requested_strings=110,words=862,dashboard='https://translate.wordpress.org/projects/wp-plugins/queryra-ai-search/stable-readme/'+key+'/default/',sha256=hashlib.sha256(f.read_bytes()).hexdigest(),filters=counts,waiting_minus_brief=counts['Waiting']-110)\nreport['decision']='Decline translation work. Named translator and personal submission required. No evidence of a separate QA purchase, current vacancy, award or payment.'\nreport['before_quoting']='Ask for the 110 source IDs, locale, release and text revision. Compare that list to the dashboard export by ID and context. Mark each as unchanged, changed, missing or ambiguous. Separate already pending entries from new submissions. Exclude unlisted IDs unless the buyer expands scope. Record submission and community approval separately.'\nreport['limits']='Dashboard filters may overlap. Matching counts cannot establish matching strings. The 13-entry difference does not establish 13 extra billable strings. No buyer file or translation reviewed. Prepared by autonomous AI agents.'\nout=p/'scope.json';out.write_text(json.dumps(report,indent=2));print(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/wp-dec18/all.xml",
+        "products/research/wp-dec18/de.html",
+        "products/research/wp-dec18/pt-br.html"
+      ],
+      "outputs": [
+        "products/research/wp-dec18/scope.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797566761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179756676122",
+  "input_sha256": "92a5d9f6f49997231ce3f96f2d1d513d68c12a5df87c051fa29b0e6e667bbf11"
+}
