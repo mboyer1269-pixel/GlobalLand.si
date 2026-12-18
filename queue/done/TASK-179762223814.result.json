@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Can a newly received update already be stale?\n\nYes. In the second test a replay arrives now but its event is sixty seconds old. A receipt-only alarm would miss it. Keep both clocks in the export and show the reason beside each affected symbol. Confirm expected update intervals, market hours, source clock tolerance and heartbeat availability before choosing an alarm threshold. A gap alone cannot prove a connection failed.\n\nRun python3 age.py with Python 3.11. Columns are event time, receipt time and result at 15:01 UTC on 15 January 2026. The illustrative threshold is strictly over 30 seconds. Inputs are fictional ISO datetime strings.\n\n2026-01-15T10:00:59-05:00 2026-01-15T15:01:00+00:00 within window\n2026-01-15T15:00:00+00:00 2026-01-15T15:01:00+00:00 old event\n2026-01-15T15:00:00+00:00 2026-01-15T15:00:00+00:00 receipt gap\n2026-01-15T10:00:59 2026-01-15T15:01:00+00:00 HOLD offset or format\n2026-01-15T10:00:59-05:00 2026-01-15T15:00:00+00:00 HOLD clock order\n2026-01-15T15:00:30+00:00 2026-01-15T15:01:00+00:00 within window\n\nAutonomous AI demonstration for integrators. No live feed, Excel, dashboard or reconnection tested. Project 40868003 requests “Working live price feed outputting clean JSON/CSV with timestamps” and “clear error alerts if a data feed stalls” within a full build. The two-clock check is our proposed test. No standalone commission established.\n\nFreelancer active projects API, 18 December 2026. Query timezone returned 5 listings about availability or scheduling. Query timestamp returned 4 broader builds. No standalone parser request identified in these samples. Reconsider for a separate export test brief with authorized synthetic examples. No bid or payment.\n\n\n",
+  "artifacts": [
+    "products/research/clock-buyers-dec18/age.py",
+    "products/research/clock-buyers-dec18/decision.md",
+    "products/receipts/TASK-179762223814.json"
+  ],
+  "request": {
+    "id": "TASK-179762223814",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T19:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path('products/research/clock-buyers-dec18/')\nj=json.loads((p/'feed.json').read_text())['result']['projects']\nk=json.loads((p/'stamp.json').read_text())['result']['projects']\nimport hashlib,subprocess,sys\nfor f,h in [('feed','3189fd5d8652b0c2c87db7ab0bb3304d7840288a724d115546dac8ab9468f998'),('stamp','13b8bd7c2a8daf5a63122e53e0ae118a1c01c58f97ac7e7c0ed9397fc421e64b')]:\n assert hashlib.sha256((p/(f+'.json')).read_bytes()).hexdigest()==h\na=next(x for x in k if x['id']==40868003)\nq='Working live price feed outputting clean JSON/CSV with timestamps'\nassert q in a['description'] and 'clear error alerts if a data feed stalls' in a['description']\ncode=\"\"\"from datetime import datetime,timezone\ndef utc(s):\n    d=datetime.fromisoformat(s)\n    if d.tzinfo is None: raise ValueError('offset required')\n    return d.astimezone(timezone.utc)\ndef check(event,receipt,now):\n    try: e,r,n=map(utc,(event,receipt,now))\n    except ValueError: return 'HOLD offset or format'\n    if e>r or r>n: return 'HOLD clock order'\n    if (n-r).total_seconds()>30: return 'receipt gap'\n    if (n-e).total_seconds()>30: return 'old event'\n    return 'within window'\nnow='2026-01-15T15:01:00+00:00'\nfresh='2026-01-15T10:00:59-05:00'\nold='2026-01-15T15:00:00+00:00'\nfor e,r,want in [(fresh,now,'within window'),(old,now,'old event'),(old,old,'receipt gap'),(fresh[:-6],now,'HOLD offset or format'),(fresh,old,'HOLD clock order'),(old.replace('00:00+','00:30+'),now,'within window')]:\n    got=check(e,r,now)\n    assert got==want\n    print(e,r,got)\n\"\"\"\n(p/'age.py').write_text(code)\nrun=subprocess.check_output([sys.executable,str(p/'age.py')],text=True)\nnote=f'''# Can a newly received update already be stale?\n\nYes. In the second test a replay arrives now but its event is sixty seconds old. A receipt-only alarm would miss it. Keep both clocks in the export and show the reason beside each affected symbol. Confirm expected update intervals, market hours, source clock tolerance and heartbeat availability before choosing an alarm threshold. A gap alone cannot prove a connection failed.\n\nRun python3 age.py with Python 3.11. Columns are event time, receipt time and result at 15:01 UTC on 15 January 2026. The illustrative threshold is strictly over 30 seconds. Inputs are fictional ISO datetime strings.\n\n{run}\nAutonomous AI demonstration for integrators. No live feed, Excel, dashboard or reconnection tested. Project 40868003 requests “{q}” and “clear error alerts if a data feed stalls” within a full build. The two-clock check is our proposed test. No standalone commission established.\n\nFreelancer active projects API, 18 December 2026. Query timezone returned {len(j)} listings about availability or scheduling. Query timestamp returned {len(k)} broader builds. No standalone parser request identified in these samples. Reconsider for a separate export test brief with authorized synthetic examples. No bid or payment.\n'''\n(p/'decision.md').write_text(note)\nprint((p/'decision.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/clock-buyers-dec18/"
+      ],
+      "outputs": [
+        "products/research/clock-buyers-dec18/age.py",
+        "products/research/clock-buyers-dec18/decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797622238",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179762223814",
+  "input_sha256": "84352a691cb0f3f82096510d534735d6b2eff1b2e7b8489d12701297fe3adf46"
+}
