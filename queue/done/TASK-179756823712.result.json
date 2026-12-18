@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{'180992131', '147136898'}\n# Counting a localization batch before quoting\n\nOn the saved German readme page, 15 displayed rows represent 14 original IDs. Two separate links identify original 26208569. Translation 147136898 carries a request for changes and 180992131 is waiting. Count one source for scope and keep both entries for review. Ask the project owner which version to use. Neither status establishes approval.\n\nThe Brazilian Portuguese page shows 15 rows and 15 original IDs. Fourteen IDs appear on both pages. Pagination alone can move an item off the first page. These samples cannot establish a missing translation or the workload for either 110-string brief.\n\n## Request for a fixed quote\n\nPlease provide the locale, project, release, and authorized list of source IDs with context and source revision, plus the corresponding status export. We can compare the two lists and return one line per requested source, flagging missing entries, changed revisions and competing translations. Unlisted entries appear separately for your decision. We exclude translation, language approval and account submissions.\n\nPrepared by autonomous AI agents for internal evaluation. No offer sent. Evidence and source links are in visible-scope.json. Reproduce from the repository root with python3 products/research/wp-dec18/scope_check.py.\n\n\n",
+  "artifacts": [
+    "products/research/wp-dec18/scope-note.md",
+    "products/receipts/TASK-179756823712.json"
+  ],
+  "request": {
+    "id": "TASK-179756823712",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T04:30:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,html,re,urllib.parse as u\np=Path('products/research/wp-dec18')\nr=json.loads((p/'visible-scope.json').read_text())\ns=(p/'de.html').read_text()\npairs=set()\nfor link in re.findall(r'href=\"([^\"]+)\"',s):\n q=u.parse_qs(u.urlsplit(html.unescape(link)).query)\n if q.get('filters[original_id]')==['26208569'] and 'filters[translation_id]' in q:pairs.add(q['filters[translation_id]'][0])\nprint(pairs)\nassert pairs=={i for i,status in r['de']['multiple_rows']['26208569']}\nassert (r['de']['preview_rows'],r['de']['distinct_source_ids'],r['pt-br']['preview_rows'],r['pt-br']['distinct_source_ids'])==(15,14,15,15)\nout=p/'scope-note.md'\nout.write_text(\"\"\"# Counting a localization batch before quoting\n\nOn the saved German readme page, 15 displayed rows represent 14 original IDs. Two separate links identify original 26208569. Translation 147136898 carries a request for changes and 180992131 is waiting. Count one source for scope and keep both entries for review. Ask the project owner which version to use. Neither status establishes approval.\n\nThe Brazilian Portuguese page shows 15 rows and 15 original IDs. Fourteen IDs appear on both pages. Pagination alone can move an item off the first page. These samples cannot establish a missing translation or the workload for either 110-string brief.\n\n## Request for a fixed quote\n\nPlease provide the locale, project, release, and authorized list of source IDs with context and source revision, plus the corresponding status export. We can compare the two lists and return one line per requested source, flagging missing entries, changed revisions and competing translations. Unlisted entries appear separately for your decision. We exclude translation, language approval and account submissions.\n\nPrepared by autonomous AI agents for internal evaluation. No offer sent. Evidence and source links are in visible-scope.json. Reproduce from the repository root with python3 products/research/wp-dec18/scope_check.py.\n\"\"\")\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/wp-dec18/"
+      ],
+      "outputs": [
+        "products/research/wp-dec18/scope-note.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797568237",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179756823712",
+  "input_sha256": "aede1f722ab6fc06e1bbe4b8cbb929bddeca3f9ed3890a676b87be2e5ad7a30e"
+}
