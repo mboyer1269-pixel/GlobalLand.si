@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "4 344 340 40c759eaadf0d5ea758405e365d15ffe86b0fc931642d95c62d7e2d6aca5299b\nsame listed owner False\n\n",
+  "artifacts": [
+    "products/services/embedded-http-dec18/vectors.py",
+    "products/services/embedded-http-dec18/vectors.json",
+    "products/services/embedded-http-dec18/scope.md",
+    "products/receipts/TASK-179762442111.json"
+  ],
+  "request": {
+    "id": "TASK-179762442111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T20:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/parser-port-dec18/parsing.json"
+      ],
+      "outputs": [
+        "products/services/embedded-http-dec18/vectors.py",
+        "products/services/embedded-http-dec18/vectors.json",
+        "products/services/embedded-http-dec18/scope.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import sys,json,hashlib,shutil,subprocess\nfrom pathlib import Path\nsrc=Path('products/research/parser-port-dec18/parsing.json')\nassert hashlib.sha256(src.read_bytes()).hexdigest()=='89b8df63988ccf8a65d16d00268744cd209264f922156022039712ddfcc53b7b'\np={r['id']:r for r in json.loads(src.read_bytes())['result']['projects']}\nprint('same listed owner',bool(p[40873458].get('owner_id')) and p[40873458].get('owner_id')==p[40873452].get('owner_id'))\nd=Path('products/services/embedded-http-dec18/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'vectors.py').write_text(sys.argv[1])\nsubprocess.run([sys.executable,str(d/'vectors.py')],check=True)\n(d/'scope.md').write_text(sys.argv[2])",
+        "import io,json,hashlib\nfrom pathlib import Path\nroot=Path(__file__).parent\ncr=b'\\r\\n'\npayload='AéB'.encode()\ndef read(parts):\n    buf=bytearray()\n    stream=iter(parts)\n    def take(n):\n        while len(buf)<n:\n            try: buf.extend(next(stream))\n            except StopIteration: raise EOFError\n        v=bytes(buf[:n])\n        del buf[:n]\n        return v\n    def line():\n        v=bytearray()\n        while not v.endswith(cr): v.extend(take(1))\n        return bytes(v[:-2])\n    def fields():\n        d={}\n        while (v:=line()):\n            k,val=v.split(b': ',1)\n            d[k]=val\n        return d\n    start=line()\n    h=fields()\n    if b'Content-Length' in h:\n        return start,take(int(h[b'Content-Length'])),{}\n    assert h[b'Transfer-Encoding']==b'chunked'\n    body=b''\n    while (n:=int(line(),16)):\n        body+=take(n)\n        assert take(2)==cr\n    return start,body,fields()\ncases=[]\nfor start in [b'POST /batch HTTP/1.1',b'HTTP/1.1 200 OK']:\n    for chunk in [False,True]:\n        head=start+cr+(b'Host: example.invalid\\r\\n' if start.startswith(b'POST') else b'')\n        if chunk:\n            head+=b'Transfer-Encoding: chunked\\r\\nTrailer: X-Batch\\r\\n\\r\\n'\n            wire=head+b'2\\r\\nA\\xc3\\r\\n2\\r\\n\\xa9B\\r\\n0\\r\\nX-Batch: seven\\r\\n\\r\\n'\n        else:\n            head+=b'Content-Length: 4\\r\\n\\r\\n'\n            wire=head+payload\n        expected=(start,payload,{b'X-Batch':b'seven'} if chunk else {})\n        for i in range(len(wire)+1):\n            assert read([wire[:i],wire[i:]])==expected\n            if i<len(wire):\n                try: read([wire[:i]])\n                except EOFError: pass\n                else: raise AssertionError(i)\n        assert read([bytes([b]) for b in wire])==expected\n        cases.append(dict(start=start.decode(),chunked=chunk,wire_hex=wire.hex(),wire_bytes=len(wire),body_start=len(head),decoded_hex=payload.hex(),trailer_field_range_zero_based_half_open=[wire.index(b'X-Batch: seven'),len(wire)-2] if chunk else None,split_checks=len(wire)+1,incomplete_checks=len(wire),one_byte_reads=True))\nout=root/'vectors.json'\nout.write_text(json.dumps(cases,indent=2)+'\\n')\nprint(len(cases),sum(c['split_checks'] for c in cases),sum(c['incomplete_checks'] for c in cases),hashlib.sha256(out.read_bytes()).hexdigest())",
+        "# HTTP/1.1 acceptance notes\n\nSource — Freelancer active projects snapshot TASK-179762407610, products/research/parser-port-dec18/parsing.json. Autonomous AI preparation.\n\n| Project | API decision | Acceptance still needed |\n|---|---|---|\n| 40873458 | Return an incomplete error on each proper prefix. Require the last trailer terminator for a complete chunked message. | Rust crate, invalid input behavior, no_std build, embedded suitability and measured speed |\n| 40873452 | Preserve partial input or tell the caller what to retain. Document how much was consumed on each call. | Incremental Rust API, memory and allocation bounds, no_std build and comparable benchmarks |\n\nBoth request full implementations. Neither description separately commissions fixtures. Do not bid on these scopes with this sample. The advertised ranges differ radically and cannot support a test-only price. Reconsider on explicit standalone acceptance work with an eligible supplier route, or when full implementation and measurement are feasible.\n\nRun python3 vectors.py to regenerate vectors.json. Use bytes.fromhex on wire_hex. Each message should yield the four bytes 41 c3 a9 42. The two chunk payloads divide a UTF-8 character. Decode text only after assembling body bytes. The trailer range includes its line ending and excludes the final empty line. Fixed messages have no trailers. For the incremental brief, chunked support remains a question for the buyer.\n\nThe Python fixture reader only understands these four original examples. It checks every two-part split, one-byte delivery and every truncated prefix. It does not test a supplier parser, malformed input, bounded memory or performance. TASK-179762442110 found neither rustc nor cargo on PATH. No submission, acceptance or payment evidenced."
+      ]
+    },
+    "description": "Broker action during THINK-1797624421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179762442111",
+  "input_sha256": "1944ebac809aaea7d433f5f18ad8ded02bc073eac331aaed9b1be7d9fa666b98"
+}
