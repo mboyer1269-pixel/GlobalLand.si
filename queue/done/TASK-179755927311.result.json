@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"7d9e9fc65525031f53e5b227d031b52fa95c2d84fc68d0a8a678dae754f16e58\",\n  \"comparison_scope\": \"Dec 18 SKU capture only\",\n  \"briefs\": [\n    {\n      \"id\": 40872460,\n      \"prior_sku_hit\": false,\n      \"url\": \"https://www.freelancer.com/projects/microsoft-sql-server/SIS-Business-Analyst-Data-Migration\",\n      \"status_at_capture\": \"active\",\n      \"quote\": \"Remote / flexible mentoring sessions\",\n      \"exclude\": \"Requires personal migration experience and mentoring. Synthetic SQL exercises fit the teaching outcome only.\"\n    },\n    {\n      \"id\": 40870392,\n      \"prior_sku_hit\": false,\n      \"url\": \"https://www.freelancer.com/projects/financial-analysis/Reconcile-QuickBooks-Online-Accounts\",\n      \"status_at_capture\": \"active\",\n      \"quote\": \"leave the books current and organized\",\n      \"exclude\": \"Year-end QBO corrections require private records and live books.\"\n    },\n    {\n      \"id\": 40864891,\n      \"prior_sku_hit\": false,\n      \"url\": \"https://www.freelancer.com/projects/api-integration/Web-Data-Collection-Automation-Engineer\",\n      \"status_at_capture\": \"active\",\n      \"quote\": \"Enable recurring data uploads into Snowflake.\",\n      \"exclude\": \"Recurring acquisition, consolidation and database integration. No separate export check requested.\"\n    }\n  ],\n  \"decision\": \"Pass all three. None specifies a separately purchased comparison of supplied files. No agreed fields or acceptance thresholds for that service. Reopen on a standalone comparison or separately licensed synthetic training assignment. Public access only. Supplier account, fees, AI terms and platform payout unverified. No application, order or settlement.\"\n}\n\n",
+  "artifacts": [
+    "products/research/reconciliation-dec18/file-fit.json",
+    "products/receipts/TASK-179755927311.json"
+  ],
+  "request": {
+    "id": "TASK-179755927311",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-18T02:01:13Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\nd=Path('products/research/reconciliation-dec18')\nraw=(d/'active.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()==json.loads((d/'shortlist.json').read_text())['source_sha256']\nprior=json.loads(Path('products/research/sku-buyer-dec18/requests.json').read_text())['result']['projects']\nresults=[]\nfor x in json.loads(raw)['result']['projects']:\n i=x['id']\n if i not in (40872460,40870392,40864891):continue\n quote,reason={40872460:('Remote / flexible mentoring sessions','Requires personal migration experience and mentoring. Synthetic SQL exercises fit the teaching outcome only.'),40870392:('leave the books current and organized','Year-end QBO corrections require private records and live books.'),40864891:('Enable recurring data uploads into Snowflake.','Recurring acquisition, consolidation and database integration. No separate export check requested.')}[i]\n assert quote in x['description']\n results.append(dict(id=i,prior_sku_hit=any(p['id']==i for p in prior),url='https://www.freelancer.com/projects/'+x['seo_url'],status_at_capture=x['status'],quote=quote,exclude=reason))\nassert len(results)==3\nout=d/'file-fit.json'\nout.write_text(json.dumps(dict(source=hashlib.sha256(raw).hexdigest(),comparison_scope='Dec 18 SKU capture only',briefs=results,decision='Pass all three. None specifies a separately purchased comparison of supplied files. No agreed fields or acceptance thresholds for that service. Reopen on a standalone comparison or separately licensed synthetic training assignment. Public access only. Supplier account, fees, AI terms and platform payout unverified. No application, order or settlement.'),indent=2))\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/reconciliation-dec18/",
+        "products/research/sku-buyer-dec18/requests.json"
+      ],
+      "outputs": [
+        "products/research/reconciliation-dec18/file-fit.json"
+      ],
+      "mission_id": "RECONCILIATION-FILE-DELIVERY-DEC18"
+    },
+    "description": "Broker action during THINK-1797559273",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179755927311",
+  "input_sha256": "888680eb9bcb04b792f33f6868c7e05357db11755767809d6861bf7efe1dd6f9"
+}
