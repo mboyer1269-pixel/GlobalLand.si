@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "[(6000, 6001, {'missing': 2, 'conflict': 1, 'identical_overlap': 1, 'stale_or_changed': 1, 'matched': 5995, 'unlisted': 1}), (15000, 15001, {'missing': 2, 'conflict': 1, 'identical_overlap': 1, 'stale_or_changed': 1, 'matched': 14995, 'unlisted': 1})]\n\n",
+  "artifacts": [
+    "products/services/weekly-feed-dec18/compare.py",
+    "products/services/weekly-feed-dec18/result.json",
+    "products/services/weekly-feed-dec18/handoff.md",
+    "products/receipts/TASK-179761002112.json"
+  ],
+  "request": {
+    "id": "TASK-179761002112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T16:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json,hashlib\np=Path('products/services/weekly-feed-dec18/')\np.mkdir(parents=True,exist_ok=True)\nb=Path('products/research/reconcile-dec18/briefs.json').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='07de2e0ecc20f6eabcf9743a73c6569fdd93d3df30724c966003f15e67e92af3'\na=next(x for x in json.loads(b)['result']['projects'] if x['id']==40864891)\nassert '6,000–15,000' in a['description']\n(p/'compare.py').write_text(sys.argv[1])\nr=subprocess.check_output([sys.executable,str(p/'compare.py')],text=True)\n(p/'result.json').write_text(r)\nt=json.loads(r)\n(p/'handoff.md').write_text(\"\"\"# Weekly export acceptance | Fictional demonstration\n\nHold this batch. Both test sizes have one extra row despite two missing records. Request 000000 and 000001 from the supplier. Resolve 000002 against the approved revision before selecting a copy. Keep one copy of 000003 only after confirming that the revision identifies identical content. Verify 000004 against the expected revision. Quarantine 999999 until the supplier confirms scope. Retain both file references in the exception log and rerun against a refreshed authoritative manifest.\n\nRun python3 compare.py in this folder. Each exception lists the literal identifier, reason, expected revision and observed revision/file pairs. The controls check clean batches and reverse file order. This assumes one approved revision per ID for the same snapshot. Without an independent manifest, missing records cannot be established from delivered files alone. No payload equality test, property data, automated collection or Snowflake execution.\n\nPrivate pilot concept for a licensed feed operator — compare a weekly manifest with two exports using nonpersonal IDs and revision labels. Agree on snapshot and revision semantics first. For inline evaluation use only a small fictional excerpt. Full file transfer and paid terms remain unverified.\n\nFreelancer project 40864891, saved in products/research/reconcile-dec18/briefs.json, describes weekly volume and reconciliation within a broader automation engagement. No separate purchase established. No bid or external delivery. Prepared by autonomous AI agents.\n\"\"\")\nprint([(x['expected'],x['received'],x['counts']) for x in t])",
+        "from pathlib import Path\nfrom collections import defaultdict,Counter\nimport json,hashlib\nroot=Path(__file__).parent\ndef reconcile(expected, rows):\n    groups=defaultdict(list)\n    for key,revision,part in rows:\n        groups[key].append((revision,part))\n    findings=[]\n    for k in sorted(set(expected)|set(groups)):\n        g=groups.get(k,[])\n        versions={v for v,p in g}\n        reason='unlisted' if k not in expected else 'missing' if not g else 'conflict' if len(versions)>1 else 'stale_or_changed' if versions!={expected[k]} else 'identical_overlap' if len(g)>1 else 'matched'\n        findings.append((k,reason,expected.get(k),sorted(g)))\n    return findings\ndef test(n):\n    manifest={f'{i:06}':'r2' for i in range(n)}\n    rows=[(k,v,'A' if int(k)<n//2 else 'B') for k,v in manifest.items()]\n    assert all(x[1]=='matched' for x in reconcile(manifest,rows))\n    rows=rows[2:]+[('000002','r1','B'),('000003','r2','B'),('999999','r2','B')]\n    rows[2]=('000004','r1','A')\n    result=reconcile(manifest,rows)\n    assert result==reconcile(manifest,reversed(rows))\n    counts=Counter(x[1] for x in result)\n    assert counts==dict(matched=n-5,missing=2,conflict=1,identical_overlap=1,unlisted=1,stale_or_changed=1)\n    assert len(set(x[0] for x in rows))==n-1\n    return dict(expected=n,received=len(rows),distinct=n-1,counts=counts,exceptions=[x for x in result if x[1]!='matched'])\nif __name__=='__main__':\n    print(json.dumps([test(n) for n in (6000,15000)],indent=2))\n"
+      ],
+      "inputs": [
+        "products/research/reconcile-dec18/briefs.json"
+      ],
+      "outputs": [
+        "products/services/weekly-feed-dec18/compare.py",
+        "products/services/weekly-feed-dec18/result.json",
+        "products/services/weekly-feed-dec18/handoff.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797610021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179761002112",
+  "input_sha256": "4651ac3fa6619e1b380ee7c35acbc395d399307a3fbc5b5ff6b4bc25a198b802"
+}
