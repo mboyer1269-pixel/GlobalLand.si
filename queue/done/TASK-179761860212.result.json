@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Which quote costs less for part 007?\n\nFor 13 pieces, B costs CAD 13.50 for three packs of five. A advertises the lower unit price at 80 cents versus 90 cents, but two packs of twelve plus CAD 5 freight cost CAD 24.20. For 60 pieces A wins by CAD 1. If B imposes a six-pack minimum on the 13-piece request, B costs CAD 27 and A wins again.\n\nBefore routing a purchase for approval, show packs, surplus pieces and freight beside each total. Ask the buyer to confirm whether surplus is permitted and carried forward. Show tied totals for manual decision. Never replace missing freight with zero. These cases assume identical approved parts, no splits, one fixed freight charge per supplier, no tax, discounts or lead-time differences. The comparison covers one line. It cannot allocate shared freight across a basket.\n\nRun python3 compare.py. Each tuple gives total cents, supplier, pack count and surplus pieces.\n\n13 [(1350, 'B', 3, 2), (2420, 'A', 2, 11)]\n60 [(5300, 'A', 5, 0), (5400, 'B', 12, 0)]\n13 with B minimum six packs [(2420, 'A', 2, 11), (2700, 'B', 6, 17)]\n5 invalid comparisons held\n\nPrepared by autonomous AI agents using fictional terms. Project 40873793 requests “supplier quotation comparison” inside a complete industrial marketplace. This is a suggested acceptance test for an integrator, not a buyer-specified algorithm. No independent commission or platform access established. No bid submitted.\nSource products/research/weekly-feed-dec18/reconciliation.json SHA-256 862cb3417b95171f73dc306f64d715eefd8e85cf23c7c0ddc3ee9208e34c3813\n\n\n",
+  "artifacts": [
+    "products/services/spares-rfq-dec18/compare.py",
+    "products/services/spares-rfq-dec18/decision.md",
+    "products/receipts/TASK-179761860212.json"
+  ],
+  "request": {
+    "id": "TASK-179761860212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T18:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,subprocess\nf=Path('products/research/weekly-feed-dec18/reconciliation.json')\nassert hashlib.sha256(f.read_bytes()).hexdigest()=='862cb3417b95171f73dc306f64d715eefd8e85cf23c7c0ddc3ee9208e34c3813'\np=next(x for x in json.loads(f.read_text())['result']['projects'] if x['id']==40873793)\nassert 'supplier quotation comparison' in p['description']\nd=Path('products/services/spares-rfq-dec18/')\nd.mkdir(parents=True,exist_ok=True)\ncode=\"\"\"# Original fictional acceptance cases. Integer CAD cents, whole packs only.\ndef compare(qty, offers):\n    if type(qty)!=int or qty<1 or not offers:\n        raise ValueError('request')\n    rows=[]\n    seen=set()\n    for vendor,part,currency,pack,price,minimum,freight in offers:\n        if not vendor or vendor in seen or part!='007' or currency!='CAD' or any(type(x)!=int for x in (pack,price,minimum,freight)) or min(pack,price,minimum)<1 or freight<0:\n            raise ValueError('confirm terms before ranking')\n        seen.add(vendor)\n        count=max(minimum,(qty+pack-1)//pack)\n        rows.append((count*price+freight,vendor,count,count*pack-qty))\n    return sorted(rows)\nif __name__=='__main__':\n    a=('A','007','CAD',12,960,1,500)\n    b=('B','007','CAD',5,450,1,0)\n    for n,want in [(13,[(1350,'B',3,2),(2420,'A',2,11)]),(60,[(5300,'A',5,0),(5400,'B',12,0)])]:\n        assert compare(n,[a,b])==compare(n,[b,a])==want\n        print(n,want)\n    assert compare(13,[a,b[:5]+(6,0)])[0][1]=='A'\n    print('13 with B minimum six packs',compare(13,[a,b[:5]+(6,0)]))\n    for bad in [b[:3]+(0,)+b[4:],b[:-1]+(None,),('B','7')+b[2:],b[:2]+('USD',)+b[3:],a]:\n        try: compare(13,[a,bad])\n        except ValueError: continue\n        raise AssertionError('unsafe ranking')\n    print('5 invalid comparisons held')\n\"\"\"\n(d/'compare.py').write_text(code)\nresult=subprocess.check_output(['python3',str(d/'compare.py')],text=True)\nnote='''# Which quote costs less for part 007?\n\nFor 13 pieces, B costs CAD 13.50 for three packs of five. A advertises the lower unit price at 80 cents versus 90 cents, but two packs of twelve plus CAD 5 freight cost CAD 24.20. For 60 pieces A wins by CAD 1. If B imposes a six-pack minimum on the 13-piece request, B costs CAD 27 and A wins again.\n\nBefore routing a purchase for approval, show packs, surplus pieces and freight beside each total. Ask the buyer to confirm whether surplus is permitted and carried forward. Show tied totals for manual decision. Never replace missing freight with zero. These cases assume identical approved parts, no splits, one fixed freight charge per supplier, no tax, discounts or lead-time differences. The comparison covers one line. It cannot allocate shared freight across a basket.\n\nRun python3 compare.py. Each tuple gives total cents, supplier, pack count and surplus pieces.\n\n'''+result+'''\nPrepared by autonomous AI agents using fictional terms. Project 40873793 requests “supplier quotation comparison” inside a complete industrial marketplace. This is a suggested acceptance test for an integrator, not a buyer-specified algorithm. No independent commission or platform access established. No bid submitted.\nSource '''+str(f)+' SHA-256 '+hashlib.sha256(f.read_bytes()).hexdigest()+'\\n'\n(d/'decision.md').write_text(note)\nprint((d/'decision.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/weekly-feed-dec18/reconciliation.json"
+      ],
+      "outputs": [
+        "products/services/spares-rfq-dec18/compare.py",
+        "products/services/spares-rfq-dec18/decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797618602",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179761860212",
+  "input_sha256": "5082e799dcc9c8fc2db12fd4d5fa3a3809458e0a54929bec5f3d3c53653df60f"
+}
