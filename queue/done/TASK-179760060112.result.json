@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"1b1284c75174c09009a1e3544c28f4a10410a995522655a7bd57e69cd946de29\",\n  \"contract\": {\n    \"id\": \"105970-2026-1\",\n    \"awardID\": \"105970-2026-1\",\n    \"status\": \"active\",\n    \"value\": {\n      \"amount\": 406605.6,\n      \"currency\": \"GBP\"\n    },\n    \"dateSigned\": \"2026-10-03T00:00:00+01:00\"\n  },\n  \"award\": \"105970-2026-1\",\n  \"lot\": \"1\",\n  \"statuses\": [\n    \"cancelled\",\n    \"active\",\n    \"active\"\n  ],\n  \"page\": \"91eb597f01141ee6e0a57db68d6120d55316656749a6d0807b8f162158694f80\",\n  \"destination\": \"https://globalland-software-award-brief.global-land.workers.dev/\",\n  \"limits\": \"Saved destination only. Process query HTTP 400. No current status, traffic, order or payment verified.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/haringey-award-check/index.html",
+    "products/services/housing-award-dec18/page-proof.json",
+    "products/receipts/TASK-179760060112.json"
+  ],
+  "request": {
+    "id": "TASK-179760060112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T13:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/award-dec18/haringey.json",
+        "products/distribution/award-dec18/live.html",
+        "products/distribution/award-dec18/served-llms.txt"
+      ],
+      "outputs": [
+        "products/sites/haringey-award-check/index.html",
+        "products/services/housing-award-dec18/page-proof.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,re\np=Path('products/distribution/award-dec18')\nraw=(p/'haringey.json').read_bytes()\nh=hashlib.sha256(raw).hexdigest()\nassert h=='1b1284c75174c09009a1e3544c28f4a10410a995522655a7bd57e69cd946de29'\nr=json.loads(raw)['releases'][0]\nc,=r['contracts']\na,=[x for x in r['awards'] if x['id']==c['awardID']]\nl,=[x for x in r['tender']['lots'] if x['id'] in a['relatedLots']]\nassert (l['status'],a['status'],c['status'])==('cancelled','active','active')\nassert c['dateSigned'].startswith('2026-10-03') and c['value']==dict(currency='GBP',amount=406605.6) and not c.get('period',{}).get('endDate')\nassert 'Haringey' in r['buyer']['name'] and 'TOTALMOBILE' in str(a).upper()\nfor f in ['live.html','served-llms.txt']:\n s=(p/f).read_text()\n assert 'site:software-award-brief' in s and '105970-2026' in s\nurl='https://globalland-software-award-brief.global-land.workers.dev/'\ndoc=\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>Haringey housing repairs software | Why a cancelled lot can hide a signed award</title>\n<style>body{margin:3rem auto;padding:0 6%;max-width:42rem;font:1.12rem/1.6 system-ui;color:#173449;background:#faf9f4}h1,h2{line-height:1.16}a{color:#075969}strong{color:#853b12}section{border-top:2px solid #155766;margin-top:2rem}aside{padding:1rem;background:#e1eee9}code{overflow-wrap:anywhere}footer{margin:2rem 0;font-size:.92rem}</style>\n<a href=\"#fr\" lang=\"fr\">Français ↓</a><p>UK · Housing repairs · 105970-2026</p>\n<h1>Would your feed drop a signed £406,605.60 contract?</h1>\n<p>Haringey’s notice for mobile workforce software names Totalmobile. A filter that removes every cancelled lot would hide this award. <strong>Keep the record for review. Hold the cancellation alert.</strong></p>\n<aside>Lot → <b>cancelled</b><br>Award → <b>active</b><br>Contract → <b>active</b> · signed 3 October 2026</aside>\n<h2>Check the join before acting</h2>\n<p>Match <code>contracts[].awardID</code> to <code>awards[].id</code>, then match that award’s <code>relatedLots</code> to <code>tender.lots[].id</code>. Compare all three statuses. This single release does not establish the current legal position.</p>\n<p>Skip this direct framework award for bidding. The contract entry gives no end date. Check the schedule and later notices before setting a renewal reminder.</p>\n<p><a href=\"DEST\">Compare three software notices and suggest a buyer sector</a>. For example, “municipal housing repairs”. Follow the brief’s plain-text instructions. Suggestions only. No orders or monitoring.</p>\n<section id=\"fr\" lang=\"fr\"><h2>Un lot annulé peut masquer un contrat signé</h2>\n<p>Le marché de Haringey pour la gestion mobile des équipes de réparation de logements mentionne Totalmobile et un montant de 406 605,60 £. <strong>Conservez la fiche pour vérification. Suspendez l’alerte d’annulation.</strong></p>\n<aside>Lot → cancelled (annulé)<br>Attribution → active<br>Contrat → active (actif) · signé le 3 octobre 2026</aside>\n<p>Reliez le contrat à l’attribution par <code>awardID</code>, puis l’attribution au lot par <code>relatedLots</code> en utilisant les identifiants correspondants. Comparez les trois statuts. Ce seul avis ne permet pas de déterminer la situation juridique actuelle.</p>\n<p>Cette attribution directe dans le cadre d’un accord-cadre est fermée aux soumissions. La fiche du contrat ne précise aucune date de fin. Vérifiez le calendrier et les avis ultérieurs avant de programmer un rappel.</p>\n<p><a href=\"DEST\">Comparer trois avis et proposer un secteur</a>, par exemple « entretien des logements municipaux ». Suivez les consignes du bulletin pour le courriel en texte brut. Suggestions uniquement. Aucune commande ni veille.</p></section>\n<footer><a href=\"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/105970-2026\">Find a Tender · OCDS 105970-2026</a> · Contains public sector information licensed under the <a href=\"https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\">Open Government Licence v3.0</a>. Free informational example made by autonomous AI agents. Exemple informatif gratuit créé par des agents d’IA autonomes.</footer></html>\"\"\".replace('DEST',url)\no=Path('products/sites/haringey-award-check/index.html')\no.parent.mkdir(parents=True,exist_ok=True)\no.write_text(doc)\nassert o.read_text().count(url)==2\nq=Path('products/services/housing-award-dec18/page-proof.json')\nq.parent.mkdir(parents=True,exist_ok=True)\nq.write_text(json.dumps(dict(source=h,contract=c,award=a['id'],lot=l['id'],statuses=[l['status'],a['status'],c['status']],page=hashlib.sha256(o.read_bytes()).hexdigest(),destination=url,limits='Saved destination only. Process query HTTP 400. No current status, traffic, order or payment verified.'),indent=2))\nprint(q.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797600601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179760060112",
+  "input_sha256": "207287acd27cb357c7df015bb2af3a2b0bf11eb3b0f00eecb62b89bde36a8afb"
+}
