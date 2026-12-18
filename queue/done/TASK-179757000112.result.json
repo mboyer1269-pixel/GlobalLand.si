@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"source\": \"https://translate.wordpress.org/projects/wp-plugins/queryra-ai-search/stable-readme/de/default/\",\n  \"sha256\": \"16a4788dfddb092cf3e8249d0194fb3587efd6d4801614a31f18b65df456a56d\",\n  \"preview_rows_unique_sources_nonnull_entries\": [\n    15,\n    14,\n    3\n  ],\n  \"review\": [\n    [\n      \"26208569\",\n      \"147136898\",\n      \"changesrequested\"\n    ],\n    [\n      \"26208569\",\n      \"180992131\",\n      \"waiting\"\n    ]\n  ],\n  \"fictional\": [\n    [\n      \"001\",\n      2,\n      2,\n      \"review multiple\"\n    ],\n    [\n      \"002\",\n      0,\n      0,\n      \"absent\"\n    ],\n    [\n      \"003\",\n      1,\n      1,\n      \"revision differs\"\n    ],\n    [\n      \"004\",\n      1,\n      0,\n      \"no translation ID\"\n    ],\n    [\n      \"005\",\n      1,\n      1,\n      \"one candidate\"\n    ],\n    [\n      \"006\",\n      1,\n      1,\n      \"unlisted\"\n    ]\n  ],\n  \"mixed_revisions\": \"review multiple first, compare revisions again after selection\"\n}\n\n",
+  "artifacts": [
+    "products/services/locale-scope-dec18/report.py",
+    "products/services/locale-scope-dec18/checks.json",
+    "products/services/locale-scope-dec18/example.sql",
+    "products/receipts/TASK-179757000112.json"
+  ],
+  "request": {
+    "id": "TASK-179757000112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T05:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys,subprocess\np=Path('products/services/locale-scope-dec18/report.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(sys.argv[1])\nsubprocess.run(['python3',str(p)],check=True)",
+        "from pathlib import Path\nimport sqlite3, re, json, hashlib\nhere=Path(__file__).parent\nraw=Path('products/research/wp-dec18/de.html').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='16a4788dfddb092cf3e8249d0194fb3587efd6d4801614a31f18b65df456a56d'\nrows=[]\nfor tag in re.findall(r'<tr class=\"preview [^>]+>',raw.decode()):\n m=re.search(r'id=\"preview-(\\d+)(?:-(\\d+))?\"',tag)\n rows.append((*m.groups(),re.search(r'class=\"preview (\\S+)',tag)[1].removeprefix('status-')))\ndb=sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE preview(src TEXT, entry TEXT, state TEXT)')\ndb.executemany('INSERT INTO preview VALUES(?,?,?)',rows)\ncounts=db.execute('SELECT COUNT(*),COUNT(DISTINCT src),COUNT(entry) FROM preview').fetchone()\nexceptions=db.execute('SELECT src,entry,state FROM preview WHERE src IN (SELECT src FROM preview GROUP BY src HAVING COUNT(*)>1) ORDER BY src,entry').fetchall()\nassert counts[:2]==(15,14) and exceptions==[('26208569','147136898','changesrequested'),('26208569','180992131','waiting')]\nseed=\"\"\"CREATE TABLE requested(id TEXT PRIMARY KEY NOT NULL,rev TEXT NOT NULL);\nINSERT INTO requested VALUES ('001','a'),('002','a'),('003','a'),('004','a'),('005','a');\nCREATE TABLE exported(id TEXT NOT NULL,rev TEXT NOT NULL,entry TEXT);\nINSERT INTO exported VALUES ('001','a','11'),('001','a','12'),('003','b','13'),('004','a',NULL),('005','a','15'),('006','a','16');\"\"\"\nquery=\"\"\"WITH keys AS (SELECT id FROM requested UNION SELECT id FROM exported)\nSELECT k.id,COUNT(e.id) AS records,COUNT(e.entry) AS candidates,\n CASE WHEN r.id IS NULL THEN 'unlisted'\n WHEN COUNT(e.id)=0 THEN 'absent'\n WHEN COUNT(e.id)>1 THEN 'review multiple'\n WHEN MIN(e.rev)<>r.rev THEN 'revision differs'\n WHEN COUNT(e.entry)=0 THEN 'no translation ID'\n ELSE 'one candidate' END AS triage\nFROM keys k LEFT JOIN requested r ON k.id=r.id\nLEFT JOIN exported e ON e.id=k.id\nGROUP BY k.id,r.id,r.rev ORDER BY k.id;\"\"\"\ndb.executescript(seed)\nresult=db.execute(query).fetchall()\nassert result==[('001',2,2,'review multiple'),('002',0,0,'absent'),('003',1,1,'revision differs'),('004',1,0,'no translation ID'),('005',1,1,'one candidate'),('006',1,1,'unlisted')]\nassert db.execute('SELECT COUNT(DISTINCT id) FROM exported').fetchone()==(5,)\ndb.execute(\"UPDATE exported SET rev='b' WHERE entry='12'\")\nassert db.execute(query).fetchall()==result\ndb.execute(\"DELETE FROM exported WHERE entry='11'\")\nassert db.execute(query).fetchone()==('001',1,1,'revision differs')\nreport={'sqlite':sqlite3.sqlite_version,'source':'https://translate.wordpress.org/projects/wp-plugins/queryra-ai-search/stable-readme/de/default/','sha256':hashlib.sha256(raw).hexdigest(),'preview_rows_unique_sources_nonnull_entries':counts,'review':exceptions,'fictional':result,'mixed_revisions':'review multiple first, compare revisions again after selection'}\n(here/'checks.json').write_text(json.dumps(report,indent=2))\n(here/'example.sql').write_text(seed+'\\n'+query+'\\n')\nprint((here/'checks.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/wp-dec18/de.html"
+      ],
+      "outputs": [
+        "products/services/locale-scope-dec18/report.py",
+        "products/services/locale-scope-dec18/checks.json",
+        "products/services/locale-scope-dec18/example.sql"
+      ]
+    },
+    "description": "Broker action during THINK-1797570001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179757000112",
+  "input_sha256": "686a07d3b0c6b77fe721256dba47762c92005c1dba44c481e564e95c2028e3e5"
+}
