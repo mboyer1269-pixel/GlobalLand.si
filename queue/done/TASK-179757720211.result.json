@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "Fri, 18 Dec 2026 06:22:35 +0000 https://jobs.wordpress.net/job/website-developer-freelancer/   Location:  Niagara Region, Ontario (remote candidates considered) \n Type:  Paid contract with ongoing monthly work \n I’m the owner of Vinyl-Fencing.ca, an established Niagara-based business operating since 1992. I’m looking for a motivated, reliable independent web developer who wants a long-term working relationship. \n I’ve already invested considerable time in our website, local SEO strategy, interactive maps, location pages and project case studies. We’ve also completed an extensive technical audit using OpenAI Codex and developed a modern website design using Bolt.new. I now need someone to take over the technical side, implement improvements and keep developing the site on an ongoing basis. \n  Experience we’re looking for  \n \n WordPress development and troubleshooting \n Claude Code, OpenAI Codex and AI-assisted development \n PHP, HTML, CSS and JavaScript \n Technical SEO and Google Search Console \n Website speed and performance optimization \n Hosting, security and server management \n Custom themes and reusable WordPress templates \n \n  Responsibilities  \n \n Implement recommendations from our existing technical audit \n Clean up unnecessary and repetitive code \n Repair and test website forms and functionality \n Improve website speed and mobile performance \n Develop a consistent master layout throughout the site \n Modernize the website while protecting established SEO and Google rankings \n Provide ongoing maintenance and improvements \n \n  Who I’m looking for  \n Someone who takes initiative, thinks independently and enjoys solving problems. I’m particularly interested in up-and-coming developers, recent graduates and independent freelancers building their own businesses who want consistent work. I care less about years in business and more about what you can do. I’d prefer to work directly with an individual rather than a large agency. \n  Compensation  \n I’m open to an initial fixed-price project followed by an agreed monthly arrangement for ongoing maintenance and development. \n  To apply , please send a private message or email with: \n \n A brief introduction and your location \n Examples of websites you’ve personally worked on \n Your experience with AI-assisted coding \n Your hourly rate and monthly service options \n Your availability \n \n I’ll be arranging short interviews with suitable candidates. \n Thanks, \nJerry Madsen \nwww.vinyl-fencing.ca \nRidgeway, Ontario \n['href=\"https://www.vinyl-fencing.ca/vinyl-fencing/\"', 'href=\"https://www.vinyl-fencing.ca/free-quote/\"', 'href=\"https://www.vinyl-fencing.ca/vinyl-fencing/\"', 'href=\"https://www.vinyl-fencing.ca/vinyl-fencing/\"', 'href=\"https://www.vinyl-fencing.ca/free-quote/\"', 'href=\"https://www.vinyl-fencing.ca//vinyl-fencing/\"', 'href=\"https://www.vinyl-fencing.ca//vinyl-fencing/\"']\nimport hashlib,json,sys\nfrom html.parser import HTMLParser\nfrom urllib.parse import urljoin,urlsplit\nfrom pathlib import Path\nbase='https://www.vinyl-fencing.ca/'\nclass Page(HTMLParser):\n def __init__(self):\n  super().__init__(); self.links=set();self.canonical=[];self.h1=0;self.forms=0\n def handle_starttag(self,t,attrs):\n  a=dict(attrs);self.h1+=t=='h1';self.forms+=t=='form'\n  if t=='link' and 'canonical' in (a.get('rel') or '').lower().split(): self.canonical.append(a.get('href'))\n  if t!='a' or not a.get('href'):return\n  u=urlsplit(urljoin(base,a['href']))\n  if u.hostname in ('vinyl-fencing.ca','www.vinyl-fencing.ca') and u.scheme in ('http','https') and not u.query and not u.path.startswith(('/wp-','/author/')):self.links.add(u.path or '/')\ndef scan(f):\n data=Path(f).read_bytes();p=Page();p.feed(data.decode('utf8'));p.close()\n return dict(sha256=hashlib.sha256(data).hexdigest(),canonical=p.canonical,h1=p.h1,forms=p.forms,paths=sorted(p.links))\ndef compare(a,b):\n return dict(links_to_review=sorted(set(a['paths'])-set(b['paths'])),changed_fields=[k for k in ('canonical','h1','forms') if a[k]!=b[k]])\nif __name__=='__main__':\n a=scan(sys.argv[1]);print(json.dumps(compare(a,scan(sys.argv[2])) if len(sys.argv)>2 else a,indent=2))\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179757720211.json"
+  ],
+  "request": {
+    "id": "TASK-179757720211",
+    "type": "TOOL",
+    "submitted_by": "STATIC_SITE_COMMISSION",
+    "created_at": "2026-12-18T07:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,xml.etree.ElementTree as E,html\np=Path('products/research/wp-commission-dec18')\nfor i in E.parse(p/'feed.xml').iter('item'):\n if '65118' in str(E.tostring(i)) or 'website-developer-freelancer/' in i.findtext('link'):\n  print(i.findtext('pubDate'),i.findtext('link'),re.sub('<[^>]+>',' ',html.unescape(max(i.itertext(),key=len)))[:4000])\nprint(re.findall(r'''href=[\"'][^\"']*?/(?:free-quote|vinyl-fencing)/[\"']''',(p/'home.html').read_text()))\nprint(Path('products/services/niagara-dec18/check.py').read_text())"
+      ],
+      "inputs": [
+        "products/research/wp-commission-dec18/",
+        "products/services/niagara-dec18/"
+      ],
+      "outputs": [],
+      "mission_id": "NIAGARA-65118-TEMPLATE-PRESERVATION"
+    },
+    "description": "Broker action during THINK-1797577202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179757720211",
+  "input_sha256": "503fd63d30844802814616bbde49b2682dbce0ab89877d821f05ba2deec18aa8"
+}
