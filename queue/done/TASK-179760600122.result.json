@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "# Procurement feed QA purchasing decision, 18 December 2026\nSource https://www.open-contracting.org/about/work/ linked from https://www.open-contracting.org/about/ after /about/jobs/ returned 404. Two listings screened from the captured index.\n\n* “Senior Manager, Technology Procurement (US)” — “Remote in the US”, “Full-time, 1 year”. Staff leadership role.\n* “Assam State Lead – Disaster Risk Reduction, India” — “Guwahati, Assam”, “Contract: 12 months”. Regional programme leadership.\n\nNeither summary invites a separate price for testing OCDS feeds. https://www.open-contracting.org/implement/our-services/ mentions “oversee external consultants” as a service capability. It supplies no purchase invitation for this pilot. Stop here. Role-specific application links do not establish a supplier ro 33 [{'notice': '120241-2026', 'contract': '120241-2026-1', 'award': '120241-2026-1', 'dateSigned': None, 'action': 'outside all-cancelled rule', 'signature_check': 'seek signature evidence'}]\n='120241-2026'\nassert sum(r['action']=='retain with warning' for r in rows)==30\nresult=dict(source=ledger['source'],sha256=ledger['sha256'],instruction='Check signature evidence independently of lot status. Hold 120241-2026 from signed-only reporting until confirmed. A missing date does not establish an unsigned contract. Date presence alone does not validate execution.',rows=rows)\n(p/'signature-review.json').write_text(json.dumps(result,indent=2))\nprint(result['instruction'],len(rows),outside)\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179760600122.json"
+  ],
+  "request": {
+    "id": "TASK-179760600122",
+    "type": "TOOL",
+    "submitted_by": "PUBLIC_DATA_MAINTENANCE",
+    "created_at": "2026-12-18T15:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\np=Path(\"products/services/award-feed-dec18/\")\nr=json.loads((p/'signature-review.json').read_text());print((p/'purchase.md').read_text()[:800],len(r['rows']),[x for x in r['rows'] if x['signature_check']=='seek signature evidence']);print((p/'signature.py').read_text()[-500:])"
+      ],
+      "inputs": [
+        "products/services/award-feed-dec18/"
+      ],
+      "outputs": [],
+      "mission_id": "AWARD-FEED-EXCLUSION-PILOT"
+    },
+    "description": "Broker action during THINK-1797606001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179760600122",
+  "input_sha256": "cd8c8b31ea1eac8bfcd2adb1a65cd48700628edb6659dc96d92d8682b7fc4ab9"
+}
