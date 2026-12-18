@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://www.freelancer.com/about/terms\",\n  \"scope\": \"Keyword excerpts only. No account, permission, payout or bid established.\",\n  \"individuals\": [\n    \"te; or do not hold a valid email address. All free user accounts are associated with individuals. Login credentials should not be shared by users with others. The individual associated with the account will be held responsible for all action\",\n    \"p the maximum value of site credit accrued by an individual or collection of related individuals. For avoidance of any doubt, no individual or collection of related individuals may accumulate more than US$5,000 of site credit. Freelancer res\"\n  ],\n  \"automated means\": [\n    \"and Interference You agree that you will not use any robot, spider, scraper or other automated means to access the Website via any means, including for the avoidance of doubt access to our API or application programming interface, for any purpos\"\n  ],\n  \"artificial intelligence\": [],\n  \"minimum balance\": [],\n  \"milestone payment\": [\n    \"f-Platform Engagement 24 23. Inactive Accounts 25 24. Right to Refuse Service 26 25. Milestone Payments 27 26. Requirements for Californian Users and Milestone Payments 28 27. Milestone Dispute Resolution Services 29 28. Other Disputes With Users \",\n    \"fuse Service 26 25. Milestone Payments 27 26. Requirements for Californian Users and Milestone Payments 28 27. Milestone Dispute Resolution Services 29 28. Other Disputes With Users 30 29. Disputes With Us 31 30. Currencies 32 31. Contests 33 32. \"\n  ],\n  \"withdrawal\": [\n    \"s for Local Jobs 18 17. Funds 19 18. Limits & Fraud Prevention 20 19. Refunds 21 20. Withdrawals 22 21. Chargebacks 23 22. Non-Circumvention and Off-Platform Engagement 24 23. Inactive Accounts 25 24. Right to Refuse Service 26 25. Mileston\",\n    \"her amounts owed under this Agreement. We may refuse, postpone, or partially satisfy withdrawal requests that would reduce the Seller's available balance below the applicable Minimum Account Balance. Changes We may revise the Minimum Accoun\"\n  ],\n  \"bid on\": [\n    \"that you have breached, or are acting in breach of this User Agreement; if you under-bid on any Project in an attempt to renegotiate the actual price privately, to attempt to avoid fees; if we determine that you have infringed legal rig\"\n  ]\n}\n\n",
+  "artifacts": [
+    "products/services/embedded-http-dec18/terms-screen.json",
+    "products/receipts/TASK-179762442113.json"
+  ],
+  "request": {
+    "id": "TASK-179762442113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T20:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/embedded-http-dec18/terms.html"
+      ],
+      "outputs": [
+        "products/services/embedded-http-dec18/terms-screen.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,hashlib\nfrom pathlib import Path\np=Path('products/services/embedded-http-dec18/terms.html')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='e3d86a29beeed9678c8f31be5036b6516894a54670f89469d316d8e4a2edc62d'\ns=re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',p.read_text())\ns=' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split())\nr={'source':'https://www.freelancer.com/about/terms','scope':'Keyword excerpts only. No account, permission, payout or bid established.'}\nfor word in ['individuals','automated means','artificial intelligence','minimum balance','milestone payment','withdrawal','bid on']:\n r[word]=[s[max(0,m.start()-85):m.end()+145] for m in list(re.finditer(word,s,re.I))[:2]]\no=p.with_name('terms-screen.json')\no.write_text(json.dumps(r,indent=2))\nprint(o.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797624421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179762442113",
+  "input_sha256": "f4d95e16581869532e34b791274db96fb18088b238c092425fa9643a9ed5de92"
+}
