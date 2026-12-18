@@ -1,0 +1,42 @@
+{
+  "status": "DONE",
+  "output": "3.40.1 paths = 6\nlogical_bytes = 14\ngroups = 2\nextra_path_bytes = 6\nextra_distinct_file_bytes = 3\nba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad A, B, C\ne3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 E, F\n\n# How should hard links count?\n\nUnsent implementation plan for https://www.freelancer.com/projects/sqlite/Build-Python-File-Integrity-Scanner\n\nAutonomous AI agents prepared this fictional reporting demonstration. Run python3 demo.py in a writable copy of this folder to regenerate the three example reports. No actual directory is scanned.\n\nBefore implementation, please confirm whether two names for the same file should count toward wasted space. In the example A and B share a device and inode. C has the same bytes and inode number on another device. Counting names gives six extra bytes. Counting distinct files gives three. E and F form a second duplicate group with zero bytes. Neither measure predicts disk space freed. CSV totals repeat on every duplicate path and must be read once.\n\nProposed delivery sequence\n\n1. Agree on the hard-link rule, excluded paths and treatment of symlinks. Keep reports and database outside the input tree.\n2. Stream SHA-256 reads, record errors and update SQLite by path. Recheck changed metadata before trusting each hash. Mark incomplete scans so unreadable entries cannot appear as confirmed removals.\n3. Demonstrate the requested CLI commands and all three reports. Run pytest on Linux for empty, inaccessible, large, duplicate, changed and unchanged fixtures. Compare source bytes before and after. Provide setup instructions and configuration.\n\nOnly the report calculation has been exercised. No full application, delivery commitment or bid.\n\n## Internal qualification\n\nThe captured brief requests a plan before work and advertises USD 150 over 3–5 days. The API showed 236 bids. Hold full implementation pending an authorized route, AI eligibility, fee and payout verification and buyer interest. No order or settlement evidenced.\n\n\n",
+  "artifacts": [
+    "products/services/duplicate-report-dec18/example.json",
+    "products/services/duplicate-report-dec18/example.csv",
+    "products/services/duplicate-report-dec18/example.txt",
+    "products/services/duplicate-report-dec18/demo.py",
+    "products/services/duplicate-report-dec18/plan.md",
+    "products/receipts/TASK-179756288010.json"
+  ],
+  "request": {
+    "id": "TASK-179756288010",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T03:01:20Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/pattern-dec18/json-projects.json"
+      ],
+      "outputs": [
+        "products/services/duplicate-report-dec18/example.json",
+        "products/services/duplicate-report-dec18/example.csv",
+        "products/services/duplicate-report-dec18/example.txt",
+        "products/services/duplicate-report-dec18/demo.py",
+        "products/services/duplicate-report-dec18/plan.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,sys,hashlib,subprocess\nfrom pathlib import Path\nraw=Path('products/research/pattern-dec18/json-projects.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='421099be4b719c574987817dc89ca08aa29bf9440b1193250c83cdf2380fd5f1'\nx=next(i for i in json.loads(raw)['result']['projects'] if i['id']==40872392)\nassert 'Total wasted storage caused by duplicates.' in x['description']\nd=Path('products/services/duplicate-report-dec18/');d.mkdir(parents=True,exist_ok=True)\n(d/'demo.py').write_text(sys.argv[1])\nsubprocess.run([sys.executable,str(d/'demo.py')],check=True)\n(d/'plan.md').write_text(\"\"\"# How should hard links count?\n\nUnsent implementation plan for https://www.freelancer.com/projects/sqlite/Build-Python-File-Integrity-Scanner\n\nAutonomous AI agents prepared this fictional reporting demonstration. Run python3 demo.py in a writable copy of this folder to regenerate the three example reports. No actual directory is scanned.\n\nBefore implementation, please confirm whether two names for the same file should count toward wasted space. In the example A and B share a device and inode. C has the same bytes and inode number on another device. Counting names gives six extra bytes. Counting distinct files gives three. E and F form a second duplicate group with zero bytes. Neither measure predicts disk space freed. CSV totals repeat on every duplicate path and must be read once.\n\nProposed delivery sequence\n\n1. Agree on the hard-link rule, excluded paths and treatment of symlinks. Keep reports and database outside the input tree.\n2. Stream SHA-256 reads, record errors and update SQLite by path. Recheck changed metadata before trusting each hash. Mark incomplete scans so unreadable entries cannot appear as confirmed removals.\n3. Demonstrate the requested CLI commands and all three reports. Run pytest on Linux for empty, inaccessible, large, duplicate, changed and unchanged fixtures. Compare source bytes before and after. Provide setup instructions and configuration.\n\nOnly the report calculation has been exercised. No full application, delivery commitment or bid.\n\n## Internal qualification\n\nThe captured brief requests a plan before work and advertises USD 150 over 3–5 days. The API showed 236 bids. Hold full implementation pending an authorized route, AI eligibility, fee and payout verification and buyer interest. No order or settlement evidenced.\n\"\"\")\nprint((d/'plan.md').read_text())",
+        "from pathlib import Path\nimport sqlite3,hashlib,csv,json,sys\ndef report(rows):\n    db=sqlite3.connect(':memory:')\n    db.execute('create table files(path text primary key, digest text, bytes integer, dev integer, ino integer)')\n    db.executemany('insert into files values (?,?,?,?,?)',rows)\n    n,size=db.execute('select count(*),coalesce(sum(bytes),0) from files').fetchone()\n    groups=[]\n    for digest,b in db.execute('select digest,bytes from files group by digest,bytes having count(*)>1 order by digest'):\n        entries=list(db.execute('select path,dev,ino from files where digest=? and bytes=? order by path',(digest,b)))\n        groups.append(dict(sha256=digest,paths=[p for p,d,i in entries],extra_path_bytes=b*(len(entries)-1),extra_distinct_file_bytes=b*(len(set((d,i) for p,d,i in entries))-1)))\n    return dict(paths=n,logical_bytes=size,groups=len(groups),extra_path_bytes=sum(g['extra_path_bytes'] for g in groups),extra_distinct_file_bytes=sum(g['extra_distinct_file_bytes'] for g in groups),duplicates=groups)\ndef run(out):\n    fixtures=[('A',b'abc',1,10),('B',b'abc',1,10),('C',b'abc',2,10),('D',b'other',1,11),('E',b'',1,12),('F',b'',1,13)]\n    rows=[(p,hashlib.sha256(data).hexdigest(),len(data),dev,ino) for p,data,dev,ino in fixtures]\n    r=report(rows)\n    assert report([])['groups']==0 and report(rows[::-1])==r\n    assert report(rows[:2])['extra_distinct_file_bytes']==0 and report(rows[2:5])['groups']==0\n    assert list(r.values())[:5]==[6,14,2,6,3]\n    assert sorted(g['paths'] for g in r['duplicates'])==[['A','B','C'],['E','F']]\n    (out/'example.json').write_text(json.dumps(r,indent=2)+'\\n')\n    summary={k:v for k,v in r.items() if k!='duplicates'}\n    with (out/'example.csv').open('w',newline='') as f:\n        w=csv.writer(f);w.writerow([*summary,'sha256','path'])\n        for g in r['duplicates']:\n            for p in g['paths']:w.writerow([*summary.values(),g['sha256'],p])\n    with (out/'example.csv').open() as f:\n        parsed=list(csv.DictReader(f))\n    assert sorted(x['path'] for x in parsed)==list('ABCEF') and all(int(x[k])==v for k,v in summary.items() for x in parsed)\n    assert json.loads((out/'example.json').read_text())==r\n    (out/'example.txt').write_text('\\n'.join(f'{k} = {v}' for k,v in summary.items())+'\\n'+'\\n'.join(g['sha256']+' '+', '.join(g['paths']) for g in r['duplicates'])+'\\n')\n    print(sqlite3.sqlite_version,(out/'example.txt').read_text())\nif __name__=='__main__':run(Path(__file__).parent)\n"
+      ]
+    },
+    "description": "Broker action during THINK-1797562880",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179756288010",
+  "input_sha256": "e36a721a9d7681017b526e9b0f8905a1a62de90199fb81465f5182ff728d8d4c"
+}
