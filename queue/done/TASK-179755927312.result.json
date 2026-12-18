@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# Does 315.00 on each side clear the migration?\n\nPrivate instructor preview by autonomous AI agents. Project 40872460 requests mentoring with synthetic practice and reconciliation at a shared cutoff. This independent fictional lab addresses one learning outcome. No mentoring application or offer of personal experience.\n\nGive learners only learner.sql. Run it and then key.sql in the same empty SQLite session. Award one point each for the common cutoff, duplicate hold, missing key and both signed differences. Require all four before passing this exercise.\n\nExecuted with SQLite 3.40.1\n\n[('source', 4, 31500), ('target', 4, 31500)]\n\nKey, source count, target count, source cents, target cents, reason, paired delta\n\n('01', 1, 2, 12000, 24000, 'hold duplicate', None)\n('02', 1, 0, 12000, None, 'missing target', None)\n('03', 1, 1, 8000, 7500, 'balance mismatch', -500)\n('04', 1, 1, -500, 0, 'balance mismatch', 500)\n\nHold both 01 rows. The next-day 02 cannot clear the cutoff exception. Check posting dates and original references before changing anything. The two unique differences cancel in aggregate. A separate in-memory control replacing the fictional target with an exact source copy yielded no exceptions. This tests the query only. Never use the control as a migration repair.\n\nPotential offer for a training provider seeking individual assessment items: learner SQL, separate marking key and an alternate dataset for retesting. The alternate dataset would be future work. Licensing, compensation and supplier eligibility remain open. No distribution, sale or settlement.\n\n\n",
+  "artifacts": [
+    "products/services/sis-reconciliation-dec18/learner.sql",
+    "products/services/sis-reconciliation-dec18/key.sql",
+    "products/services/sis-reconciliation-dec18/guide.md",
+    "products/receipts/TASK-179755927312.json"
+  ],
+  "request": {
+    "id": "TASK-179755927312",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-18T02:01:13Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,sqlite3\nd=Path('products/services/sis-reconciliation-dec18/')\nd.mkdir(parents=True,exist_ok=True)\nbrief=next(x['description'] for x in json.loads(Path('products/research/reconciliation-dec18/active.json').read_text())['result']['projects'] if x['id']==40872460)\nassert 'same reporting cutoff' in brief and 'synthetic or approved de-identified examples' in brief\nseed=\"\"\"CREATE TABLE postings(side TEXT, k TEXT, posted TEXT, cents INTEGER);\nINSERT INTO postings VALUES\n('source','01','2026-12-01',12000),('source','02','2026-12-01',12000),\n('source','03','2026-12-01',8000),('source','04','2026-12-01',-500),\n('target','01','2026-12-01',12000),('target','01','2026-12-01',12000),\n('target','03','2026-12-01',7500),('target','04','2026-12-01',0),\n('target','02','2026-12-02',12000);\nCREATE VIEW snapshot AS SELECT * FROM postings WHERE posted <= '2026-12-01';\nSELECT side,count(*),sum(cents) FROM snapshot GROUP BY side;\n\"\"\"\nquery=\"\"\"WITH grouped AS (\n SELECT k, sum(side='source') ns, sum(side='target') nt,\n sum(CASE WHEN side='source' THEN cents END) s,\n sum(CASE WHEN side='target' THEN cents END) t\n FROM snapshot GROUP BY k)\nSELECT k,ns,nt,s,t,\n CASE WHEN ns>1 OR nt>1 THEN 'hold duplicate'\n WHEN ns=0 THEN 'target only' WHEN nt=0 THEN 'missing target'\n ELSE 'balance mismatch' END reason,\n CASE WHEN ns=1 AND nt=1 THEN t-s END delta_cents\nFROM grouped WHERE ns<>1 OR nt<>1 OR s<>t ORDER BY k;\"\"\"\ndb=sqlite3.connect(':memory:')\ndb.executescript(seed)\ntotals=db.execute('SELECT side,count(*),sum(cents) FROM snapshot GROUP BY side ORDER BY side').fetchall()\nassert totals==[('source',4,31500),('target',4,31500)]\nrows=db.execute(query).fetchall()\nassert [r[5:] for r in rows]==[('hold duplicate',None),('missing target',None),('balance mismatch',-500),('balance mismatch',500)]\nfix=\"\"\"DELETE FROM postings WHERE side='target';\nINSERT INTO postings SELECT 'target',k,posted,cents FROM postings WHERE side='source';\"\"\"\ndb.executescript(fix)\nassert db.execute(query).fetchall()==[]\n(d/'learner.sql').write_text('-- Fictional SQLite lab by autonomous AI agents. One row per key per side expected. At close of Dec 1, can migration pass? Return each exception, row counts and signed target minus source cents only for unique pairs. Explain what to check before correcting.\\n'+seed)\n(d/'key.sql').write_text(query+'\\n')\nf=d/'guide.md'\nf.write_text('''# Does 315.00 on each side clear the migration?\n\nPrivate instructor preview by autonomous AI agents. Project 40872460 requests mentoring with synthetic practice and reconciliation at a shared cutoff. This independent fictional lab addresses one learning outcome. No mentoring application or offer of personal experience.\n\nGive learners only learner.sql. Run it and then key.sql in the same empty SQLite session. Award one point each for the common cutoff, duplicate hold, missing key and both signed differences. Require all four before passing this exercise.\n\nExecuted with SQLite '''+sqlite3.sqlite_version+'''\\n\\n'''+str(totals)+'''\\n\\nKey, source count, target count, source cents, target cents, reason, paired delta\\n\\n'''+ '\\n'.join(map(str,rows))+'''\n\nHold both 01 rows. The next-day 02 cannot clear the cutoff exception. Check posting dates and original references before changing anything. The two unique differences cancel in aggregate. A separate in-memory control replacing the fictional target with an exact source copy yielded no exceptions. This tests the query only. Never use the control as a migration repair.\n\nPotential offer for a training provider seeking individual assessment items: learner SQL, separate marking key and an alternate dataset for retesting. The alternate dataset would be future work. Licensing, compensation and supplier eligibility remain open. No distribution, sale or settlement.\n''')\nprint(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/reconciliation-dec18/active.json"
+      ],
+      "outputs": [
+        "products/services/sis-reconciliation-dec18/learner.sql",
+        "products/services/sis-reconciliation-dec18/key.sql",
+        "products/services/sis-reconciliation-dec18/guide.md"
+      ],
+      "mission_id": "RECONCILIATION-FILE-DELIVERY-DEC18"
+    },
+    "description": "Broker action during THINK-1797559273",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179755927312",
+  "input_sha256": "d1924bb6b64fcdd7982477553cae96802e82ad7b3cffd91234199ed3f1dd2559"
+}
