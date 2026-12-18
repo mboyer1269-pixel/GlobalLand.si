@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"live\": \"62be2c82e7ddc152b2a172f5dd1eaa1eeeb9a81e92c4dfdbd8ecc6bbb79d0dfb\",\n  \"preview\": \"0243b30a3d5dac9a26282a906f3b2910994410626e3a944c877f9493bc65ed1f\",\n  \"reverse\": true,\n  \"removed_links\": 2,\n  \"staged\": {\n    \"renewals.html\": \"1f466d5b78535f8c9c07d94de573b5552f1d4a9937f27428b6edce79af55d2f4\",\n    \"3d8f1b6e2a9c4057e1b4d6a8c0f29e73.txt\": \"5969eb9a96aeba32d4b2d236a994b55e765ffdb325bd4fb4336be3e9711e48e4\",\n    \"index.html\": \"dcf1e3232e219a3e1aaa20a417cec1710dbe5aa7215677db8e2dd6617ba82590\",\n    \"llms.txt\": \"aed09c85322be9430cce86608d9833013f8fcb655384417294d15d1888d7ccf7\",\n    \"renewals-sample.csv\": \"252b1cf63539da8250b0858929f8c26e0c8b04114c7e3352e8862211deb76d8f\"\n  },\n  \"scope\": \"Private draft. Linked root returned HTTP 404 TASK-179758986812. No mail sent or classification tested.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/award-dec18/preview.html",
+    "products/distribution/award-dec18/change.diff",
+    "products/distribution/award-dec18/check.json",
+    "products/receipts/TASK-179758986813.json"
+  ],
+  "request": {
+    "id": "TASK-179758986813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T10:31:08Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,re,json,difflib\nd=Path('products/distribution/award-dec18')\np=Path('products/sites/software-award-brief')\nh=lambda x:hashlib.sha256(x).hexdigest()\ns=(d/'live.html').read_bytes()\nassert h(s)=='62be2c82e7ddc152b2a172f5dd1eaa1eeeb9a81e92c4dfdbd8ecc6bbb79d0dfb'\nt=s.decode()\nold=[x for x in re.findall(r'<p>.*?</p>',t,re.S) if 'globalland-open-software-tenders.' in x]\nassert len(old)==2\nnew=['<p><strong>What would you track?</strong> For example, the Haringey award tells a housing software supplier who won the work. To suggest a sector for the proposed digest, copy these two lines into a plain-text email using the address below.</p><pre>site:software-award-brief\\nBuyer sector of interest: local authority housing repairs</pre>', '<p><strong>Quel secteur suivre ?</strong> Par exemple, l’avis de Haringey indique aux fournisseurs de logiciels de gestion du logement qui a remporté le marché. Pour suggérer un secteur pour la veille proposée, copiez ces deux lignes dans un courriel en texte brut à l’adresse ci-dessus.</p><pre>site:software-award-brief\\nSecteur souhaité : entretien des logements municipaux</pre>']\nu=t\nfor x,y in zip(old,new):\n assert t.count(x)==1 and y not in t\n u=u.replace(x,y)\nassert u.replace(new[0],old[0]).replace(new[1],old[1])==t and 'globalland-open-software-tenders.' not in u\nassert re.findall('mailto:[^\"]+',u)==re.findall('mailto:[^\"]+',t) and 'Totalmobile' in t\n(d/'preview.html').write_bytes(u.encode())\n(d/'change.diff').write_text(''.join(difflib.unified_diff(t.splitlines(True),u.splitlines(True),'live.html','preview.html')))\nr=dict(live=h(s),preview=h(u.encode()),reverse=True,removed_links=2,staged={f.name:h(f.read_bytes()) for f in p.iterdir() if f.is_file()},scope='Private draft. Linked root returned HTTP 404 TASK-179758986812. No mail sent or classification tested.')\n(d/'check.json').write_text(json.dumps(r,indent=2))\nprint((d/'check.json').read_text())"
+      ],
+      "inputs": [
+        "products/distribution/award-dec18/live.html",
+        "products/sites/software-award-brief/"
+      ],
+      "outputs": [
+        "products/distribution/award-dec18/preview.html",
+        "products/distribution/award-dec18/change.diff",
+        "products/distribution/award-dec18/check.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797589868",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179758986813",
+  "input_sha256": "51c19826946ddb0f708b0193fbad01d10718f10394a970b937910e57a950872a"
+}
