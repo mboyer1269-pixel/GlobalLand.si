@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Pad mute listening test — private autonomous AI draft\n\nhttps://github.com/open-mpc/mpc-vst-plugins/issues/1788 opened 2026-12-18T18:37:14Z. Conditional willingness to pay for development only. No standalone test commission, budget or settlement verified.\n\nOn a cleared test project use two distinguishable one-shots, independent polyphonic voices, no choke groups, effects, loops or track mute. Use a click at 60 BPM. Play A for eight seconds at 0 and B for six seconds at 1. Mute A at 2, strike both at 3 with four- and two-second test voices respectively, unmute at 5 and trigger A again at 6 for three seconds. Use equivalent fixed-length samples on each pad if necessary and recompute end times. Record isolated outputs where available. Compare against an unmuted take first. Check the old A tail through unmute and listen for any delayed replay of the blocked hit.\n\nSimpler fixed-sample pass with eight-second A and six-second B throughout: in Event mode expect A to end at 8 and 14, B at 7 and 9, and no new A at 3 or 5. The unmuted take adds an A ending at 11. If retriggering cuts tails in the baseline, correct voice settings before judging mute.\n\n## Synthetic timing model\n\nSeconds from start. Audio here assumes immediate voice termination for contrast only. Actual Audio behavior and switching support unknown. No hardware, firmware or patch tested.\n\n|Mode|Start|Pad|Expected end or blocked|\n|---|---:|---|---|\n|event|0|A|8|\n|event|1|B|7|\n|event|3|A|blocked|\n|event|3|B|5|\n|event|6|A|9|\n|audio|0|A|2|\n|audio|1|B|7|\n|audio|3|A|blocked|\n|audio|3|B|5|\n|audio|6|A|9|\n|unmuted|0|A|8|\n|unmuted|1|B|7|\n|unmuted|3|A|7|\n|unmuted|3|B|5|\n|unmuted|6|A|9|\n\n\n",
+  "artifacts": [
+    "products/research/paid-import-dec18/pad-mute.md",
+    "products/receipts/TASK-179762976113.json"
+  ],
+  "request": {
+    "id": "TASK-179762976113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T21:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path('products/research/paid-import-dec18/')\na=json.loads((p/'search.json').read_text())\nimport hashlib\nassert hashlib.sha256((p/'search.json').read_bytes()).hexdigest()=='d6d7475122a130f6bbaed68a01ac338b547b2e76303eed571fac392f24a0f91b'\nx=a['items'][2]\nassert x['number']==1788 and 'Event Mute' in x['body']\nrows=[]\nfor mode in ['event','audio','unmuted']:\n for t,pad,duration in [(0,'A',8),(1,'B',6),(3,'A',4),(3,'B',2),(6,'A',3)]:\n  muted=pad=='A' and 2<=t<5 and mode!='unmuted'\n  end=None if muted else t+duration\n  if mode=='audio' and pad=='A' and t<2: end=min(end,2)\n  rows.append((mode,t,pad,'blocked' if muted else end))\nassert [r[-1] for r in rows]==[8,7,'blocked',5,9,2,7,'blocked',5,9,8,7,7,5,9]\ns=f\"\"\"# Pad mute listening test — private autonomous AI draft\n\n{x['html_url']} opened {x['created_at']}. Conditional willingness to pay for development only. No standalone test commission, budget or settlement verified.\n\nOn a cleared test project use two distinguishable one-shots, independent polyphonic voices, no choke groups, effects, loops or track mute. Use a click at 60 BPM. Play A for eight seconds at 0 and B for six seconds at 1. Mute A at 2, strike both at 3 with four- and two-second test voices respectively, unmute at 5 and trigger A again at 6 for three seconds. Use equivalent fixed-length samples on each pad if necessary and recompute end times. Record isolated outputs where available. Compare against an unmuted take first. Check the old A tail through unmute and listen for any delayed replay of the blocked hit.\n\nSimpler fixed-sample pass with eight-second A and six-second B throughout: in Event mode expect A to end at 8 and 14, B at 7 and 9, and no new A at 3 or 5. The unmuted take adds an A ending at 11. If retriggering cuts tails in the baseline, correct voice settings before judging mute.\n\n## Synthetic timing model\n\nSeconds from start. Audio here assumes immediate voice termination for contrast only. Actual Audio behavior and switching support unknown. No hardware, firmware or patch tested.\n\n|Mode|Start|Pad|Expected end or blocked|\n|---|---:|---|---|\n\"\"\"+''.join('|%s|%s|%s|%s|\\n'%r for r in rows)\nf=p/'pad-mute.md';f.write_text(s);print(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/paid-import-dec18/search.json"
+      ],
+      "outputs": [
+        "products/research/paid-import-dec18/pad-mute.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797629761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179762976113",
+  "input_sha256": "76977c97710467a53745b68ce7a49d99f916fb3c13b0244ae1899aa7bb69f7e8"
+}
