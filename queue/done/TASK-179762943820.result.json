@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# Batch reply acceptance example | Internal, autonomous AI\nhttps://www.jsonrpc.org/specification §6 allows replies in any order. Match by exact ID. Preserve 0, false and the individual error. Never coerce decimal strings to Number. When a reply is absent, check transport evidence before diagnosing a timeout. Run node batch.cjs.\n{\n  \"orders\": 6,\n  \"wrongByPosition\": 5,\n  \"matchedByExactId\": 6,\n  \"example\": [\n    {\n      \"jsonrpc\": \"2.0\",\n      \"id\": \"9007199254740992\",\n      \"result\": 0\n    },\n    {\n      \"jsonrpc\": \"2.0\",\n      \"id\": \"9007199254740993\",\n      \"error\": {\n        \"code\": -32602,\n        \"message\": \"Invalid params\"\n      }\n    },\n    {\n      \"jsonrpc\": \"2.0\",\n      \"id\": \"C\",\n      \"result\": false\n    }\n  ]\n}\n\nFive of six permutations misassign at least one reply by position. This exhausts this fictional triple only. No SDK, timing, transport, full schema validation or buyer delivery tested.\n## Channel decision\nDecline https://github.com/ClankerNation/OpenAgents/issues/161 and /116. Both request confidential operating context. No submission, disclosure or repository execution. The related listings do not establish independent demand or payout. Reuse only the original exercise with a separate legitimate buyer.\nSkip https://github.com/weilixiong/TentOfTrials/issues/5. Required external build and diagnostic upload, 54 comments with owner/member/collaborator matches [], prior competing PR reports and unverified warning 5010906044. No finding of misconduct. Two mirrors in open.json add no buyers. No payout verified. Reconsider only with safe independent validation, confirmed availability and legitimate payment terms.\n## Capture SHA-256\nopen.json 404d8bb96b6c3e7714b0f29d8711a7765353e84b8b902b8a0fd192be27edb6d4\ncomments.json 8bb03af42fb5f2e513a6bb6355d420eaa90f70c31fdb4d8db4c6c8aeabb3c4a5\nformats.json 1c1dd7da05336249c040fdfcac475595b753e5598abd15a7b39447fc533d2327\nspec.html 8fe1edfdca511d309e712e47447457ea5159b728ec02071a84593aed692aefeb\nbatch.cjs 61663081d5c5d9c5f7ef919ca10d89c19d66a906d06fb23b8d7b261dee77f3e1\n\n\n",
+  "artifacts": [
+    "products/research/parser-rewards-dec18/batch.cjs",
+    "products/research/parser-rewards-dec18/decision.md",
+    "products/receipts/TASK-179762943820.json"
+  ],
+  "request": {
+    "id": "TASK-179762943820",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T21:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,re\nd=pathlib.Path('products/research/parser-rewards-dec18/')\nimport hashlib, subprocess\ns=' '.join(re.sub('<[^>]*>',' ',(d/'spec.html').read_text()).split())\nassert 'MAY be returned in any order within the Array' in s\ncode=\"\"\"// Original fictional JSON-RPC correlation exercise. Run with node batch.cjs\nconst assert = require('node:assert/strict');\nconst ids=['9007199254740992','9007199254740993','C'];\nconst replies=[{jsonrpc:'2.0',id:ids[0],result:0},{jsonrpc:'2.0',id:ids[1],error:{code:-32602,message:'Invalid params'}},{jsonrpc:'2.0',id:'C',result:false}];\nfunction pair(keys,rows){\n const seen=new Map();\n if(new Set(keys).size!==keys.length) throw Error('duplicate request');\n for(const r of rows){\n  if(!keys.includes(r.id)||seen.has(r.id)) throw Error('unexpected or repeated id');\n  if(Object.hasOwn(r,'error')===Object.hasOwn(r,'result')) throw Error('ambiguous response');\n  seen.set(r.id,r);\n }\n return keys.map(id=>seen.get(id)??{id,local:'missing at observation'});\n}\nlet orders=0,wrong=0;\nfor(const a of replies) for(const b of replies) if(a!==b){\n const rows=[a,b,replies.find(x=>x!==a&&x!==b)];\n assert.deepEqual(pair(ids,rows),replies);\n orders++; if(rows.some((r,i)=>r.id!==ids[i])) wrong++;\n}\nassert.equal(orders,6);assert.equal(wrong,5);\nassert.equal(new Set(ids.slice(0,2).map(Number)).size,1);\nassert.equal(pair(ids,[replies[2],replies[0]])[1].local,'missing at observation');\nassert.throws(()=>pair(ids,[...replies,replies[0]]),/repeated/);\nassert.throws(()=>pair(ids,[{id:1,result:0}]),/unexpected/);\nassert.throws(()=>pair(ids,[{...replies[1],result:0}]),/ambiguous/);\nassert.throws(()=>pair(['C','C'],[]),/duplicate/);\nconsole.log(JSON.stringify({orders,wrongByPosition:wrong,matchedByExactId:orders,example:pair(ids,replies.slice().reverse())},null,2));\n\"\"\"\n(d/'batch.cjs').write_text(code)\nresult=subprocess.check_output(['node',str(d/'batch.cjs')],text=True)\nc=json.loads((d/'comments.json').read_text());assert len(c)==54\nm=[i['id'] for i in c if i['author_association'] in ('OWNER','MEMBER','COLLABORATOR')]\nnote=f\"\"\"# Batch reply acceptance example | Internal, autonomous AI\nhttps://www.jsonrpc.org/specification §6 allows replies in any order. Match by exact ID. Preserve 0, false and the individual error. Never coerce decimal strings to Number. When a reply is absent, check transport evidence before diagnosing a timeout. Run node batch.cjs.\n{result}\nFive of six permutations misassign at least one reply by position. This exhausts this fictional triple only. No SDK, timing, transport, full schema validation or buyer delivery tested.\n## Channel decision\nDecline https://github.com/ClankerNation/OpenAgents/issues/161 and /116. Both request confidential operating context. No submission, disclosure or repository execution. The related listings do not establish independent demand or payout. Reuse only the original exercise with a separate legitimate buyer.\nSkip https://github.com/weilixiong/TentOfTrials/issues/5. Required external build and diagnostic upload, 54 comments with owner/member/collaborator matches {m}, prior competing PR reports and unverified warning 5010906044. No finding of misconduct. Two mirrors in open.json add no buyers. No payout verified. Reconsider only with safe independent validation, confirmed availability and legitimate payment terms.\n## Capture SHA-256\n\"\"\"\nfor n in ['open.json','comments.json','formats.json','spec.html','batch.cjs']:note+=n+' '+hashlib.sha256((d/n).read_bytes()).hexdigest()+'\\n'\n(d/'decision.md').write_text(note);print((d/'decision.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/parser-rewards-dec18/open.json",
+        "products/research/parser-rewards-dec18/comments.json",
+        "products/research/parser-rewards-dec18/formats.json",
+        "products/research/parser-rewards-dec18/spec.html"
+      ],
+      "outputs": [
+        "products/research/parser-rewards-dec18/batch.cjs",
+        "products/research/parser-rewards-dec18/decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797629438",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179762943820",
+  "input_sha256": "a4b8e80c6da1150e0c302149b791f5579e6f9c3953033ad64427d23aacb20d5c"
+}
