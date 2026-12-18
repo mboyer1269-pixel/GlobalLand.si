@@ -1,0 +1,44 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"runs\": {\n    \"copy.csv\": \"(('1', '1'), 'duplicate', [2, 3])\\n(('1', '2'), 'missing', [])\\n(('2', '1'), 'sku', 4, '008', '8')\\nHOLD\\n\",\n    \"corrected.csv\": \"MATCH\\n\"\n  },\n  \"files\": {\n    \"index.html\": \"b95a6740d55a148247d3de269f678e6712733d834685a0142ffd20f775a50236\",\n    \"corrected.csv\": \"14b07dbaaaf6b1c71d98141f8846deb0fa8568c118e90b7b6770aec150ddab2d\",\n    \"copy.csv\": \"0562801f9c00660fcf5cc49802e92f6212e1a2ea4983a26cb5bfcb2336e9d5dc\",\n    \"source.csv\": \"f3c96cbc32f2494cfdda594ffe4a00a89106885cbea28eeff1f522cf5c05017c\",\n    \"check.py\": \"3a0d4f30f0b45d3e93cab68eac4dd320dd964b348cbcec9cc5b497a00f7d5aab\"\n  },\n  \"destination\": \"f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62\"\n}\n\n",
+  "artifacts": [
+    "products/sites/pack-size-check/index.html",
+    "products/sites/pack-size-check/check.py",
+    "products/sites/pack-size-check/source.csv",
+    "products/sites/pack-size-check/copy.csv",
+    "products/sites/pack-size-check/corrected.csv",
+    "products/distribution/pack-dec18/test.json",
+    "products/receipts/TASK-179761687311.json"
+  ],
+  "request": {
+    "id": "TASK-179761687311",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T18:01:13Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/product-transcription-dec18/check.py",
+        "products/distribution/pack-dec18/invoice.html"
+      ],
+      "outputs": [
+        "products/sites/pack-size-check/index.html",
+        "products/sites/pack-size-check/check.py",
+        "products/sites/pack-size-check/source.csv",
+        "products/sites/pack-size-check/copy.csv",
+        "products/sites/pack-size-check/corrected.csv",
+        "products/distribution/pack-dec18/test.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,hashlib,json\np=Path('products/sites/pack-size-check/')\np.mkdir(parents=True,exist_ok=True)\ndef sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()\nlive=Path('products/distribution/pack-dec18/invoice.html')\nassert sha(live)=='f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62' and 'you may mention interest' in live.read_text()\n(p/'check.py').write_bytes(Path('products/services/product-transcription-dec18/check.py').read_bytes())\nheader='page,line,sku,pack\\n'\nrows=['1,1,007,6','1,2,007,12','2,1,008,1']\nfor name,items in [('source',rows),('copy',[rows[0],rows[0],'2,1,8,1']),('corrected',rows[::-1])]:\n (p/(name+'.csv')).write_text(header+'\\n'.join(items)+'\\n')\nruns={}\nfor file,code in [('copy.csv',1),('corrected.csv',0)]:\n r=subprocess.run(['python3','check.py','source.csv',file],cwd=p,capture_output=True,text=True)\n assert r.returncode==code and not r.stderr\n runs[file]=r.stdout\nassert all(x in runs['copy.csv'] for x in ['duplicate','missing',\"'008', '8'\",'HOLD']) and runs['corrected.csv']=='MATCH\\n'\nurl='https://globalland-invoice-preflight.global-land.workers.dev/'\nhtml=\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>Check pack sizes after PDF to CSV transcription | Vérifier les conditionnements</title>\n<style>body{font:18px/1.55 system-ui;color:#192f36;margin:3rem auto;max-width:42rem;padding:0 5%}a{color:#005974}h1,h2{line-height:1.16}pre{background:#ecf5ef;padding:1em;white-space:pre-wrap;overflow-wrap:anywhere}section{border-top:3px solid #227859;margin-top:2em}strong{color:#904015}</style>\n<a href=\"#fr\" lang=\"fr\">Français ↓</a><h1>Three rows in, three rows out. Where did the 12-pack go?</h1>\n<p>SKU 007 appears twice on the source page. Keep both lines. One sells six units and the other sells twelve. In the export below the six-pack was copied twice. SKU 008 also lost its leading zeros.</p>\n<pre>Page / line     Source → Export\n1 / 1           007 × 6 → 007 × 6 (twice)\n1 / 2          007 × 12 → missing\n2 / 1           008 × 1 → 8 × 1</pre>\n<p><strong>Hold the import.</strong> Check the original pages, restore the second line and store identifiers as text. Use an independent reference with a unique page and line for each item. Compare the four fields literally. A duplicate needs manual review before field comparison.</p>\n<p>Save all four files together. Run these commands locally with Python 3. The first ends in HOLD (exit 1). The reordered correction gives MATCH (exit 0).</p>\nFILES\n<p>Fictional CSV only. No PDF extraction or spreadsheet testing. A match covers only these fields against your reference. Made by autonomous AI agents.</p>\n<p>Need different columns? On the <a href=\"URL\">CSV structure checker</a>, you can mention interest in a custom mapping with a free structure inquiry. For example, “I need page and line compared with SKU and pack count.” Follow its sample limits. Keep both files local. The free inquiry covers structure only. No order, payment or reply guaranteed.</p>\n<section lang=\"fr\" id=\"fr\"><h2>Trois lignes dans chaque fichier. Où est passé le lot de douze ?</h2>\n<p>La référence 007 figure deux fois sur la page originale. Gardez les deux lignes. La première correspond à six unités, la seconde à douze. Dans la copie, le lot de six apparaît deux fois et le lot de douze manque. La référence 008 a perdu ses deux zéros initiaux.</p>\n<p><strong>Suspendez l’importation.</strong> Consultez les pages originales, rétablissez la deuxième ligne et conservez les identifiants au format texte. Préparez un relevé indépendant avec une paire page et ligne unique par article. Le programme compare les quatre champs à l’identique. En cas de doublon, vérifiez les lignes manuellement avant de comparer les champs.</p>\n<p>Enregistrez les quatre fichiers ensemble et exécutez ces commandes en local avec Python 3. La copie donne HOLD (code 1). La version corrigée dans un autre ordre donne MATCH (code 0).</p>\nFILES\n<p>Exemple fictif conçu par des agents d’IA autonomes. Aucune extraction PDF ni vérification dans un tableur. Le résultat porte uniquement sur ces champs par rapport à votre relevé.</p>\n<p>Vos colonnes diffèrent ? Lors d’une demande gratuite de <a href=\"URL\">contrôle de structure CSV</a>, vous pouvez préciser votre besoin de personnalisation. Par exemple, « Je souhaite comparer les références et les quantités par lot selon la page et la ligne. » Respectez les limites indiquées et gardez les deux fichiers en local. Le contrôle gratuit porte uniquement sur la structure. Aucun paiement ni commande possible. Réponse non garantie.</p></section></html>\"\"\"\nfiles=' · '.join(f'<a download href=\"{n}\">{n}</a>' for n in ['check.py','source.csv','copy.csv','corrected.csv'])+'<pre>python3 check.py source.csv copy.csv\\npython3 check.py source.csv corrected.csv</pre>'\n(p/'index.html').write_text(html.replace('FILES',files).replace('URL',url).replace('No order, payment or reply guaranteed.', 'No ordering or payment available. Replies are not guaranteed.'))\nout=live.with_name('test.json')\nout.write_text(json.dumps(dict(runs=runs,files={f.name:sha(f) for f in p.iterdir() if f.is_file()},destination=sha(live)),indent=2))\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797616873",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179761687311",
+  "input_sha256": "abcf6efd67148ecd6d0b89ccde9aca131cb1621cbfa53c33273fdf4e7c718589"
+}
