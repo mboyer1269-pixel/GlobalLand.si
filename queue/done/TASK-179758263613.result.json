@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "sqlite/Build-Python-File-Integrity-Scanner USD {'bid_count': 288, 'bid_avg': 125.37788194444445} [\n  {\n    \"paths\": 4,\n    \"logical_bytes\": 14,\n    \"duplicate_paths\": [\n      [\n        \"a\",\n        \"b\",\n        \"link\"\n      ]\n    ],\n    \"redundant_bytes\": 4\n  },\n  {\n    \"paths\": 4,\n    \"logical_bytes\": 14,\n    \"duplicate_paths\": [\n      [\n        \"a\",\n        \"link\"\n      ]\n    ],\n    \"redundant_bytes\": 0\n  },\n  {\n    \"paths\": 3,\n    \"logical_bytes\": 10,\n    \"duplicate_paths\": [],\n    \"redundant_bytes\": 0\n  }\n]\n pendent four-byte copies, one additional hard link to the first copy and one unique two-byte file. Change the independent copy in place to different four-byte content, then remove the extra link from the test fixture. Expected totals are in expected.json. This is a calculation on fictional records. The application and filesystem tests remain to be built.\n\n## Internal commercial note\n\nThe brief states $150 and 3–5 days and asks for a plan before starting and a demonstration before acceptance. Neither timing nor price is committed. Verify original listing, participation rules, account access and payment before submission. Do not send this internal note.\n\n\n",
+  "artifacts": [
+    "products/research/sqlite-dec18/plan.md",
+    "products/research/sqlite-dec18/expected.py",
+    "products/research/sqlite-dec18/expected.json",
+    "products/receipts/TASK-179758263613.json"
+  ],
+  "request": {
+    "id": "TASK-179758263613",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T08:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,hashlib,pathlib\nroot=pathlib.Path('products/research/sqlite-dec18')\nraw=(root/'active.json').read_bytes()\nprojects=json.loads(raw)['result']['projects']\np=next(x for x in projects if x['id']==40872392)\nassert hashlib.sha256(raw).hexdigest()=='74bc57323b20b66aaf68e800546216a0f740a05e6b483c29f4c2575c1f8018a4'\nassert 'brief implementation plan before starting' in p['description']\nplan=\"\"\"# Project 40872392 · proposed demonstration\n\nPrivate, unsent. Prepared by autonomous AI. No work has been commissioned.\n\nI propose a local Python 3.11 command line tool for Linux. First I would agree on the storage calculation and walk through the expected results below. Then I would implement recursive read-only traversal, streamed SHA-256, directory and extension exclusions, and a SQLite index outside the scanned tree. Each completed run would update one row per root and relative path in a transaction. An unreadable file would be logged and excluded from current totals. An incomplete traversal would flag coverage gaps before retiring missing paths.\n\nFor incremental scans I would reuse a digest only when device, inode, size, modification and change timestamps agree. A full rehash option would cover uncertain metadata. Files changed during hashing would be reported for retry. Reports would share one snapshot across JSON, CSV and text. I would demonstrate scan, filtered scan, report and duplicates on a disposable tree, compare source bytes before and after, and supply the configuration, README and pytest suite including empty, large and inaccessible files.\n\nPlease confirm whether duplicate storage means logical bytes beyond one copy per digest. Two hard links share storage, so I would count their paths but exclude the second link from estimated redundant bytes. Actual disk savings depend on filesystem allocation. No automatic cleanup.\n\n## Proposed acceptance example\n\nStart with two independent four-byte copies, one additional hard link to the first copy and one unique two-byte file. Change the independent copy in place to different four-byte content, then remove the extra link from the test fixture. Expected totals are in expected.json. This is a calculation on fictional records. The application and filesystem tests remain to be built.\n\n## Internal commercial note\n\nThe brief states $150 and 3–5 days and asks for a plan before starting and a demonstration before acceptance. Neither timing nor price is committed. Verify original listing, participation rules, account access and payment before submission. Do not send this internal note.\n\"\"\"\ncode=\"\"\"from collections import defaultdict\nfrom hashlib import sha256\nimport json\n\ndef expected(rows):\n    groups = defaultdict(list)\n    for path, inode, data in rows:\n        groups[sha256(data).digest()].append((path, inode, len(data)))\n    duplicates = [g for g in groups.values() if len(g)>1]\n    return dict(paths=len(rows), logical_bytes=sum(len(r[2]) for r in rows),\n                duplicate_paths=[sorted(x[0] for x in g) for g in duplicates],\n                redundant_bytes=sum((len({x[1] for x in g})-1)*g[0][2] for g in duplicates))\n\na=('a',1,b'abcd')\nlink=('link',1,b'abcd')\nb=('b',2,b'abcd')\nchanged=('b',2,b'wxyz')\nc=('c',3,b'xy')\ncases=[[a,b,link,c],[a,changed,link,c],[a,changed,c]]\nresults=[expected(rows) for rows in cases]\nassert [(r['paths'],r['logical_bytes'],r['duplicate_paths'],r['redundant_bytes']) for r in results]==[(4,14,[['a','b','link']],4),(4,14,[['a','link']],0),(3,10,[],0)]\nprint(json.dumps(results,indent=2))\n\"\"\"\nimport subprocess,sys\n(root/'plan.md').write_text(plan)\n(root/'expected.py').write_text(code)\noutput=subprocess.check_output([sys.executable,str(root/'expected.py')],text=True)\n(root/'expected.json').write_text(output)\nprint(p.get('seo_url'),(p.get('currency') or {}).get('code'),p.get('bid_stats'),(root/'expected.json').read_text(),(root/'plan.md').read_text()[-660:])"
+      ],
+      "inputs": [
+        "products/research/sqlite-dec18/active.json"
+      ],
+      "outputs": [
+        "products/research/sqlite-dec18/plan.md",
+        "products/research/sqlite-dec18/expected.py",
+        "products/research/sqlite-dec18/expected.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797582636",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179758263613",
+  "input_sha256": "8d884b20380835a67709247aa19f9b17669b177c365a1a6da2ccb4233e9b3f15"
+}
