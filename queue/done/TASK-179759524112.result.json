@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "changed [] CRLF ['renewals-sample.csv']\na28070098edbd0310580c594f3b7765cf898f6599d0191849fcc2092827d52b3 ['index.html', 'renewals.html', 'llms.txt', '3d8f1b6e2a9c4057e1b4d6a8c0f29e73.txt'] 5\n\n",
+  "artifacts": [
+    "products/distribution/award-dec18/replacement.json",
+    "products/receipts/TASK-179759524112.json"
+  ],
+  "request": {
+    "id": "TASK-179759524112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T12:00:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,json\nd=P('products/distribution/award-dec18'); stage=P('products/sites/software-award-brief')\nh=lambda b:hashlib.sha256(b).hexdigest()\na=json.loads((d/'owner-integration.json').read_text())['required']; key='3d8f1b6e2a9c4057e1b4d6a8c0f29e73.txt';a[key]='5969eb9a96aeba32d4b2d236a994b55e765ffdb325bd4fb4336be3e9711e48e4'\nfiles={k:(d/v).read_bytes().decode() for k,v in zip(['index.html','renewals.html','llms.txt',key],['mobile.html','renewals.html','served-llms.txt','served-ownership.txt'])}\nassert {k:h(v.encode()) for k,v in files.items()}==a\nassert all('renewals-sample.csv' not in v and 'globalland-open-software-tenders' not in v for v in files.values())\ndraft={p.name:p.read_bytes().decode() for p in stage.iterdir() if p.is_file()}\nb={k:h(v.encode()) for k,v in draft.items()}; old=json.loads((d/'check.json').read_text())['staged']\nprint('changed', [k for k in set(b)|set(old) if b.get(k)!=old.get(k)],'CRLF',[k for k,v in draft.items() if '\\r\\n' in v])\nout=d/'replacement.json';out.write_text(json.dumps(dict(clean=files,backup=draft,hashes=a,backup_hashes=b,baseline_matches=b==old),ensure_ascii=False))\nx=json.loads(out.read_text());assert x['clean']==files and all((stage/k).read_bytes()==v.encode() for k,v in x['backup'].items())\nprint(h(out.read_bytes()),list(files),len(draft))"
+      ],
+      "inputs": [
+        "products/distribution/award-dec18/",
+        "products/sites/software-award-brief/"
+      ],
+      "outputs": [
+        "products/distribution/award-dec18/replacement.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797595241",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179759524112",
+  "input_sha256": "9e525c6fbfb21d7804098cf1fcaeeef6f0ef4e20195c32615f3325270d0d96c6"
+}
