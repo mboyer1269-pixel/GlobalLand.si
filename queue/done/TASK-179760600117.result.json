@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "vg?v=3.32.0#icon-arrow-circle\"></use></svg>\n    <span class=\"arrow-link__label\">Work with us</span>\n</a>\n\n\n\n<p class=\"wp-block-paragraph\">We’re a high impact, fast moving, global team. Think you have what it takes? Great: check out these opportunities to work with us.</p>\n\n\n<a\n    class=\"arrow-link\"\n    href=\"https://www.open-contracting.org/about/our-partners/\"\n    target=\"\"\n    data-block-spacing=\"xs\"\n    data-size=\"large\"\n>\n    <svg class=\"arrow-link__icon\"><use xlink:href=\"https://www.open-contracting.org/wp-content/themes/ocp-v1/dist/svg/icons.svg?v=3.32.0#icon-arrow-circle\"></use></svg>\n    <span class=\"arrow-link__label\">Partner with u\nimport json,hashlib,collections\nfrom pathlib import Path\nbase=Path(__file__).parent\nraw=(base/'feed.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='335052083166e9abdb40cd52acb08deeed33f5dfa26221559458f2d9f5126ffe'\ndata=json.loads(raw)['releases']\ndef classify(r,c):\n a=[x for x in r.get('awards',[]) if x.get('id') and x['id']==c.get('awardID')]\n if len(a)!=1:return 'check award link'\n if (c.get('status'),a[0].get('status'))!=('active','active'):return 'check status'\n lots=a[0].get('relatedLots') or []\n if not lots:return 'check lot link'\n for k in lots:\n  m=[x for x in r['tender'].get('lots',[]) if k and x.get('id')==k]\n  if len(m)!=1:return 'check lot link'\n  if m[0].get('status')!='cancelled':return 'outside all-cancelled rule'\n return 'retain with warning' if c.get('dateSigned') else 'hold for signature evidence'\nr={'awards':[dict(id='A',status='active',relatedLots=['1'])],'tender':{'lots':[dict(id='2',status='active'),dict(id='1',status='cancelled')]}}\nc=dict(awardID='A',status='active',dateSigned='2026-01-01')\nassert classify(r,c)=='retain with warning'\nassert classify(r,dict(c,dateSigned=None))=='hold for signature evidence'\nassert classify(r,dict(c,awardID='B'))=='check award link'\nassert classify(r,dict(c,status='terminated'))=='check status'\nr['awards'][0]['relatedLots'].append('2')\nassert classify(r,c)=='outside all-cancelled rule'\nrows=[dict(notice=x['id'],contract=y['id'],award=y.get('awardID'),dateSigned=y.get('dateSigned'),action=classify(x,y)) for x in data for y in x.get('contracts',[])]\nhit=[z for z in rows if z['action']=='retain with warning']\nsummary=dict(releases=len(data),contracts=len(rows),actions=dict(collections.Counter(z['action'] for z in rows)),affected_releases=len(set(z['notice'] for z in hit)),fictional_controls=5)\n(base/'ledger.json').write_text(json.dumps(dict(source='https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=30',sha256=hashlib.sha256(raw).hexdigest(),summary=summary,rows=rows),indent=2))\nnote=f\"\"\"# Would a cancelled-lot filter hide signed records?\nOn one Find a Tender award \n\n",
+  "artifacts": [
+    "products/receipts/TASK-179760600117.json"
+  ],
+  "request": {
+    "id": "TASK-179760600117",
+    "type": "TOOL",
+    "submitted_by": "PUBLIC_DATA_MAINTENANCE",
+    "created_at": "2026-12-18T15:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\np=Path(\"products/services/award-feed-dec18/\")\ns=(p/'ocp-about.html').read_text();i=s.find('what it takes');print(s[i-200:i+450]);print((p/'replay.py').read_text()[:2100])"
+      ],
+      "inputs": [
+        "products/services/award-feed-dec18/"
+      ],
+      "outputs": [],
+      "mission_id": "AWARD-FEED-EXCLUSION-PILOT"
+    },
+    "description": "Broker action during THINK-1797606001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179760600117",
+  "input_sha256": "f935de9830a056d386db0ac1ba094d00e0fdc6dcc9be9916ceaf356fd0ca409f"
+}
