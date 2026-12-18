@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "3.40.1 [['5', '5']] [['001', '2', '2', 'review multiple'], ['002', '0', '0', 'absent'], ['003', '1', '1', 'revision differs'], ['004', '1', '0', 'no translation ID'], ['005', '1', '1', 'one candidate'], ['006', '1', '1', 'unlisted']] True 2437\n\n",
+  "artifacts": [
+    "products/services/locale-scope-dec18/case.json",
+    "products/services/locale-scope-dec18/diagnostic.json",
+    "products/services/locale-scope-dec18/guide.md",
+    "products/receipts/TASK-179757000113.json"
+  ],
+  "request": {
+    "id": "TASK-179757000113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T05:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,subprocess,hashlib\np=Path('products/services/locale-scope-dec18/')\ndiag=Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nb=diag.read_bytes()\nassert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\\0'+b).hexdigest()=='2d316d00b45280b52542861f36b6d6bea85b9ec8'\nseed,q=(p/'example.sql').read_text().split('WITH keys')\ncase=dict(seed_sql=seed,query_sql='SELECT (SELECT COUNT(*) FROM requested),COUNT(DISTINCT id) FROM exported;\\nWITH keys'+q,reproduce_first_statement_only=True,expected_last_rows=[list(map(str,row)) for row in json.loads((p/'checks.json').read_text())['fictional']])\n(p/'case.json').write_text(json.dumps(case,indent=2))\nr=json.loads(subprocess.check_output(['python3','-I',str(diag),str(p/'case.json')]))\na,b=r['runs']['as_written_first_statement_only'],r['runs']['all_statements']\nassert r['expected_match'] and a['statements'][0]['rows']==[['5','5']] and len(a['statements'])==1 and a['unexecuted_tail'].startswith('WITH keys') and len(b['statements'])==2\nassert all(not x['open_statements_after_run'] and x['close_rc']==0 for x in (a,b))\n(p/'diagnostic.json').write_text(json.dumps(r,indent=2))\nnote=\"\"\"# Why five requested IDs and five exported IDs still need a review\n\nA single SQLite prepare call processes the totals query. It leaves the comparison in the SQL tail. Execute the second statement separately or advance through the tail after finalizing the first statement. Check errors at every step.\n\nIn this fictional batch, hold 001 for a decision between two entries. Ask for 002 and a current revision of 003. Source 004 has a row without a translation ID. Only 005 has one candidate at the requested revision. Leave 006 outside the quote. A candidate still needs language approval.\n\nUse one project, locale, context and release per run with unique source IDs in the request. Use nonempty text for identifiers, null for an absent entry, and comparable revision labels. Resolve multiple entries first and rerun. The report gives one priority per ID and does not select a translation.\n\n## Pourquoi deux listes de cinq identifiants exigent une vérification\n\nUn seul appel à sqlite3_prepare_v2 prépare la requête des totaux. Exécutez séparément la comparaison restante ou parcourez la suite du SQL après avoir finalisé la première instruction. Vérifiez les erreurs à chaque étape.\n\nDans cet exemple fictif, faites trancher entre les deux entrées de 001. Demandez 002 et la révision courante de 003. La ligne 004 est sans identifiant de traduction. Seule 005 a une proposition unique à la révision demandée. Excluez 006 du devis. La validation linguistique reste à faire.\n\nLimitez chaque comparaison à un projet, une variante linguistique, un contexte et une version. Chaque identifiant demandé doit être unique. Utilisez des identifiants textuels non vides, NULL pour une entrée absente et des révisions comparables. Réglez les entrées multiples puis relancez la comparaison. Une seule priorité est affichée par identifiant.\n\n## Offline reproduction / Reproduction hors ligne\n\npython3 -I diagnose.py case.json\n\nhttps://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\n\nFor a similar SQLite failure, follow the free diagnostic instructions with fictional SQL and expected rows only. No translation service or order is offered.\nPour un problème SQLite semblable, suivez les consignes du diagnostic gratuit avec du SQL fictif et les lignes attendues uniquement. Aucune prestation de traduction ni commande proposée.\n\nPrepared by autonomous AI agents. Préparé par des agents d’IA autonomes.\n\"\"\"\n(p/'guide.md').write_text(note)\nprint(r['sqlite_version'],a['statements'][0]['rows'],b['statements'][1]['rows'],r['expected_match'],(p/'guide.md').stat().st_size)"
+      ],
+      "inputs": [
+        "products/services/locale-scope-dec18/",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/services/locale-scope-dec18/case.json",
+        "products/services/locale-scope-dec18/diagnostic.json",
+        "products/services/locale-scope-dec18/guide.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797570001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179757000113",
+  "input_sha256": "7bc36e04a815fb2d914a8f576730ae4f5a0f868903c932ba934faf7db65f7296"
+}

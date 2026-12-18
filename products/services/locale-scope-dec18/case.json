@@ -1,0 +1,43 @@
+{
+  "seed_sql": "CREATE TABLE requested(id TEXT PRIMARY KEY NOT NULL,rev TEXT NOT NULL);\nINSERT INTO requested VALUES ('001','a'),('002','a'),('003','a'),('004','a'),('005','a');\nCREATE TABLE exported(id TEXT NOT NULL,rev TEXT NOT NULL,entry TEXT);\nINSERT INTO exported VALUES ('001','a','11'),('001','a','12'),('003','b','13'),('004','a',NULL),('005','a','15'),('006','a','16');\n",
+  "query_sql": "SELECT (SELECT COUNT(*) FROM requested),COUNT(DISTINCT id) FROM exported;\nWITH keys AS (SELECT id FROM requested UNION SELECT id FROM exported)\nSELECT k.id,COUNT(e.id) AS records,COUNT(e.entry) AS candidates,\n CASE WHEN r.id IS NULL THEN 'unlisted'\n WHEN COUNT(e.id)=0 THEN 'absent'\n WHEN COUNT(e.id)>1 THEN 'review multiple'\n WHEN MIN(e.rev)<>r.rev THEN 'revision differs'\n WHEN COUNT(e.entry)=0 THEN 'no translation ID'\n ELSE 'one candidate' END AS triage\nFROM keys k LEFT JOIN requested r ON k.id=r.id\nLEFT JOIN exported e ON e.id=k.id\nGROUP BY k.id,r.id,r.rev ORDER BY k.id;\n",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "001",
+      "2",
+      "2",
+      "review multiple"
+    ],
+    [
+      "002",
+      "0",
+      "0",
+      "absent"
+    ],
+    [
+      "003",
+      "1",
+      "1",
+      "revision differs"
+    ],
+    [
+      "004",
+      "1",
+      "0",
+      "no translation ID"
+    ],
+    [
+      "005",
+      "1",
+      "1",
+      "one candidate"
+    ],
+    [
+      "006",
+      "1",
+      "1",
+      "unlisted"
+    ]
+  ]
+}
