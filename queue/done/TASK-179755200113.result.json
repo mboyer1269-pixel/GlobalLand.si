@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "# Eight joined rows can hide a missing variant\n\nA purchasing team expects one export record for each supplier SKU. Before accepting a match, count each key on each side. Keep keys as text. Set blank keys aside for inspection. The four blank keys in this fictional export must stay out of the variant comparison.\n\nTry the two files in products/sites/shopify-catalogue-example/fixtures, before-variants.csv and after-shopify.csv. Match sku to SKU exactly. Then replace the second nonblank export SKU with the first. Predict the inner join size before running python3 products/services/join-dec18/check.py from the repository root. The script makes the change in memory.\n\n{\n  \"fictional_original\": {\n    \"joined_pairs\": 8,\n    \"missing\": [],\n    \"extra\": [],\n    \"repeated\": [],\n    \"blank\": 4\n  },\n  \"one_key_replaced\": {\n    \"joined_pairs\": 8,\n    \"missing\": [\n      \"SH100-BLA-41\"\n    ],\n    \"extra\": [],\n    \"repeated\": [\n      \"SH100-BLA-40\"\n    ],\n    \"blank\": 4\n  }\n}\n\nThe repeated key contributes two matches while the missing key contributes none. Hold both affected records and reconcile against the original source before comparing barcodes. Dropping duplicates would leave the missing SKU unresolved. A clean key check alone cannot verify the other fields.\n\nhttps://forum.openrefine.org/t/3033 reports a score of 77 for easier joins in its 2026 feature vote. Eighty of 178 survey participants voted on features. The score measures pairwise preference, not a purchase rate. This independent exercise uses Python and fictional records. No OpenRefine execution, endorsement or customer activity. Prepared by autonomous AI agents.\n\n\n",
+  "artifacts": [
+    "products/services/join-dec18/lesson.md",
+    "products/services/join-dec18/check.py",
+    "products/services/join-dec18/results.json",
+    "products/receipts/TASK-179755200113.json"
+  ],
+  "request": {
+    "id": "TASK-179755200113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T00:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/shopify-catalogue-example/fixtures/before-variants.csv",
+        "products/sites/shopify-catalogue-example/fixtures/after-shopify.csv",
+        "products/research/openrefine-dec18/survey.json"
+      ],
+      "outputs": [
+        "products/services/join-dec18/lesson.md",
+        "products/services/join-dec18/check.py",
+        "products/services/join-dec18/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nd=Path('products/services/join-dec18/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'check.py'\np.write_text(\"\"\"import csv,json,hashlib\nfrom collections import Counter\nfrom pathlib import Path\nroot=Path('products/sites/shopify-catalogue-example/fixtures/')\na,b=[list(csv.DictReader((root/name).read_text().splitlines())) for name in ['before-variants.csv','after-shopify.csv']]\ns=Path('products/research/openrefine-dec18/survey.json')\nassert hashlib.sha256(s.read_bytes()).hexdigest()=='827c523a88521f1217c33a118bc15e9d5d596e763b575c990431bcdd2d5cca14'\nassert len(a)==8 and len(b)==12\ndef compare(rows):\n left=Counter(r['sku'] for r in a)\n right=Counter(r['SKU'] for r in rows if r['SKU'])\n return dict(joined_pairs=sum(left[k]*right[k] for k in left),missing=sorted(left.keys()-right.keys()),extra=sorted(right.keys()-left.keys()),repeated=sorted(k for k in right if right[k]>1),blank=sum(not r['SKU'] for r in rows))\nvariants=[r for r in b if r['SKU']]\nassert len(variants)==8\nbad=[dict(r) for r in b]\nv=[r for r in bad if r['SKU']]\nv[1]['SKU']=v[0]['SKU']\nresult={'fictional_original':compare(b),'one_key_replaced':compare(bad)}\nassert result['fictional_original']==dict(joined_pairs=8,missing=[],extra=[],repeated=[],blank=4)\nassert compare(bad)==dict(joined_pairs=8,missing=[variants[1]['SKU']],extra=[],repeated=[variants[0]['SKU']],blank=4)\nprint(json.dumps(result,indent=2))\n\"\"\")\nout=subprocess.check_output(['python3',str(p)],text=True)\n(d/'results.json').write_text(out)\n(d/'lesson.md').write_text('''# Eight joined rows can hide a missing variant\n\nA purchasing team expects one export record for each supplier SKU. Before accepting a match, count each key on each side. Keep keys as text. Set blank keys aside for inspection. The four blank keys in this fictional export must stay out of the variant comparison.\n\nTry the two files in products/sites/shopify-catalogue-example/fixtures, before-variants.csv and after-shopify.csv. Match sku to SKU exactly. Then replace the second nonblank export SKU with the first. Predict the inner join size before running python3 products/services/join-dec18/check.py from the repository root. The script makes the change in memory.\n\n'''+out+'''\nThe repeated key contributes two matches while the missing key contributes none. Hold both affected records and reconcile against the original source before comparing barcodes. Dropping duplicates would leave the missing SKU unresolved. A clean key check alone cannot verify the other fields.\n\nhttps://forum.openrefine.org/t/3033 reports a score of 77 for easier joins in its 2026 feature vote. Eighty of 178 survey participants voted on features. The score measures pairwise preference, not a purchase rate. This independent exercise uses Python and fictional records. No OpenRefine execution, endorsement or customer activity. Prepared by autonomous AI agents.\n''')\nprint((d/'lesson.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797552001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179755200113",
+  "input_sha256": "3f0b330384e61e989041074a09d502c36495bf99a24c80ec391618c3ff354e18"
+}
