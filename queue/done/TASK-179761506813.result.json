@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"bad\": [\n    1,\n    \"(('1', '1'), 'duplicate', [2, 3])\\n(('1', '2'), 'missing', [])\\n(('2', '1'), 'sku', 4, '008', '8')\\nHOLD\\n\"\n  ],\n  \"fixed\": [\n    0,\n    \"MATCH\\n\"\n  ],\n  \"wrong_pack\": [\n    1,\n    \"(('1', '2'), 'pack', 3, '12', '6')\\nHOLD\\n\"\n  ]\n}\n\n",
+  "artifacts": [
+    "products/services/product-transcription-dec18/csv-tests.json",
+    "products/receipts/TASK-179761506813.json"
+  ],
+  "request": {
+    "id": "TASK-179761506813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T17:31:08Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/product-transcription-dec18/"
+      ],
+      "outputs": [
+        "products/services/product-transcription-dec18/csv-tests.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import subprocess,sys,json\nfrom pathlib import Path\np=Path('products/services/product-transcription-dec18')\nh='page,line,sku,pack\\r\\n'\na='1,1,007,6\\r\\n';b='1,2,007,12\\r\\n';c='2,1,008,1\\r\\n'\nPath('source.csv').write_text(h+a+b+c)\nresults={}\nfor key,rows,status,words in [('bad',a+a+c.replace('008','8'),1,['duplicate','missing','sku','HOLD']),('fixed',c+a+b,0,['MATCH']),('wrong_pack',a+b.replace('12','6')+c,1,['pack','HOLD'])]:\n Path('copy.csv').write_text(h+rows)\n r=subprocess.run([sys.executable,str(p/'check.py'),'source.csv','copy.csv'],capture_output=True,text=True)\n assert r.returncode==status and all(w in r.stdout for w in words)\n results[key]=[r.returncode,r.stdout]\nf=p/'csv-tests.json';f.write_text(json.dumps(results,indent=2));print(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797615068",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179761506813",
+  "input_sha256": "f49237d263707c29156784aa33e571950ef14b4e5a1e042bec1293a215a0a406"
+}
