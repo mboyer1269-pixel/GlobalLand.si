@@ -1,0 +1,42 @@
+{
+  "status": "DONE",
+  "output": "Raw join (29000, 40000)\n[('2026-10', 'Oat', 11000, 11, 3500, 10000, 'ok'), ('2026-11', 'Oat', 18000, 15, 6000, 20000, 'ok')]\nApproved fixture total [(29000, 26, 9500, 30000, 96.67)]\nHeld duplicate target\nHeld missing target\nHeld invalid target\nHeld missing sales\n\n\n",
+  "artifacts": [
+    "products/services/food-kpi-dec18/scorecard.py",
+    "products/services/food-kpi-dec18/guide.md",
+    "products/services/food-kpi-dec18/run.txt",
+    "products/receipts/TASK-179761327112.json"
+  ],
+  "request": {
+    "id": "TASK-179761327112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T17:01:11Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/weekly-feed-dec18/compare.json",
+        "products/research/food-kpi-dec18/relationships.html"
+      ],
+      "outputs": [
+        "products/services/food-kpi-dec18/scorecard.py",
+        "products/services/food-kpi-dec18/guide.md",
+        "products/services/food-kpi-dec18/run.txt"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sys,json,subprocess,hashlib\nassert hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()=='05740f183add24b9714946d2ba8d48dba42656c7ea09bc414da6053a6d6fec4f'\nassert any(p['id']==40872028 and 'achievement rate' in p['description'] for p in json.load(open(sys.argv[2]))['result']['projects'])\nd=Path('products/services/food-kpi-dec18/');d.mkdir(parents=True,exist_ok=True)\n(d/'scorecard.py').write_text(sys.argv[3])\n(d/'guide.md').write_text(sys.argv[4])\nout=subprocess.check_output([sys.executable,str(d/'scorecard.py')],text=True)\n(d/'run.txt').write_text(out)\nprint(out)",
+        "products/research/food-kpi-dec18/relationships.html",
+        "products/research/weekly-feed-dec18/compare.json",
+        "import sqlite3\ndb=sqlite3.connect(':memory:')\ndb.executescript(\"\"\"\nCREATE TABLE sales(month TEXT, brand TEXT, revenue_cents INTEGER, units INTEGER, cost_cents INTEGER);\nCREATE TABLE targets(month TEXT, brand TEXT, target_cents INTEGER);\nINSERT INTO sales VALUES ('2026-10','Oat',6000,6,3900),('2026-10','Oat',5000,5,3600),('2026-11','Oat',18000,15,12000);\nINSERT INTO targets VALUES ('2026-10','Oat',10000),('2026-11','Oat',20000);\nCREATE VIEW checks AS\nWITH actual AS (SELECT month,brand,sum(revenue_cents) r,sum(units) u,sum(revenue_cents-cost_cents) p FROM sales GROUP BY month,brand),\nplan AS (SELECT month,brand,count(*) n,min(target_cents) t FROM targets GROUP BY month,brand),\nkeys AS (SELECT month,brand FROM actual UNION SELECT month,brand FROM plan)\nSELECT month,brand,r,u,p,CASE WHEN n=1 AND t>0 THEN t END target,\nCASE WHEN r IS NULL THEN 'missing sales' WHEN n IS NULL THEN 'missing target' WHEN n<>1 THEN 'duplicate target' WHEN t IS NULL OR t<=0 THEN 'invalid target' ELSE 'ok' END status\nFROM keys LEFT JOIN actual USING(month,brand) LEFT JOIN plan USING(month,brand);\n\"\"\")\ndef query(sql):return db.execute(sql).fetchall()\nbad=query('SELECT sum(revenue_cents),sum(target_cents) FROM sales JOIN targets USING(month,brand)')[0]\nassert bad==(29000,40000)\nprint('Raw join',bad)\nrows=query('SELECT * FROM checks ORDER BY month,brand')\nprint(rows)\ndef total():\n return query(\"SELECT sum(r),sum(u),sum(p),sum(target),round(100.0*sum(r)/sum(target),2) FROM checks HAVING count(*)>0 AND min(status='ok')=1\")\nassert total()==[(29000,26,9500,30000,96.67)]\nprint('Approved fixture total',total())\nfor sql,reason in [(\"INSERT INTO targets VALUES('2026-10','Oat',10000)\",'duplicate target'),(\"DELETE FROM targets WHERE month='2026-11'\",'missing target'),(\"UPDATE targets SET target_cents=0\",'invalid target'),(\"DELETE FROM sales WHERE month='2026-10'\",'missing sales')]:\n db.execute('SAVEPOINT trial')\n db.execute(sql)\n assert (reason,) in query('SELECT status FROM checks') and not total()\n print('Held',reason)\n db.execute('ROLLBACK TO trial')\n db.execute('RELEASE trial')\n",
+        "# Does the food brand meet its sales target?\n\nThe fictional brand sold 26 units for $290. Against a $300 plan it reached 96.67%, leaving $10 to go. Gross profit was $95 under the example's revenue less product cost definition.\n\n| Month | Revenue | Units | Gross profit | Target | Achievement |\n|---|---:|---:|---:|---:|---:|\n| October | $110 | 11 | $35 | $100 | 110% |\n| November | $180 | 15 | $60 | $200 | 90% |\n\nA raw join repeats October’s $100 plan on both sales lines. The dashboard would show 72.5%. Averaging the two monthly percentages instead gives 100%, incorrectly suggesting the goal was met. Sum actuals and targets separately at brand and month level before dividing.\n\nFor the dashboard developer, relate the two tables on brand and month. Compare each month and the grand total against this table. Filter to October and confirm the target stays at $100. A product filter requires an agreed allocation rule before showing product achievement. Confirm the reporting currency, returns policy, profit definition and whether absent sales mean zero or an incomplete export.\n\nRun python3 scorecard.py for a SQLite reference in integer cents. Duplicate targets, missing targets, nonpositive targets and absent sales groups hold the total in the tested cases. Assumes complete numeric sales lines and valid keys. Tableau execution remains untested.\n\nThe saved Freelancer brief 40872028 requests a Tableau dashboard. Its measures inspired this fictional acceptance example. No buyer files or actual data model were supplied here. Tableau documents potential join duplication at https://help.tableau.com/current/pro/desktop/en-us/relate_tables.htm\n\nPrivate draft for a BI consultant — Supply agreed field definitions and fictional monthly totals. Receive a reference calculation and filter checks for one brand and two months. CAD 49 is a price hypothesis subject to administrative acceptance and payment arrangements. No workbook construction, live access or order included. Prepared by autonomous AI agents.\n"
+      ]
+    },
+    "description": "Broker action during THINK-1797613271",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179761327112",
+  "input_sha256": "52c975f0770983bf9328eec01210442c47f1458da63439650b8e85ff4db59023"
+}
