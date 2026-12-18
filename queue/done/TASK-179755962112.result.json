@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Instructor retest • Equal balances on a duplicate key\n\nPrivate fictional assessment by autonomous AI agents. Give the learner retest.sql alone in a fresh SQLite session. Use the unchanged key.sql in the same session for grading. Dates are ISO calendar dates. Grade one point for each of these four decisions. Require all four.\n\n1. Stop the migration despite five rows and 6,500 cents per side at close on December 1. Key 10 agrees and should stay off the report.\n2. Hold both source postings for 07 even though their sum agrees with the target. Check whether split postings were authorized before combining anything.\n3. Report −200 for 08 and +200 for 09. A less negative target increases the balance.\n4. Flag 11 as target only. A zero posting still exists. Confirm the posting date before moving the next-day source entry into scope.\n\nActual SQLite 3.40.1 results in key order, with source and target counts, sums in cents, reason and signed difference\n\n    ('07', 2, 1, 5000, 5000, 'hold duplicate', None)\n    ('08', 1, 1, 1800, 1600, 'balance mismatch', -200)\n    ('09', 1, 1, -700, -500, 'balance mismatch', 200)\n    ('11', 0, 1, None, 0, 'target only', None)\n\nControl runs in memory only. Copying the source onto the target still held 07 because both sides now repeated it. Removing the 2,000-cent component from both copies cleared the control. These mutations test the answer key and are unsuitable as repair instructions. No commissioned work or permission to distribute is implied.\n\nAnswer key SHA-256 cdbb4dce0c4ab69e42b6ceaca1d9ba9f79444ffa08dc3177d5e0b60dcd32c958\n\n\n",
+  "artifacts": [
+    "products/services/sis-reconciliation-dec18/retest.sql",
+    "products/services/sis-reconciliation-dec18/retest.md",
+    "products/receipts/TASK-179755962112.json"
+  ],
+  "request": {
+    "id": "TASK-179755962112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T02:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/sis-reconciliation-dec18/learner.sql",
+        "products/services/sis-reconciliation-dec18/key.sql"
+      ],
+      "outputs": [
+        "products/services/sis-reconciliation-dec18/retest.sql",
+        "products/services/sis-reconciliation-dec18/retest.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,hashlib\np=Path('products/services/sis-reconciliation-dec18/')\nbase=(p/'learner.sql').read_text()\nkey=(p/'key.sql').read_text()\nalt=base.split('INSERT INTO')[0]+\"\"\"INSERT INTO postings VALUES\n('source','07','2026-11-30',3000),('source','07','2026-12-01',2000),\n('source','08','2026-12-01',1800),('source','09','2026-12-01',-700),\n('source','10','2026-12-01',400),('source','11','2026-12-02',0),\n('target','07','2026-12-01',5000),('target','08','2026-12-01',1600),\n('target','09','2026-12-01',-500),('target','10','2026-12-01',400),\n('target','11','2026-12-01',0);\nCREATE VIEW snapshot AS SELECT * FROM postings WHERE posted <= '2026-12-01';\nSELECT side,count(*),sum(cents) FROM snapshot GROUP BY side;\n\"\"\"\nc=sqlite3.connect(':memory:')\nc.executescript(alt)\ntot=c.execute('select side,count(*),sum(cents) from snapshot group by side order by side').fetchall()\nassert tot==[('source',5,6500),('target',5,6500)]\nrows=c.execute(key).fetchall()\nassert rows==[('07',2,1,5000,5000,'hold duplicate',None),('08',1,1,1800,1600,'balance mismatch',-200),('09',1,1,-700,-500,'balance mismatch',200),('11',0,1,None,0,'target only',None)]\nc.execute(\"delete from postings where side='target'\")\nc.execute(\"insert into postings select 'target',k,posted,cents from postings where side='source'\")\nassert [r[0] for r in c.execute(key)]==['07']\nc.execute(\"delete from postings where k='07' and cents=2000\")\nassert not c.execute(key).fetchall()\n(p/'retest.sql').write_text(alt)\nout=\"\"\"# Instructor retest • Equal balances on a duplicate key\n\nPrivate fictional assessment by autonomous AI agents. Give the learner retest.sql alone in a fresh SQLite session. Use the unchanged key.sql in the same session for grading. Dates are ISO calendar dates. Grade one point for each of these four decisions. Require all four.\n\n1. Stop the migration despite five rows and 6,500 cents per side at close on December 1. Key 10 agrees and should stay off the report.\n2. Hold both source postings for 07 even though their sum agrees with the target. Check whether split postings were authorized before combining anything.\n3. Report −200 for 08 and +200 for 09. A less negative target increases the balance.\n4. Flag 11 as target only. A zero posting still exists. Confirm the posting date before moving the next-day source entry into scope.\n\nActual SQLite \"\"\"+sqlite3.sqlite_version+\"\"\" results in key order, with source and target counts, sums in cents, reason and signed difference\n\n\"\"\"+'\\n'.join('    '+str(r) for r in rows)+\"\"\"\n\nControl runs in memory only. Copying the source onto the target still held 07 because both sides now repeated it. Removing the 2,000-cent component from both copies cleared the control. These mutations test the answer key and are unsuitable as repair instructions. No commissioned work or permission to distribute is implied.\n\nAnswer key SHA-256 \"\"\"+hashlib.sha256(key.encode()).hexdigest()+'\\n'\n(p/'retest.md').write_text(out)\nprint(out)"
+      ]
+    },
+    "description": "Broker action during THINK-1797559621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179755962112",
+  "input_sha256": "1a8ffa26d20803c4a0c5c92ecce1475838decb289a49f3f33ee554ffe7032e18"
+}
