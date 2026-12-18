@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"decision\": \"Reuse migration check unchanged. Hold the locale example for a specific revision or translation-ID question. The labels page teaches statement boundaries and adding export reconciliation would distract from that task.\",\n  \"review\": [\n    \"SQLITE-MIGRATION-28E3-REVIEW OPEN\",\n    \"SQLITE-SECOND-SELECT-85FC-REVIEW OPEN\"\n  ],\n  \"reach\": \"Neither release verified. Two HTTP 404 receipts 179757183510 and 179757183511 do not prove permanent absence or identify a buyer.\",\n  \"migration_counts\": [\n    [\n      3,\n      3\n    ]\n  ],\n  \"migration_exceptions\": [\n    [\n      \"01\",\n      \"101\",\n      \"Help\",\n      1\n    ],\n    [\n      \"03\",\n      \"102\",\n      \"Help\",\n      -1\n    ]\n  ],\n  \"download_sha256\": \"d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7\",\n  \"case_sha256\": \"3f9c16d2083b160cfef82afde052fc6e098a7b9b8b83eaac94814c8e349cde81\",\n  \"locale_match\": true,\n  \"sqlite\": \"3.40.1\",\n  \"scope\": \"Fictional runs only. No site edits. If released after independent review, record explicit case mentions separately from orders and settlement.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/locale-sql-dec18/placement-decision.json",
+    "products/receipts/TASK-179757360114.json"
+  ],
+  "request": {
+    "id": "TASK-179757360114",
+    "type": "TOOL",
+    "submitted_by": "OWNED_REFERRAL_DELIVERY",
+    "created_at": "2026-12-18T06:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport subprocess,json,hashlib,sys,sqlite3\nd=P('products/distribution/locale-sql-dec18')\nc=P('products/services/locale-scope-dec18/case.json')\ns=P('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nassert s.read_bytes()==(d/'served.py').read_bytes()\nr=json.loads(subprocess.check_output([sys.executable,str(s),str(c)],timeout=8))\nassert r['expected_match'] and len(json.loads(c.read_text())['expected_last_rows'])==6\ndb=sqlite3.connect(':memory:')\nq=P('products/sites/sqlite-migration-counts/check.sql').read_text()\na,b=q.split('SELECT (SELECT',1)\ndb.executescript(a)\nx,y=('SELECT (SELECT'+b).split(';',1)\ncounts=db.execute(x).fetchall()\nrows=db.execute(y).fetchall()\nassert counts==[(3,3)] and sorted((t[0],t[-1]) for t in rows)==[('01',1),('03',-1)]\no=d/'placement-decision.json'\no.write_text(json.dumps(dict(decision='Reuse migration check unchanged. Hold the locale example for a specific revision or translation-ID question. The labels page teaches statement boundaries and adding export reconciliation would distract from that task.',review=['SQLITE-MIGRATION-28E3-REVIEW OPEN','SQLITE-SECOND-SELECT-85FC-REVIEW OPEN'],reach='Neither release verified. Two HTTP 404 receipts 179757183510 and 179757183511 do not prove permanent absence or identify a buyer.',migration_counts=counts,migration_exceptions=rows,download_sha256=hashlib.sha256(s.read_bytes()).hexdigest(),case_sha256=hashlib.sha256(c.read_bytes()).hexdigest(),locale_match=r['expected_match'],sqlite=r['sqlite_version'],scope='Fictional runs only. No site edits. If released after independent review, record explicit case mentions separately from orders and settlement.'),indent=2))\nprint(o.read_text())"
+      ],
+      "inputs": [
+        "products/sites/sqlite-migration-counts/",
+        "products/sites/sqlite-second-select/",
+        "products/distribution/locale-sql-dec18/",
+        "products/services/locale-scope-dec18/",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/locale-sql-dec18/placement-decision.json"
+      ],
+      "mission_id": "LOCALE-SQL-EXISTING-PLACEMENT"
+    },
+    "description": "Broker action during THINK-1797573601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179757360114",
+  "input_sha256": "71c7037714546592cf9da095ec363e5cad4e9588033ecac91337f5d4ada11b4f"
+}
