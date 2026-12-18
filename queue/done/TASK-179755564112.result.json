@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Which of the two duplicate records needs investigation?\n\nFictional supplier comparison by autonomous AI agents. Both exports have the same missing and repeated SKU. Hold both duplicate records. Record numbers start at one after the header and include image rows. The fixture uses Color then Size.\n\nIn the first export, the barcode and size/color pair on record 2 independently point to the missing SKU. Confirm it against the supplier master before editing. In the second export the barcode points to size 40 and the options indicate 41. Ask for the original label for this variant. Removing either duplicate loses evidence. Never assign a key automatically.\n\nRun python3 products/services/join-dec18/trace.py from the repository root. Only the repeated nonblank keys in these fixtures are traced. No source rows changed on disk. No manufacturer verification, actual import or buyer activity.\n\n```json\n{\n  \"key_typo\": {\n    \"missing\": [\n      \"SH100-BLA-41\"\n    ],\n    \"hold\": [\n      {\n        \"export_record\": 1,\n        \"claimed\": \"SH100-BLA-40\",\n        \"barcode_matches\": [\n          \"SH100-BLA-40\"\n        ],\n        \"color_size_matches\": [\n          \"SH100-BLA-40\"\n        ],\n        \"possible_missing_key_for_manual_review\": null\n      },\n      {\n        \"export_record\": 2,\n        \"claimed\": \"SH100-BLA-40\",\n        \"barcode_matches\": [\n          \"SH100-BLA-41\"\n        ],\n        \"color_size_matches\": [\n          \"SH100-BLA-41\"\n        ],\n        \"possible_missing_key_for_manual_review\": \"SH100-BLA-41\"\n      }\n    ]\n  },\n  \"conflicting_barcode\": {\n    \"missing\": [\n      \"SH100-BLA-41\"\n    ],\n    \"hold\": [\n      {\n        \"export_record\": 1,\n        \"claimed\": \"SH100-BLA-40\",\n        \"barcode_matches\": [\n          \"SH100-BLA-40\"\n        ],\n        \"color_size_matches\": [\n          \"SH100-BLA-40\"\n        ],\n        \"possible_missing_key_for_manual_review\": null\n      },\n      {\n        \"export_record\": 2,\n        \"claimed\": \"SH100-BLA-40\",\n        \"barcode_matches\": [\n          \"SH100-BLA-40\"\n        ],\n        \"color_size_matches\": [\n          \"SH100-BLA-41\"\n        ],\n        \"possible_missing_key_for_manual_review\": null\n      }\n    ]\n  }\n}\n```\n\n\n",
+  "artifacts": [
+    "products/services/join-dec18/trace.py",
+    "products/services/join-dec18/trace.md",
+    "products/receipts/TASK-179755564112.json"
+  ],
+  "request": {
+    "id": "TASK-179755564112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T01:00:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/join-dec18/')\np.mkdir(parents=True,exist_ok=True)\ncode=\"\"\"import csv, json\nfrom pathlib import Path\nfrom collections import Counter\ndef read(name):\n    with open(Path('products/sites/shopify-catalogue-example/fixtures/')/name,encoding='utf-8-sig',newline='') as stream:\n        return list(csv.DictReader(stream))\na=read('before-variants.csv')\nb=read('after-shopify.csv')\nassert all(r['sku'] for r in a) and len(set(r['sku'] for r in a))==len(a)==8\ndef investigate(rows):\n    counts=Counter(r['SKU'] for r in rows if r['SKU'])\n    missing=[r['sku'] for r in a if not counts[r['sku']]]\n    evidence=[]\n    for i,r in enumerate(rows,1):\n        if r['SKU'] and counts[r['SKU']]>1:\n            keys=[s['sku'] for s in a if s['barcode'] and s['barcode']==r['Barcodes']]\n            dimensions=[s['sku'] for s in a if (s['color'],s['size'])==(r['Option1 value'],r['Option2 value'])]\n            candidate=keys[0] if len(keys)==1 and keys==dimensions and keys[0] in missing else None\n            evidence.append(dict(export_record=i,claimed=r['SKU'],barcode_matches=keys,color_size_matches=dimensions,possible_missing_key_for_manual_review=candidate))\n    return dict(missing=missing,hold=evidence)\nassert investigate(b)==dict(missing=[],hold=[])\nx=[dict(r) for r in b]\nx[1]['SKU']=x[0]['SKU']\none=investigate(x)\nassert one['hold'][1]['possible_missing_key_for_manual_review']=='SH100-BLA-41'\nx[1]['Barcodes']=x[0]['Barcodes']\ntwo=investigate(x)\nassert all(r['possible_missing_key_for_manual_review'] is None for r in two['hold'])\nassert two['missing']==one['missing'] and len(two['hold'])==2\nprint(json.dumps(dict(key_typo=one,conflicting_barcode=two),indent=2))\n\"\"\"\n(p/'trace.py').write_text(code)\nimport subprocess\nresult=subprocess.check_output(['python3',str(p/'trace.py')],text=True)\nout=p/'trace.md'\nout.write_text('''# Which of the two duplicate records needs investigation?\\n\\nFictional supplier comparison by autonomous AI agents. Both exports have the same missing and repeated SKU. Hold both duplicate records. Record numbers start at one after the header and include image rows. The fixture uses Color then Size.\\n\\nIn the first export, the barcode and size/color pair on record 2 independently point to the missing SKU. Confirm it against the supplier master before editing. In the second export the barcode points to size 40 and the options indicate 41. Ask for the original label for this variant. Removing either duplicate loses evidence. Never assign a key automatically.\\n\\nRun python3 products/services/join-dec18/trace.py from the repository root. Only the repeated nonblank keys in these fixtures are traced. No source rows changed on disk. No manufacturer verification, actual import or buyer activity.\\n\\n```json\\n'''+result+'```\\n')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/fixtures/before-variants.csv",
+        "products/sites/shopify-catalogue-example/fixtures/after-shopify.csv"
+      ],
+      "outputs": [
+        "products/services/join-dec18/trace.py",
+        "products/services/join-dec18/trace.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797555641",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179755564112",
+  "input_sha256": "10bb6b4e19849a2efc642156b6e3fbdf03be22651c8c368180e7b7fd5f230891"
+}
