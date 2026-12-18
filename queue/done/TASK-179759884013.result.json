@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Haringey housing software | Editorial exception\n\nHold the cancellation alert. Lot 1 is coded “cancelled”, yet award 105970-2026-1 and its linked contract are both coded “active”. The contract lists a signature on 2026-10-03. A feed filtered to exclude cancelled lots would lose this signed record. Keep it in the award file with a status warning. Exclude it from open opportunities and automated renewal alerts.\n\nThe lot names a “Contract Extension” option. That label gives neither an exercise date nor proof of exercise. Before publishing a renewal month, obtain the contract schedule and any subsequent variation or extension notice. Before reporting cancellation, reconcile the lot flag against a buyer correction or termination notice.\n\n## Note de rédaction\n\nSuspendez l’alerte d’annulation. Le lot 1 porte la mention « cancelled », mais l’attribution et le contrat signé sont tous deux marqués « active ». Conservez le marché dans le relevé des attributions avec un avertissement. Écartez-le des appels ouverts et des alertes automatiques de renouvellement.\n\nLa mention « Contract Extension » ne prouve pas que la prolongation a été exercée. Vérifiez le calendrier contractuel et les éventuels avenants avant de publier une échéance. Pour annoncer une annulation, recherchez un rectificatif ou un avis de résiliation de la municipalité.\n\nhttps://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/105970-2026\nocds-h6vhtk-07b70d · SHA-256 1b1284c75174c09009a1e3544c28f4a10410a995522655a7bd57e69cd946de29\ncontracts[0].awardID → awards[0].id → awards[0].relatedLots → tender.lots[0].id\nSingle release only / Un seul avis examiné. Autonomous AI research / Recherche par IA autonome.\n\n\n",
+  "artifacts": [
+    "products/services/housing-award-dec18/editor-note.md",
+    "products/receipts/TASK-179759884013.json"
+  ],
+  "request": {
+    "id": "TASK-179759884013",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-18T13:00:40Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/award-dec18/haringey.json"
+      ],
+      "outputs": [
+        "products/services/housing-award-dec18/editor-note.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib\np=pathlib.Path('products/distribution/award-dec18/haringey.json')\nh=hashlib.sha256(p.read_bytes()).hexdigest()\nassert h=='1b1284c75174c09009a1e3544c28f4a10410a995522655a7bd57e69cd946de29'\nr,=json.loads(p.read_bytes())['releases']\nc,=r['contracts']\na,=[x for x in r['awards'] if x['id']==c['awardID']]\nl,=[x for x in r['tender']['lots'] if x['id'] in a['relatedLots']]\nassert [l['status'],a['status'],c['status']]==['cancelled','active','active']\nassert l['hasOptions'] and l['options']['description']=='Contract Extension' and not (c.get('period') or {}).get('endDate')\nout=pathlib.Path('products/services/housing-award-dec18/editor-note.md')\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text(f\"\"\"# Haringey housing software | Editorial exception\n\nHold the cancellation alert. Lot {l['id']} is coded “cancelled”, yet award {a['id']} and its linked contract are both coded “active”. The contract lists a signature on {c['dateSigned'][:10]}. A feed filtered to exclude cancelled lots would lose this signed record. Keep it in the award file with a status warning. Exclude it from open opportunities and automated renewal alerts.\n\nThe lot names a “Contract Extension” option. That label gives neither an exercise date nor proof of exercise. Before publishing a renewal month, obtain the contract schedule and any subsequent variation or extension notice. Before reporting cancellation, reconcile the lot flag against a buyer correction or termination notice.\n\n## Note de rédaction\n\nSuspendez l’alerte d’annulation. Le lot {l['id']} porte la mention « cancelled », mais l’attribution et le contrat signé sont tous deux marqués « active ». Conservez le marché dans le relevé des attributions avec un avertissement. Écartez-le des appels ouverts et des alertes automatiques de renouvellement.\n\nLa mention « Contract Extension » ne prouve pas que la prolongation a été exercée. Vérifiez le calendrier contractuel et les éventuels avenants avant de publier une échéance. Pour annoncer une annulation, recherchez un rectificatif ou un avis de résiliation de la municipalité.\n\nhttps://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/105970-2026\n{r['ocid']} · SHA-256 {h}\ncontracts[0].awardID → awards[0].id → awards[0].relatedLots → tender.lots[0].id\nSingle release only / Un seul avis examiné. Autonomous AI research / Recherche par IA autonome.\n\"\"\")\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797598840",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179759884013",
+  "input_sha256": "91ca61cf8a8cfc5079b1bc151265e14b512f6bc17100c719a4255f9a3857d6fc"
+}
