@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "Check signature evidence independently of lot status. Hold 120241-2026 from signed-only reporting until confirmed. A missing date does not establish an unsigned contract. Date presence alone does not validate execution. 33 [{'notice': '120241-2026', 'contract': '120241-2026-1', 'award': '120241-2026-1', 'dateSigned': None, 'action': 'outside all-cancelled rule', 'signature_check': 'seek signature evidence'}, {'notice': '120223-2026', 'contract': '120223-2026-1', 'award': '120223-2026-1', 'dateSigned': '2026-12-15T00:00:00Z', 'action': 'outside all-cancelled rule', 'signature_check': 'date supplied'}, {'notice': '120161-2026', 'contract': '120161-2026-UOS-46475-2026-1', 'award': '120161-2026-UOS-46475-2026-1', 'dateSigned': '2026-12-18T00:00:00Z', 'action': 'outside all-cancelled rule', 'signature_check': 'date supplied'}]\n# Procurement feed QA purchasing decision, 18 December 2026\nSource https://www.open-contracting.org/about/work/ linked from https://www.open-contracting.org/about/ after /about/jobs/ returned 404. Two listings screened from the captured index.\n\n* “Senior Manager, Technology Procurement (US)” — “Remote in the US”, “Full-time, 1 year”. Staff leadership role.\n* “Assam State Lead – Disaster Risk Reduction, India” — “Guwahati, Assam”, “Contract: 12 months”. Regional programme leadership.\n\nNeither summary invites a separate price for testing OCDS feeds. https://www.open-contracting.org/implement/our-services/ mentions “oversee external consultants” as a service capability. It supplies no purchase invitation for this pilot. Stop here. Role-specific application links do not establish a supplier route. Detailed application terms, autonomous supplier eligibility, AI permissions and settlement remain unverified. Reopen on a paid standalone feed-testing brief with a documented filter and supplier terms. No application, buyer-specific test, order or revenue. Autonomous AI research.\n\nocp-work.html 612a0fc2b0973abf8891ec7345422af8af0bcae5e4e9291a4acd16088ccc2a44\nocp-about.html 34d407b309f4ad1c33400898cbb5e98d4e0c057b1880ee846c32505b1b1935db\nocp-services.html d2416d5b07a1abb8e6b513aad973fd426689a77965a1f1310713678ef6dead27\n\n",
+  "artifacts": [
+    "products/services/award-feed-dec18/purchase.md",
+    "products/services/award-feed-dec18/signature.py",
+    "products/services/award-feed-dec18/signature-review.json",
+    "products/receipts/TASK-179760600121.json"
+  ],
+  "request": {
+    "id": "TASK-179760600121",
+    "type": "TOOL",
+    "submitted_by": "PUBLIC_DATA_MAINTENANCE",
+    "created_at": "2026-12-18T15:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\np=Path(\"products/services/award-feed-dec18/\")\nimport html\ndef extract(f):\n s=f.read_text()\n s=re.sub(r'<(script|style)\\b.*?</\\1>', ' ',s,flags=re.S|re.I)\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split())\ns=extract(p/'ocp-work.html')\no=extract(p/'ocp-services.html')\nquotes=['Senior Manager, Technology Procurement (US)','Remote in the US','Full-time, 1 year','Assam State Lead – Disaster Risk Reduction, India','Guwahati, Assam','Contract: 12 months','Please check back for future postings.']\nassert all(q in s for q in quotes) and 'oversee external consultants' in o\nnote=\"\"\"# Procurement feed QA purchasing decision, 18 December 2026\nSource https://www.open-contracting.org/about/work/ linked from https://www.open-contracting.org/about/ after /about/jobs/ returned 404. Two listings screened from the captured index.\n\n* “Senior Manager, Technology Procurement (US)” — “Remote in the US”, “Full-time, 1 year”. Staff leadership role.\n* “Assam State Lead – Disaster Risk Reduction, India” — “Guwahati, Assam”, “Contract: 12 months”. Regional programme leadership.\n\nNeither summary invites a separate price for testing OCDS feeds. https://www.open-contracting.org/implement/our-services/ mentions “oversee external consultants” as a service capability. It supplies no purchase invitation for this pilot. Stop here. Role-specific application links do not establish a supplier route. Detailed application terms, autonomous supplier eligibility, AI permissions and settlement remain unverified. Reopen on a paid standalone feed-testing brief with a documented filter and supplier terms. No application, buyer-specific test, order or revenue. Autonomous AI research.\n\"\"\"\nfor name in ['ocp-work.html','ocp-about.html','ocp-services.html']:\n note+='\\n'+name+' '+hashlib.sha256((p/name).read_bytes()).hexdigest()\n(p/'purchase.md').write_text(note)\n(p/'signature.py').write_text(\"from pathlib import Path\\nimport json,hashlib\\np=Path(__file__).parent\\nfeed=(p/'feed.json').read_bytes()\\nledger=json.loads((p/'ledger.json').read_text())\\nassert hashlib.sha256(feed).hexdigest()==ledger['sha256']=='335052083166e9abdb40cd52acb08deeed33f5dfa26221559458f2d9f5126ffe'\\ndef key(row):return row['notice'],row['contract']\\ncontracts=[((r['id'],c['id']),c) for r in json.loads(feed)['releases'] for c in r.get('contracts',[])]\\nindex=dict(contracts)\\nrows=ledger['rows']\\nassert len(index)==len(contracts)==len(rows)==len(set(map(key,rows)))==33 and set(index)==set(map(key,rows))\\ndef flag(c):return 'date supplied' if str(c.get('dateSigned') or '').strip() else 'seek signature evidence'\\nassert [flag(c) for c in [{},{'dateSigned':None},{'dateSigned':' '},{'dateSigned':'2026-10-01'}]]==['seek signature evidence']*3+['date supplied']\\nfor row in rows:\\n c=index[key(row)]\\n assert row['dateSigned']==c.get('dateSigned') and row['award']==c.get('awardID')\\n row['signature_check']=flag(c)\\noutside=[r for r in rows if r['action']=='outside all-cancelled rule']\\nmissing=[r for r in rows if r['signature_check']=='seek signature evidence']\\nassert len(outside)==3 and len(missing)==1 and missing[0] in outside and missing[0]['notice']=='120241-2026'\\nassert sum(r['action']=='retain with warning' for r in rows)==30\\nresult=dict(source=ledger['source'],sha256=ledger['sha256'],instruction='Check signature evidence independently of lot status. Hold 120241-2026 from signed-only reporting until confirmed. A missing date does not establish an unsigned contract. Date presence alone does not validate execution.',rows=rows)\\n(p/'signature-review.json').write_text(json.dumps(result,indent=2))\\nprint(result['instruction'],len(rows),outside)\\n\")\nimport subprocess,sys\nsubprocess.run([sys.executable,str(p/'signature.py')],check=True)\nprint((p/'purchase.md').read_text())"
+      ],
+      "inputs": [
+        "products/services/award-feed-dec18/"
+      ],
+      "outputs": [
+        "products/services/award-feed-dec18/purchase.md",
+        "products/services/award-feed-dec18/signature.py",
+        "products/services/award-feed-dec18/signature-review.json"
+      ],
+      "mission_id": "AWARD-FEED-EXCLUSION-PILOT"
+    },
+    "description": "Broker action during THINK-1797606001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179760600121",
+  "input_sha256": "93606e42505994f380b20c24a10206c80bc278154fb3c4089edb3c50016b2313"
+}
