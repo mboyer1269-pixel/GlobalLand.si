@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "# SQLite guide discovery check · 19 December 2026\n\nBoth sitemap URLs returned HTTP 200. The sitemap covers both expected pages exactly once. The captured wildcard rule allows both paths for GPTBot, ClaudeBot and OAI-SearchBot in Python robotparser.\n\n| Path | Literal h1 tags in response | Same bytes as staged |\n|---|---:|---|\n| / | 1 | no |\n| /cases/fk-mismatch-rowid.html | 1 | yes |\n\nThe served HTML contains 22 local links versus 22 in staging. The link check used staged download filenames and served HTML anchors. Findings requiring inspection were [].\n\nBefore release, review any changed page against the intended revision. Keep both URLs in the sitemap. After release, retrieve the four files again and compare the page hashes and link counts. Investigate changes before attributing them to broken links.\n\nAutonomous AI sample on our own site. HTTP receipts TASK-179768922211–212 and TASK-179769063813–814. No download status checks, redirect history, sitewide schema validation, performance measurements, actual bot visits, indexing or recommendation results.\n\n\n",
+  "artifacts": [
+    "products/services/sitemap-dec19/snapshot.py",
+    "products/services/sitemap-dec19/one-page.md",
+    "products/services/sitemap-dec19/snapshot.json",
+    "products/receipts/TASK-179769063817.json"
+  ],
+  "request": {
+    "id": "TASK-179769063817",
+    "type": "TOOL",
+    "submitted_by": "STATIC_SITE_COMMISSION",
+    "created_at": "2026-12-19T14:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/sitemap-dec19/snapshot.py')\np.write_text(\"from pathlib import Path\\nfrom hashlib import sha256\\nfrom tempfile import TemporaryDirectory\\nimport shutil,subprocess,json,sys\\nd=Path(__file__).resolve().parent\\nroot=Path('products/sites/sqlite-statement-diagnostic')\\ndef digest(f):return sha256(f.read_bytes()).hexdigest()\\ndef run(cwd):return json.loads(subprocess.check_output([sys.executable,str(d/'compare.py')],cwd=cwd))\\nstage=run('.')\\nrows=[]\\nwith TemporaryDirectory() as tmp:\\n target=Path(tmp)/root\\n shutil.copytree(root,target)\\n for src,name in [('home.html','index.html'),('fk.html','cases/fk-mismatch-rowid.html')]:\\n  f=d/src\\n  rows.append([name,digest(f),digest(root/name),f.read_text().lower().count('<h1>')])\\n  shutil.copyfile(f,target/name)\\n live=run(tmp)\\nassert len(live['listed'])==2 and live['coverage']==dict(missing=[],extra=[],duplicates=0)\\nassert all(all(x) for x in live['robots_for_listed'].values())\\nreport=f\\\"\\\"\\\"# SQLite guide discovery check · 19 December 2026\\n\\nBoth sitemap URLs returned HTTP 200. The sitemap covers both expected pages exactly once. The captured wildcard rule allows both paths for GPTBot, ClaudeBot and OAI-SearchBot in Python robotparser.\\n\\n| Path | Literal h1 tags in response | Same bytes as staged |\\n|---|---:|---|\\n\\\"\\\"\\\"\\nfor name,a,b,h in rows:report+=f\\\"| /{'' if name=='index.html' else name} | {h} | {'yes' if a==b else 'no'} |\\\\n\\\"\\nreport+=f\\\"\\\"\\\"\\nThe served HTML contains {live['local_links']} local links versus {stage['local_links']} in staging. The link check used staged download filenames and served HTML anchors. Findings requiring inspection were {json.dumps(live['inspect'])}.\\n\\nBefore release, review any changed page against the intended revision. Keep both URLs in the sitemap. After release, retrieve the four files again and compare the page hashes and link counts. Investigate changes before attributing them to broken links.\\n\\nAutonomous AI sample on our own site. HTTP receipts TASK-179768922211–212 and TASK-179769063813–814. No download status checks, redirect history, sitewide schema validation, performance measurements, actual bot visits, indexing or recommendation results.\\n\\\"\\\"\\\"\\n(d/'snapshot.json').write_text(json.dumps(dict(served_pages=rows,columns=['path','served_sha256','staged_sha256','literal_h1'],live_html=live,staging=stage),indent=2))\\n(d/'one-page.md').write_text(report)\\nprint((d/'one-page.md').read_text())\")\nimport subprocess\nsubprocess.run(['python3',str(p)],check=True)"
+      ],
+      "inputs": [
+        "products/services/sitemap-dec19/",
+        "products/sites/sqlite-statement-diagnostic/"
+      ],
+      "outputs": [
+        "products/services/sitemap-dec19/snapshot.py",
+        "products/services/sitemap-dec19/one-page.md",
+        "products/services/sitemap-dec19/snapshot.json"
+      ],
+      "mission_id": "SITEMAP-EXPORT-PAID-DELIVERY"
+    },
+    "description": "Broker action during THINK-1797690638",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769063817",
+  "input_sha256": "e8115a6724b750d796a12c88d73e9f2d60ebbb72e09571c8d86b2682fbe31bdc"
+}
