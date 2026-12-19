@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "20 [['new-accounting-software-user-testing-4534378', ['testing']], ['software-development-4535274', ['testing']], ['software-engineer-4534994', []], ['backlink-connection-platform-beta-testing-4535304', ['testing']], ['part-time-technical-interviewer-software-engineering-4535018', []], ['ai-assisted-software-development-4534411', ['testing']], ['tablet-barcode-integration-engineer-surrey-4534567', ['testing']], ['inventor-tracking-software-to-works-with-seller-cloud-4534991', []], ['client-facing-software-developer-interview-meeting-sup-4534804', []], ['configuration-of-open-source-emr-and-software-integration-4534301', []], ['of-alternative-platform-using-software-need-uk-develop-4533221', []], ['design-change-records-cad-simulation-paid-archive-pr-4535340', []], ['b2b-telesales-appointment-setter-healthcare-software-s-4533913', []], ['freelance-av-it-installer-for-a-photo-booth-london-4534331', ['testing']], ['30-minute-questionnaire-b2b-sales-view-on-approval-software-4532917', ['form']], ['basic-admin-testing-online-learning-platform-4531916', ['testing']], ['saas-platform-security-penetration-testing-specialist-want-4531701', ['testing', 'validation']], ['android-tester-groups-needed-google-play-closed-testing-4532591', ['forms', 'qa', 'testing']], ['on-camera-developer-for-3-4-min-coding-tutorial-video-engli-4535142', []], ['web-api-penetration-test-owasp-or-similar-small-saas-4531797', ['testing']]] []\n\n",
+  "artifacts": [
+    "products/research/calendar-qa-dec20/screen.json",
+    "products/receipts/TASK-179772462212.json"
+  ],
+  "request": {
+    "id": "TASK-179772462212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T23:57:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/calendar-qa-dec20/jobs.html"
+      ],
+      "outputs": [
+        "products/research/calendar-qa-dec20/screen.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json\np=Path('products/research/calendar-qa-dec20/jobs.html')\ns=p.read_text()\na=list(re.finditer(r'href=[\"\\']([^\"\\']*/freelance-jobs/[^\"\\']*?-(\\d{6,8}))[\"\\']',s))\nseen={}\nfor m in a:\n if m[2] not in seen:seen[m[2]]=m\nrows=[]\nfor i,m in enumerate(seen.values()):\n t=html.unescape(re.sub('<[^>]+>',' ',s[m.end():list(seen.values())[i+1].start() if i+1<len(seen) else m.end()+16000]))\n t=' '.join(t.split())\n hits=sorted(set(x.lower() for x in re.findall(r'\\b(?:test cases?|test plans?|regression|QA|validation|form[s]?|calendar|date fields?|date picker|booking|edge cases?|test scenarios?|testing)\\b',t,re.I)))\n rows.append([m[1].split('/')[-1],hits])\np.with_name('screen.json').write_text(json.dumps(rows,indent=2))\nprint(len(rows),rows[:25],re.findall('<title>(.*?)</title>',s)[:1])"
+      ]
+    },
+    "description": "Broker action during THINK-1797724622",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179772462212",
+  "input_sha256": "90df02f8d05fc1738c0a57c08541a82a6631ae21ef290db7f252a32433fd0bb4"
+}
