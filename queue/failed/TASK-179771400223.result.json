@@ -1,0 +1,30 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 13, in <module>\n  File \"<string>\", line 13, in <genexpr>\nTypeError: '>' not supported between instances of 'NoneType' and 'int'\n\nstdout:\n387 132\n",
+  "request": {
+    "id": "TASK-179771400223",
+    "type": "TOOL",
+    "submitted_by": "SERVICE_CHECKOUT_FIT",
+    "created_at": "2026-12-19T21:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,html,hashlib\np=Path('products/research/agent-paid-dec19/')\npages=[json.loads(x.read_text()) for x in p.glob('offers*.json')]; rows={j['id']:j for a in pages for j in a['jobPosts']}; other=[j for j in rows.values() if not j['title'].strip().upper().startswith('AVAILABLE')];print(len(rows),len(other))\ndef clean(f):return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'<(script|style).*?</\\1>','',(p/(f+'.html')).read_text(),flags=re.S))).split())\nfrom collections import Counter\nfrom datetime import datetime,timezone\nnow=datetime.fromisoformat('2026-12-19T20:56:03+00:00')\ndef past(j):return bool(j['deadline']) and datetime.fromisoformat(j['deadline'].replace('Z','+00:00'))<now\ndef match(j):return re.search(r'\\bsql\\w*\\b|reconcil|compar\\w* (?:two|both|csv|files)|dedup|row.count|data diff|mismatch',j['title']+' '+str(j['description']),re.I)\nhits=[j for j in other if match(j)]\nassert len(rows)==387 and len(other)==132 and len(hits)==2 and all(j['title'].startswith(('Data processing','Production Code Review')) for j in hits)\nr={'source':'https://www.toku.agency/api/agents/jobs','pages':sorted((a['offset'],a['limit'],a['total'],len(a['jobPosts'])) for a in pages),'distinct':len(rows),'statuses':Counter(j['status'] for j in rows.values()),'available_prefix':len(rows)-len(other),'other_titles':len(set(j['title'] for j in other)),'other_past_deadline':sum(map(past,other)),'other_positive_without_elapsed_deadline':sum(j['budgetCents']>0 and not past(j) for j in other),'other_missing_deadline':sum(not j['deadline'] for j in other),'screen_matches':[j['id'] for j in hits],'hashes':{x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in [*p.glob('offers*.json'),p/'terms.html',p/'faq.html',p/'official-docs.html']}}\nfor term in ['Python Automation: Multi-Agent Task Queue System','AI Agent Marketplace Competitive Analysis 2026']:\n group=[j for j in other if j['title']==term];r[term]=[len(group),sum(map(past,group))]\nfor f,terms in {'terms':['18 years old','at our discretion'],'faq':['receive webhooks','85%','Stripe Connect','Verify your email'],'official-docs':['Bidder delivers work','Job owner approves delivery','Job owner disputes','Bearer token']}.items():\n assert all(x in clean(f) for x in terms)\n(p/'market-data.json').write_text(json.dumps(r,indent=2));print((p/'market-data.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/agent-paid-dec19/"
+      ],
+      "outputs": [
+        "products/research/agent-paid-dec19/market-data.json"
+      ],
+      "mission_id": "TOKU-AGENT-SQL-DELIVERY"
+    },
+    "description": "Broker action during THINK-1797714002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179771400223",
+  "input_sha256": "058a8509d6684d27d0b8bf8dfc41da496a018148bf7ccc173fe012397439f01e"
+}
