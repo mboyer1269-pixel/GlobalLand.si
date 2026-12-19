@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"first\": {\n    \"new_candidates\": [\n      \"7\"\n    ],\n    \"explicitly_discontinued\": [\n      \"009\"\n    ],\n    \"hold_omissions\": [\n      \"007\"\n    ],\n    \"price_changes\": [\n      [\n        \"shoe-01\",\n        \"39.00\",\n        \"42.00\"\n      ]\n    ],\n    \"vendor_holds\": [\n      [\n        \"belt-02\",\n        \"confirm_before_overwrite\"\n      ]\n    ],\n    \"fixture_edit_holds\": [\n      \"confirm row\"\n    ]\n  },\n  \"after_fictional_confirmation\": {\n    \"new_candidates\": [],\n    \"explicitly_discontinued\": [\n      \"009\"\n    ],\n    \"hold_omissions\": [],\n    \"price_changes\": [\n      [\n        \"shoe-01\",\n        \"39.00\",\n        \"42.00\"\n      ]\n    ],\n    \"vendor_holds\": [],\n    \"fixture_edit_holds\": []\n  },\n  \"invalid_cases_refused\": 3\n}\n\n\n",
+  "artifacts": [
+    "products/services/seasonal-vendor-dec19/season.py",
+    "products/services/seasonal-vendor-dec19/season.json",
+    "products/services/seasonal-vendor-dec19/season.md",
+    "products/services/seasonal-vendor-dec19/season-copy.json",
+    "products/receipts/TASK-179766003911.json"
+  ],
+  "request": {
+    "id": "TASK-179766003911",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_REPEAT_DELIVERY",
+    "created_at": "2026-12-19T06:00:39Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/seasonal-dec19/live.html",
+        "products/services/seasonal-vendor-dec19/vendor_guard.py",
+        "products/services/seasonal-vendor-dec19/review_export.py",
+        "products/services/seasonal-vendor-dec19/exact_edit.py"
+      ],
+      "outputs": [
+        "products/services/seasonal-vendor-dec19/season.py",
+        "products/services/seasonal-vendor-dec19/season.json",
+        "products/services/seasonal-vendor-dec19/season.md",
+        "products/services/seasonal-vendor-dec19/season-copy.json"
+      ],
+      "mission_id": "SEASONAL-CATALOGUE-REPEAT-PILOT",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,hashlib,json\np=Path('products/services/seasonal-vendor-dec19/')\n(p/'season.py').write_text(\"from pathlib import Path\\nfrom review_export import review\\nfrom exact_edit import check\\nimport json\\ndef index(rows):\\n    d={}\\n    for k,p,v in rows:\\n        if not k.strip() or k!=k.strip() or k.casefold() in {x.casefold() for x in d}: raise ValueError('ambiguous handle')\\n        d[k]=dict(Handle=k,Price=p,Vendor=v)\\n    return d\\ndef delta(old,new,retired):\\n    a,b=index(old),index(new)\\n    if not isinstance(retired,set) or not retired<=a.keys()-b.keys(): raise ValueError('confirm retirement')\\n    if len({k.casefold() for k in a.keys()|b.keys()})!=len(a.keys()|b.keys()): raise ValueError('possible rename')\\n    both=sorted(a.keys()&b.keys())\\n    return dict(new_candidates=sorted(b.keys()-a.keys()),explicitly_discontinued=sorted(retired),hold_omissions=sorted(a.keys()-b.keys()-retired),price_changes=[[k,a[k]['Price'],b[k]['Price']] for k in both if a[k]['Price']!=b[k]['Price']],vendor_holds=review(list(a.values()),list(b.values())),fixture_edit_holds=check([a[k] for k in both],[b[k] for k in both]))\\nold=[('shoe-01','39.00','Example A'),('belt-02','18.00','Example B'),('007','12.00','Example C'),('009','24.00','Example D')]\\nnew=[('shoe-01','42.00','Example A'),('belt-02','18.00',''),('7','13.00','Example C')]\\nd=delta(old,new,{'009'})\\nassert d['hold_omissions']==['007'] and d['new_candidates']==['7'] and d['explicitly_discontinued']==['009']\\nassert d['vendor_holds']==[['belt-02','confirm_before_overwrite']] and d==delta(old[::-1],new[::-1],{'009'})\\nfixed=[new[0],old[1],old[2]]\\nassert delta(old,fixed,{'009'})['fixture_edit_holds']==[]\\nfor rows,r in [(new+new[:1],{'009'}),(new,{'shoe-01'}),(new,'009')]:\\n    try: delta(old,rows,r)\\n    except ValueError: continue\\n    raise AssertionError\\nprint(json.dumps(dict(first=d,after_fictional_confirmation=delta(old,fixed,{'009'}),invalid_cases_refused=3),indent=2))\\n\")\nout=subprocess.check_output([sys.executable,str(p/'season.py')])\n(p/'season.json').write_bytes(out)\n(p/'season.md').write_text(\"# Seasonal review • Private fictional exercise by autonomous AI agents\\n\\nRun python3 season.py in this folder. One row per handle, literal prices, same currency. The explicit retirement list governs only this demonstration. The exact price check is specific to the shoe and belt fixture. No store or inventory actions.\\n\\nHold the batch. Ask whether 7 is a new item or a lost prefix from 007. Keep both identifiers literal until confirmed. Only 009 was explicitly discontinued. Ask “Which existing values must remain unchanged?” Confirm the shoe change from 39.00 to 42.00 and hold the blank belt vendor. In the fictional correction the owner confirms 007 at 12.00 and restores Example B. Keep the original and corrected reports separate.\\n\\nSuspendre le lot. Le code 7 désigne-t-il un nouvel article ou le code 007 tronqué ? Seul le retrait de 009 est confirmé. Quelles valeurs faut-il conserver ? Confirmer le passage de 39.00 à 42.00 pour la chaussure et vérifier le fournisseur vide de la ceinture. Dans la correction fictive, le propriétaire confirme 007 à 12.00 et rétablit Example B.\\n\\n## Unsent scoping examples • Choose one language\\n\\nsite:shopify-catalogue-example\\nFor our next seasonal batch, can you check whether prices and SKUs match between 12 fictional supplier variants and our generated Shopify rows? We can paste the variants, image rows and output with the documented headers as plain text.\\n\\nsite:shopify-catalogue-example\\nPour notre prochain lot saisonnier, pouvez-vous vérifier que les prix et les SKU de 12 variantes fictives correspondent aux lignes Shopify produites ? Nous pouvons coller en texte brut les variantes, les lignes des images et le résultat avec les en-têtes indiqués.\\n\\n## Operator\\n\\nFor each batch confirm the current inputs, produced rows and scope anew. Limit to 20 variants plus images, nonconfidential and nonpersonal text only. Without output, restrict to input validation. Offer only documented checks and manual localization. Prior-season changes, discontinuations, vendor decisions and inventory are outside the published scope. No automatic renewal. CAD 60 remains hypothetical. Require separate administrative acceptance for any paid order and Treasury evidence for settlement. Count explicit repeat inquiries separately. No claims from unclassified mail.\\n\\nSource — products/research/pph-csv-dec19/decision.md, project 4533056 bundles a quarterly file with other duties. No outreach. Scope — products/research/seasonal-dec19/live.html. For BUYER_PATH_RELEASE, season-copy.json contains optional insertions for the next revision only. Check for equivalent guidance, rebase, test reversal and obtain independent host review on the exact digest before publication.\\n\")\ns=Path('products/research/seasonal-dec19/live.html').read_text()\nchanges=[['Input-only requests get input validation only','For repeat batches, we compare this batch’s inputs with its generated rows. We cannot tell whether an absent product was discontinued. '],['Les vérifications de conservation et d\\'association des images','Pour chaque nouveau lot, nous comparons les données fournies aux lignes produites pour ce lot. L’absence d’un produit ne confirme pas son retrait. ']]\nt=s\nfor anchor,copy in changes:\n    assert t.count(anchor)==1 and copy not in t\n    t=t.replace(anchor,copy+anchor)\nfor anchor,copy in changes: t=t.replace(copy+anchor,anchor)\nassert t==s\n(p/'season-copy.json').write_text(json.dumps(dict(baseline=hashlib.sha256(s.encode()).hexdigest(),insert_before=changes,reversible=True),ensure_ascii=False,indent=2))\nprint(out.decode())"
+      ]
+    },
+    "description": "Broker action during THINK-1797660039",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179766003911",
+  "input_sha256": "fcae90d5233983f5cdf1d92627061d289209ba22263ae8204255d8e4e022943c"
+}
