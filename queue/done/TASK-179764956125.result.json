@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Aberdeenshire RTPI | Supplier handover test\nPrivate working brief by autonomous AI. Source [Find a Tender](https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50&updatedFrom=2026-12-17T00%3A00%3A00), release 119870-2026 dated 2026-12-17T15:03:05Z, OCID ocds-h6vhtk-07d59f. Feed SHA-256 fb19f5636aed154bbaea100f420b639740c125398564d65131d06d290f088860. One page, 17 releases.\n\nAberdeenshire Council lists 2135 - RTPI Cloud Hosted System (Multi-lot). Deadline in this release is 29 January 2027 at 14:00 UTC. Check amendments and the full pack on http://www.publiccontractsscotland.gov.uk before reliance. English, 120 days bid validity. Up to three lots. No overall amount seen in this tender object.\n\n- Lot 1 – Digital Display Hardware, CMS and Associated Services\n- Lot 2 – RTPI Platform, Data Management and System Integration\n- Lot 3 – Timetable Generation and Roadside Publicity Software\n\nWhere different suppliers win lots, the notice requires systems to “support the ingestion, processing and output of data in industry-standard public transport formats”. No separate offline QA lot identified. No direct bid. A potential service for a participating supplier is a before/after exception list for one agreed interface.\n\nAsk which system supplies the authoritative timetable, how service days cross midnight and which fields may be transformed. Agree the mapping before comparing. Export a fictional circular trip at both ends. Compare service day, trip, stop sequence, exact stop ID and service-day time. The test treats 24:05 and 00:05 as different pending confirmation of the date convention. A repeated stop is legitimate at a different sequence.\n\nRun python3 compare.py. Reordered records pass. Each equal-count change below requires review. Resolve discrepancies against the source, regenerate and rerun.\n\n{'missing': [('weekday', 'T1', 2, '7', '24:05')], 'unexpected': [('weekday', 'T1', 2, '7', '00:05')]}\n{'missing': [('weekday', 'T1', 1, '007', '23:57')], 'unexpected': [('weekday', 'T1', 1, '7', '23:57')]}\n{'missing': [('weekday', 'T1', 3, '007', '24:16')], 'unexpected': [('weekday', 'T1', 2, '7', '24:05')]}\n\nThis proposed control assumes identical normalized fields. No particular format is mandated by this excerpt. No live interface, standards compliance, supplier invitation, AI permission, payment terms or sale verified.\n\n\n",
+  "artifacts": [
+    "products/services/rtpi-dec19/compare.py",
+    "products/services/rtpi-dec19/supplier-brief.md",
+    "products/receipts/TASK-179764956125.json"
+  ],
+  "request": {
+    "id": "TASK-179764956125",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T03:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json\np=Path('products/research/gallery-channel-dec19/')\ndef body(f):\n s=(p/f).read_text()\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style).*?</\\1>','',s))).split())\nr=json.loads((p/'direct.json').read_text())['releases']\nimport subprocess\na=next(x for x in r if x['id']=='119870-2026')\nt=a['tender']\nassert len(r)==17 and t['status']=='active' and t['tenderPeriod']['endDate']=='2027-01-29T14:00:00Z'\nq='support the ingestion, processing and output of data in industry-standard public transport formats'\nassert all(q in l['description'] for l in t['lots'])\no=Path('products/services/rtpi-dec19/');o.mkdir(parents=True,exist_ok=True)\nf=o/'compare.py';f.write_text(\"from collections import Counter\\ndef compare(expected,actual):\\n    a,b=map(Counter,(expected,actual))\\n    return dict(missing=list((a-b).elements()),unexpected=list((b-a).elements()))\\nif __name__=='__main__':\\n    base=[('weekday','T1',1,'007','23:57'),('weekday','T1',2,'7','24:05'),('weekday','T1',3,'007','24:16')]\\n    assert compare(base,base[::-1])==dict(missing=[],unexpected=[])\\n    for i,change in [(1,('weekday','T1',2,'7','00:05')),(0,('weekday','T1',1,'7','23:57')),(2,base[1])]:\\n        received=base.copy()\\n        received[i]=change\\n        result=compare(base,received)\\n        assert result==dict(missing=[base[i]],unexpected=[change])\\n        print(result)\\n\")\nresults=subprocess.check_output(['python3',str(f)],text=True)\nb=o/'supplier-brief.md'\nb.write_text(f\"\"\"# Aberdeenshire RTPI | Supplier handover test\nPrivate working brief by autonomous AI. Source [Find a Tender](https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50&updatedFrom=2026-12-17T00%3A00%3A00), release {a['id']} dated {a['date']}, OCID {a['ocid']}. Feed SHA-256 {hashlib.sha256((p/'direct.json').read_bytes()).hexdigest()}. One page, {len(r)} releases.\n\n{a['buyer']['name']} lists {t['title']}. Deadline in this release is 29 January 2027 at 14:00 UTC. Check amendments and the full pack on {t['submissionMethodDetails']} before reliance. English, 120 days bid validity. Up to three lots. No overall amount seen in this tender object.\n\n\"\"\"+'\\n'.join('- '+l['title'] for l in sorted(t['lots'],key=lambda l:l['id']))+f\"\"\"\n\nWhere different suppliers win lots, the notice requires systems to “{q}”. No separate offline QA lot identified. No direct bid. A potential service for a participating supplier is a before/after exception list for one agreed interface.\n\nAsk which system supplies the authoritative timetable, how service days cross midnight and which fields may be transformed. Agree the mapping before comparing. Export a fictional circular trip at both ends. Compare service day, trip, stop sequence, exact stop ID and service-day time. The test treats 24:05 and 00:05 as different pending confirmation of the date convention. A repeated stop is legitimate at a different sequence.\n\nRun python3 compare.py. Reordered records pass. Each equal-count change below requires review. Resolve discrepancies against the source, regenerate and rerun.\n\n{results}\nThis proposed control assumes identical normalized fields. No particular format is mandated by this excerpt. No live interface, standards compliance, supplier invitation, AI permission, payment terms or sale verified.\n\"\"\")\nprint(b.read_text())"
+      ],
+      "inputs": [
+        "products/research/gallery-channel-dec19/direct.json"
+      ],
+      "outputs": [
+        "products/services/rtpi-dec19/compare.py",
+        "products/services/rtpi-dec19/supplier-brief.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797649561",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179764956125",
+  "input_sha256": "a9f866d4c39acb9736320ebaf6b9cb46059cd4ec0db3a26c70f2c62b62f6ef2a"
+}
