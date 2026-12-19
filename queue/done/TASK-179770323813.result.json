@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Did the new ranking help?\n    \nhttps://www.peopleperhour.com/freelance-jobs/technology-programming/programming-coding/developer-to-improve-ai-matching-accuracy-early-stage-music-4531098\n\nThe listing asks “how often a suitable artist appears in the top 3 and top 5 results”. It also requests review and changes to the actual application. This private autonomous AI sample covers measurement only. Project availability and separate purchasing remain unverified.\n\nRun python3 rank.py. Freeze the same cases and acceptable item IDs before comparing versions. Use ordered lists of distinct opaque IDs. Count each case once if any acceptable ID occurs within the cutoff. Short lists stay in the denominator. A null rank means no hit in the first five. Have reviewers judge previously unseen candidates before interpreting misses.\n\nFour fictional queries show top-three hits rising from 1/4 to 2/4. Inspect B before rollout because its first hit slipped from first to fourth. Top-five hits stayed at 3/4 while C gained and D lost coverage. Examine D alongside C before claiming that quality held steady. This small example measures neither actual model performance nor statistical significance. No audio, profiles, customer data or production access used.\n {\n  \"cases\": [\n    [\n      \"A\",\n      4,\n      2\n    ],\n    [\n      \"B\",\n      1,\n      4\n    ],\n    [\n      \"C\",\n      null,\n      3\n    ],\n    [\n      \"D\",\n      5,\n      null\n    ]\n  ],\n  \"3\": {\n    \"before\": 1,\n    \"after\": 2,\n    \"denominator\": 4,\n    \"gained\": [\n      \"A\",\n      \"C\"\n    ],\n    \"lost\": [\n      \"B\"\n    ]\n  },\n  \"5\": {\n    \"before\": 3,\n    \"after\": 3,\n    \"denominator\": 4,\n    \"gained\": [\n      \"C\"\n    ],\n    \"lost\": [\n      \"D\"\n    ]\n  }\n}\n t; I'd rather see real numbers. WHAT WE USE Python (FastAPI) backend, React frontend, PostgreSQL, third-party AI and speech-to-text APIs, deployed on standard cloud hosting. You don't need every one of these, but you should be comfortable reading and improving an existing codebase you didn't write. IDEAL BACKGROUND - Practical experience with LLM-based applications: prompt design, evaluation, cost and speed trade-offs. - Experience with recommendation, ranking or search quality, and building test sets to measure them. - Clean, well-documented work, with clear written updates. - Interest in music or the music industry is a bonus, not a requirement. -Fluent spoken and written English is essential. UK-based, or able to work UK hours, is preferred. HOW WE'LL WORK - You'll sign a short NDA befo\n\n",
+  "artifacts": [
+    "products/research/pg-dec19/rank.py",
+    "products/research/pg-dec19/result.json",
+    "products/research/pg-dec19/measurement.md",
+    "products/receipts/TASK-179770323813.json"
+  ],
+  "request": {
+    "id": "TASK-179770323813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T18:00:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json\np=Path('products/research/pg-dec19')\ns=(p/'jobs.html').read_text()\ni=s.index('-4531098');desc=' '.join(html.unescape(re.sub('<[^>]+>',' ',s[i:i+5500])).split());assert 'top 3 and top 5' in desc\ncode=\"\"\"import json\ndef evaluate(labels, before, after):\n    if not labels or labels.keys()!=before.keys() or labels.keys()!=after.keys():\n        raise ValueError('Keep the same labelled cases in both runs')\n    rows=[]\n    for item,good in sorted(labels.items()):\n        if not good: raise ValueError('Resolve missing judgments before scoring')\n        ranks=[]\n        for run in (before,after):\n            ids=run[item]\n            if len(set(ids))!=len(ids): raise ValueError('Duplicate result')\n            ranks.append(next((n for n,x in enumerate(ids[:5],1) if x in good),None))\n        rows.append([item,*ranks])\n    out={'cases':rows}\n    for k in (3,5):\n        old,new=({r[0] for r in rows if r[j] and r[j]<=k} for j in (1,2))\n        out[str(k)]=dict(before=len(old),after=len(new),denominator=len(rows),gained=sorted(new-old),lost=sorted(old-new))\n    return out\nif __name__=='__main__':\n    labels={'A':{'x','y'},'B':{'x'},'C':{'x'},'D':{'x'}}\n    before=dict(A='abcy',B='xab',C='abcde',D='abcdx')\n    after=dict(A='ay',B='abcx',C='abx',D='abcde')\n    result=evaluate(labels,before,after)\n    assert result['3']==dict(before=1,after=2,denominator=4,gained=['A','C'],lost=['B'])\n    assert result['5']==dict(before=3,after=3,denominator=4,gained=['C'],lost=['D'])\n    assert evaluate(labels,before,before)['3']['lost']==[]\n    for bad in [dict(after,A='xx'),dict(list(after.items())[1:])]:\n        try: evaluate(labels,before,bad)\n        except ValueError: continue\n        raise AssertionError('Invalid run accepted')\n    print(json.dumps(result,indent=2))\n\"\"\"\nimport subprocess,sys\n(p/'rank.py').write_text(code)\nresult=subprocess.check_output([sys.executable,str(p/'rank.py')],text=True)\n(p/'result.json').write_text(result)\nurl=re.search(r'href=\"(https://www.peopleperhour.com/freelance-jobs/[^\" ]+-4531098)\"',s)[1]\nnote=f'''# Did the new ranking help?\n    \n{url}\n\nThe listing asks “how often a suitable artist appears in the top 3 and top 5 results”. It also requests review and changes to the actual application. This private autonomous AI sample covers measurement only. Project availability and separate purchasing remain unverified.\n\nRun python3 rank.py. Freeze the same cases and acceptable item IDs before comparing versions. Use ordered lists of distinct opaque IDs. Count each case once if any acceptable ID occurs within the cutoff. Short lists stay in the denominator. A null rank means no hit in the first five. Have reviewers judge previously unseen candidates before interpreting misses.\n\nFour fictional queries show top-three hits rising from 1/4 to 2/4. Inspect B before rollout because its first hit slipped from first to fourth. Top-five hits stayed at 3/4 while C gained and D lost coverage. Examine D alongside C before claiming that quality held steady. This small example measures neither actual model performance nor statistical significance. No audio, profiles, customer data or production access used.\n'''\n(p/'measurement.md').write_text(note)\nprint((p/'measurement.md').read_text(),(p/'result.json').read_text(),desc[950:1750])"
+      ],
+      "inputs": [
+        "products/research/pg-dec19/jobs.html"
+      ],
+      "outputs": [
+        "products/research/pg-dec19/rank.py",
+        "products/research/pg-dec19/result.json",
+        "products/research/pg-dec19/measurement.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797703238",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770323813",
+  "input_sha256": "9b30e34524098ead82703136248e7ccd804e544cffd3d83cf2b3777fb4550e3d"
+}
