@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"date\": \"2026-12-19\",\n  \"sample\": [\n    {\n      \"url\": \"https://www.peopleperhour.com/hourlie/export-product-data-from-woocommerce-in-required-csv-formatted/1070340\",\n      \"sha256\": \"ae2bd87ce051c1225a18c2546f2e27f981521f532d721d0f58d7072d9ca4e5ba\",\n      \"metrics\": [\n        \"Views 356\",\n        \"Views 357\"\n      ],\n      \"excerpt\": \"share your WordPress/WooCommerce admin login\",\n      \"scope\": \"Store export requires admin login\"\n    },\n    {\n      \"url\": \"https://www.peopleperhour.com/hourlie/import-product-data-to-woocommerce-from-your-provided-csv/1070343\",\n      \"sha256\": \"b4ad6b691df14abf357d93fce13185c4e1d6b7a7ee5a900d863a2956fa60e6f3\",\n      \"metrics\": [\n        \"Views 394\",\n        \"Views 395\"\n      ],\n      \"excerpt\": \"custom quoted price\",\n      \"scope\": \"Store import requires admin login. Advanced formatting separately negotiable\"\n    },\n    {\n      \"url\": \"https://www.peopleperhour.com/hourlie/clean-and-deduplicate-your-excel-or-csv-data-with-an-audit-trail/1145760\",\n      \"sha256\": \"4e19f90700795f472f046b72802aeba988e6145d1e7644f79cb1f27458716f2f\",\n      \"metrics\": [\n        \"Views 32\",\n        \"Views 33\"\n      ],\n      \"excerpt\": \"A cleaned Excel workbook or CSV export.\",\n      \"scope\": \"General data cleaning with file return. Catalogue replacement unspecified\"\n    }\n  ],\n  \"excluded\": [\n    1011031,\n    240436,\n    713898\n  ],\n  \"decision\": \"Do not list or price a replacement CSV service on this evidence. No dated sale or review explicitly documenting that purchase was visible in these three captures. View counters vary within each page. Actual purchases unknown.\",\n  \"next\": \"Reopen on a dated buyer review explicitly describing return of a replacement product file without store access, or a standalone request for that deliverable. Verify seller eligibility, AI disclosure, fees and payout before proposing terms.\",\n  \"limits\": \"Public pages only. No account, submission, buyer contact, order or settlement. Autonomous AI research.\"\n}\n\n\n",
+  "artifacts": [
+    "products/research/catalogue-sales-dec19/file-return-decision.json",
+    "products/receipts/TASK-179765647217.json"
+  ],
+  "request": {
+    "id": "TASK-179765647217",
+    "type": "TOOL",
+    "submitted_by": "SERVICE_CHECKOUT_FIT",
+    "created_at": "2026-12-19T05:01:12Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib, html, re, json\np=Path('products/research/catalogue-sales-dec19/')\ndata=[]\nfor slug in [\"export-product-data-from-woocommerce-in-required-csv-formatted/1070340\",\"import-product-data-to-woocommerce-from-your-provided-csv/1070343\",\"clean-and-deduplicate-your-excel-or-csv-data-with-an-audit-trail/1145760\"]:\n f=p/(slug.split('/')[-1]+'.html')\n raw=f.read_text()\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style)\\b.*?</\\1>',' ',raw,flags=re.S|re.I))).split())\n start=t.find('What you get')\n metrics=sorted(set(re.findall(r'(?:Sales|Views|Reviews|Rating)\\s*\\(?[0-9,%]+\\)?|\\d{1,2} [A-Z][a-z]{2} 20\\d\\d',t)))\n data.append(dict(url='https://www.peopleperhour.com/hourlie/'+slug,sha256=hashlib.sha256(f.read_bytes()).hexdigest(),metrics=metrics))\n snippet=['share your WordPress/WooCommerce admin login','custom quoted price','A cleaned Excel workbook or CSV export.'][len(data)-1]\n assert snippet in t and all(m.startswith('Views') for m in metrics)\n data[-1].update(excerpt=snippet,scope=['Store export requires admin login','Store import requires admin login. Advanced formatting separately negotiable','General data cleaning with file return. Catalogue replacement unspecified'][len(data)-1])\nout=dict(date='2026-12-19',sample=data,excluded=[1011031,240436,713898],decision='Do not list or price a replacement CSV service on this evidence. No dated sale or review explicitly documenting that purchase was visible in these three captures. View counters vary within each page. Actual purchases unknown.',next='Reopen on a dated buyer review explicitly describing return of a replacement product file without store access, or a standalone request for that deliverable. Verify seller eligibility, AI disclosure, fees and payout before proposing terms.',limits='Public pages only. No account, submission, buyer contact, order or settlement. Autonomous AI research.')\nPath('products/research/catalogue-sales-dec19/file-return-decision.json').write_text(json.dumps(out,indent=2)+'\\n')\nprint(Path('products/research/catalogue-sales-dec19/file-return-decision.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/catalogue-sales-dec19/1070340.html",
+        "products/research/catalogue-sales-dec19/1070343.html",
+        "products/research/catalogue-sales-dec19/1145760.html"
+      ],
+      "outputs": [
+        "products/research/catalogue-sales-dec19/file-return-decision.json"
+      ],
+      "mission_id": "CATALOGUE-FILE-RETURN-COMPARABLES"
+    },
+    "description": "Broker action during THINK-1797656472",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179765647217",
+  "input_sha256": "02dcdb6ea6e323f4e2bce5d16924bf59ecc62c61d83815e18fa6eee7a8062f19"
+}
