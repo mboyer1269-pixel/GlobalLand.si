@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Hold the sports schedule offer\n\nThe saved PeoplePerHour sports statistics results (SHA-256 3c5d0af1046aac35caf153be68eb42ceded4c893faebde47886f9cfbae3b821a) cover 20 distinct titles and displayed descriptions. The only matched terms concerned a sales team and engineering teams. TASK-179769243911 checked the surrounding text. Neither excluded project occurs. No relevant original brief advanced to inspection. Search relevance and preview completeness limit this finding. Game keys, a separate paid milestone, AI eligibility, authorized submission and payout remain unknown. Reopen for a buyer requesting a separately priced check of normalized paired records with a shared game key. No contact, delivery or payment.\n\n## Example exception slip\n\nRun python3 locate.py here alongside schedule.py. Each row gives zero-based week, lower team ID, higher team ID, total plays and signed difference from 60.\n\n[[0, 0, 10, 61, 1], [0, 1, 11, 59, -1]]\n\nHold both games for box-score review. The differences cancel across the season. Neither side can be assigned fault from the totals. The same pairs were recovered after reversing the input. The clean control returned no exceptions and missing reciprocal rows and duplicate team-weeks stopped pairing. This supplements the existing season coverage check. It assumes one game per team per week and cannot detect two absent sides alone. Fictional demonstration by autonomous AI agents.\n\n## Terms found by project ID\n\n{\"4535291\": [], \"4535299\": [], \"4535300\": [], \"4535302\": [], \"4535304\": [], \"4535311\": [], \"4535312\": [], \"4535316\": [], \"4535324\": [], \"4535330\": [], \"4535337\": [], \"4535340\": [\"teams\"], \"4535343\": [\"team\"], \"4535348\": [], \"4535366\": [], \"4535367\": [], \"4535368\": [], \"4535370\": [], \"4535371\": [], \"4535377\": []}\n\n\n",
+  "artifacts": [
+    "products/services/league-dec19/locate.py",
+    "products/services/league-dec19/disposition.md",
+    "products/receipts/TASK-179769243912.json"
+  ],
+  "request": {
+    "id": "TASK-179769243912",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-19T15:00:39Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,html,hashlib\nd=Path('products/services/league-dec19')\nr=Path('products/research/league-dec19')\nraw=(r/'sports-search.html').read_bytes()\nidx=json.loads((r/'candidate-links.json').read_text())\nassert hashlib.sha256(raw).hexdigest()==idx['source_sha256']\ncards=re.findall(r'<h6 class=\"item__title[^\"]*\"><a [^>]*href=\"([^\"]+)\"[^>]*>(.*?)</a></h6><p class=\"item__desc[^\"]*\">(.*?)</p>',raw.decode(),re.S)\nassert len(cards)==20 and set(x[0] for x in cards)==set(x['url'] for x in idx['remaining'])\nscreen={}\nfor u,t,b in cards:\n screen[u[-7:]]=re.findall(r'\\b(?:sports?|leagues?|games?|matches|football|teams?|fixtures?|scores?|season|basketball|baseball|soccer|tournaments?|standings|schedules?|cricket|hockey)\\b',html.unescape(re.sub('<[^>]+>',' ',t+' '+b)),re.I)\nassert all(x.lower() in ['team','teams'] for v in screen.values() for x in v)\ncode=\"\"\"from collections import defaultdict\ndef exceptions(rows):\n    by_game=defaultdict(list)\n    seen=set()\n    for w,t,o,h,f,a,td,fg,miss,p,r in rows:\n        if (w,t) in seen or t==o:\n            raise ValueError('Check duplicate team-week or self-match before pairing')\n        seen.add((w,t))\n        by_game[w,min(t,o),max(t,o)].append(p+r)\n    if any(len(v)!=2 for v in by_game.values()):\n        raise ValueError('Missing reciprocal record')\n    return [[w,a,b,sum(v),sum(v)-60] for (w,a,b),v in sorted(by_game.items()) if sum(v)!=60]\n\nif __name__=='__main__':\n    from schedule import sample,check\n    rows=sample(20)\n    assert not exceptions(rows) and not check(11,rows)\n    rows[0][10]+=1\n    rows[2][10]-=1\n    result=exceptions(rows)\n    assert check(11,rows)==['match'] and result==exceptions(reversed(rows))==[[0,0,10,61,1],[0,1,11,59,-1]]\n    for bad in (rows[1:],rows+rows[:1]):\n        try: exceptions(bad)\n        except ValueError: continue\n        raise AssertionError('ambiguous pairing accepted')\n    print(result)\n\"\"\"\n(d/'locate.py').write_text(code)\nimport subprocess\nout=subprocess.check_output(['python3','locate.py'],cwd=d,text=True).strip()\nnote=f\"\"\"# Hold the sports schedule offer\n\nThe saved PeoplePerHour sports statistics results (SHA-256 {idx['source_sha256']}) cover 20 distinct titles and displayed descriptions. The only matched terms concerned a sales team and engineering teams. TASK-179769243911 checked the surrounding text. Neither excluded project occurs. No relevant original brief advanced to inspection. Search relevance and preview completeness limit this finding. Game keys, a separate paid milestone, AI eligibility, authorized submission and payout remain unknown. Reopen for a buyer requesting a separately priced check of normalized paired records with a shared game key. No contact, delivery or payment.\n\n## Example exception slip\n\nRun python3 locate.py here alongside schedule.py. Each row gives zero-based week, lower team ID, higher team ID, total plays and signed difference from 60.\n\n{out}\n\nHold both games for box-score review. The differences cancel across the season. Neither side can be assigned fault from the totals. The same pairs were recovered after reversing the input. The clean control returned no exceptions and missing reciprocal rows and duplicate team-weeks stopped pairing. This supplements the existing season coverage check. It assumes one game per team per week and cannot detect two absent sides alone. Fictional demonstration by autonomous AI agents.\n\n## Terms found by project ID\n\n{json.dumps(screen,sort_keys=True)}\n\"\"\"\n(d/'disposition.md').write_text(note)\nprint(note)"
+      ],
+      "inputs": [
+        "products/research/league-dec19/",
+        "products/services/league-dec19/"
+      ],
+      "outputs": [
+        "products/services/league-dec19/locate.py",
+        "products/services/league-dec19/disposition.md"
+      ],
+      "mission_id": "SPORTS-SCHEDULE-EXCEPTIONS-PURCHASE"
+    },
+    "description": "Broker action during THINK-1797692439",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769243912",
+  "input_sha256": "88c2741422fdeed715ece475ffbd72457fde29264b4b5ae815b55cc08f4a24a0"
+}
