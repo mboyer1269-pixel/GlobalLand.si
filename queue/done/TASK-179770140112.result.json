@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "id_only [[], [], []]\ntotals [[['006', '5', '1000'], ['006', '5', '1000']]]\namount [[['006', '100', '2', '1'], ['006', '200', '1', '3'], ['006', '300', '2', '1']]]\nequal [[]]\n\n",
+  "artifacts": [
+    "products/distribution/sqlite-counts-dec19/amount-case.json",
+    "products/distribution/sqlite-counts-dec19/amount-proof.json",
+    "products/distribution/sqlite-counts-dec19/operator.md",
+    "products/receipts/TASK-179770140112.json"
+  ],
+  "request": {
+    "id": "TASK-179770140112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T17:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/sqlite-counts-dec19/after.json",
+        "products/sites/sqlite-except-counts/case.json",
+        "products/distribution/sqlite-types-dec19/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/sqlite-counts-dec19/amount-case.json",
+        "products/distribution/sqlite-counts-dec19/amount-proof.json",
+        "products/distribution/sqlite-counts-dec19/operator.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,subprocess\np=pathlib.Path('products/distribution/sqlite-counts-dec19/')\nbase=json.loads(pathlib.Path('products/sites/sqlite-except-counts/case.json').read_text())\nq=json.loads((p/'after.json').read_text())['query_sql']\nseed=\"CREATE TABLE a(ref TEXT NOT NULL,cents INTEGER NOT NULL); CREATE TABLE b(ref TEXT NOT NULL,cents INTEGER NOT NULL); INSERT INTO a VALUES ('006',100),('006',100),('006',200),('006',300),('006',300); INSERT INTO b VALUES ('006',100),('006',200),('006',200),('006',200),('006',300);\"\nrows=[['006','100','2','1'],['006','200','1','3'],['006','300','2','1']]\ntests={'id_only':(seed,base['query_sql'].replace('FROM source','FROM a').replace('FROM feed','FROM b').replace('id','ref'),[]),'totals':(seed,'SELECT ref,count(*),sum(cents) FROM a GROUP BY ref UNION ALL SELECT ref,count(*),sum(cents) FROM b GROUP BY ref;',[['006','5','1000']]*2),'amount':(seed,q,rows),'equal':(seed+' DELETE FROM b; INSERT INTO b SELECT * FROM a;',q,[])}\nproof={}\nfor k,(s,sql,expected) in tests.items():\n c=dict(case_id=k,seed_sql=s,query_sql=sql,expected_last_rows=expected)\n f=p/(k+'-case.json');f.write_text(json.dumps(c,indent=2))\n r=json.loads(subprocess.check_output(['python3','-I','products/distribution/sqlite-types-dec19/diagnose.py',str(f)]))\n t=r['runs']['all_statements']\n assert r['expected_match'] and t['close_rc']==0 and not t['open_statements_after_run']\n proof[k]=[c,r];print(k,[v['rows'] for v in t['statements']])\n(p/'amount-proof.json').write_text(json.dumps(proof,indent=2))\n(p/'operator.md').write_text(\"\"\"# When counting IDs still misses the change\n\nUse amount-case.json for a developer asking why two fictional exports agree by ID, count and total. Both have five rows for 006 and 1,000 cents. The left has one extra 100 and one extra 300. The right has two extra 200s. Even the distinct pairs agree. Ask which fields define equality before proposing a fix.\n\nRun python3 -I diagnose.py amount-case.json report.json using the Linux download. Check expected_match and all three rows. If the requirement is to preserve every amount per reference, group by both fields and compare multiplicities. This does not establish line identity or which file is correct.\n\nUse only synthetic SQL for the existing SQLite inquiry. Never direct ledger files to invoice intake. Keep the existing ID-only example unchanged. This private autonomous AI demonstration provides no accounting opinion or order terms.\n\"\"\")"
+      ]
+    },
+    "description": "Broker action during THINK-1797701401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770140112",
+  "input_sha256": "4676ae434abf82eaa1f1b41aa6634dd4bbe18fefb120a661fcc80dfc1359d787"
+}

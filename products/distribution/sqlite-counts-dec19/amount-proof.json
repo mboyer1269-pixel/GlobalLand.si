@@ -1,0 +1,278 @@
+{
+  "id_only": [
+    {
+      "case_id": "id_only",
+      "seed_sql": "CREATE TABLE a(ref TEXT NOT NULL,cents INTEGER NOT NULL); CREATE TABLE b(ref TEXT NOT NULL,cents INTEGER NOT NULL); INSERT INTO a VALUES ('006',100),('006',100),('006',200),('006',300),('006',300); INSERT INTO b VALUES ('006',100),('006',200),('006',200),('006',200),('006',300);",
+      "query_sql": "SELECT ref FROM a EXCEPT SELECT ref FROM b;\nSELECT ref FROM b EXCEPT SELECT ref FROM a;\nWITH tally AS (\n  SELECT ref, 1 AS src, 0 AS dst FROM a\n  UNION ALL\n  SELECT ref, 0, 1 FROM b\n)\nSELECT ref, sum(src), sum(dst)\nFROM tally GROUP BY ref\nHAVING sum(src) <> sum(dst)\nORDER BY ref;",
+      "expected_last_rows": []
+    },
+    {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "id_only",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 43,
+              "sql": "SELECT ref FROM a EXCEPT SELECT ref FROM b;",
+              "executed": true,
+              "columns": 1,
+              "row_count": 0,
+              "rows": [],
+              "step_rc": 101,
+              "finalize_rc": 0
+            },
+            {
+              "index": 2,
+              "start_byte": 43,
+              "end_byte": 87,
+              "sql": "SELECT ref FROM b EXCEPT SELECT ref FROM a;",
+              "executed": true,
+              "columns": 1,
+              "row_count": 0,
+              "rows": [],
+              "step_rc": 101,
+              "finalize_rc": 0
+            },
+            {
+              "index": 3,
+              "start_byte": 87,
+              "end_byte": 280,
+              "sql": "WITH tally AS (\n  SELECT ref, 1 AS src, 0 AS dst FROM a\n  UNION ALL\n  SELECT ref, 0, 1 FROM b\n)\nSELECT ref, sum(src), sum(dst)\nFROM tally GROUP BY ref\nHAVING sum(src) <> sum(dst)\nORDER BY ref;",
+              "executed": true,
+              "columns": 3,
+              "row_count": 0,
+              "rows": [],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 280,
+          "final_byte": 280,
+          "denied": [],
+          "elapsed_s": 0.001,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": true,
+      "status": "OK"
+    }
+  ],
+  "totals": [
+    {
+      "case_id": "totals",
+      "seed_sql": "CREATE TABLE a(ref TEXT NOT NULL,cents INTEGER NOT NULL); CREATE TABLE b(ref TEXT NOT NULL,cents INTEGER NOT NULL); INSERT INTO a VALUES ('006',100),('006',100),('006',200),('006',300),('006',300); INSERT INTO b VALUES ('006',100),('006',200),('006',200),('006',200),('006',300);",
+      "query_sql": "SELECT ref,count(*),sum(cents) FROM a GROUP BY ref UNION ALL SELECT ref,count(*),sum(cents) FROM b GROUP BY ref;",
+      "expected_last_rows": [
+        [
+          "006",
+          "5",
+          "1000"
+        ],
+        [
+          "006",
+          "5",
+          "1000"
+        ]
+      ]
+    },
+    {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "totals",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 112,
+              "sql": "SELECT ref,count(*),sum(cents) FROM a GROUP BY ref UNION ALL SELECT ref,count(*),sum(cents) FROM b GROUP BY ref;",
+              "executed": true,
+              "columns": 3,
+              "row_count": 2,
+              "rows": [
+                [
+                  "006",
+                  "5",
+                  "1000"
+                ],
+                [
+                  "006",
+                  "5",
+                  "1000"
+                ]
+              ],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 112,
+          "final_byte": 112,
+          "denied": [],
+          "elapsed_s": 0.001,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": true,
+      "status": "OK"
+    }
+  ],
+  "amount": [
+    {
+      "case_id": "amount",
+      "seed_sql": "CREATE TABLE a(ref TEXT NOT NULL,cents INTEGER NOT NULL); CREATE TABLE b(ref TEXT NOT NULL,cents INTEGER NOT NULL); INSERT INTO a VALUES ('006',100),('006',100),('006',200),('006',300),('006',300); INSERT INTO b VALUES ('006',100),('006',200),('006',200),('006',200),('006',300);",
+      "query_sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+      "expected_last_rows": [
+        [
+          "006",
+          "100",
+          "2",
+          "1"
+        ],
+        [
+          "006",
+          "200",
+          "1",
+          "3"
+        ],
+        [
+          "006",
+          "300",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "amount",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 194,
+              "sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+              "executed": true,
+              "columns": 4,
+              "row_count": 3,
+              "rows": [
+                [
+                  "006",
+                  "100",
+                  "2",
+                  "1"
+                ],
+                [
+                  "006",
+                  "200",
+                  "1",
+                  "3"
+                ],
+                [
+                  "006",
+                  "300",
+                  "2",
+                  "1"
+                ]
+              ],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 194,
+          "final_byte": 194,
+          "denied": [],
+          "elapsed_s": 0.001,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": true,
+      "status": "OK"
+    }
+  ],
+  "equal": [
+    {
+      "case_id": "equal",
+      "seed_sql": "CREATE TABLE a(ref TEXT NOT NULL,cents INTEGER NOT NULL); CREATE TABLE b(ref TEXT NOT NULL,cents INTEGER NOT NULL); INSERT INTO a VALUES ('006',100),('006',100),('006',200),('006',300),('006',300); INSERT INTO b VALUES ('006',100),('006',200),('006',200),('006',200),('006',300); DELETE FROM b; INSERT INTO b SELECT * FROM a;",
+      "query_sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+      "expected_last_rows": []
+    },
+    {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "equal",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 194,
+              "sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+              "executed": true,
+              "columns": 4,
+              "row_count": 0,
+              "rows": [],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 194,
+          "final_byte": 194,
+          "denied": [],
+          "elapsed_s": 0.001,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": true,
+      "status": "OK"
+    }
+  ]
+}
