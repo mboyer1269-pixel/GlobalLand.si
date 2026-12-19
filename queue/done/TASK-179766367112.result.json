@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "eview\": [\n    [\n      \"products/research/seasonal-dec19/live.html\",\n      \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n      \"9a8d9a24d4b94984c7573f426d7f30daa18c2eb8007299f2a0ccb12c8075f1f9\"\n    ],\n    [\n      \"products/sites/shopify-catalogue-example/index.html\",\n      \"5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29\",\n      \"c5d56a7af80c337f13ee2e919a127543f3add6ac2c2f1fb36d1e436f5d9cad60\"\n    ]\n  ],\n  \"commands\": [\n    \"python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv --report report.json\",\n    \"python3 verify_example.py fixtures/before-variants.csv fixtures/before-images.csv shopify.csv\"\n  ],\n  \"matched_reference\": \"31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357\",\n  \"report_json_parsed\": true,\n  \"rows\": 12,\n  \"products\": 2,\n  \"failed\": [],\n  \"prefix_failures\": {\n    \"gtin:\": [],\n    \"upc:\": [],\n    \"ean:\": [],\n    \"EAN:\": [\n      \"identifiers_preserved_sku_barcode_color_size_price\"\n    ],\n    \"0\": [\n      \"identifiers_preserved_sku_barcode_color_size_price\"\n    ]\n  },\n  \"limits\": \"Private synthetic test. No import, mail client, buyer or payment tested.\"\n}\n\n",
+  "artifacts": [
+    "products/research/fr-catalogue-dec19/fr-ready.json",
+    "products/receipts/TASK-179766367112.json"
+  ],
+  "request": {
+    "id": "TASK-179766367112",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-19T07:01:11Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,json,subprocess,tempfile,shutil,re\ns=P('products/sites/shopify-catalogue-example')\nd=P('products/research/fr-catalogue-dec19')\na=json.loads((d/'fr-entry.json').read_text())\nfiles=json.loads(P('products/distribution/catalogue-dec17/client/reproduction.json').read_text())['source_files']\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\ndef links(names):return ', '.join(f'<a href=\"{n}\">{n.split(\"/\")[-1]}</a>' for n in names)\nintro=a['with_html'].split('<p>Pour essayer')[0]\ncmd='python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv --report report.json'\nverify='python3 verify_example.py fixtures/before-variants.csv fixtures/before-images.csv shopify.csv'\nnew=intro+'<p>Dans un dossier vide, enregistrez '+links(['transform.py','verify.py','verify_example.py'])+'. Créez-y un sous-dossier <code>fixtures</code> et placez-y '+links(['fixtures/before-variants.csv','fixtures/before-images.csv'])+'. Le <a href=\"fixtures/after-shopify.csv\">résultat de référence</a> est facultatif.</p><p>Avec Python 3, lancez cette commande depuis le dossier principal pour créer <code>shopify.csv</code> et <code>report.json</code> sur votre ordinateur. Aucune boutique ne sera modifiée.</p><pre><code>'+cmd+'</code></pre><p>Avec ces données fictives, la vérification ci-dessous doit indiquer 12 lignes, 2 produits et <code>\"failed\": []</code>. Pour chaque SKU, elle compare un seul code-barres après retrait éventuel du préfixe <code>gtin:</code>, <code>upc:</code> ou <code>ean:</code> et décodage des caractères échappés en sortie. Elle ne valide ni le type ni la clé de contrôle.</p>'\nchecks=[]\nfor b in a['checks']:\n p=P(b['path']);assert sha(p)==b['sha256']\n t=p.read_text();old=a['replace'];nav=a['after_h1']\n assert t.count(old)==t.count('</h1>')==1 and 'id=\"fr\"' not in t\n mail=re.search(r'href=\"(mailto:[^\"]+)\"',t)[1]\n assert 'site%3Ashopify-catalogue-example' in mail and 'globalland@agentmail.to' in mail\n from urllib.parse import quote,parse_qs,urlsplit\n import html\n body='Experiment: site:shopify-catalogue-example\\r\\n\\r\\nQuelle vérification conviendrait à mon lot ? Demande sans engagement.\\r\\nNombre de variantes : ___\\r\\nNombre de lignes d’images : ___\\r\\nCSV Shopify produit disponible : oui / non'\n mail='mailto:globalland@agentmail.to?subject='+quote('site:shopify-catalogue-example question')+'&amp;body='+quote(body,safe='')\n assert parse_qs(urlsplit(html.unescape(mail)).query)['body']==[body]\n link='<p><a href=\"'+mail+'\">Demander une évaluation sans engagement</a> en texte brut, sans pièce jointe ni données confidentielles ou personnelles. Gardez la ligne <code>Experiment: site:shopify-catalogue-example</code> dans le message. Pour vérifier la conservation des valeurs, collez dans le message les lignes produites ainsi que les entrées fictives avec les en-têtes des exemples (20 variantes au maximum).</p>'\n anchor='<p>Questions en texte brut seulement'\n assert t.count(anchor)==1\n x=t.replace('</h1>','</h1>'+nav).replace(old,new).replace(anchor,link+anchor)\n fr=x.split('id=\"fr\"')[1]\n assert fr.index(cmd)<fr.index(verify) and all('href=\"'+n+'\"' in fr for n in files)\n assert x.replace(nav,'').replace(new,old).replace(link,'')==t\n checks.append([str(p),sha(p),hashlib.sha256(x.encode()).hexdigest()])\nwith tempfile.TemporaryDirectory() as tmp:\n w=P(tmp);(w/'fixtures').mkdir()\n for n,h in files.items():\n  assert sha(s/n)==h,n\n  if n!='fixtures/after-shopify.csv':shutil.copyfile(s/n,w/n)\n def run(c,rc):\n  r=subprocess.run(c.split(),cwd=w,capture_output=True,text=True,timeout=8)\n  assert r.returncode==rc,(r.stdout,r.stderr)\n  return json.loads(r.stdout)\n run(cmd,0);g=w/'shopify.csv';assert sha(g)==files['fixtures/after-shopify.csv']\n json.loads((w/'report.json').read_text())\n z=run(verify,0);assert (z['rows'],z['products'],z['failed'])==(12,2,[])\n orig=g.read_text();v='2000000000015';assert orig.count(v)==1\n tests={}\n for prefix in ['gtin:','upc:','ean:','EAN:','0']:\n  g.write_text(orig.replace(v,prefix+v));tests[prefix]=run(verify,int(prefix in ['EAN:','0']))['failed']\nout=d/'fr-ready.json'\nout.write_text(json.dumps(dict(after_h1=nav,replace=old,with_html=new,before=anchor,insert=link,baseline_and_preview=checks,commands=[cmd,verify],matched_reference=files['fixtures/after-shopify.csv'],report_json_parsed=True,rows=z['rows'],products=z['products'],failed=z['failed'],prefix_failures=tests,limits='Private synthetic test. No import, mail client, buyer or payment tested.'),ensure_ascii=False,indent=2))\nprint(out.read_text()[-1200:])"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/research/fr-catalogue-dec19/fr-entry.json",
+        "products/research/seasonal-dec19/live.html",
+        "products/distribution/catalogue-dec17/client/reproduction.json"
+      ],
+      "outputs": [
+        "products/research/fr-catalogue-dec19/fr-ready.json"
+      ],
+      "mission_id": "CATALOGUE-FR-FIRST-RUN"
+    },
+    "description": "Broker action during THINK-1797663671",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179766367112",
+  "input_sha256": "f7b78974a2ad82fa79555f332b5e3298cb66315202ff1b46da4e6eddabdd885f"
+}
