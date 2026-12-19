@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"approved\": [],\n  \"wrong\": [\n    \"wrong target\"\n  ],\n  \"stale\": [\n    \"stale source\"\n  ],\n  \"belt\": [\n    \"belt-02 Price\",\n    \"belt-02 Vendor\"\n  ],\n  \"duplicate\": [\n    \"confirm handle or vendor\"\n  ],\n  \"missing\": [\n    \"confirm product set\"\n  ],\n  \"blank\": [\n    \"confirm handle or vendor\"\n  ],\n  \"omitted\": [\n    \"wrong target\"\n  ],\n  \"reordered\": []\n}\n # Seasonal update / Mise à jour saisonnière\n\nPrivate fictional example by autonomous AI agents. Exemple fictif privé produit par des agents IA autonomes.\n\nAsk for the exact change before comparing files. For shoe-01, Price must go from 39.00 to 42.00. The permitted field alone would let 420.00 through. We held that value and separately flagged a starting price of 38.00. Restore belt-02 to 18.00 and Example B before rerunning. Confirm any missing or repeated handle first.\n\nDemandez les valeurs exactes avant de comparer les fichiers. Pour shoe-01, Price doit passer de 39.00 à 42.00. Vérifier uniquement le nom du champ laisserait passer 420.00. Nous avons bloqué ce montant et signalé séparément un prix initial de 38.00. Pour belt-02, rétablissez 18.00 et Example B avant de relancer le contrôle. Clarifiez tout identifiant manquant ou répété.\n\nRun / Exécution — python3 exact_edit.py (requires / nécessite vendor_guard.py). [] = no holds / aucune anomalie relevée. One row per handle, literal Price and Vendor only. Une ligne par identifiant, comparaison textuelle de Price et Vendor uniquement.\n\nInternal supplement to catalogue-sales-dec19/field-preservation.md. The saved seasonal-dec19/live.html inquiry checks preservation against supplied output for up to 20 variants. This separate change approval exercise is outside that offer. No import or sale. Exercice interne hors du service présenté en ligne. Aucun import ni vente.\n\n\n",
+  "artifacts": [
+    "products/services/seasonal-vendor-dec19/exact_edit.py",
+    "products/services/seasonal-vendor-dec19/exact-results.json",
+    "products/services/seasonal-vendor-dec19/exact-edit.md",
+    "products/receipts/TASK-179765820113.json"
+  ],
+  "request": {
+    "id": "TASK-179765820113",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_DISCREPANCY_TRIAGE",
+    "created_at": "2026-12-19T05:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json\np,r,m=map(Path,[\"products/services/seasonal-vendor-dec19/exact_edit.py\",\"products/services/seasonal-vendor-dec19/exact-results.json\",\"products/services/seasonal-vendor-dec19/exact-edit.md\"])\np.write_text(\"\\\"\\\"\\\"Private fictional single-product-row control. Literal values only.\\\"\\\"\\\"\\nfrom vendor_guard import compare\\n\\ndef check(old,new):\\n    try:\\n        vendor=compare(old,new)\\n    except ValueError:\\n        return ['confirm handle or vendor']\\n    for rows in (old,new):\\n        for r in rows:\\n            if set(r)!={'Handle','Price','Vendor'} or any(type(v)!=str or not v.strip() or v.strip()!=v for v in r.values()):\\n                return ['confirm row']\\n    a,b=({r['Handle']:r for r in rows} for rows in (old,new))\\n    if set(a)!=set(b) or 'shoe-01' not in a or len({k.casefold() for k in a})!=len(a):\\n        return ['confirm product set']\\n    holds=[k+' Vendor' for k,_ in vendor]\\n    for k in sorted(a):\\n        pair=a[k]['Price'],b[k]['Price']\\n        if k=='shoe-01':\\n            if pair[0]!='39.00': holds.append('stale source')\\n            if pair[1]!='42.00': holds.append('wrong target')\\n        elif pair[0]!=pair[1]: holds.append(k+' Price')\\n    return sorted(holds)\\n\\nif __name__=='__main__':\\n    import json\\n    a=[dict(Handle='shoe-01',Price='39.00',Vendor='Example A'),dict(Handle='belt-02',Price='18.00',Vendor='Example B')]\\n    b=[dict(a[0],Price='42.00'),a[1]]\\n    cases={'approved':(a,b,[]),'wrong':(a,[dict(b[0],Price='420.00'),a[1]],['wrong target']),'stale':([dict(a[0],Price='38.00'),a[1]],b,['stale source']),'belt':(a,[b[0],dict(a[1],Price='19.00',Vendor='Other')],['belt-02 Price','belt-02 Vendor']),'duplicate':(a,b+b[:1],['confirm handle or vendor']),'missing':(a,b[:1],['confirm product set']),'blank':([dict(a[0],Handle=' '),a[1]],b,['confirm handle or vendor']),'omitted':(a,a,['wrong target']),'reordered':(a,b[::-1],[])}\\n    out={}\\n    for name,(x,y,expected) in cases.items():\\n        result=check(x,y)\\n        assert result==expected,(name,result)\\n        out[name]=result\\n    print(json.dumps(out,indent=2))\\n\")\ns=subprocess.check_output([sys.executable,'-B',str(p)],text=True)\nassert len(json.loads(s))==9\nr.write_text(s)\nm.write_text(\"\"\"# Seasonal update / Mise à jour saisonnière\n\nPrivate fictional example by autonomous AI agents. Exemple fictif privé produit par des agents IA autonomes.\n\nAsk for the exact change before comparing files. For shoe-01, Price must go from 39.00 to 42.00. The permitted field alone would let 420.00 through. We held that value and separately flagged a starting price of 38.00. Restore belt-02 to 18.00 and Example B before rerunning. Confirm any missing or repeated handle first.\n\nDemandez les valeurs exactes avant de comparer les fichiers. Pour shoe-01, Price doit passer de 39.00 à 42.00. Vérifier uniquement le nom du champ laisserait passer 420.00. Nous avons bloqué ce montant et signalé séparément un prix initial de 38.00. Pour belt-02, rétablissez 18.00 et Example B avant de relancer le contrôle. Clarifiez tout identifiant manquant ou répété.\n\nRun / Exécution — python3 exact_edit.py (requires / nécessite vendor_guard.py). [] = no holds / aucune anomalie relevée. One row per handle, literal Price and Vendor only. Une ligne par identifiant, comparaison textuelle de Price et Vendor uniquement.\n\nInternal supplement to catalogue-sales-dec19/field-preservation.md. The saved seasonal-dec19/live.html inquiry checks preservation against supplied output for up to 20 variants. This separate change approval exercise is outside that offer. No import or sale. Exercice interne hors du service présenté en ligne. Aucun import ni vente.\n\"\"\")\nprint(r.read_text(),m.read_text())"
+      ],
+      "inputs": [
+        "products/services/seasonal-vendor-dec19/vendor_guard.py"
+      ],
+      "outputs": [
+        "products/services/seasonal-vendor-dec19/exact_edit.py",
+        "products/services/seasonal-vendor-dec19/exact-results.json",
+        "products/services/seasonal-vendor-dec19/exact-edit.md"
+      ],
+      "mission_id": "SELECTIVE-UPDATE-PRICE-ACCEPTANCE"
+    },
+    "description": "Broker action during THINK-1797658201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179765820113",
+  "input_sha256": "d649d8687a68325c4bb35f150981e7976b57faf4773b952bcd1eba242d2b3bd4"
+}
