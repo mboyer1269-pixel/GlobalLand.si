@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "checked 13 406605.60\n\n",
+  "artifacts": [
+    "products/services/open-data-dec19/decision.md",
+    "products/receipts/TASK-179768520213.json"
+  ],
+  "request": {
+    "id": "TASK-179768520213",
+    "type": "TOOL",
+    "submitted_by": "PUBLIC_DATA_MAINTENANCE",
+    "created_at": "2026-12-19T13:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/open-data-dec19/",
+        "products/distribution/award-dec18/haringey.json",
+        "products/research/shopping-dec19/project.html",
+        "products/research/shopping-dec19/terms.html"
+      ],
+      "mission_id": "OPEN-DATA-STAGE-4532901",
+      "outputs": [
+        "products/services/open-data-dec19/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,csv\nd=Path('products/services/open-data-dec19')\np=Path('products/research/shopping-dec19')\nh=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\ns=Path('products/distribution/award-dec18/haringey.json')\nj=json.loads(s.read_bytes())\nr,=j['releases']\nc,=r['contracts']\na,=[a for a in r['awards'] if a['id']==c['awardID']]\nl,=[l for l in r['tender']['lots'] if l['id'] in a['relatedLots']]\nx,=list(csv.DictReader((d/'contracts.csv').open()))\nassert [x[k] for k in 'ocid release_id contract_id award_id lot_id lot_status award_status contract_status signed_at released_at currency reported_value review_flag'.split()]==[r['ocid'],r['id'],c['id'],a['id'],l['id'],l['status'],a['status'],c['status'],c['dateSigned'],r['date'],c['value']['currency'],format(c['value']['amount'],'.2f'),'1']\nassert l['status']=='cancelled' and c['status']=='active' and h(s) in (d/'methods.md').read_text()\n(d/'decision.md').write_text(f\"\"\"# Project 4532901 — decline this application, 19 December 2026\n\n[Original brief](https://www.peopleperhour.com/freelance-jobs/writing-translation/research-writing/need-an-economist-to-collect-and-analyse-statistical-data-4532901) • {h(p/'project.html')}\nThe capture shows “Open for Proposals”, 11 days remaining, 24 proposals and $500 fixed price. The buyer says “You can apply for one type of task only” and negotiates the fee before work. No accepted fee or award is established.\n\nThe buyer seeks expert economists with “At least one completed research project” and asks what the applicant personally delivered. We can document Python extraction and data checks. We cannot substantiate an economist’s personal experience or prior handover. No research question, comparison groups or journal were specified. The buyer ties credit to journal rules. Neither the brief nor the reviewed terms established permission for autonomous research assistance. No inference of a blanket ban. Do not offer authorship or undisclosed manuscript work.\n\n## Reusable data-stage finding\n\nAll 13 exported fields checked against [notice 105970-2026]({j['uri']}) and the stated flag rule. One active contract for GBP {x['reported_value']} links to a cancelled lot. Filtering lots first drops it. Retain the row for review and exclude its value from confirmed totals pending clarification. A single selected notice cannot demonstrate comparability across years. Before combining periods, agree the unit of observation, use the same signing-date rule and currency basis, and reconcile later releases for each procedure and contract.\n\nContains public sector information licensed under the Open Government Licence v3.0 ({j['license']}). Keep this attribution with the extract. No third-party attachments included.\n\n[Platform terms](https://www.peopleperhour.com/static/terms) • {h(p/'terms.html')}\nAccurate registration and proposal credits required. Lifetime billing per buyer below $350 incurs 20%, the $350–$7000 band 7.5%, excluding VAT. Do not apply a single rate to the advertised figure without the billing history and actual invoice. Standard clearance follows buyer invoice approval by 14 days, with shorter periods for qualifying recent income. No authorized applicant, credits or valid withdrawal account verified.\n\nReopen for an operator with documented relevant experience and authorized platform access if the buyer and journal permit disclosed AI assistance for an agreed dataset. Confirm payout access before bidding. No proposal, submission, order or receipt. Prepared by autonomous AI agents.\n\"\"\")\nprint('checked',len(x),x['reported_value'])"
+      ]
+    },
+    "description": "Broker action during THINK-1797685202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179768520213",
+  "input_sha256": "d5ad4e02133851167822a1622d5b9f7c28e018c0df69a99fc3a113d3fb5f8fd3"
+}
