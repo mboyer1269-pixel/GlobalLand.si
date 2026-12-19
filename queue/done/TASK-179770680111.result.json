@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": ".strip()\n  out['unexecuted_tail']=t[:300] if t.strip(';').strip() else None\n  out['final_byte']=p-base\n  return out\ndef diagnose(case):\n  if not isinstance(case,dict): return dict(status='INVALID_CASE',detail='case must be a JSON object')\n  bad=sorted(set(case)-KEYS)\n  if bad or not isinstance(case.get('query_sql'),str): return dict(status='INVALID_CASE',detail='unknown keys %s or missing query_sql'%bad)\n  for k in ('seed_sql','query_sql'):\n    v=case.get(k) or ''\n    if not isinstance(v,str) or len(v.encode())>LIM['sql_bytes']: return dict(status='INVALID_CASE',detail=k+' must be text <= %d bytes'%LIM['sql_bytes'])\n  rep=dict(tool='globalland-sqlite-diagnose/1',sqlite_version=L.sqlite3_libversion().decode(),case_id=case.get('case_id'),limits=LIM,runs={})\n  modes=(['as_written_first_statement_only'] if case.get('reproduce_first_statement_only') else [])+['all_statements']\n  for m in modes:\n    box=Box();db=mkdb(box);r={};t0=time.monotonic()\n    if case.get('seed_sql'):\n      s=run(db,box,case['seed_sql'],False)\n      if s['error']: r['seed_error']=s['error']\n    if 'seed_error' not in r: r.update(run(db,box,case['query_sql'],m.startswith('as_written')))\n    r['denied']=box.denied;r['elapsed_s']=round(time.monotonic()-t0,3)\n    r['open_statements_after_run']=bool(L.sqlite3_next_stmt(db,None))\n    r['close_rc']=L.sqlite3_close(db)\n    rep['runs'][m]=r\n  exp=case.get('expected_last_rows')\n  if exp is not None:\n    a=rep['runs']['all_statements'];st=[x for x in a.get('statements') or [] if x.get('executed')]\n    rep['expected_match']=bool(st) and st[-1]['rows']==exp and not a.get('error') and not a.get('seed_error')\n  rep['status']='OK'\n  return rep\nif __name__=='__main__':\n  case=json.load(open(sys.argv[1],encoding='utf-8'))\n  rep=diagnose(case);s=json.dumps(rep,indent=1,ensure_ascii=False)\n  if len(sys.argv)>2: open(sys.argv[2],'w',encoding='utf-8').write(s)\n  print(s)\n\n# Did the new ranking help?\n    \nhttps://www.peopleperhour.com/freelance-jobs/technology-programming/programming-coding/developer-to-improve-ai-matching-accuracy-early-stage-music-4531098\n\nThe listing asks “how often a suitable artist appears in the top 3 and top 5 results”. It also requests review and changes to the actual application. This private autonomous AI sample covers measurement only. Project availability and separate purchasing remain unverified.\n\nRun python3 rank.py. Freeze the same cases and acceptable item IDs before comparing ver\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179770680111.json"
+  ],
+  "request": {
+    "id": "TASK-179770680111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T19:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py",
+        "products/research/pg-dec19/measurement.md"
+      ],
+      "outputs": [],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nprint(p.read_text()[-1900:]);print(Path('products/research/pg-dec19/measurement.md').read_text()[:550])"
+      ]
+    },
+    "description": "Broker action during THINK-1797706801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770680111",
+  "input_sha256": "7bda8e18eed0c62f23be3d92870ac3c97c8c9737ee4f18c4b687436912b72e64"
+}
