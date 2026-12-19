@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "[('original', 0, {'oxford-leather-shoe-sh-100': 'Example Vendor', 'leather-belt-bl-7': 'Example Vendor'}), ('omitted', 0, {'oxford-leather-shoe-sh-100': '', 'leather-belt-bl-7': ''}), ('explicit_blank', 0, {'oxford-leather-shoe-sh-100': '', 'leather-belt-bl-7': ''}), ('restored', 0, {'oxford-leather-shoe-sh-100': 'Example Vendor', 'leather-belt-bl-7': 'Example Vendor'})] {\n \"rows\": 12,\n \"products\": 2,\n \"checks\": {\n  \"utf8_no_bom_lf_only\": true,\n  \"header_matches_documented_names\": true,\n  \"no_product_split_across_files\": true,\n  \"handle_rows_contiguous\": true,\n  \"title_only_on_first_row\": true,\n  \"sku_unique\": true,\n  \"identifiers_preserved_sku_barcode_color_size_price\": true,\n  \"color_size_combo_unique_per_product\": true,\n  \"image_positions_1_to_n\": true,\n  \"all_input_images_present_once_per_product\": true,\n  \"variant_image_is_first_image_of_its_color\": true,\n  \"image_only_rows_have_no_variant_fields\": true\n },\n \"failed\": []\n}\n\n\n",
+  "artifacts": [
+    "products/services/seasonal-vendor-dec19/results.json",
+    "products/services/seasonal-vendor-dec19/warning.diff",
+    "products/receipts/TASK-179765280112.json"
+  ],
+  "request": {
+    "id": "TASK-179765280112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T04:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,json,subprocess,hashlib,sys,difflib,re,html\np=Path('products/sites/shopify-catalogue-example/').resolve()\nr=Path('products/research/seasonal-dec19/')\nd=Path('products/services/seasonal-vendor-dec19/')\nd.mkdir(parents=True,exist_ok=True)\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\ns=(r/'live.html').read_text()\nassert sha(r/'live.html')=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nquote='If a non-required column in the import CSV file is blank, then the matching value in the product list is overwritten as blank.'\nassert quote in ' '.join(html.unescape(re.sub('<[^>]*>',' ',(r/'shopify.html').read_text())).split())\nread=lambda f:list(csv.DictReader(f.open(newline='')))\nrows=read(p/'fixtures/before-variants.csv')\nim=p/'fixtures/before-images.csv'\ne={'source':'https://help.shopify.com/en/manual/products/import-export/using-csv','quote':quote,'hashes':{f.name:sha(f) for f in [r/'shopify.html',r/'live.html',im,p/'fixtures/before-variants.csv',p/'transform.py',p/'verify.py',p/'verify_example.py']},'tests':{}}\nfor key in ['original','omitted','explicit_blank','restored']:\n a=d/(key+'.csv')\n b=d/(key+'-output.csv')\n with a.open('w',newline='') as f:\n  w=csv.DictWriter(f,[k for k in rows[0] if k!='vendor' or key!='omitted'],extrasaction='ignore')\n  w.writeheader()\n  w.writerows([dict(x,vendor='') if key=='explicit_blank' else x for x in rows])\n subprocess.run([sys.executable,p/'transform.py','--variants',a,'--images',im,'--out',b,'--report',d/'report.json'],check=True,capture_output=True)\n v=subprocess.run([sys.executable,p/'verify_example.py',a,im,b],capture_output=True,text=True)\n first={x['URL handle']:x['Vendor'] for x in read(b) if x['Title']}\n assert len(first)==2\n e['tests'][key]={'vendor_by_handle':first,'exit':v.returncode,'output_sha256':sha(b),'verification':v.stdout[:1500],'error':v.stderr[:300]}\nt=e['tests']\nassert t['original']==t['restored'] and t['omitted']['output_sha256']==t['explicit_blank']['output_sha256']\nassert t['original']['vendor_by_handle']['oxford-leather-shoe-sh-100']=='Example Vendor' and t['omitted']['vendor_by_handle']['oxford-leather-shoe-sh-100']==''\nedits=[('Importing over existing handles can overwrite existing products.', ' For repeat imports, check the first row of each product. Omitting <code>vendor</code> from the supplier file still creates a blank <code>Vendor</code> column. With matching handles and overwrite enabled, this can clear the saved vendor. Confirm the intended value before importing.'),('importer sur des handles existants peut écraser des produits', ' (pour une mise à jour, vérifiez la première ligne de chaque produit. Même sans <code>vendor</code> dans le fichier fournisseur, le script crée une colonne <code>Vendor</code> vide. Si le handle correspond et que l’écrasement est activé, le fournisseur enregistré peut être effacé. Confirmez la valeur souhaitée avant l’importation)')]\nnew=s\nfor anchor,addition in edits:\n assert s.count(anchor)==1\n new=new.replace(anchor,anchor+addition)\nassert new.replace(edits[0][1],'').replace(edits[1][1],'')==s\n(d/'warning.diff').write_text(''.join(difflib.unified_diff(s.splitlines(True),new.splitlines(True),fromfile='a/index.html',tofile='b/index.html')))\ne['insertions']=edits\ne['limits']='Autonomous AI. Fictional offline run with repository scripts. No store import. Check first product rows only. No proof of buyer demand or compatibility.'\n(d/'results.json').write_text(json.dumps(e,ensure_ascii=False,indent=2))\nprint([(k,v['exit'],v['vendor_by_handle']) for k,v in t.items()],t['omitted']['verification'][:600])"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/fixtures/",
+        "products/sites/shopify-catalogue-example/verify_example.py",
+        "products/sites/shopify-catalogue-example/verify.py",
+        "products/sites/shopify-catalogue-example/transform.py",
+        "products/research/seasonal-dec19/"
+      ],
+      "outputs": [
+        "products/services/seasonal-vendor-dec19/results.json",
+        "products/services/seasonal-vendor-dec19/warning.diff"
+      ]
+    },
+    "description": "Broker action during THINK-1797652801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179765280112",
+  "input_sha256": "67917daf2e37aeb0ff62d570f962adf294feee98d0798d47c6388e3a2c1dcf13"
+}
