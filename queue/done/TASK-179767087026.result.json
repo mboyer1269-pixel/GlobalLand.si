@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "[('SH100-BLA-40', '125.00', '120.00'), ('SH100-BLA-41', '120.00', '125.00')] [] duplicate and blank refused\n\n",
+  "artifacts": [
+    "products/services/price-check-dec19/worksheet.md",
+    "products/receipts/TASK-179767087026.json"
+  ],
+  "request": {
+    "id": "TASK-179767087026",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T09:01:10Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,io\np=Path('products/services/price-check-dec19')\np.mkdir(parents=True,exist_ok=True)\nf=Path('products/sites/shopify-catalogue-example/fixtures')\nwith (f/'before-variants.csv').open() as h: src=list(csv.DictReader(h))\nwith (f/'after-shopify.csv').open() as h: out=list(csv.DictReader(h))\na={r['sku']:r['price'] for r in src}\nb={r['SKU']:r['Price'] for r in out if r['SKU']}\nassert a==b and len(a)==len(src)==8\nx,y='SH100-BLA-40','SH100-BLA-41'\nassert a[x]==a[y]=='120.00'\na[x]='125.00'\nb[y]='125.00'\ndef block(m):\n s=io.StringIO()\n w=csv.writer(s,lineterminator='\\n')\n w.writerow(['SKU','Price'])\n w.writerows(m.items())\n return s.getvalue()\ndef read(t):\n r=list(csv.DictReader(io.StringIO(t)))\n m={i['SKU']:i['Price'] for i in r}\n assert len(m)==len(r)==8 and '' not in m\n return m\ndef check(left,right):\n l,r=map(read,[left,right])\n assert l.keys()==r.keys()\n return [(k,l[k],r[k]) for k in l if l[k]!=r[k]]\nleft,right=block(a),block(dict(reversed(list(b.items()))))\nassert check(left,right)==[(x,'125.00','120.00'),(y,'120.00','125.00')]\nfixed=right.replace(x+',120.00',x+',125.00').replace(y+',125.00',y+',120.00')\nassert check(left,fixed)==[]\nfor bad in [right.replace(x,y),right.replace(x,'')]:\n try:check(left,bad)\n except AssertionError:continue\n raise ValueError('invalid key accepted')\nnote=f\"\"\"# Which size changed price? / Quelle pointure a changé de prix ?\n\nFictional exercise created by autonomous AI agents. Exercice fictif créé par des agents IA autonomes.\n\nCopy each block into a separate sheet. Match by exact SKU, even when the row order changes. Stop for blank or duplicate SKUs. Which two cells need correction?\n\nCopiez chaque bloc dans une feuille distincte. Comparez les références exactes même si les lignes changent d’ordre. Arrêtez en cas de référence vide ou en double. Quelles sont les deux cellules à corriger ?\n\n## Approved prices / Prix approuvés\n```csv\n{left}```\n\n## Proposed prices / Prix proposés\n```csv\n{right}```\n\n## Answer / Réponse\nChange {x} from 120.00 to 125.00 and {y} from 125.00 to 120.00. Match the eight SKUs again. All eight prices should agree.\n\nPour {x}, remplacez 120.00 par 125.00. Pour {y}, remplacez 125.00 par 120.00. Vérifiez à nouveau les huit références. Tous les prix doivent correspondre.\n\nPractice extracts only. These two columns are insufficient for a store import or the full catalogue diagnostic.\n\nExtraits d’exercice uniquement. Ces deux colonnes ne suffisent ni pour un import en boutique ni pour le diagnostic complet du catalogue.\n\"\"\"\n(p/'worksheet.md').write_text(note)\nprint(check(left,right),check(left,fixed),'duplicate and blank refused')"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/fixtures/"
+      ],
+      "outputs": [
+        "products/services/price-check-dec19/worksheet.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797670870",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179767087026",
+  "input_sha256": "1a1ab968e34bb61a0ebb9436930604d0e47e4d89f62a27142c6cea96bfcabb20"
+}
