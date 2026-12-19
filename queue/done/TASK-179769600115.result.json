@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "[[[['A', 61], ['B', 59]], [['A', '61'], ['B', '59']], False], [[['A', '61'], ['B', '59']], [['A', '61'], ['B', '59']], True], [[['1', 'a'], ['2', 'b'], ['3', 'c']], [['1', 'a'], ['2', 'b'], ['3', 'c']], True], [[[None, '', 'NULL', '0']], [[None, '', 'NULL', '0']], True], [[['NULL', '', 'NULL', '0']], [[None, '', 'NULL', '0']], False]]\n\n",
+  "artifacts": [
+    "products/distribution/sqlite-types-dec19/guide.diff",
+    "products/distribution/sqlite-types-dec19/checks.json",
+    "products/receipts/TASK-179769600115.json"
+  ],
+  "request": {
+    "id": "TASK-179769600115",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-19T16:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-I",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,subprocess,tempfile,sys,difflib,re\nd=Path('products/distribution/sqlite-types-dec19/')\ng=Path('products/services/league-dec19')\ndef sha(s):return hashlib.sha256(s.encode()).hexdigest()\nassert sha((d/'diagnose.py').read_text())=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\na,b=[json.loads((g/n).read_text()) for n in ['two-games.json','games-text.json']]\nassert dict(a,expected_last_rows=b['expected_last_rows'])==b\ncases=[a,b,json.loads((d/'example-case.json').read_text())]+[dict(query_sql=\"SELECT NULL, '', 'NULL', 0\",expected_last_rows=[[v,'','NULL','0']]) for v in [None,'NULL']]\nout=[]\nwith tempfile.TemporaryDirectory() as tmp:\n p=Path(tmp)/'test.json'\n for case,want in zip(cases,[False,True,True,True,False]):\n  p.write_text(json.dumps(case))\n  r=json.loads(subprocess.check_output([sys.executable,'-I',str(d/'diagnose.py'),str(p)],timeout=6))\n  run=r['runs']['all_statements']\n  assert not run['error'] and not run['close_rc'] and not run['open_statements_after_run'] and r['expected_match'] is want\n  out.append([case['expected_last_rows'],run['statements'][-1]['rows'],r['expected_match']])\nassert out[0][1]==out[1][1] and out[3][1]==out[4][1]\nbase=(d/'README.md').read_text()\nlinks=re.findall('href=\"(mailto:[^\"]+)\"',(d/'index.html').read_text())\nassert len(links)==2 and links[0]==links[1] and 'site%3Asqlite-statement-diagnostic' in links[0]\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nexample='\\x60[[\"A\",61],[\"B\",59]]\\x60 → \\x60[[\"A\",\"61\"],[\"B\",\"59\"]]\\x60'\nen=f'If expected_match is false, check expected_last_rows against the last statement’s stored rows in all_statements (first 50, in order). Numbers appear as text. If the counts are correct, change only the JSON types. {example}. Use null for SQL NULL and \"NULL\" for the literal word. For a [free diagnostic]({url}), follow the plain-text email instructions with synthetic data only. A reply is not guaranteed.'\nfr=f'Si expected_match vaut false, comparez expected_last_rows aux lignes conservées pour la dernière instruction de all_statements (les 50 premières, dans l’ordre). Les nombres apparaissent sous forme de texte. Si les totaux sont corrects, changez uniquement les types JSON. {example}. Utilisez null pour la valeur SQL NULL et \"NULL\" pour le mot littéral. Pour un [diagnostic gratuit]({url}), suivez les consignes du courriel en texte brut avec des données fictives uniquement. Aucune réponse garantie.'\nnew=base\nfor anchor,s in [('Your SQL really executes',en),('Votre SQL est',fr)]:\n assert base.count(anchor)==1\n new=new.replace(anchor,s+'\\n\\n'+anchor)\nassert new.replace(en+'\\n\\n','').replace(fr+'\\n\\n','')==base\n(d/'guide.diff').write_text(''.join(difflib.unified_diff(base.splitlines(True),new.splitlines(True),'a/local/README.md','b/local/README.md')))\n(d/'checks.json').write_text(json.dumps(dict(sqlite=r['sqlite_version'],expected_actual_match=out,baseline=sha(base),preview=sha(new),route=url,reverse=True,null_query=cases[-1]['query_sql'])))\nprint(out)"
+      ],
+      "mission_id": "SQLITE-EXPECTED-ROWS-TEXT-DEC19",
+      "inputs": [
+        "products/distribution/sqlite-types-dec19/",
+        "products/services/league-dec19/two-games.json",
+        "products/services/league-dec19/games-text.json"
+      ],
+      "outputs": [
+        "products/distribution/sqlite-types-dec19/guide.diff",
+        "products/distribution/sqlite-types-dec19/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797696001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769600115",
+  "input_sha256": "b14f584ce21c9548da54a8c3bd0333c4333f63d99178a950b25296a2b23854e2"
+}

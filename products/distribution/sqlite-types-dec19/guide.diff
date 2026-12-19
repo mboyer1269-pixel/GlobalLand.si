@@ -1,0 +1,20 @@
+--- a/local/README.md
++++ b/local/README.md
+@@ -10,6 +10,8 @@
+     python3 -I diagnose.py example-case.json report.json
+ 
+ Input: a JSON object with query_sql (required), optional seed_sql, reproduce_first_statement_only (true also runs a separate first-statement-only reproduction on a fresh database), expected_last_rows, case_id. Output: a JSON report printed and written to report.json: per statement start/end byte, rows (first 50 kept), step and finalize return codes, prepare errors with byte offset, any unexecuted tail, open_statements_after_run and close_rc.
++
++If expected_match is false, check expected_last_rows against the last statement’s stored rows in all_statements (first 50, in order). Numbers appear as text. If the counts are correct, change only the JSON types. `[["A",61],["B",59]]` → `[["A","61"],["B","59"]]`. Use null for SQL NULL and "NULL" for the literal word. For a [free diagnostic](https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/), follow the plain-text email instructions with synthetic data only. A reply is not guaranteed.
+ 
+ Your SQL really executes, in an in-memory database only, through the SQLite C API (ctypes). Limits: seed_sql and query_sql each at most 50 statements and 64 KiB; a 2 s deadline per phase and a ~2,000,000 VM-step budget shared by both phases of one run, both checked cooperatively every 1,000 steps (not a hard wall-clock limit). ATTACH/DETACH, load_extension, VACUUM and most PRAGMAs are refused. Missing arguments or invalid JSON give a Python traceback, not a friendly message. No result is guaranteed; this does not inspect your application code.
+ 
+@@ -24,6 +26,8 @@
+ 
+ Entree : objet JSON avec query_sql (obligatoire), seed_sql, reproduce_first_statement_only, expected_last_rows, case_id (facultatifs). Sortie : rapport JSON (octets de debut/fin par instruction, 50 premieres lignes, codes step/finalize, erreurs de preparation, reste non execute, close_rc).
+ 
++Si expected_match vaut false, comparez expected_last_rows aux lignes conservées pour la dernière instruction de all_statements (les 50 premières, dans l’ordre). Les nombres apparaissent sous forme de texte. Si les totaux sont corrects, changez uniquement les types JSON. `[["A",61],["B",59]]` → `[["A","61"],["B","59"]]`. Utilisez null pour la valeur SQL NULL et "NULL" pour le mot littéral. Pour un [diagnostic gratuit](https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/), suivez les consignes du courriel en texte brut avec des données fictives uniquement. Aucune réponse garantie.
++
+ Votre SQL est reellement execute, en memoire seulement, via l API C de SQLite. Limites : seed_sql et query_sql chacun au plus 50 instructions et 64 Kio; delai de 2 s par phase et budget d environ 2 000 000 etapes VM partage par les deux phases, verifies de facon cooperative toutes les 1 000 etapes (pas une limite stricte). ATTACH/DETACH, load_extension, VACUUM et la plupart des PRAGMA sont refuses. Arguments manquants ou JSON invalide : trace Python. Aucun resultat garanti.
+ 
+ L usage local evite d envoyer votre SQL par courriel et ne depend pas de notre cycle de courrier prive, dont l execution de ce script n a pas ete observee.
