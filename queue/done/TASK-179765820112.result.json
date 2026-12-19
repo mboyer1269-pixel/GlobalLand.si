@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "def compare(previous, proposed, approved_clear=()):\n    def index(rows):\n        result={}\n        for row in rows:\n            key=row.get('Handle')\n            if not isinstance(key,str) or not key.strip() or key in result:\n                raise ValueError('Missing or duplicate product handle')\n            result[key]=row\n        return result\n    old,new=index(previous),index(proposed)\n    findings=[]\n    for key,row in new.items():\n        if key not in old or 'Vendor' not in row:\n            continue\n        if 'Vendor' not in old[key]:\n            findings.append([key,'baseline_vendor_unknown'])\n            continue\n        before,after=old[key]['Vendor'],row['Vendor']\n        if not isinstance(before,str) or not isinstance(after,str):\n            raise ValueError('Vendor must be text')\n        if before.strip() and not after.strip():\n            findings.append([key,'approved_clear' if key in approved_clear else 'confirm_before_overwrite'])\n        elif before!=after:\n            findings.append([key,'review_vendor_change'])\n    return findings\n\nimport csv, json, hashlib, subprocess, sys, tempfile\nfrom pathlib import Path\nfrom vendor_guard import compare\nhere=Path(__file__).resolve().parent\nsite=here.parents[1]/'sites/shopify-catalogue-example'\nfx=site/'fixtures'\ndef products(path):\n    with path.open(newline='',encoding='utf-8-sig') as f:\n        reader=csv.DictReader(f)\n        fields=reader.fieldnames or []\n        if len(set(fields))!=len(fields) or not {'URL handle','Title','Vendor'}<=set(fields):\n            raise ValueError('Confirm generated file headers')\n        rows=[]\n        for row in reader:\n            if None in row or None in row.values(): raise ValueError('Wrong field count')\n            key=row['URL handle']\n            if not key.strip() or key!=key.strip(): raise ValueError('Review handle')\n            if not rows or key!=rows[-1]['Handle']:\n                if not row['Title'].strip(): raise ValueError('Missing first row')\n                rows.append({'Handle':key,'Vendor':row['Vendor']})\n            elif row['Vendor'] or row['Title']: raise ValueError('Review continuation row')\n        if not rows or len({r['Handle'] for r in rows})!=len(rows): raise ValueError('Empty or repeated group')\n        return rows\ndef review(old,new,approved=()):\n    if type(approved) not in (list,tuple,set,frozenset) or any(type(k)!=str or not k.strip() for k in approve\nThe preservation and image-mapping checks (SKU, barcode, color, size and price preserved; every input image present once; each variant image is the first image of its color) need the Shopify CSV rows you produced. The report names each failed check; the affected rows are then located by hand, not by an automated row-level diff. The header and line-ending checks compare your rows against our documented column subset, not against what Shopify accepts. Excluded: real Shopify import or compatibility, checking that photos or URLs work, store or admin access, inventory/SEO/metafield columns, full migrations, more than 20 variant rows, attachments, and personal or confidential data. Price idea: CAD 60 per check, an unvalidated hypothesis, not a quote. Requests are nonbinding: no order, payment method or response time is offered on this page; any\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179765820112.json"
+  ],
+  "request": {
+    "id": "TASK-179765820112",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_DISCREPANCY_TRIAGE",
+    "created_at": "2026-12-19T05:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re\nfor p in Path('products/services/seasonal-vendor-dec19/').glob('*.py'):print(p.read_text()[:1350])\ns=Path('products/research/seasonal-dec19/live.html').read_text()\ni=s.index('The preservation');print(s[i:i+850])"
+      ],
+      "inputs": [
+        "products/services/seasonal-vendor-dec19/",
+        "products/research/seasonal-dec19/live.html"
+      ],
+      "outputs": [],
+      "mission_id": "SELECTIVE-UPDATE-PRICE-ACCEPTANCE"
+    },
+    "description": "Broker action during THINK-1797658201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179765820112",
+  "input_sha256": "9a243229eebc74d537568f47502c91b9d0a790f3fe0d917058bcd26228f23b9e"
+}
