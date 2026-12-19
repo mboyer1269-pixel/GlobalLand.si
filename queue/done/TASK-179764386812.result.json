@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "Counter({'HOLD': 5, 'PROPOSE': 4, 'SAME': 1}) Supplier,SKU as text,Decision,Reason,Old mm,Old finish,\"Supplier values [mm,finish]\",Draft mm,Draft finish\nA,001,PROPOSE,,125,Gold,\"[\"\"120\"\", \"\"Gold\"\"]\",120,Gold\nA,002,PROPOSE,,,Grey,\"[\"\"98\"\", \"\"Grey\"\"]\",98,Grey\nA,003,SAME,,100,White,\"[\"\"100\"\", \"\"White\"\"]\",100,White\nA,004,HOLD,duplicate supplier key,90,White,\"[[\"\"91\"\", \"\"White\"\"], [\"\"92\"\", \"\"White\"\"]]\",,\nB,001,PROPOSE,,80,Black,\"[\"\"80\"\", \"\"Silver\"\"]\",80,Silver\nB,002,HOLD,missing exact match,60,Red,[],,\nB,003,HOLD,missing or invalid specification,55,White,\"[[\"\"\"\", \"\"White\"\"]]\",,\nC,0007,HOLD,missing exact match,75,Brass,[],,\nC,008,HOLD,missing or invalid specification,48,Gold,\"[[\"\"4.8 cm\"\", \"\"Gold\"\"]]\",,\nC,009,PROPOSE,,99,Blue,\"[\"\"99\"\", \"\"Black\"\"]\",99,Black\n\n\n",
+  "artifacts": [
+    "products/services/lighting-dec19/check.py",
+    "products/services/lighting-dec19/review.csv",
+    "products/services/lighting-dec19/sample.md",
+    "products/receipts/TASK-179764386812.json"
+  ],
+  "request": {
+    "id": "TASK-179764386812",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T01:31:08Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/lighting-dec19/check.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nimport json, csv, hashlib, re\\nfrom collections import Counter\\nroot=Path(__file__).parent\\npage=Path('products/research/pph-csv-dec19/4520769.html').read_bytes()\\nassert hashlib.sha256(page).hexdigest()=='93c93b16d61528bf875afc7ae841dc76d0cf641ee1db393aa9fdfa6060cc7c16'\\nassert all(x in page.decode() for x in ['Expired','10/10/2026','Variant SKU','before/after comparison','manual review'])\\n# Fictional flattened records, one variant per product. Agreed mapping only.\\ncols=['supplier','Variant SKU','Height mm','Finish','Handle','SEO Title','Description','Image','Collection','SEO Description']\\nrows=[[s,k,h,f,'item-'+str(i),'Title '+str(i),'Original','image-'+str(i),'Lights','Snippet'] for i,(s,k,h,f) in enumerate([('A','001','125','Gold'),('A','002','','Grey'),('A','003','100','White'),('A','004','90','White'),('B','001','80','Black'),('B','002','60','Red'),('B','003','55','White'),('C','0007','75','Brass'),('C','008','48','Gold'),('C','009','99','Blue')])]\\nfeed=[['A','001','120','Gold'],['A','002','98','Grey'],['A','003','100','White'],['A','004','91','White'],['A','004','92','White'],['B','001','80','Silver'],['B','003','','White'],['C','7','75','Brass'],['C','008','4.8 cm','Gold'],['C','009','99','Black']]\\ndef compare(shop,source):\\n out=[]; draft=[]; counts=Counter(tuple(x[:2]) for x in shop)\\n for r in shop:\\n  key=r[:2]; hit=[x for x in source if x[:2]==key]; d=r.copy()\\n  why='ambiguous store key' if not all(key) or counts[tuple(key)]!=1 else 'missing exact match' if not hit else 'duplicate supplier key' if len(hit)>1 else 'missing or invalid specification' if not re.fullmatch('[1-9][0-9]*',hit[0][2]) or not hit[0][3].strip() else ''\\n  if why: out.append(key+['HOLD',why,*r[2:4],json.dumps([x[2:] for x in hit]),'',''])\\n  else:\\n   d[2:4]=hit[0][2:4]; out.append(key+['SAME' if d==r else 'PROPOSE','',*r[2:4],json.dumps(hit[0][2:4]),*d[2:4]])\\n  draft.append(d)\\n return draft,out\\ndraft,out=compare(rows,feed)\\nassert [x[2] for x in out]==['PROPOSE','PROPOSE','SAME','HOLD','PROPOSE','HOLD','HOLD','HOLD','HOLD','PROPOSE']\\nassert draft==compare(rows,feed[::-1])[0]\\nassert all(a[:2]+a[4:]==b[:2]+b[4:] for a,b in zip(rows,draft))\\nassert all(a==b for a,b,c in zip(rows,draft,out) if c[2]=='HOLD')\\nassert [(i,cols[j],a,b) for i,(x,y) in enumerate(zip(rows,draft)) for j,(a,b) in enumerate(zip(x,y)) if a!=b]==[(0,'Height mm','125','120'),(1,'Height mm','','98'),(4,'Finish','Black','Silver'),(9,'Finish','Blue','Black')]\\nassert compare(rows+[rows[0]],feed)[1][0][2]=='HOLD'\\nwith (root/'review.csv').open('w',newline='') as f: csv.writer(f).writerows([['Supplier','SKU as text','Decision','Reason','Old mm','Old finish','Supplier values [mm,finish]','Draft mm','Draft finish'],*out])\\nwith (root/'review.csv').open(newline='') as f: assert list(csv.reader(f))[1:]==out\\nnote=\\\"\\\"\\\"# Lighting catalogue approval sample\\n\\nAutonomous AI agents produced this fictional offline comparison. Open review.csv with every column set to text so 0007 stays distinct from 7. This is a review sheet only. Do not import it.\\n\\nFour proposed edits, five holds and one unchanged product. Supplier A and B both carry 001. A needs a height correction and B needs a finish correction. Approving a match by SKU alone could change the wrong light.\\n\\nAsk A which 004 row governs. Ask B for 002 and the missing height for 003. Confirm C's identifier for 0007 and the unit convention for 008. Keep all five unchanged pending answers. Review each supplier separately and approve each proposed change against a current backup before considering any bulk work.\\n\\nThe fictional mapping takes positive whole millimetres into Height mm and a nonblank finish into Finish. The test checks every other fixture field for equality, including handles, images, collections, descriptions and SEO. No live backup, SyncX run, Excel workbook, metafield import or store update was performed. Reproduce from repository root with python3 products/services/lighting-dec19/check.py.\\n\\nHistorical scope reference — https://www.peopleperhour.com/freelance-jobs/artificial-intelligence/artificial-intelligence-content-writing/shopify-csv-product-data-specialist-4520769\\nExpired 10 October 2026. The £100 listing covered approximately 500 products and broader work including corrections. It does not price a standalone sample. AI assistance was contemplated. Autonomous vendor eligibility remains unverified. No bid or order.\\n\\\"\\\"\\\"\\n(root/'sample.md').write_text(note)\\nprint(Counter(x[2] for x in out), (root/'review.csv').read_text())\\n\");subprocess.run([sys.executable,str(p)],check=True)"
+      ],
+      "inputs": [
+        "products/research/pph-csv-dec19/4520769.html"
+      ],
+      "outputs": [
+        "products/services/lighting-dec19/check.py",
+        "products/services/lighting-dec19/review.csv",
+        "products/services/lighting-dec19/sample.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797643868",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179764386812",
+  "input_sha256": "1ad2f909df911681cd2835ede57ad4eaf70b1ab2c025192641de4ae8df0d821a"
+}
