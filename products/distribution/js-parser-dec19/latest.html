@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html>
+<head>
+  
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+  <title>Issue #815: Vite finally beats webpack in the State of JS — JavaScript Weekly</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="JavaScript Weekly Issue #815: Vite finally beats webpack in the State of JS">
+  <link rel="canonical" href="https://javascriptweekly.com/issues/815">
+  <meta property="og:url" content="https://javascriptweekly.com/issues/815">
+  <link rel="alternate" type="text/markdown" href="https://javascriptweekly.com/issues/815.md">
+  <meta property="og:title" content="Vite finally beats webpack in the State of JS">
+  <meta property="og:description" content="JavaScript Weekly — Issue #815">
+  <meta property="og:type" content="article">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Vite finally beats webpack in the State of JS">
+  <meta name="twitter:description" content="JavaScript Weekly — Issue #815">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    .issue-bar {
+      background: #f7df1e;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 14px;
+    }
+    .issue-bar a {
+      color: #323330;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .issue-bar a:hover { text-decoration: underline; }
+    .issue-bar .bar-title { font-weight: 600; font-size: 15px; }
+    .issue-bar .bar-links { display: flex; gap: 16px; align-items: center; }
+    .issue-bar .bar-subscribe {
+      background: rgba(255,255,255,0.2);
+      padding: 4px 12px;
+      border-radius: 4px;
+    }
+    .issue-bar .bar-subscribe:hover {
+      background: rgba(255,255,255,0.35);
+      text-decoration: none;
+    }
+
+    .issue-nav {
+      font: 500 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    .issue-nav-footer, .issue-nav-sides a {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12), 0 0 0 2px #f7df1e;
+    }
+    .issue-nav-footer {
+      display: flex;
+      width: fit-content;
+      margin: 24px auto;
+    }
+    .issue-nav a, .issue-nav .issue-ref {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px clamp(8px, 2vw, 18px);
+      color: #333;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .issue-nav a:hover, .issue-nav a:focus-visible {
+      background: #f0f0f0;
+    }
+    .issue-nav-footer a:first-child { border-radius: 10px 0 0 10px; }
+    .issue-nav-footer a:last-child { border-radius: 0 10px 10px 0; }
+    .issue-nav-footer .issue-ref {
+      color: #666;
+      font-weight: 600;
+    }
+    .issue-nav-footer > * + * { border-left: 1px solid #eee; }
+    .issue-nav a::before, .issue-nav a::after {
+      width: 7px;
+      height: 7px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+    }
+    .issue-nav a[rel="prev"]::before { content: ""; transform: rotate(135deg); }
+    .issue-nav a[rel="next"]::after { content: ""; transform: rotate(-45deg); }
+    .issue-nav-sides { display: none; }
+     
+    @media screen and (min-width: 960px) {
+      .issue-nav-sides { display: block; }
+      .issue-nav-sides a {
+        position: fixed;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      .issue-nav-sides a[rel="prev"] { right: calc(50% + 324px); }
+      .issue-nav-sides a[rel="next"] { left: calc(50% + 324px); }
+    }
+  </style>
+</head>
+<body style="margin:0">
+<div class="issue-bar">
+  <a href="/" class="bar-title">JavaScript Weekly</a>
+  <div class="bar-links">
+    <a href="/latest">Latest Issue</a>
+    <a href="/issues">All Issues</a>
+    <a href="/" class="bar-subscribe">Subscribe</a>
+  </div>
+</div>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+<meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+    
+  <style>body {
+margin: 0; padding: 0; width: 100%; background-color: white; text-size-adjust: 100%;
+}
+body {
+font-family: system-ui, -apple-system, sans-serif;
+}
+body {
+font-size: 15px; line-height: 1.48em;
+}
+img {
+border: 0; outline: none; height: auto; text-decoration: none; max-width: 100%; line-height: 100%;
+}
+@media screen and (max-width: 600px) {
+  table[id="main"] {
+    max-width: 600px !important; width: 100% !important; min-width: 100% !important;
+  }
+  .nomob {
+    display: none !important;
+  }
+  .onlymob {
+    display: inline-block !important;
+  }
+  .rightifmob {
+    text-align: right !important;
+  }
+  .som {
+    max-width: 33% !important;
+  }
+  div.footer p {
+    text-align: left !important;
+  }
+  div.footer td {
+    text-align: left !important;
+  }
+  .el-columns .column {
+    width: 100% !important;
+  }
+}
+</style>
+</head>
+<body style="width: 100%; background-color: white; text-size-adjust: 100%; font-family: system-ui, -apple-system, sans-serif; font-size: 15px; line-height: 1.48em; margin: 0; padding: 0;">
+<div id="preview" class="preheader noarchive" style="color: white; font-family: helvetica, arial; line-height: 0px; height: 0px; overflow-y: hidden; margin: 0; padding: 0; border-width: 0px;">Plus Temporal in every major browser, a fresh case for WebAssembly, and Bun 1.5... maybe. </div>
+<!--[if (gte mso 9)|(IE)]>
+<table cellpadding="0" cellspacing="0" align="center" bgcolor="#ffffff" width="600"><tr><td valign="top" style="width: 600px;" bgcolor="#ffffff"><![endif]-->
+<table align="center" border="0" cellpadding="0" cellspacing="0" id="main" width="100%" style="table-layout: fixed; border-collapse: collapse; max-width: 600px; height: 100% !important; direction: ltr; padding: 0px;">
+  <tr><td style="font-size: 15px; line-height: 1.48em;">
+  <div id="content">    <!-- left/right splitbar -->
+    <table class="el-splitbar" width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;"><tr>
+<td width="50%" align="left" style="padding-left: 4px; font-size: 15px; line-height: 1.48em;"><p style="font-size: 12px; color: #999999; text-transform: uppercase; line-height: 1.0em; margin-top: 0.8em; margin-bottom: 0.8em;">#​815 — December 15, 2026</p></td>
+<td width="50%" align="right" style="padding-right: 4px; font-size: 15px; line-height: 1.48em;"><p style="font-size: 12px; text-transform: uppercase; line-height: 1.0em; margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://javascriptweekly.com/issues/815" style="text-decoration: none; color: #3366aa;">Read on the Web</a></p></td>
+</tr></table>
+<table class="norss" id="together" width="100%" align="center" style="text-align: center; border-collapse: collapse; margin: 0;">
+  <tr><td style="font-size: 15px; line-height: 1.48em; margin: 0; padding: 0;">
+    <table align="center" style="margin-top: 4px; margin-bottom: 4px; border-collapse: collapse;">
+      <tr>
+<td style="vertical-align: middle; text-align: right; text-transform: uppercase; letter-spacing: -0.2px; font-weight: 500; color: #222; font-size: 0.9em; line-height: 1.48em;">Together with </td>
+        <td style="vertical-align: middle; text-align: left; font-size: 15px; line-height: 1.48em;">
+          <a href="https://www.meticulous.ai/?utm_source=javascript+weekly&amp;utm_medium=newsletter&amp;utm_campaign=26q4_2&amp;utm_content=primary" style="outline: none; text-decoration: none; color: #3366aa; border-width: 0;">
+          <img src="https://res.cloudinary.com/cpress/image/upload/c_fill,g_auto,w_2600,h_373/e_make_transparent/co_white,e_outline:30/s65exulzcd60xe2r5nyk.png" style="max-width: 125px; outline: none; height: auto; text-decoration: none; line-height: 100%; border-width: 0;" width="125" alt="Meticulous">
+          </a>
+        </td>
+      </tr>
+    </table>
+  </td></tr>
+</table>
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;"><tr><td style="height: 6px; font-size: 15px; line-height: 1.48em;"></td></tr></table>
+    <!-- masthead -->
+    <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f7df1e; text-align: center; color: #222; border-collapse: collapse;" class="el-masthead"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0 12px;"><p style="font-size: 1.8em; font-weight: 600; line-height: 1.0em; margin-top: 0.8em; margin-bottom: 0.8em;">JavaScript Weekly</p></td></tr></table>
+<table width="100%" class="el-fullwidthimage " cellpadding="0" cellspacing="0" style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em;">
+  <a href="https://2026.stateofjs.com/en-US/" style="text-decoration: none; color: #3366aa;"><img src="https://res.cloudinary.com/cpress/image/upload/w_1280,e_sharpen:60,q_auto/nquddolksyfztgor61yh.jpg" alt="" width="640" style="outline: none; height: auto; text-decoration: none; max-width: 100%; line-height: 100%; width: 100%; border-bottom-color: #f7df1e; border-bottom-style: solid; border-width: 0 0 3px;"></a>
+</td></tr></table>
+<!-- normal content section -->
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-content " style="color: #222; border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;"><p style="font-size: 1.5em; font-weight: 500; text-align: center; line-height: 1.3em; margin-bottom: 4px; margin-top: 0.8em;">📊 The <em>State of JavaScript 2026</em> Results</p></td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-md " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://2026.stateofjs.com/en-US/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">The results of this year's State of JavaScript survey are out</a>, and there's a lot more change than usual. Highlights in the results include:</p>
+<ul style="margin-left: 0; padding-left: 18px; list-style-type: circle;">
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><strong style="font-weight: 600;"><a href="https://vite.dev/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Vite</a> has leapfrogged <a href="https://webpack.js.org/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">webpack</a>.</strong> For the first time in a decade, <a href="https://2026.stateofjs.com/en-US/libraries/build-tools/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">webpack isn't the most used build tool</a>. Vite now wins for usage, while Rolldown leads on 'satisfaction'.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><strong style="font-weight: 600;">🤖 AI is now writing more code than ever.</strong> The median share developers say is AI-generated <a href="https://2026.stateofjs.com/en-US/ai-usage/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">has leapt from 25% to 75%</a> this year. They also say the effect of this on their mental state is mildly negative.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><strong style="font-weight: 600;"><a href="https://zed.dev/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Zed</a> has become the #2 editor.</strong> It's up three places, passing Vim and WebStorm, while Cursor fell to fifth. VS Code remains #1 by far.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><strong style="font-weight: 600;"><a href="https://2026.stateofjs.com/en-US/libraries/meta-frameworks/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Next.js is the most used meta-framework</a>, but also the least <em>liked</em>.</strong> <a href="https://astro.build/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Astro</a> and <a href="https://tanstack.com/start/latest" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">TanStack Start</a> score over 90% for satisfaction, and TanStack Start is the one people most 'want to try'.</p>
+</li>
+</ul>
+<p style="margin-bottom: 0; margin-top: 0.8em;">Survey creator <a href="https://2026.stateofjs.com/en-US/conclusion/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Sacha Greif concludes on a reflective note</a>, unsure whether the survey will return in the same form (or even <em>at all</em>) next year.</p>
+<p class="name md-source" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Devographics</p>
+</td></tr></table>
+<div class="hrule" style="width: 100%; height: 1px; border-top-width: 1px; margin-top: 14px; margin-bottom: 8px; border-top-style: solid; border-top-color: #eedd66;"></div>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  <a target="_blank" href="https://www.meticulous.ai/?utm_source=javascript+weekly&amp;utm_medium=newsletter&amp;utm_campaign=26q4_2&amp;utm_content=primary" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;"><img src="https://res.cloudinary.com/cpress/image/upload/c_limit,w_480,h_480,q_auto/copm/e9ba6290.png" width="110" height="110" style="padding-top: 12px; padding-left: 12px; outline: none; height: auto; text-decoration: none; max-width: 100%; line-height: 100%; border-width: 0;" align="right" alt="" class="som"></a>
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://www.meticulous.ai/?utm_source=javascript+weekly&amp;utm_medium=newsletter&amp;utm_campaign=26q4_2&amp;utm_content=primary" title="www.meticulous.ai" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.1em; line-height: 1.4em;">Agents Didn’t Clear Your Plate. They Dumped Reviews on It</a></span> — Your agents write PRs in minutes, then eat your afternoon in review. When did ‘saving time’ start to mean babysitting agents’ work? Meticulous shows the exhaustive impact of every PR, with no developer effort. Devs at Dropbox &amp; ElevenLabs have their afternoons back. You can too.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Meticulous <span style="text-transform: uppercase; margin-left: 4px; font-size: 0.9em; border-radius: 2px; background-color: #ffe; color: #993 !important; padding: 1px 4px; border: 1px solid #eee455;" class="tag-sponsor">sponsor</span></p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://infrequently.org/2026/12/contemporary-web-architecture-guidance/" title="infrequently.org" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Contemporary Web Architecture Guidance</a></span> — Alex cuts to the heart of what teams building new sites should focus on with eleven principles, starting by defaulting to a multi-page app architecture and running as little client-side code as needed. React and Angular fans, brace yourselves!</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Alex Russell </p>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-md " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><strong style="font-weight: 600;">IN BRIEF:</strong></p>
+<ul style="margin-left: 0; padding-left: 18px; list-style-type: circle;">
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://webkit.org/blog/18661/webkit-features-for-safari-27-3/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Safari 27.3 has shipped</a> with support for <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">the <em>Temporal API</em></a>, so JavaScript's modern date/time API is now in all major browsers.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">Allegedly, <a href="https://bun.com/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Bun</a> 1.5 might be out later today. Bun's release dates slip all the time, but if you want to get ahead of breaking changes, <a href="https://github.com/oven-sh/bun/pull/50413" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">here's a recent PR covering them</a>.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">The Microsoft Edge team <a href="https://blogs.windows.com/msedgedev/2026/12/10/making-the-web-a-better-place-to-discover-and-install-apps/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">introduces the <em>Web Install API</em></a>, a way for sites to offer an 'install' button, not just for their own web apps but for those on other sites too. (Chrome and Edge 158+ on desktop only, for now.)</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://eslint.org/blog/2026/12/fundraising-for-eslint-roadmap/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">ESLint is asking for help</a> to raise monthly donations from $8,600 to $20,000 so its maintainers can spend more time on modernization.</p>
+</li>
+</ul>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-md " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><strong style="font-weight: 600;">RELEASES:</strong></p>
+<ul style="margin-left: 0; padding-left: 18px; list-style-type: circle;">
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://astro.build/blog/astro-750/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Astro 7.5</a> – Now with 'portable build output' so you can build your site in CI and move <code style="background-color: #efc;">dist/</code> elsewhere without rebuilding. There's also a new Rust-powered image service.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://eslint.org/blog/2026/12/eslint-v10.17.0-released/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">ESLint 10.17</a> – <code style="background-color: #efc;">eslint --fix</code> no longer applies fixes for rules you've suppressed for a file in the suppressions file, plus several performance improvements.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://github.com/pnpm/pnpm/releases/tag/v13.0.0-alpha.0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">pnpm 13 Alpha</a> – The <a href="https://pnpm.io/global-virtual-store" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">global virtual store</a> becomes the default and <code style="background-color: #efc;">pnpm</code> is now a native executable that doesn't need Node.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://github.com/rolldown/rolldown/releases/tag/v1.5.0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Rolldown 1.5</a> – Claims 13–20% faster CLI builds over version 1.4.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://reactnative.dev/blog/2026/12/09/react-native-0.89" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">React Native 0.89</a>, <a href="https://github.com/jasmine/jasmine/releases/tag/v7.1.0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Jasmine 7.1</a>, <a href="https://github.com/jsdom/jsdom/releases/tag/v31.3.0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">jsdom 31.3</a>, <a href="https://github.com/sindresorhus/eslint-plugin-unicorn/releases/tag/v81.0.0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">eslint-plugin-unicorn 81</a></p>
+</li>
+</ul>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="el-heading" style="background-color: none !important; text-align: left; margin-top: 15px; color: #333333; border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0;"><p style="font-size: 1.6em !important; font-weight: 400 !important; text-transform: none !important; line-height: 1.4em; display: inline-block; border-bottom-width: 6px; border-bottom-style: solid; padding-bottom: 2px; border-bottom-color: #f7df1e; margin: 0.5em 0;">📖  Articles and Videos</p></td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://jnkr.tech/blog/unboxed-multiple-returns" title="jnkr.tech" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Multiple Return Values, Without Boxing</a></span> — Returning two values from a callback usually means allocating an object on every call. Joseph hands the callback two reusable functions to call with the values instead, which runs faster, along with a neat TypeScript trick to keep it safe.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Joseph Junker </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://blog.cloudflare.com/scaling-artifacts-to-40-million-repos/#rewriting-our-git-engine-from-zig-to-typescript" title="blog.cloudflare.com" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Rewriting Cloudflare's Git Engine from Zig to TypeScript</a></span> — Cloudflare used Zig compiled to WASM to stay within <em>Durable Objects</em>' memory limit, but switching their Git engine to stream data end-to-end made it possible to use TypeScript as a single language across their stack.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Kozlov, Piasecki, and Moradiya (Cloudflare) </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://fandf.co/4CUzgI0" title="fandf.co" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Build Durable AI Agents &amp; Workflows in TypeScript</a></span> — Open-source and fault-tolerant. Tasks pick up right where they left off, even through failures, restarts, or deploys.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Trigger.dev <span style="text-transform: uppercase; margin-left: 4px; font-size: 0.9em; border-radius: 2px; background-color: #ffe; color: #993 !important; padding: 1px 4px; border: 1px solid #eee455;" class="tag-sponsor">sponsor</span></p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://sarah.dev/blog/recalculating-how-we-use-webassembly/" title="sarah.dev" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Recalculating How We Use WebAssembly</a></span> — WebAssembly is complicated to work with, but Sarah argues it's time for a fresh look, as AI can absorb much of the friction and let us access its full potential. This reminds me of <a href="https://ftrain.com/aboard-the-web-is-more-than-enough" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Paul Ford's recent bit</a> on taking advantage of the full power of the Web platform.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Sarah Drasner </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://fin.ai/blog/building-the-react-future-inside-the-ember-app" title="fin.ai" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Building a React App Inside a 2 Million Line Ember App</a></span> — Rather than rebuild a huge, busy legacy Ember app using React, Intercom/Fin decided to use the existing app as a sort of 'frame' with newer React parts rendered inside it.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Pat O'Callaghan (Intercom) </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://glass.ramp.com/news/how-we-made-our-ci-3x-faster" title="glass.ramp.com" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">How Ramp Made Its CI 3x Faster with Bun</a></span> — A 6 minute build was slashed to 2 after replacing four separate tools (including Vitest) with Bun's rapidly growing array of built-in commands, plus some smart tweaks to how they do testing.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Pontus Abrahamsson (Ramp) </p>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-md " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">📄 <a href="https://calendar.perfplanet.com/2026/is-google-tag-manager-slowing-down-your-website/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Is Google Tag Manager Slowing Down Your Site?</a> – It turns out even JavaScript that's not executed can cause GTM variable lookups and delay clicks. <cite style="color: #555; text-transform: uppercase; font-size: 0.8em; font-style: normal; white-space: nowrap; line-height: 1.4em;">Michal Matuška</cite></p>
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">📺 <a href="https://www.youtube.com/watch?v=sHtlMHSTwl0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Why We Made TSDoc (and How)</a> – A 19-minute talk on designing a doc comment standard for TypeScript, and why Markdown made it so hard. <cite style="color: #555; text-transform: uppercase; font-size: 0.8em; font-style: normal; white-space: nowrap; line-height: 1.4em;">Pete Gonzalez</cite></p>
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">📺 <a href="https://www.youtube.com/watch?v=57BCzwEHIfU" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">How I Made Immer 2x Faster</a> – A 33-minute ZurichJS talk on profiling the popular <a href="https://github.com/immerjs/immer" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">immutable state library</a>. <cite style="color: #555; text-transform: uppercase; font-size: 0.8em; font-style: normal; white-space: nowrap; line-height: 1.4em;">Mark Erikson</cite></p>
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">📄 <a href="https://elm-lang.org/news/proofs-for-free" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Proofs for Free</a> – Why can Elm rule out classes of bugs that JS/TS can't? Elm's creator explains. <cite style="color: #555; text-transform: uppercase; font-size: 0.8em; font-style: normal; white-space: nowrap; line-height: 1.4em;">Evan Czaplicki</cite></p>
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">📄 <a href="https://kody.codes/blog/why-we-moved-kody-from-remix-3-to-tanstack-start" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Why We Moved Kody from Remix 3 to TanStack Start</a> <cite style="color: #555; text-transform: uppercase; font-size: 0.8em; font-style: normal; white-space: nowrap; line-height: 1.4em;">Kent C. Dodds</cite></p>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="el-heading" style="background-color: none !important; text-align: left; margin-top: 15px; color: #333333; border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0;"><p style="font-size: 1.6em !important; font-weight: 400 !important; text-transform: none !important; line-height: 1.4em; display: inline-block; border-bottom-width: 6px; border-bottom-style: solid; padding-bottom: 2px; border-bottom-color: #f7df1e; margin: 0.5em 0;">🛠 Code &amp; Tools</p></td></tr></table>
+<table width="100%" class="el-fullwidthimage bordered" cellpadding="0" cellspacing="0" style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em;">
+  <a href="https://fast-justify.aidenybai.com/" style="text-decoration: none; color: #3366aa;"><img src="https://res.cloudinary.com/cpress/image/upload/w_1280,e_sharpen:60,q_auto/twpy1sikq4oxo4gxvmhn.jpg" alt="" width="640" style="outline: none; height: auto; text-decoration: none; max-width: 100%; line-height: 100%; width: 100%; border-top-color: #ddd; border-top-style: solid; border-bottom-color: #ddd; border-bottom-style: solid; border-width: 3px 0;"></a>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://fast-justify.aidenybai.com/" title="fast-justify.aidenybai.com" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">fast-justify: Justified Text Without Uneven Gaps</a></span> — Browsers justify text one line at a time, which can leave unnecessary gaps, whereas fast-justify uses a TeX-style paragraph-based approach. See the screenshot above for how this can lead to a nicer outcome. <a href="https://github.com/aidenybai/fast-justify" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">GitHub repo</a>.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Aiden Bai </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://tui-sdk.dev/" title="tui-sdk.dev" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">tui: Build Terminal Apps in TypeScript, Compile to Native</a></span> — Vercel's latest experiment lets you write terminal UI apps in TypeScript, run them on Node in development, then uses <a href="https://scriptc.dev/" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">scriptc</a> to compile them to small native executables. <a href="https://tui-sdk.dev/docs/examples" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">The examples</a> also run live in the browser, or you can try <code style="background-color: #efc;">npx tui</code>.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Vercel Labs </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://clickhouse.com/campaigns/clickhouse-managed-postgres?utm_medium=sponsored-content&amp;utm_source=javascriptweekly&amp;utm_campaign=2026-12-15_SponsoredLink_Clickhouse" title="clickhouse.com" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Up to 10x Faster Postgres for I/O-Heavy Workloads</a></span> — Managed Postgres on local NVMe, natively integrated with ClickHouse for real-time analytics.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">ClickHouse Managed Postgres <span style="text-transform: uppercase; margin-left: 4px; font-size: 0.9em; border-radius: 2px; background-color: #ffe; color: #993 !important; padding: 1px 4px; border: 1px solid #eee455;" class="tag-sponsor">sponsor</span></p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://github.com/anomalyco/tear" title="github.com" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">tear: Find Race Conditions by Reordering What Your App Does</a></span> — Describe the various actions a user can take in your app and <code style="background-color: #efc;">tear</code> runs them in thousands of different combinations to see if things hold up. Failures are cut down to the shortest reproductions for further analysis.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Anomaly </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://github.com/microsoft/playwright/releases/tag/v1.66.0" title="github.com" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Playwright 1.66: The Web Testing and Automation Framework</a></span> — You can now set retry counts by error message, so browser crashes (say) can result in extra tries. A new <code style="background-color: #efc;">locateOnlyVisible</code> option tells locators to ignore hidden elements, and Chromium can now record videos to MP4 without FFmpeg.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Microsoft </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://github.com/expo/ibex" title="github.com" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">Ibex: A TypeScript VM from Expo Built to Pair with Rust</a></span> — A new JIT-less engine where TypeScript and Rust can share data directly, so you can write the 'hot' parts in Rust and iterate on the rest in TypeScript.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">Expo </p>
+</td></tr></table>
+
+<table width="100%" cellpadding="0" cellspacing="0" class="el-item item  " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+  
+  <p class="desc" style="color: #222; margin-top: 0.8em; margin-bottom: 0;"><span style="font-weight: 600; font-size: 1.1em; color: #000;" class="mainlink"><a href="https://jasy.dev/" title="jasy.dev" style="text-decoration: none; color: #3366aa; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid; font-size: 1.05em;">jasy: Generate PDFs and E-Invoices in TypeScript</a></span> — Describe a document and this handles the layout and pagination, including for electronic invoices that conform to the EN 16931 standard.</p>
+  <p class="name" style="color: #5a5a5a; margin-top: 4px; margin-bottom: 0.8em; text-transform: uppercase; font-size: 12px; line-height: 1.2em;">jasy </p>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-md releases flat" style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+<ul style="margin-left: 0px; padding-left: 0; list-style: none inside;">
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://github.com/highlightjs/highlight.js/releases/tag/11.13.0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Highlight.js 11.13</a> – The popular on-page syntax highlighter now supports more grammars and has tightened up security against ReDoS attacks.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">📊 <a href="https://github.com/ecomfe/vue-echarts/releases/tag/v8.4.0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Vue-ECharts 8.4</a> – Vue.js component for Apache ECharts. Updates to large datasets are faster and use less memory. <a href="https://vue-echarts.dev/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">See it in action here</a>.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">🔒 <a href="https://github.com/honojs/hono/releases/tag/v5.0.3" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Hono 5.0.3</a> and <a href="https://github.com/honojs/hono/releases/tag/v4.13.27" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">4.13.27</a> – Both include fixes for security issues involving middleware and request validation.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://nodejs.org/en/blog/release/v27.0.0-alpha.0.3.0" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Node.js 27 Alpha 0.3</a> – Text imports (<code style="background-color: #efc;">with { type: "text" }</code>) no longer need a flag.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">📊 <a href="https://frappe.io/gantt" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Frappe Gantt 1.4</a> – Simple, interactive Gantt chart library.</p>
+</li>
+</ul>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="el-subtable classifieds" style="background-color: #ffffee; margin-top: 15px; box-shadow: 6px 6px 0px #eee; border-collapse: collapse; border: 1px solid #eec;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px;">
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse; margin-top: 0 !important;"><tr><td style="height: 4px; font-size: 15px; line-height: 1.48em;"></td></tr></table>
+<!-- normal content section -->
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-content " style="color: #222; border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+	<p style="font-size: 1.2em; text-transform: uppercase; font-weight: 600; display: inline-block; margin-bottom: 8px; margin-top: 0.8em;">📰 Classifieds</p>
+  </td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-md " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">Add FlexGrid, Wijmo's fast and flexible <a href="https://developer.mescius.com/wijmo?utm_source=CooperPress&amp;utm_medium=JavaScript-Weekly&amp;utm_campaign=WJ-JSWeekly-Classified-12-26" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">JavaScript datagrid</a>, plus more to your Angular, React, and Vue apps for less with <a href="https://developer.mescius.com/wijmo?utm_source=CooperPress&amp;utm_medium=JavaScript-Weekly&amp;utm_campaign=WJ-JSWeekly-Classified-12-26" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">DEVcember savings</a>.</p>
+<hr style="width: 50%; border-bottom-color: #dd9; border-bottom-style: solid; border-width: 0 0 1px;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">🛍️ Shopify's Cloudsurf agent opens pages so Sidekick can act for merchants and shoppers. Block it and those tools break. <a href="https://fingerprint.com/blog/how-to-detect-shopify-cloudsurf/?utm_campaign=Classified121526&amp;utm_source=JSWeekly&amp;utm_medium=newsletter" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">See how Fingerprint verifies it</a>.</p>
+<hr style="width: 50%; border-bottom-color: #dd9; border-bottom-style: solid; border-width: 0 0 1px;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">Your whole stack in one place: The Next.js frontend, the Python service and the Go API. <a href="https://laravel.com/cloud?utm_source=cooperpress&amp;utm_medium=newsletter&amp;utm_campaign=laravel_launch_dec26&amp;utm_content=js_1215" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Try Laravel Cloud: $75 with <code style='font-family: menlo, monaco, "Ubuntu Mono", courier, monospace; font-weight: normal; background-color: inherit;'>COOPERPRESS75</code></a>.</p>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;"><tr><td style="height: 12px; font-size: 15px; line-height: 1.48em;"></td></tr></table>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="el-heading" style="background-color: none !important; text-align: left; margin-top: 15px; color: #333333; border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0;"><p style="font-size: 1.6em !important; font-weight: 400 !important; text-transform: none !important; line-height: 1.4em; display: inline-block; border-bottom-width: 6px; border-bottom-style: solid; padding-bottom: 2px; border-bottom-color: #f7df1e; margin: 0.5em 0;">📢  Elsewhere in the ecosystem</p></td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" class="content el-md " style="border-collapse: collapse;"><tr><td style="font-size: 15px; line-height: 1.48em; padding: 0px 15px;">
+<ul style="margin-left: 0; padding-left: 18px; list-style-type: circle;">
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://developers.cloudflare.com/changelog/post/2026-12-08-general-availability/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Cloudflare's <code style='font-family: menlo, monaco, "Ubuntu Mono", courier, monospace; font-weight: normal; background-color: inherit;'>cf</code> CLI tool has reached 1.0</a> and is now the recommended way to work with their APIs from the terminal. I've been using <code style="background-color: #efc;">cf</code> for a while and it's a fantastic way to let agents maintain projects on Cloudflare.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://chrome.dev/css-wrapped-2026/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">Chrome's <em>CSS Wrapped 2026</em></a> digs into over 30 CSS features that arrived in 2026, along with code snippets and demos. A handy way to catch up!</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">npm plans to <a href="https://blog.github.com/changelog/2026-12-14-npm-ending-bypass-2fa-direct-publishing-feb-28-2027-whats-next-ga/" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">end the direct publishing of packages with tokens that bypass 2FA</a> on February 28, 2027. If your CI workflow relies on such a token, you'll need a <a href="https://docs.npmjs.com/trusted-publishers" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">trusted publishing</a> or <a href="https://docs.npmjs.com/staged-publishing" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">staged publishing</a> workflow set up by then.</p>
+</li>
+<li style="color: #222; margin-bottom: 12px; line-height: 1.35em; margin-left: 0px !important;">
+<p style="margin-top: 0.8em; margin-bottom: 0.8em;">Andrew Healey <a href="https://healeycodes.com/evolving-a-coding-font-for-astigmatism" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">explains how he created ('evolved') a coding font</a> to suit his astigmatism by simulating the blur he sees when not wearing glasses. It's <a href="https://github.com/healeycodes/astigmo" style="text-decoration: none; color: #3366aa; font-weight: 500; border-bottom-width: 1px; border-bottom-color: #ddd; border-bottom-style: solid;">available to download here</a>.</p>
+</li>
+</ul>
+</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse: collapse;"><tr><td style="height: 12px; font-size: 15px; line-height: 1.48em;"></td></tr></table>
+</div>
+  </td></tr>
+</table>
+<!--[if (gte mso 9)|(IE)]></td></tr></table><![endif]-->
+<div id="footer" class="noarchive">
+
+      <table width="100%" cellpadding="0" cellspacing="0" style="border-top-width: 1px; border-top-color: #dddddd; border-top-style: solid; border-collapse: collapse;"><tr><td style="text-align: center; font-size: 15px; line-height: 1.48em; padding: 20px 15px;">
+      <p style="font-size: 12px; line-height: 1.5em; margin-top: 0.8em; margin-bottom: 0.8em;">Published by <a href="https://cooperpress.com/" style="text-decoration: none; color: #3366aa;">Cooperpress</a> and edited by <a href="https://twitter.com/cooperx86" style="text-decoration: none; color: #3366aa;">Peter Cooper</a></p>
+      <p style="font-size: 12px; line-height: 1.5em; margin-top: 0.8em; margin-bottom: 0.8em;">'JavaScript' is a trademark of Oracle Corporation in the US<br>We are not endorsed by or affiliated with Oracle.</p>
+      <p style="font-size: 0.9em; margin-top: 0.8em; margin-bottom: 0.8em;"><a href="https://javascriptweekly.com/edit_subscription/*|UID|*" style="text-decoration: underline; color: #3366aa;">Change your email address</a> or <a href="https://javascriptweekly.com/leave/*|UID|*" style="text-decoration: underline; color: #3366aa;">stop getting this newsletter</a>.</p>
+      <p style="font-size: 12px; margin-top: 0.8em; margin-bottom: 0.8em;">© Cooper Press Ltd · Fairfield Enterprise Centre, Louth, LN11 0LS, United Kingdom</p>
+      </td></tr></table>
+  </div>
+</body>
+</html>
+
+
+
+
+
+<nav class="issue-nav issue-nav-footer" aria-label="Issue navigation">
+  <a rel="prev" href="/issues/814" aria-label="Previous issue, Issue 814">Issue 814</a>
+  <span class="issue-ref" aria-current="page">#815</span>
+  
+</nav>
+<nav class="issue-nav issue-nav-sides" aria-label="Issue navigation">
+  <a rel="prev" href="/issues/814" aria-label="Previous issue, Issue 814">Issue 814</a>
+  
+</nav>
+
+
+<script>
+(function() {
+  var tag = "jw:815";
+  
+  var links = document.getElementsByTagName("a");
+  for (var i = 0; i < links.length; i++) {
+    var a = links[i];
+    if (a.hostname && a.hostname !== location.hostname) {
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+  }
+  function trackClick(e) {
+    var a = e.target.closest("a");
+    if (!a) return;
+    var href = a.getAttribute("href");
+    if (!href || a.hostname === location.hostname) return;
+    var encoded = btoa(unescape(encodeURIComponent(href))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    navigator.sendBeacon("/tracklink/" + tag + "/" + encoded, "");
+  }
+  document.addEventListener("click", trackClick);
+  
+  document.addEventListener("auxclick", function(e) {
+    if (e.button === 1) trackClick(e);
+  });
+})();
+</script>
+</body>
+</html>
