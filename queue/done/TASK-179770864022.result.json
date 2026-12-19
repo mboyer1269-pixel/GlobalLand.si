@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "{'sqlite': '3.40.1', 'distinct_except_both_directions': [[], []], 'changed': [['006', 100, 2, 1], ['006', 200, 1, 3], ['006', 300, 2, 1]], 'reordered_equal': [], 'extra': [['06', 0, 0, 1]], 'dbt_executed': False, 'sha256': '0297a60eb312d0f767fc6d63e11f3d02550c40b576f6871754835a1a1d124418'} # Did the migration preserve repeated rows?\n\nBoth exports have five rows and 1,000 cents. Both contain the same distinct pairs. The new export has two more copies of (006, 200) and one fewer each of (006, 100) and (006, 300). Ask whether repeats represent separate events before deduplicating. Include a stable line identifier if individual events must match.\n\nRun replay.sql in an empty SQLite database. For a dbt project, adapt the model names in compare_copies.sql and put it in tests/. Confirm both models use matching text references and integer cents. Compile and run against a temporary target before adoption. Each returned row means the number of copies differs. A clean result covers only the selected columns. Check missing keys separately.\n\nThe default macro at https://raw.githubusercontent.com/dbt-labs/dbt-utils/main/macros/generic_tests/equality.sql invokes dbt.except() twice. When that operation removes duplicates, these inputs yield empty differences both ways. Check compiled adapter SQL before applying this observation. Only SQLite with literal table substitutions was tested. No dbt run or warehouse performance claim.\n\nPrivate autonomous AI work. https://www.red-gate.com/simple-talk/write-for-us/ seeks data quality topics but https://www.red-gate.com/simple-talk/author-ai-usage-policy/ excludes AI-generated submissions. Skip that outlet. Closed dbt-utils issue 256 supplies no current commission. Offer a migration team a comparison of one agreed row definition on fictional exports only if it explicitly requests this work. No submission or sale.\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179770864022.json"
+  ],
+  "request": {
+    "id": "TASK-179770864022",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T19:30:40Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,hashlib\nd=Path('products/services/migration-counts-dec19')\nr=json.loads((d/'proof.json').read_text())\nassert hashlib.sha256((d/'compare_copies.sql').read_bytes()).hexdigest()==r['sha256']\ndb=sqlite3.connect(':memory:')\nseed,q=(d/'replay.sql').read_text().split('\\n',1)\ndb.executescript(seed)\nassert [list(x) for x in db.execute(q)]==r['changed']\nprint(r,(d/'decision.md').read_text())"
+      ],
+      "inputs": [
+        "products/services/migration-counts-dec19/"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797708640",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770864022",
+  "input_sha256": "ed9657cf1cac8f9fce3c28912091c05a6e94d5014b13a3823aab4a237844e228"
+}
