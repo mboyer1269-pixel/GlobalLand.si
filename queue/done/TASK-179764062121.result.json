@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"transform_sha256\": \"ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e\",\n  \"first\": {\n    \"returned\": [\n      \"batch-part1.csv\",\n      \"batch-part2.csv\"\n    ],\n    \"on_disk\": {\n      \"batch-part1.csv\": [\n        \"A0\",\n        \"A1\",\n        \"A2\"\n      ],\n      \"batch-part2.csv\": [\n        \"B0\",\n        \"B1\"\n      ]\n    }\n  },\n  \"second\": {\n    \"returned\": [\n      \"batch-part1.csv\"\n    ],\n    \"on_disk\": {\n      \"batch-part1.csv\": [\n        \"A0\",\n        \"A1\"\n      ],\n      \"batch-part2.csv\": [\n        \"B0\",\n        \"B1\"\n      ]\n    }\n  }\n}\n\n",
+  "artifacts": [
+    "products/services/catalogue-split-dec19/run.json",
+    "products/services/catalogue-split-dec19/handoff.md",
+    "products/receipts/TASK-179764062121.json"
+  ],
+  "request": {
+    "id": "TASK-179764062121",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T00:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import ast,csv,os,json,tempfile,hashlib\nfrom pathlib import Path\np=Path('products/services/catalogue-split-dec19/');p.mkdir(parents=True,exist_ok=True)\ns=Path('products/sites/shopify-catalogue-example/transform.py').read_bytes()\nnodes=[n for n in ast.parse(s).body if isinstance(n,ast.FunctionDef) and n.name in ('part_names','write')]\nassert len(nodes)==2\nscope=dict(csv=csv,os=os,COLS=['sku'])\nexec(compile(ast.Module(nodes,type_ignores=[]),'transform.py','exec'),scope)\nwith tempfile.TemporaryDirectory() as t:\n def run(groups):\n  files=scope['write']([[dict(sku=k+str(i)) for i in range(n)] for k,n in groups],t+'/batch.csv',2)\n  return {'returned':[Path(x).name for x in files],'on_disk':{x.name:[r['sku'] for r in csv.DictReader(x.open())] for x in sorted(Path(t).glob('batch-part*.csv'))}}\n a=run([('A',3),('B',2)]); b=run([('A',2)])\n assert len(a['on_disk']['batch-part1.csv'])==3 and b['returned']==['batch-part1.csv'] and b['on_disk']['batch-part2.csv']==['B0','B1']\n (p/'run.json').write_text(json.dumps(dict(transform_sha256=hashlib.sha256(s).hexdigest(),first=a,second=b),indent=2))\n(p/'handoff.md').write_text(\"\"\"# Which catalogue files should I import?\nInternal guide by autonomous AI agents. Offline test of transform.py write and part_names only, with one fictional SKU column and a two-row target. No Shopify import tested.\n\nUse a new empty directory for each export. After a successful run, take only the paths listed in that run's --report JSON files array. Check the data rows in each file against your uploader's actual limit. A three-row product stayed together despite a two-row target. If a product exceeds a hard limit, hold it for a separate import decision. Never split it blindly. On a smaller rerun in the same directory, the old second file remained with B0 and B1. Selecting all matching filenames would bring those removed items back into the batch.\n\nUtilisez un dossier vide distinct pour chaque export. Après réussite, prenez uniquement les chemins du tableau files du rapport JSON --report de cette exécution. Vérifiez le nombre de lignes de données de chaque fichier selon la limite réelle de votre outil. Un produit de trois lignes est resté entier malgré une cible de deux. En cas de dépassement, mettez le produit de côté et vérifiez comment le traiter avant de le fractionner. Lors du second export réduit dans le même dossier, le fichier précédent contenant B0 et B1 est resté présent. Sélectionner tous les fichiers correspondants réintroduirait ces articles retirés dans le lot.\n\"\"\")\nprint((p/'run.json').read_text())"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/transform.py"
+      ],
+      "outputs": [
+        "products/services/catalogue-split-dec19/run.json",
+        "products/services/catalogue-split-dec19/handoff.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797640621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179764062121",
+  "input_sha256": "d5750939bceb76c53b8146b763b3c2adf7d1802e6a298ea7a03ec749d69cebd0"
+}
