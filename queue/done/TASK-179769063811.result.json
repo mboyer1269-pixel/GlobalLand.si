@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "{'https://www.peopleperhour.com/freelance-jobs/digital-marketing/seo/geo-optimization-4535311'}\nfrom pathlib import Path\nfrom xml.etree import ElementTree as ET\nfrom urllib.parse import urljoin,urlsplit\nfrom html.parser import HTMLParser\nfrom urllib.robotparser import RobotFileParser\nimport json,hashlib\nroot=Path('products/sites/sqlite-statement-diagnostic/')\nbase='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nd=Path(__file__).parent\nrobots=(d/'robots.txt').read_text()\nrp=RobotFileParser()\nrp.parse(robots.splitlines())\nassert base+'sitemap.xml' in rp.site_maps()\nns='{http://www.sitemaps.org/schemas/sitemap/0.9}'\ntree=ET.parse(d/'sitemap.xml').getroot()\nassert tree.tag==ns+'urlset'\nurls=[x.findtext(ns+'loc') for x in tree.findall(ns+'url')]\nfiles={base+('' if str(f.relative_to(root))=='index.html' else str(f.relative_to(root))):f for f in root.rglob('*') if f.is_file()}\nclass Page(HTMLParser):\n def __init__(self):\n  super().__init__()\n  self.links=[]\n  self.ids=set()\n def handle_starttag(self,tag,attrs):\n  a=dict(attrs)\n  if 'id' in a:self.ids.add(a['id'])\n  if tag=='a' and 'href' in a:self.links.append(a['href'])\npages={}\nfor u,f in files.items():\n if f.suffix=='.html':\n  pages[u]=Page()\n  pages[u].feed(f.read_text())\nbad=[]\nn=0\nfor u,page in pages.items():\n for h in page.links:\n  v=urljoin(u,h)\n  if not v.startswith(base):continue\n  n+=1\n  key=v.split('#')[0].split('?')[0]\n  if key==base+'index.html':key=base\n  frag=urlsplit(v).fragment\n  if key not in files or (frag and key in pages and frag not in pages[key].ids):bad.append([u,h])\ndef check(rows):\n return dict(missing=sorted(set(pages)-set(rows)),extra=sorted(set(rows)-set(pages)),duplicates=len(rows)-len(set(rows)))\nassert check(urls[:1])['missing'] and check(urls+urls[:1])['duplicates']==1\nprint(json.dumps(dict(live_files={x:hashlib.sha256((d/x).read_bytes()).hexdigest() for x in ['robots.txt','sitemap.xml']},listed=urls,coverage=check(urls),robots_for_listed={bot:[rp.can_fetch(bot,u) for u in urls] for bot in ['GPTBot','OAI-SearchBot','ClaudeBot']},local_links=n,inspect=bad,controls='removed URL and duplicate detected'),indent=2))\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179769063811.json"
+  ],
+  "request": {
+    "id": "TASK-179769063811",
+    "type": "TOOL",
+    "submitted_by": "STATIC_SITE_COMMISSION",
+    "created_at": "2026-12-19T14:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,pathlib\ns=pathlib.Path('products/research/league-dec19/sports-search.html').read_text()\nprint(set(re.findall(r'https://www.peopleperhour.com/[^\"<> ]+4535311',s)))\nprint(pathlib.Path('products/services/sitemap-dec19/compare.py').read_text())"
+      ],
+      "inputs": [
+        "products/research/league-dec19/sports-search.html",
+        "products/services/sitemap-dec19/compare.py"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797690638",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769063811",
+  "input_sha256": "e3d2831799402b97284ac33a8974dec3a54ba8d43827d5e703c64ca50f57a808"
+}
