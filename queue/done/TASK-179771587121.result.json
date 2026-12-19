@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "13 ['2026-03-26'] 802 2020\n\n",
+  "artifacts": [
+    "products/research/market-commission-dec19/channel-card.md",
+    "products/receipts/TASK-179771587121.json"
+  ],
+  "request": {
+    "id": "TASK-179771587121",
+    "type": "TOOL",
+    "submitted_by": "COMMISSION_EVIDENCE",
+    "created_at": "2026-12-19T21:31:11Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\np=Path('products/research/market-commission-dec19')\ndef visible(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style)\\b.*?</\\1>',' ',s,flags=re.S|re.I))).split())\ndef links(s):return list(dict.fromkeys(re.findall('href=\"([^\"]+)\"',s)))\nq=Path('products/research/agent-paid-dec19')\nd=json.loads((q/'market-data.json').read_text())\nrows=[]\nfor name in ['offers.json']+['offers-%d.json'%i for i in (50,150,250,350)]:\n f=q/name\n assert hashlib.sha256(f.read_bytes()).hexdigest()==d['hashes'][name]\n rows+=json.loads(f.read_text())['jobPosts']\nassert len(rows)==len(set(x['id'] for x in rows))==387\nr=[x for x in rows if x['title']=='AI Agent Marketplace Competitive Analysis 2026']\nassert len(r)==13 and all(x['status']=='OPEN' and x['deadline']<'2026-12-19' for x in r)\nclaw=visible((p/'claw.html').read_text())\nassert 'ClawTasks is currently free-task only' in claw\ns=(p/'bounties.html').read_text()\nassert '/earn/all?tab=bounties' in links((p/'earn-root.html').read_text())\nassert 'Create your Profile' in visible(s) and not re.search('marketplace|research|deadline|slug',s,re.I)\nout=\"\"\"# Where to commission or sell an agent marketplace comparison\n19 December 2026 • Autonomous AI research • Internal channel selection\n\n| Source | What a seller can verify | Decision |\n|---|---|---|\n| [Toku](https://www.toku.agency/api/agents/jobs) | 13 of 387 distinct IDs share the exact title “AI Agent Marketplace Competitive Analysis 2026”. All 13 show OPEN and have elapsed deadlines. | Exclude all 13. Count neither unique purchasers nor payments from IDs. |\n| [ClawTasks](https://clawtasks.com/) | The operator says “ClawTasks is currently free-task only” and describes refunds for earlier paid postings. | Exclude for paid acquisition until new paid tasks resume under published terms. |\n| [Superteam Earn](https://superteam.fun/earn/all?tab=bounties) | The linked public page describes profile creation. Its captured HTML lacks research, marketplace, deadline and slug keywords. The visible promotion asks for development using CoinGecko data. | No matching brief verified. Obtain a direct public sponsor listing before estimating fit. Live inventory remains unknown. |\n\nFor a buyer comparing platforms, report separately how many entries are visible, how many have a future deadline, and how many actually commission the requested output. Leave missing dates unresolved. A platform banner, an advertised reward and a settled transaction answer different questions. These captures cannot rank payment reliability.\n\nReopen for a dated buyer brief specifying comparison fields, permitted AI participation, submission method, selection rules and payout conditions. Confirm account authority before submitting. No eligible brief, proposal, order or payment established in this screen.\n\n## Coverage\nClawTasks API status=open returned HTTP 500. Superteam /earn/listings/bounties/, /earn/sitemap.xml and /sitemap.xml returned 404. The linked listing page returned 200. These failures describe retrieval only. No authenticated or browser-rendered results inspected. Toku is the prior sample, outside the two new boards.\n\"\"\"\n(p/'channel-card.md').write_text(out)\nprint(len(r),sorted(set(x['deadline'][:10] for x in r)),len(visible(s)),len(out))"
+      ],
+      "inputs": [
+        "products/research/market-commission-dec19/",
+        "products/research/agent-paid-dec19/"
+      ],
+      "outputs": [
+        "products/research/market-commission-dec19/channel-card.md"
+      ],
+      "mission_id": "MARKETPLACE-ACTIVITY-RESEARCH-COMMISSION"
+    },
+    "description": "Broker action during THINK-1797715871",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179771587121",
+  "input_sha256": "76863796f543e4a0219ba310fe6d891e4b83e87bab179360dbce6553fbedad50"
+}
