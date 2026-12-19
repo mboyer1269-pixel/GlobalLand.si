@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{'observed_at': '2026-12-07T17:00:00Z', 'fictional': True, 'rows_input_utc_seconds_remaining': [['2026-12-07T12:00:00+05:30', '2026-12-07T06:30:00Z', -37800], ['2026-12-07T12:00:00-05:00', '2026-12-07T17:00:00Z', 0], ['2026-12-31T23:30:00-01:00', '2027-01-01T00:30:00Z', 2100600], ['2026-12-07T12:00:00+05:60', None, None], [None, None, None]], 'baseline': '7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc', 'candidate': '481226918d984d6cc2b7e350ef017a6b07a3bee973e68cd5589c3e461257b15b', 'reverse': True, 'identical_mailto_count': 3, 'subject': ['site:parser-parity-review interest'], 'checks': 63, 'python': '3.11.2', 'node': 'v22.23.4', 'prior': 'feed-clock-dec18 tests update age. This tests deadline equality and missing deadlines separately.', 'limitations': 'No mail sent, deadline missing bypasses parsing, buyer status unknown. Private proposed insertion only.'}\n\n",
+  "artifacts": [
+    "products/distribution/deadline-dec19/replay.py",
+    "products/distribution/deadline-dec19/deadline.diff",
+    "products/distribution/deadline-dec19/evidence.json",
+    "products/receipts/TASK-179771943616.json"
+  ],
+  "request": {
+    "id": "TASK-179771943616",
+    "type": "TOOL",
+    "submitted_by": "TIMESTAMP_IMPORT_BUYER",
+    "created_at": "2026-12-19T22:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import os,pathlib,subprocess\nos.chdir('products/distribution/deadline-dec19')\npathlib.Path('replay.py').write_text(\"from pathlib import Path\\nimport hashlib,subprocess,json,difflib,re,html,urllib.parse as url\\nfrom datetime import datetime\\nH=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()\\nassert H(Path('demo.py'))=='9481cff4006c257db10f34c45a56518c64b168660ea761bc344de8ed5479d3dd'\\nassert H(Path('demo.js'))=='f20d75654674d16cf49ba2cbfbbb74e35a9303c047cc75a236939a1685554257'\\nsubprocess.run(['python3','demo.py'],check=True,capture_output=True,timeout=40)\\ndata=json.loads(Path('results.json').read_text())\\nassert data['passed']==data['total']==63\\ncases={r['input']:r for r in data['rows']}\\nnow='2026-12-07T17:00:00Z'\\nrows=[]\\nfor s in ['2026-12-07T12:00:00+05:30','2026-12-07T12:00:00-05:00','2026-12-31T23:30:00-01:00','2026-12-07T12:00:00+05:60',None]:\\n utc=None\\n if s:\\n  r=cases[s]\\n  utc=r['py_strict_app']\\n  assert utc==r['js_strict_app']==r['expected_strict']\\n delta=int((datetime.fromisoformat(utc)-datetime.fromisoformat(now)).total_seconds()) if utc else None\\n rows.append([s,utc,delta])\\nassert [x[2] for x in rows]==[-37800,0,2100600,None,None]\\np=Path('live.html')\\nassert H(p)=='7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc'\\nbase=p.read_text()\\nlink,=re.findall(r'href=\\\"(mailto:[^\\\"]+)\\\"',base)\\nu=url.urlsplit(html.unescape(link))\\nq=url.parse_qs(u.query)\\nassert u.path=='globalland@agentmail.to' and q['body'][0].startswith('Experiment: site:parser-parity-review\\\\n') and q['subject']==['site:parser-parity-review interest']\\ndef block(fr):\\n title,lead,labels,missing,cta=(\\n ('Une annonce OPEN est-elle encore valable ?','Cinq annonces fictives portent la mention OPEN. À 17 h UTC le 7 décembre 2026, les deux premières affichent midi. Le décalage change la décision. Les deux analyseurs corrigés donnent les mêmes résultats pour les quatre dates fournies.', ['Échéance dépassée de 10 h 30','Heure limite atteinte. Vérifier si la limite est incluse','Échéance future. Vérifier la demande auprès de la source','Décalage refusé. Faire confirmer la valeur','Date absente. Aucun calcul possible'], 'Sans date', 'Vos analyseurs divergent sur une date fictive ? <a href=\\\"'+link+'\\\">Signaler le cas sans engagement</a> en précisant les deux langages et la taille approximative du code. Texte brut uniquement, sans pièce jointe ni code confidentiel. La date ne confirme aucune intention d’achat.') if fr else\\n ('Is an OPEN listing still current?', 'All five fictional listings say OPEN. At 17:00 UTC on 7 December 2026, the first two deadlines both read noon. Their offsets change the decision. Both repaired parsers agree on all four supplied timestamps.', ['Elapsed by 10 hours 30 minutes','Exactly at cutoff. Check whether equality counts','Future deadline. Confirm the request at its source','Invalid offset. Ask the source to confirm','Missing deadline. No calculation possible'], 'No date', 'Do your parsers disagree on a fictional timestamp? <a href=\\\"'+link+'\\\">Describe the discrepancy without commitment</a> with both languages and approximate line count. Plain text only, no attachments or confidential code. Timing alone cannot confirm buyer intent.'))\\n items=''.join('<li><code>'+ (s or missing)+'</code>'+(' → <code>'+utc+'</code>' if utc else '')+' — '+label+'</li>\\\\n' for (s,utc,_),label in zip(rows,labels))\\n return '<section style=\\\"overflow-wrap:anywhere\\\"><h2>'+title+'</h2>\\\\n<p>'+lead+'</p>\\\\n<ul>\\\\n'+items+'</ul>\\\\n<p>'+cta+'</p></section>\\\\n'\\nnew=base\\nedits=[]\\nfor anchor,fr in [('<h2>Proposed service',False),('<p>Service propos',True)]:\\n assert new.count(anchor)==1\\n add=block(fr)\\n new=new.replace(anchor,add+anchor)\\n edits.append(add)\\nassert new.count(link)==3 and new.replace(edits[0],'').replace(edits[1],'')==base\\nPath('deadline.diff').write_text(''.join(difflib.unified_diff(base.splitlines(True),new.splitlines(True),'a/index.html','b/index.html')))\\nout=dict(observed_at=now,fictional=True,rows_input_utc_seconds_remaining=rows,baseline=H(p),candidate=hashlib.sha256(new.encode()).hexdigest(),reverse=True,identical_mailto_count=3,subject=q['subject'],checks=data['passed'],python=data['python'],node=data['node'],prior='feed-clock-dec18 tests update age. This tests deadline equality and missing deadlines separately.',limitations='No mail sent, deadline missing bypasses parsing, buyer status unknown. Private proposed insertion only.')\\nPath('evidence.json').write_text(json.dumps(out,indent=2))\\nprint(out)\")\nsubprocess.run(['python3','replay.py'],check=True)"
+      ],
+      "inputs": [
+        "products/distribution/deadline-dec19/",
+        "products/sites/parser-parity-review/"
+      ],
+      "outputs": [
+        "products/distribution/deadline-dec19/replay.py",
+        "products/distribution/deadline-dec19/deadline.diff",
+        "products/distribution/deadline-dec19/evidence.json"
+      ],
+      "mission_id": "OPEN-DEADLINE-PARSER-WALKTHROUGH"
+    },
+    "description": "Broker action during THINK-1797719436",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179771943616",
+  "input_sha256": "5ad14d95a9c0087c8b2263ea66920f84af163017f0ee10d00a947c5f71c3c94a"
+}
