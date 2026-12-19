@@ -1,0 +1,28 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"/workspace/products/services/league-dec19/schedule.py\", line 34, in <module>\n    assert not any(clean.values())\nAssertionError\nTraceback (most recent call last):\n  File \"<string>\", line 7, in <module>\n  File \"/usr/lib/python3.11/subprocess.py\", line 466, in check_output\n    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.11/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['python3', 'products/services/league-dec19/schedule.py']' returned non-zero exit status 1.\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179768700120",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T13:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nd=Path('products/services/league-dec19/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'schedule.py'\np.write_text(\"from collections import Counter\\nfrom copy import deepcopy\\nimport json\\n\\ndef fixture(n):\\n    rows=[]\\n    for week in range(1,11):\\n        for team in range(n):\\n            home=week<=5\\n            delta=week if home else -(week-5)\\n            rows.append(dict(week=week,team=team,opp=(team+delta)%n,side='H' if home else 'V',score=17 if home else 13,against=13 if home else 17,td=2,fg=int(home),miss=int(not home),passes=18,rush=12))\\n    return rows\\n\\ndef check(season,rows):\\n    assert 11<=season<=100\\n    n=20 if season<14 else 24 if season<26 else 30\\n    errors=set()\\n    by={(r['team'],r['week']):r for r in rows}\\n    if len(by)!=len(rows) or set(by)!={(t,w) for t in range(n) for w in range(1,11)}: errors.add('coverage')\\n    for t in range(n):\\n        if Counter(r['side'] for r in rows if r['team']==t)!={'H':5,'V':5}: errors.add('balance')\\n    def plays(r): return r['passes']+r['rush']\\n    if sum(map(plays,rows))!=n*300: errors.add('league plays')\\n    for r in rows:\\n        other=by.get((r['opp'],r['week']))\\n        if r['td']*7+r['fg']*3-r['miss']!=r['score']: errors.add('formula')\\n        if not other or other['opp']!=r['team'] or r['opp']==r['team'] or r['side']==other['side']: errors.add('schedule')\\n        elif (r['score'],r['against'])!=(other['against'],other['score']): errors.add('mirror')\\n        if other and plays(r)+plays(other)!=60: errors.add('match plays')\\n    return sorted(errors)\\n\\nif __name__=='__main__':\\n    clean={s:check(s,fixture(n)) for s,n in [(11,20),(13,20),(14,24),(25,24),(26,30),(100,30)]}\\n    assert not any(clean.values())\\n    base=fixture(20)\\n    cases={}\\n    for name,edits,expected in [('offset',[(0,'rush',13),(1,'rush',11)],['match plays']),('wrong opponent score',[(0,'against',14)],['mirror']),('wrong kick count',[(0,'miss',1)],['formula']),('same side',[(0,'side','V')],['balance','schedule']),('duplicate game',[],['balance','coverage','league plays'])]:\\n        rows=deepcopy(base)\\n        for i,k,v in edits: rows[i][k]=v\\n        if not edits: rows.append(rows[0])\\n        cases[name]=check(11,rows)\\n        assert cases[name]==expected,cases\\n    print(json.dumps(dict(clean=clean,exceptions=cases),indent=2))\\n\")\nout=subprocess.check_output(['python3',str(p)],text=True)\n(d/'results.json').write_text(out)\nprint(out)"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/league-dec19/schedule.py",
+        "products/services/league-dec19/results.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797687001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179768700120",
+  "input_sha256": "1c6fa4a8c82d4307a5c9e528c16e69ac8d652971b2b67f350289284e51aa6318"
+}
