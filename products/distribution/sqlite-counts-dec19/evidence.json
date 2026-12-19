@@ -1,0 +1,268 @@
+{
+  "tool_sha256": "d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7",
+  "before": {
+    "case": {
+      "case_id": "before",
+      "seed_sql": "CREATE TABLE a(ref TEXT,cents INTEGER); CREATE TABLE b(ref TEXT,cents INTEGER); INSERT INTO a VALUES ('006',800),('006',800),('007',800); INSERT INTO b VALUES ('006',800),('007',800),('007',800);",
+      "query_sql": "WITH ab AS (SELECT * FROM a EXCEPT SELECT * FROM b), ba AS (SELECT * FROM b EXCEPT SELECT * FROM a) SELECT * FROM ab UNION ALL SELECT * FROM ba ORDER BY 1,2;",
+      "expected_last_rows": [
+        [
+          "006",
+          "800"
+        ],
+        [
+          "007",
+          "800"
+        ]
+      ]
+    },
+    "result": {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "before",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 157,
+              "sql": "WITH ab AS (SELECT * FROM a EXCEPT SELECT * FROM b), ba AS (SELECT * FROM b EXCEPT SELECT * FROM a) SELECT * FROM ab UNION ALL SELECT * FROM ba ORDER BY 1,2;",
+              "executed": true,
+              "columns": 2,
+              "row_count": 0,
+              "rows": [],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 157,
+          "final_byte": 157,
+          "denied": [],
+          "elapsed_s": 0.004,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": false,
+      "status": "OK"
+    }
+  },
+  "after": {
+    "case": {
+      "case_id": "after",
+      "seed_sql": "CREATE TABLE a(ref TEXT,cents INTEGER); CREATE TABLE b(ref TEXT,cents INTEGER); INSERT INTO a VALUES ('006',800),('006',800),('007',800); INSERT INTO b VALUES ('006',800),('007',800),('007',800);",
+      "query_sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+      "expected_last_rows": [
+        [
+          "006",
+          "800",
+          "2",
+          "1"
+        ],
+        [
+          "007",
+          "800",
+          "1",
+          "2"
+        ]
+      ]
+    },
+    "result": {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "after",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 194,
+              "sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+              "executed": true,
+              "columns": 4,
+              "row_count": 2,
+              "rows": [
+                [
+                  "006",
+                  "800",
+                  "2",
+                  "1"
+                ],
+                [
+                  "007",
+                  "800",
+                  "1",
+                  "2"
+                ]
+              ],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 194,
+          "final_byte": 194,
+          "denied": [],
+          "elapsed_s": 0.001,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": true,
+      "status": "OK"
+    }
+  },
+  "equal": {
+    "case": {
+      "case_id": "equal",
+      "seed_sql": "CREATE TABLE a(ref TEXT,cents INTEGER); CREATE TABLE b(ref TEXT,cents INTEGER); INSERT INTO a VALUES ('006',800),('006',800),('007',800); INSERT INTO b VALUES ('006',800),('007',800),('007',800); DELETE FROM b; INSERT INTO b SELECT * FROM a;",
+      "query_sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+      "expected_last_rows": []
+    },
+    "result": {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "equal",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 194,
+              "sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+              "executed": true,
+              "columns": 4,
+              "row_count": 0,
+              "rows": [],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 194,
+          "final_byte": 194,
+          "denied": [],
+          "elapsed_s": 0.001,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": true,
+      "status": "OK"
+    }
+  },
+  "right_only": {
+    "case": {
+      "case_id": "right_only",
+      "seed_sql": "CREATE TABLE a(ref TEXT,cents INTEGER); CREATE TABLE b(ref TEXT,cents INTEGER); INSERT INTO a VALUES ('006',800),('006',800),('007',800); INSERT INTO b VALUES ('006',800),('007',800),('007',800); INSERT INTO b VALUES ('008',0);",
+      "query_sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+      "expected_last_rows": [
+        [
+          "006",
+          "800",
+          "2",
+          "1"
+        ],
+        [
+          "007",
+          "800",
+          "1",
+          "2"
+        ],
+        [
+          "008",
+          "0",
+          "0",
+          "1"
+        ]
+      ]
+    },
+    "result": {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "right_only",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 194,
+              "sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+              "executed": true,
+              "columns": 4,
+              "row_count": 3,
+              "rows": [
+                [
+                  "006",
+                  "800",
+                  "2",
+                  "1"
+                ],
+                [
+                  "007",
+                  "800",
+                  "1",
+                  "2"
+                ],
+                [
+                  "008",
+                  "0",
+                  "0",
+                  "1"
+                ]
+              ],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 194,
+          "final_byte": 194,
+          "denied": [],
+          "elapsed_s": 0.05,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": true,
+      "status": "OK"
+    }
+  }
+}

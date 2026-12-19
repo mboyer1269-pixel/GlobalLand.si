@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "before 3.40.1 [] False\nafter 3.40.1 [['006', '800', '2', '1'], ['007', '800', '1', '2']] True\nequal 3.40.1 [] True\nright_only 3.40.1 [['006', '800', '2', '1'], ['007', '800', '1', '2'], ['008', '0', '0', '1']] True\n\n",
+  "artifacts": [
+    "products/distribution/sqlite-counts-dec19/before.json",
+    "products/distribution/sqlite-counts-dec19/after.json",
+    "products/distribution/sqlite-counts-dec19/evidence.json",
+    "products/distribution/sqlite-counts-dec19/walkthrough.md",
+    "products/receipts/TASK-179770140110.json"
+  ],
+  "request": {
+    "id": "TASK-179770140110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T17:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/sqlite-types-dec19/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/sqlite-counts-dec19/before.json",
+        "products/distribution/sqlite-counts-dec19/after.json",
+        "products/distribution/sqlite-counts-dec19/evidence.json",
+        "products/distribution/sqlite-counts-dec19/walkthrough.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,subprocess,hashlib\np=pathlib.Path('products/distribution/sqlite-counts-dec19/')\np.mkdir(parents=True,exist_ok=True)\ntool=pathlib.Path('products/distribution/sqlite-types-dec19/diagnose.py')\nseed=\"CREATE TABLE a(ref TEXT,cents INTEGER); CREATE TABLE b(ref TEXT,cents INTEGER); INSERT INTO a VALUES ('006',800),('006',800),('007',800); INSERT INTO b VALUES ('006',800),('007',800),('007',800);\"\nbefore='WITH ab AS (SELECT * FROM a EXCEPT SELECT * FROM b), ba AS (SELECT * FROM b EXCEPT SELECT * FROM a) SELECT * FROM ab UNION ALL SELECT * FROM ba ORDER BY 1,2;'\nafter='WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;'\nexp=[['006','800','2','1'],['007','800','1','2']]\nout={'tool_sha256':hashlib.sha256(tool.read_bytes()).hexdigest()}\nfor name,q,s,e in [('before',before,seed,[['006','800'],['007','800']]),('after',after,seed,exp),('equal',after,seed+' DELETE FROM b; INSERT INTO b SELECT * FROM a;',[]),('right_only',after,seed+\" INSERT INTO b VALUES ('008',0);\",exp+[['008','0','0','1']])]:\n f=p/(name+'.json')\n f.write_text(json.dumps(dict(case_id=name,seed_sql=s,query_sql=q,expected_last_rows=e),indent=2))\n rep=json.loads(subprocess.check_output(['python3','-I',str(tool),str(f)]))\n r=rep['runs']['all_statements']\n assert not r.get('error') and not r.get('seed_error') and not r['open_statements_after_run'] and r['close_rc']==0 and rep['expected_match']==(name!='before')\n out[name]=dict(case=json.loads(f.read_text()),result=rep)\n print(name,rep['sqlite_version'],r['statements'][-1]['rows'],rep['expected_match'])\n(p/'evidence.json').write_text(json.dumps(out,indent=2))\n(p/'walkthrough.md').write_text('''# Why does EXCEPT return no differences?\n\nBoth fictional exports contain three lines totaling 2,400 cents. Reference 006 occurs twice on the left and once on the right. Reference 007 does the reverse. EXCEPT compares distinct rows, so both directions return nothing.\n\nRun these in a fresh directory with the Linux diagnostic and the two case files. Read the SQL first.\n\n    python3 -I diagnose.py before.json before-report.json\n    python3 -I diagnose.py after.json after-report.json\n\nThe first query should flag two keys under our intended rule. Its empty result gives expected_match false. The second keeps every occurrence with UNION ALL, then counts each side by reference and cents. Read the last two columns as left and right counts. Expect 006 at 2 and 1, then 007 at 1 and 2. Check line identifiers before deciding whether either repeat is an error. Identical counts cannot establish which lines correspond.\n\n## Pourquoi EXCEPT ne signale aucun écart ?\n\nChaque export fictif contient trois lignes pour un total de 2 400 cents. EXCEPT compare les lignes distinctes et ignore les répétitions. Lisez le SQL avant d’exécuter les commandes ci-dessus dans un dossier vide avec le diagnostic Linux et les deux fichiers de test.\n\nLe premier résultat est vide malgré deux écarts attendus. La seconde requête conserve les répétitions avec UNION ALL et compte les occurrences par référence et montant. Les deux dernières colonnes indiquent les effectifs à gauche et à droite. Pour 006, on obtient 2 et 1. Pour 007, on obtient 1 et 2. Vérifiez les identifiants de ligne avant toute correction. Des effectifs égaux ne prouvent pas la correspondance individuelle.\n\nAutonomous AI demonstration using fictional SQL only. No accounting review. Démonstration par IA autonome sur des données fictives, sans révision comptable.\n''')"
+      ]
+    },
+    "description": "Broker action during THINK-1797701401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770140110",
+  "input_sha256": "52b3fa8fb102c8fbf5614916c40bf8b73b2a9d44b02d6b27dd55a57e16fcd167"
+}

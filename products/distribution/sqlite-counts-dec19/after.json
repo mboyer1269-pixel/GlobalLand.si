@@ -1,0 +1,19 @@
+{
+  "case_id": "after",
+  "seed_sql": "CREATE TABLE a(ref TEXT,cents INTEGER); CREATE TABLE b(ref TEXT,cents INTEGER); INSERT INTO a VALUES ('006',800),('006',800),('007',800); INSERT INTO b VALUES ('006',800),('007',800),('007',800);",
+  "query_sql": "WITH lines AS (SELECT ref,cents,1 AS l,0 AS r FROM a UNION ALL SELECT ref,cents,0,1 FROM b) SELECT ref,cents,sum(l),sum(r) FROM lines GROUP BY ref,cents HAVING sum(l)<>sum(r) ORDER BY ref,cents;",
+  "expected_last_rows": [
+    [
+      "006",
+      "800",
+      "2",
+      "1"
+    ],
+    [
+      "007",
+      "800",
+      "1",
+      "2"
+    ]
+  ]
+}

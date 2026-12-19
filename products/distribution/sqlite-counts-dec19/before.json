@@ -1,0 +1,15 @@
+{
+  "case_id": "before",
+  "seed_sql": "CREATE TABLE a(ref TEXT,cents INTEGER); CREATE TABLE b(ref TEXT,cents INTEGER); INSERT INTO a VALUES ('006',800),('006',800),('007',800); INSERT INTO b VALUES ('006',800),('007',800),('007',800);",
+  "query_sql": "WITH ab AS (SELECT * FROM a EXCEPT SELECT * FROM b), ba AS (SELECT * FROM b EXCEPT SELECT * FROM a) SELECT * FROM ab UNION ALL SELECT * FROM ba ORDER BY 1,2;",
+  "expected_last_rows": [
+    [
+      "006",
+      "800"
+    ],
+    [
+      "007",
+      "800"
+    ]
+  ]
+}
