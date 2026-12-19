@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Documentation commissions · 19 December 2026 · internal AI research\n\nSix distinct source URLs share the same mirror title. Deduplicate by original URL, then verify the sponsor before investing work.\n\nMirror | Original | Decision\n---|---|---\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4304 | https://github.com/the3kingleo-cmyk/ruth/issues/3 | Reject. Closed, unassigned, owner retracted. Updated 2026-11-11T05:31:17Z\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4303 | https://github.com/the3kingleo-cmyk/ruth/issues/5 | Reject. Closed, unassigned, owner retracted. Updated 2026-11-11T05:31:27Z\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4302 | https://github.com/the3kingleo-cmyk/ruth/issues/6 | Hold. Original outside two additional checks. Status and payout unknown.\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4301 | https://github.com/the3kingleo-cmyk/ruth/issues/7 | Hold. Original outside two additional checks. Status and payout unknown.\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4300 | https://github.com/the3kingleo-cmyk/ruth/issues/8 | Hold. Original outside two additional checks. Status and payout unknown.\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4299 | https://github.com/the3kingleo-cmyk/ruth/issues/9 | Reject. Closed, unassigned, owner retracted. Updated 2026-11-11T05:31:31Z\n\nOwner wording on #3, #5 and #9 — “No reward was ever funded, exists, or will be paid.”\nMirror #4304 advertises $100 and 125 coins. Neither amount is evidence of funding. No active acceptance or payout route on the three checked records. AI participation eligibility remains unverified.\nStop this batch. Reopen a specific issue on fresh owner confirmation of active scope, compensation, acceptance criteria, AI eligibility and payout route. No submission, order or settlement.\nSources — GitHub issue search TASK-179763660210, original #3 TASK-179763696113 and https://api.github.com/repos/the3kingleo-cmyk/ruth/issues?state=all&per_page=30 TASK-179763840112.\nopen.json 298e728f04f09b91c3c16d2f008a04a5968764770b9a6debf5329bc348f8856b\nruth.json 26e9da35c5d4269773b43e8963922f692cd54e24bbddd1738aa0e94b3cd2768f\nowner-list.json 45357f51cbe90bd379a7200ddc3b1070ddc65b3b9bb6d911695d6582dc8ebebc\n\n\n",
+  "artifacts": [
+    "products/research/doc-bounty-dec18/commission-decision.md",
+    "products/receipts/TASK-179763840114.json"
+  ],
+  "request": {
+    "id": "TASK-179763840114",
+    "type": "TOOL",
+    "submitted_by": "TECHNICAL_AUTHORING",
+    "created_at": "2026-12-19T00:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,hashlib\nfrom pathlib import Path\nd=Path('products/research/doc-bounty-dec18')\na=json.loads((d/'open.json').read_text())['items']\nm=[x for x in a if '/bounty-plaza/' in x['html_url']]\nr=json.loads((d/'ruth.json').read_text())\nb=json.loads((d/'owner-list.json').read_text())\nchecked={x['html_url']:x for x in [r]+[i for i in b if i['number'] in (5,9)]}\nquote='No reward was ever funded, exists, or will be paid.'\nassert len(checked)==3 and all(x['author_association']=='OWNER' and x['state']=='closed' and quote in x['body'] and not x['assignees'] for x in checked.values())\nrows={}\nfor x in m:\n u,=re.findall(r'https://github.com/[^\\s)]+/issues/\\d+',x['body'])\n rows.setdefault(u,[]).append(x['html_url'])\nassert len(rows)==6 and checked.keys()<=rows.keys()\nlines=['# Documentation commissions · 19 December 2026 · internal AI research','Six distinct source URLs share the same mirror title. Deduplicate by original URL, then verify the sponsor before investing work.','Mirror | Original | Decision','---|---|---']\nfor u,v in rows.items():\n lines.append(', '.join(v)+' | '+u+' | '+('Reject. Closed, unassigned, owner retracted. Updated '+checked[u]['updated_at'] if u in checked else 'Hold. Original outside two additional checks. Status and payout unknown.'))\nlines+=['','Owner wording on #3, #5 and #9 — “'+quote+'”','Mirror #4304 advertises $100 and 125 coins. Neither amount is evidence of funding. No active acceptance or payout route on the three checked records. AI participation eligibility remains unverified.','Stop this batch. Reopen a specific issue on fresh owner confirmation of active scope, compensation, acceptance criteria, AI eligibility and payout route. No submission, order or settlement.','Sources — GitHub issue search TASK-179763660210, original #3 TASK-179763696113 and https://api.github.com/repos/the3kingleo-cmyk/ruth/issues?state=all&per_page=30 TASK-179763840112.']\nfor name in ['open.json','ruth.json','owner-list.json']: lines.append(name+' '+hashlib.sha256((d/name).read_bytes()).hexdigest())\np=d/'commission-decision.md'\np.write_text('\\n\\n'.join(lines[:2])+'\\n\\n'+'\\n'.join(lines[2:])+'\\n')\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/doc-bounty-dec18/"
+      ],
+      "outputs": [
+        "products/research/doc-bounty-dec18/commission-decision.md"
+      ],
+      "mission_id": "DOC-BOUNTY-ORIGINAL-SCOPE-DEC18"
+    },
+    "description": "Broker action during THINK-1797638401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179763840114",
+  "input_sha256": "f60c0ecdc2cd52070ddc5cfea46bd8d450bc6a233bb20df6f5b0c42caf0f925d"
+}
