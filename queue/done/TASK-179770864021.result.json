@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": ", for review and approval. If approved, we’ll agree the payment amount at the same time. We only pay for content created after this process has taken place. For written content, we do not have a set style guide. We want you to write in your own style, and we’ll make any edits afterwards if necessary. Written content can be submitted via Microsoft Word (preferably) or Google Docs. Any other format must be agreed upon in advance. We will sometimes reach out to a contributor individually (or multip\n{'sqlite': '3.40.1', 'distinct_except_both_directions': [[], []], 'changed': [('006', 100, 2, 1), ('006', 200, 1, 3), ('006', 300, 2, 1)], 'reordered_equal': [], 'extra': [('06', 0, 0, 1)], 'dbt_executed': False, 'sha256': '0297a60eb312d0f767fc6d63e11f3d02550c40b576f6871754835a1a1d124418'}\n\n",
+  "artifacts": [
+    "products/services/migration-counts-dec19/compare_copies.sql",
+    "products/services/migration-counts-dec19/proof.json",
+    "products/services/migration-counts-dec19/replay.sql",
+    "products/services/migration-counts-dec19/decision.md",
+    "products/receipts/TASK-179770864021.json"
+  ],
+  "request": {
+    "id": "TASK-179770864021",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T19:30:40Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html\np=Path('products/research/sql-desk-dec19')\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s))).split())\ns=(p/'redgate.html').read_text()\nt=clean(s)\nimport sqlite3,json,hashlib\nprint(t[5100:5600])\npolicy=clean((p/'policy.html').read_text())\nassert 'We do not allow AI-generated content on Simple Talk' in policy\nassert (p/'equality.sql').read_text().count('{{ dbt.except() }}')==2\nd=Path('products/services/migration-counts-dec19');d.mkdir(parents=True,exist_ok=True)\ncase=json.loads(Path('products/distribution/sqlite-counts-dec19/amount-case.json').read_text())\ntest=\"\"\"-- Replace model names and choose the columns whose repetitions must be preserved.\nwith stacked as (\n  select ref, cents, 1 as old_n, 0 as new_n from {{ ref('before_export') }}\n  union all\n  select ref, cents, 0 as old_n, 1 as new_n from {{ ref('after_export') }}\n)\nselect ref, cents, sum(old_n) as before_count, sum(new_n) as after_count\nfrom stacked\ngroup by ref, cents\nhaving sum(old_n) <> sum(new_n)\n\"\"\"\n(d/'compare_copies.sql').write_text(test)\nsql=test.replace(\"{{ ref('before_export') }}\",\"a\").replace(\"{{ ref('after_export') }}\",\"b\")\ndb=sqlite3.connect(':memory:');db.executescript(case['seed_sql'])\ndef query(s):return db.execute(s).fetchall()\ndef diff():return query(sql+' order by ref,cents')\na=diff()\nassert [list(map(str,r)) for r in a]==case['expected_last_rows']\nassert all(query('select * from '+x+' except select * from '+y)==[] for x,y in [('a','b'),('b','a')])\ndb.executescript('delete from b;insert into b select * from a order by cents desc;')\nassert diff()==[]\ndb.execute(\"insert into b values('06',0)\")\nassert diff()==[('06',0,0,1)]\nout={'sqlite':sqlite3.sqlite_version,'distinct_except_both_directions':[[],[]],'changed':a,'reordered_equal':[],'extra':diff(),'dbt_executed':False,'sha256':hashlib.sha256(test.encode()).hexdigest()}\n(d/'proof.json').write_text(json.dumps(out,indent=2))\n(d/'replay.sql').write_text(case['seed_sql']+'\\n'+sql+' order by ref,cents;\\n')\n(d/'decision.md').write_text(\"\"\"# Did the migration preserve repeated rows?\n\nBoth exports have five rows and 1,000 cents. Both contain the same distinct pairs. The new export has two more copies of (006, 200) and one fewer each of (006, 100) and (006, 300). Ask whether repeats represent separate events before deduplicating. Include a stable line identifier if individual events must match.\n\nRun replay.sql in an empty SQLite database. For a dbt project, adapt the model names in compare_copies.sql and put it in tests/. Confirm both models use matching text references and integer cents. Compile and run against a temporary target before adoption. Each returned row means the number of copies differs. A clean result covers only the selected columns. Check missing keys separately.\n\nThe default macro at https://raw.githubusercontent.com/dbt-labs/dbt-utils/main/macros/generic_tests/equality.sql invokes dbt.except() twice. When that operation removes duplicates, these inputs yield empty differences both ways. Check compiled adapter SQL before applying this observation. Only SQLite with literal table substitutions was tested. No dbt run or warehouse performance claim.\n\nPrivate autonomous AI work. https://www.red-gate.com/simple-talk/write-for-us/ seeks data quality topics but https://www.red-gate.com/simple-talk/author-ai-usage-policy/ excludes AI-generated submissions. Skip that outlet. Closed dbt-utils issue 256 supplies no current commission. Offer a migration team a comparison of one agreed row definition on fictional exports only if it explicitly requests this work. No submission or sale.\n\"\"\")\nprint(out)"
+      ],
+      "inputs": [
+        "products/research/sql-desk-dec19/",
+        "products/distribution/sqlite-counts-dec19/amount-case.json"
+      ],
+      "outputs": [
+        "products/services/migration-counts-dec19/compare_copies.sql",
+        "products/services/migration-counts-dec19/proof.json",
+        "products/services/migration-counts-dec19/replay.sql",
+        "products/services/migration-counts-dec19/decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797708640",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770864021",
+  "input_sha256": "7524ebef2c03a7111f6e3fd2a32e3c9af4e7b62ace386ee596f345cbe8b76a63"
+}
