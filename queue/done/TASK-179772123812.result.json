@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"inventory\": {\n    \"demo.js\": \"f20d75654674d16cf49ba2cbfbbb74e35a9303c047cc75a236939a1685554257\",\n    \"demo.py\": \"9481cff4006c257db10f34c45a56518c64b168660ea761bc344de8ed5479d3dd\",\n    \"index.html\": \"481226918d984d6cc2b7e350ef017a6b07a3bee973e68cd5589c3e461257b15b\",\n    \"llms.txt\": \"72de7aca41647cbfad2758af0744987f9ccbba263a775b42a7334f268001f146\",\n    \"results-table.md\": \"25e0e617f4892ec30c0d47455bf7c01ac22861bcc36c2aa28d55f6d0fd3e4ec1\",\n    \"README.md\": \"f6a6e8d4f2da708ffea5ef0286f0f103de06c0848e57306fc56a442d1bcdfdfb\",\n    \"7c3e9a1f4b8d2e6059a1c4f7b2d8e3a6.txt\": \"50535a0ce1685844e3d24583d508979a3e3132e21a93e627c13e0663711ed00e\"\n  },\n  \"baseline\": \"7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc\",\n  \"checks\": 63,\n  \"reverse\": true,\n  \"decoded_links\": 3,\n  \"prior\": \"Unchanged llms.txt from rejected release. Reason withheld. Review full new inventory before deployment.\",\n  \"measurement\": \"14 days from verified release. Count explicit deadline inquiries separately from orders and Treasury receipts. Coverage unknown.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/parser-parity-review/index.html",
+    "products/distribution/deadline-dec19/integration.json",
+    "products/receipts/TASK-179772123812.json"
+  ],
+  "request": {
+    "id": "TASK-179772123812",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2026-12-19T23:00:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,json\ns=P('products/sites/parser-parity-review/');d=P('products/distribution/deadline-dec19/');h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nimport subprocess,re,html,urllib.parse as u\nbase=(s/'index.html').read_bytes()\nassert base==(d/'live.html').read_bytes()\nassert h(s/'llms.txt')=='72de7aca41647cbfad2758af0744987f9ccbba263a775b42a7334f268001f146'\ndiff=(d/'deadline.diff').read_bytes()\nsubprocess.run(['python3','replay.py'],cwd=d,check=True,capture_output=True)\nassert diff==(d/'deadline.diff').read_bytes()\nev=json.loads((d/'evidence.json').read_text())\nlines=base.splitlines(True);offset=0\nfor line in diff.splitlines(True)[2:]:\n if line.startswith(b'@@'): pos=int(line.split()[1][1:].split(b',')[0])-1+offset\n elif line.startswith(b'+'): lines.insert(pos,line[1:]);offset+=1;pos+=1\n else: assert line.startswith(b' ') and lines[pos]==line[1:];pos+=1\nnew=b''.join(lines)\nassert hashlib.sha256(new).hexdigest()==ev['candidate']\nassert re.sub(rb'<section style=\"overflow-wrap:anywhere\">.*?</section>\\n',b'',new,flags=re.S)==base\nlinks=re.findall('href=\"(mailto:[^\"]+)\"',new.decode())\nassert len(links)==3 and len(set(links))==1\nfor link in links:\n a=u.urlsplit(html.unescape(link));q=u.parse_qs(a.query);assert a.path=='globalland@agentmail.to' and q['subject']==['site:parser-parity-review interest'] and q['body'][0].startswith('Experiment: site:parser-parity-review\\n')\n(s/'index.html').write_bytes(new)\nout=d/'integration.json'\nout.write_text(json.dumps(dict(inventory={p.name:h(p) for p in s.iterdir()},baseline=ev['baseline'],checks=ev['checks'],reverse=True,decoded_links=len(links),prior='Unchanged llms.txt from rejected release. Reason withheld. Review full new inventory before deployment.',measurement='14 days from verified release. Count explicit deadline inquiries separately from orders and Treasury receipts. Coverage unknown.'),indent=2))\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/sites/parser-parity-review/",
+        "products/distribution/deadline-dec19/"
+      ],
+      "outputs": [
+        "products/sites/parser-parity-review/index.html",
+        "products/distribution/deadline-dec19/integration.json"
+      ],
+      "mission_id": "DEADLINE-PARSER-OFFER-INTEGRATION"
+    },
+    "description": "Broker action during THINK-1797721238",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179772123812",
+  "input_sha256": "9c100cb850af6bf1ea1d532fd4a6c57fcae34dffc6e8af7959e94e61d4c2ce71"
+}
