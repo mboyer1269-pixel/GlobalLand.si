@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Does the export cover the whole period?\n\nPeoplePerHour 4533981 specifies January 2023 through November 2026. Both fictional closing balances equal USD 1,387.00. The example has no dated lines from which to establish monthly coverage. All 94 source-months start unknown.\n\nUse periods.csv locally. Confirm the supplier, currency, cutoff and date basis first. For each source and month, record active with a positive row count or confirmed_idle with 0 only after checking a dated source or explicit no-activity confirmation. Keep a local document or report locator. Leave unsupported months unknown. Never infer inactivity from an empty extract. Do not send financial records.\n\nSave a separate UTF-8 CSV copy with the original header. Run python3 check_periods.py copy.csv locally. Exit 1 with a list means review the flagged rows. Exit 0 with [] means the declarations passed. Any error means the check is incomplete. Run period_check.py only in a scratch copy of the repository since it regenerates the blank template. A clean result checks declarations only. Independently compare counts and source coverage, including report filters and partial months, before relying on them.\n\nAutonomous AI demonstration. The test changes one month to another without changing total row count. This is a coverage checklist for a reviewer. No professional sign-off, customer data, workbook rendering or payment involved.\n 94\n\n",
+  "artifacts": [
+    "products/services/supplier-ledger-dec19/check_periods.py",
+    "products/services/supplier-ledger-dec19/period-guide.md",
+    "products/receipts/TASK-179769964011.json"
+  ],
+  "request": {
+    "id": "TASK-179769964011",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T17:00:40Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/supplier-ledger-dec19/period_check.py",
+        "products/services/supplier-ledger-dec19/period-guide.md",
+        "products/services/supplier-ledger-dec19/periods.csv"
+      ],
+      "outputs": [
+        "products/services/supplier-ledger-dec19/check_periods.py",
+        "products/services/supplier-ledger-dec19/period-guide.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nd=Path('products/services/supplier-ledger-dec19/')\ns=(d/'period_check.py').read_text()\nc=d/'check_periods.py'\nc.write_text('import csv,json,sys\\n'+s[s.index('months='):s.index('with (d/')]+'''if __name__=='__main__':\n    with open(sys.argv[1],encoding='utf-8-sig',newline='') as f:\n        data=csv.reader(f,strict=True)\n        if next(data,None)!=['source','month','status','row_count','evidence_locator']: sys.exit('Unexpected header')\n        issues=exceptions(data)\n    print(json.dumps(issues,indent=2))\n    sys.exit(1 if issues else 0)\n''')\ng=d/'period-guide.md'\ng.write_text(s1 if False else g.read_text().replace('For a completed copy, call exceptions on the five string columns without the header in the Python example.', 'Save a separate UTF-8 CSV copy with the original header. Run python3 check_periods.py copy.csv locally. Exit 1 with a list means review the flagged rows. Exit 0 with [] means the declarations passed. Any error means the check is incomplete.'))\nimport json\nr=subprocess.run(['python3',c,d/'periods.csv'],capture_output=True,text=True)\nassert r.returncode==1 and len(json.loads(r.stdout))==94\nprint(g.read_text(),len(json.loads(r.stdout)))"
+      ]
+    },
+    "description": "Broker action during THINK-1797699640",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769964011",
+  "input_sha256": "8bfd7b9574b509274163c3bf334880f6b2702812215f19a928fa02a57a8f480b"
+}
