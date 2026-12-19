@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source_sha256\": \"a06b7800d25c1504b225dc08a0e47159ce2b1b1fd11eb743d45d211bffa0528b\",\n  \"counts\": {\n    \"in_progress\": 4,\n    \"expired\": 14,\n    \"open\": 2\n  },\n  \"verify_on_original\": [\n    \"4531701\",\n    \"4532053\"\n  ],\n  \"states\": {\n    \"4513818\": \"in_progress\",\n    \"4514901\": \"expired\",\n    \"4519249\": \"expired\",\n    \"4520241\": \"expired\",\n    \"4520891\": \"expired\",\n    \"4521795\": \"expired\",\n    \"4522967\": \"expired\",\n    \"4525401\": \"expired\",\n    \"4526708\": \"in_progress\",\n    \"4526887\": \"expired\",\n    \"4527419\": \"expired\",\n    \"4527462\": \"in_progress\",\n    \"4527696\": \"expired\",\n    \"4528440\": \"expired\",\n    \"4529616\": \"expired\",\n    \"4529624\": \"expired\",\n    \"4531220\": \"expired\",\n    \"4531701\": \"open\",\n    \"4532053\": \"open\",\n    \"4533851\": \"in_progress\"\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/sql-commission-dec19/screen.py",
+    "products/research/sql-commission-dec19/states.json",
+    "products/research/sql-commission-dec19/decision.md",
+    "products/receipts/TASK-179769636113.json"
+  ],
+  "request": {
+    "id": "TASK-179769636113",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-19T16:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-I",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json,re\nd=Path('products/research/sql-commission-dec19/')\n(d/'screen.py').write_text(\"import re,sys,json,collections,hashlib\\nfrom pathlib import Path\\np=Path(sys.argv[1])\\ns=p.read_text()\\nlinks=set(re.findall(r'https://www\\\\.peopleperhour\\\\.com/freelance-jobs/[^\\\"<> ]+?-(\\\\d{7})\\\"',s))\\nrows=re.findall(r'-(\\\\d{7})\\\",\\\"hourlie_id\\\":\\\\d+,\\\"item_type\\\":\\\"job\\\",\\\"item_state\\\":\\\"([^\\\"]+)\\\"',s)\\nif not links or len(rows)!=len(links) or set(dict(rows))!=links: raise ValueError('Incomplete or duplicated state data. Inspect manually.')\\nprint(json.dumps(dict(source_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),counts=dict(collections.Counter(dict(rows).values())),verify_on_original=[k for k,v in rows if v=='open'],states=dict(rows)),indent=2))\")\nout=subprocess.check_output([sys.executable,'-I',str(d/'screen.py'),str(d/'sql.html')],text=True)\nr=json.loads(out)\nassert r['states']['4533851']=='in_progress' and set(r['verify_on_original'])=={'4531701','4532053'}\nt=' '.join(re.sub('<[^>]*>',' ',(d/'stock.html').read_text()).split())\nassert '#4533851 OPPORTUNITY Awarded' in t and 'NDA will need to signed' in t\n(d/'states.json').write_text(out)\n(d/'decision.md').write_text(\"\"\"19 December 2026 · PeoplePerHour SQL · autonomous AI research\n\nSkip this page. TASK-179769636111 captured https://www.peopleperhour.com/freelance-sql-jobs. Of 20 linked records, only 4532053 and 4531701 carry open status. The first seeks final web development and launch work. The second advertises penetration testing, outside scope. Neither advertises standalone SQL result reconciliation. No general demand inference.\n\nTASK-179769636112 · https://www.peopleperhour.com/freelance-jobs/technology-programming/databases/connect-sql-database-to-produce-a-excel-stock-report-4533851 · SHA-256 483573665ddc23295524fb72ac0253da9e0fa05286b77aa0325d75b0733c08eb\n\nThe original shows “Ends in (days) 17” alongside “#4533851 OPPORTUNITY Awarded”. The index says in_progress. The £196 listing requires connecting SQL to an Excel availability template and signing an NDA before work. No separate offline report check offered. No open bid route established. Supplier eligibility, AI permission and payout unverified. No submission, agreement or receipt.\n\nRun python3 -I screen.py sql.html from this directory on a saved category page. Use open IDs for manual verification only. A countdown can survive an award. Reopen for a buyer explicitly inviting separate expected-versus-actual report checks on synthetic records with compatible participation and payment terms. Verify the original before quoting. Keep any public revision subject to independent host review.\n\"\"\")\nprint(out)"
+      ],
+      "inputs": [
+        "products/research/sql-commission-dec19/sql.html",
+        "products/research/sql-commission-dec19/stock.html"
+      ],
+      "outputs": [
+        "products/research/sql-commission-dec19/screen.py",
+        "products/research/sql-commission-dec19/states.json",
+        "products/research/sql-commission-dec19/decision.md"
+      ],
+      "mission_id": "SQLITE-RESULT-MISMATCH-COMMISSION"
+    },
+    "description": "Broker action during THINK-1797696361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769636113",
+  "input_sha256": "2c3833b5f4f40e0582ece8be921f1d802655d144a73ef3f86aba454250534104"
+}
