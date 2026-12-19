@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"11\": [],\n  \"13\": [],\n  \"14\": [],\n  \"25\": [],\n  \"26\": [],\n  \"100\": [],\n  \"offset\": [\n    \"match\"\n  ],\n  \"against\": [\n    \"mirror\"\n  ],\n  \"kick\": [\n    \"formula\"\n  ],\n  \"side\": [\n    \"balance\",\n    \"schedule\"\n  ],\n  \"duplicate\": [\n    \"balance\",\n    \"coverage\",\n    \"league\"\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/league-dec19/schedule.py",
+    "products/services/league-dec19/results.json",
+    "products/receipts/TASK-179768700121.json"
+  ],
+  "request": {
+    "id": "TASK-179768700121",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T13:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nd=Path('products/services/league-dec19/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'schedule.py'\np.write_text(\"from collections import Counter\\nimport json\\n\\ndef sample(n):\\n    data=[]\\n    for w in range(10):\\n        for a in range(n//2):\\n            b=n//2+(a+w)%(n//2)\\n            if w%2: a,b=b,a\\n            data.extend([[w,a,b,'H',17,13,2,1,0,18,12],[w,b,a,'V',13,17,2,0,1,15,15]])\\n    return data\\n\\ndef check(s,data):\\n    if not 11<=s<=100: raise ValueError(s)\\n    n=20 if s<=13 else 24 if s<=25 else 30\\n    games={(r[0],r[1]):r for r in data}\\n    errors=set()\\n    if len(games)!=len(data) or set(games)!={(w,t) for w in range(10) for t in range(n)}: errors.add('coverage')\\n    if Counter((r[1],r[3]) for r in data)!={(t,h):5 for t in range(n) for h in 'HV'}: errors.add('balance')\\n    if sum(r[9]+r[10] for r in data)!=300*n: errors.add('league')\\n    for w,t,o,h,f,a,td,fg,miss,p,r in data:\\n        other=games.get((w,o))\\n        if 7*td+3*fg-miss!=f: errors.add('formula')\\n        if not other or other[2]!=t or t==o or other[3]==h: errors.add('schedule')\\n        elif other[4:6]!=[a,f]: errors.add('mirror')\\n        if other and sum(other[9:])+p+r!=60: errors.add('match')\\n    return sorted(errors)\\n\\nif __name__=='__main__':\\n    results={str(s):check(s,sample(n)) for s,n in [(11,20),(13,20),(14,24),(25,24),(26,30),(100,30)]}\\n    assert not any(results.values()),results\\n    for name,edits,expected in [('offset',[(0,10,13),(2,10,11)],['match']),('against',[(0,5,14)],['mirror']),('kick',[(0,8,1)],['formula']),('side',[(0,3,'V')],['balance','schedule']),('duplicate',[],['balance','coverage','league'])]:\\n        rows=sample(20)\\n        for i,k,v in edits: rows[i][k]=v\\n        if not edits: rows.append(rows[0])\\n        results[name]=check(11,rows)\\n        assert results[name]==expected,results\\n    print(json.dumps(results,indent=2))\\n\")\nout=subprocess.check_output(['python3',str(p)],text=True)\n(d/'results.json').write_text(out)\nprint(out)"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/league-dec19/schedule.py",
+        "products/services/league-dec19/results.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797687001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179768700121",
+  "input_sha256": "fb438b629e91550d4397483cec52d52da7cb977823365de3f25097c64c446f02"
+}
