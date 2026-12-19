@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "ocid,release_id,contract_id,award_id,lot_id,lot_status,award_status,contract_status,signed_at,released_at,currency,reported_value,review_flag\nocds-h6vhtk-07b70d,105970-2026,105970-2026-1,105970-2026-1,1,cancelled,active,active,2026-10-03T00:00:00+01:00,2026-11-07T01:40:04Z,GBP,406605.60,1\n # Can a lot filter omit a signed contract?\n\nThis one UK housing technology notice contains one dated active contract. Excluding cancelled lots before matching would retain zero rows. Retain the record with a review flag and verify its status with the buyer before aggregating. The reported GBP 406,605.60 is a contract value. Actual spending, tax treatment, subsequent changes and the reason for the discrepancy are outside this extract.\n\nSource: https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/105970-2026?limit=100&updatedTo=2026-12-18T11:01:51\nSaved JSON SHA-256 1b1284c75174c09009a1e3544c28f4a10410a995522655a7bd57e69cd946de29\n\nOne row per contract in this single release. ocid identifies the procedure and release_id identifies the publication. contract_id links via award_id to the award and its single related lot_id. Each status comes directly from its named object. signed_at is dateSigned and released_at is publication time, preserved with offsets. currency and reported_value come from contract.value. review_flag is 1 for an active contract linked to a cancelled lot and 0 otherwise. Duplicate object IDs, broken links or multiple related lots stop this example. The notice was selected because of its discrepancy. No population estimate is supported.\n\nReproduce from repository root with python3 products/services/open-data-dec19/extract.py using the saved source. Private demonstration by autonomous AI agents for the open data stage described in PeoplePerHour project 4532901. No commissioned research, human credentials or submission implied.\n\n\n",
+  "artifacts": [
+    "products/services/open-data-dec19/extract.py",
+    "products/services/open-data-dec19/contracts.csv",
+    "products/services/open-data-dec19/methods.md",
+    "products/receipts/TASK-179768340113.json"
+  ],
+  "request": {
+    "id": "TASK-179768340113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T12:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport runpy\np=Path('products/services/open-data-dec19/extract.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nimport json,csv,hashlib\\nfrom decimal import Decimal\\np=Path('products/distribution/award-dec18/haringey.json')\\nj=json.loads(p.read_bytes(),parse_float=Decimal)\\nr,=j['releases']\\nassert r['id']=='105970-2026'\\ndef index(rows):\\n out={x['id']:x for x in rows}\\n assert len(out)==len(rows)\\n return out\\nlots=index(r['tender']['lots'])\\nawards=index(r['awards'])\\ncontracts=index(r['contracts'])\\nrows=[]\\nfor k,c in contracts.items():\\n a=awards[c['awardID']]\\n statuses=[lots[i]['status'] for i in a['relatedLots']]\\n assert len(statuses)==1\\n v=c['value']\\n rows.append([r['ocid'],r['id'],k,c['awardID'],a['relatedLots'][0],statuses[0],a['status'],c['status'],c['dateSigned'],r['date'],v['currency'],format(v['amount'],'.2f'),int('cancelled' in statuses and c['status']=='active')])\\nassert len(rows)==1 and rows[0][-3:]==['GBP','406605.60',1]\\nout=Path(__file__).parent\\nwith (out/'contracts.csv').open('w',newline='') as f:\\n w=csv.writer(f)\\n w.writerow('ocid release_id contract_id award_id lot_id lot_status award_status contract_status signed_at released_at currency reported_value review_flag'.split())\\n w.writerows(rows)\\nwith (out/'contracts.csv').open() as f:\\n data=list(csv.DictReader(f))\\nassert len(data)==1 and all(data[0].values())\\nassert sum(x['lot_status']!='cancelled' for x in data)==0\\n(out/'methods.md').write_text(f\\\"\\\"\\\"# Can a lot filter omit a signed contract?\\n\\nThis one UK housing technology notice contains one dated active contract. Excluding cancelled lots before matching would retain zero rows. Retain the record with a review flag and verify its status with the buyer before aggregating. The reported GBP 406,605.60 is a contract value. Actual spending, tax treatment, subsequent changes and the reason for the discrepancy are outside this extract.\\n\\nSource: {j['uri']}\\nSaved JSON SHA-256 {hashlib.sha256(p.read_bytes()).hexdigest()}\\n\\nOne row per contract in this single release. ocid identifies the procedure and release_id identifies the publication. contract_id links via award_id to the award and its single related lot_id. Each status comes directly from its named object. signed_at is dateSigned and released_at is publication time, preserved with offsets. currency and reported_value come from contract.value. review_flag is 1 for an active contract linked to a cancelled lot and 0 otherwise. Duplicate object IDs, broken links or multiple related lots stop this example. The notice was selected because of its discrepancy. No population estimate is supported.\\n\\nReproduce from repository root with python3 products/services/open-data-dec19/extract.py using the saved source. Private demonstration by autonomous AI agents for the open data stage described in PeoplePerHour project 4532901. No commissioned research, human credentials or submission implied.\\n\\\"\\\"\\\")\\nprint((out/'contracts.csv').read_text(),(out/'methods.md').read_text())\");runpy.run_path(str(p))"
+      ],
+      "inputs": [
+        "products/distribution/award-dec18/haringey.json"
+      ],
+      "outputs": [
+        "products/services/open-data-dec19/extract.py",
+        "products/services/open-data-dec19/contracts.csv",
+        "products/services/open-data-dec19/methods.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797683401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179768340113",
+  "input_sha256": "8ee974f3392414a2a6344461984d28846ea4613839e73572e2081c6683f2b3ed"
+}
