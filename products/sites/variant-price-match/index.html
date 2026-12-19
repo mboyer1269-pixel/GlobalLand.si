@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-WH9q2cd8760QT/d3hFw/6Xh29aiCcXQFUSzNZtEmUrM='; base-uri 'none'; form-action 'none'"><title>Compare variant prices by SKU | Comparer les prix par référence</title>
+<style>body{margin:auto;padding:4vw;max-width:960px;background:#faf8f1;color:#162e32;font:17px/1.55 system-ui}h1{font: bold clamp(32px,5vw,56px)/1.06 Georgia;max-width:740px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}textarea{display:block;width:100%;box-sizing:border-box;font:15px/1.55 monospace;padding:12px;tab-size:16;border:1px solid #567}button,pre{padding:14px;background:#124748;color:white;border:0;font:bold 16px/1.6 system-ui}button{cursor:pointer;margin:12px 4px 0 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fce2a7;color:#392409;font-family:monospace}a{color:#075b55}footer{margin-top:28px;font-size:14px}</style>
+<body><a href="#fr" lang="fr">Mode d’emploi en français ↓</a><h1>Did two sizes swap prices?</h1>
+<p>Both sample lists add up to 815.00. Compare each SKU before you publish. The arrow shows the proposed price followed by the approved price.</p>
+<p>Paste two spreadsheet columns with the exact headers below, separated by a tab. Use 1–500 rows per list, up to 50,000 characters, one currency and two decimals with a point. Keep SKUs as text to preserve leading zeros. Matching is case-sensitive. Use only non-sensitive data. This page compares locally.</p>
+<main><label>A · Approved / Approuvé<textarea id="a" rows="10" spellcheck="false">SKU	Price
+SH100-BLA-40	125.00
+SH100-BLA-41	120.00
+SH100-BLA-42	120.00
+SH100-BRO-40	120.00
+SH100-BRO-41	120.00
+SH100-BRO-42	120.00
+BL7-TAN-90	45.00
+BL7-TAN-100	45.00</textarea></label><label>B · Proposed / Proposé<textarea id="b" rows="10" spellcheck="false">SKU	Price
+BL7-TAN-100	45.00
+BL7-TAN-90	45.00
+SH100-BRO-42	120.00
+SH100-BRO-41	120.00
+SH100-BRO-40	120.00
+SH100-BLA-42	120.00
+SH100-BLA-41	125.00
+SH100-BLA-40	120.00</textarea></label></main>
+<button id="check">Compare / Comparer</button><button id="clear">Clear / Effacer</button><noscript>Enable JavaScript / Activez JavaScript</noscript><pre id="out" aria-live="polite"></pre>
+<p>Correct B in your source sheet, paste it again and compare. A match only confirms these prices by SKU. Reload to restore the fictional example.</p>
+<p>Migration agency? For a <a href="https://globalland-shopify-catalogue-example.global-land.workers.dev/">nonbinding catalogue QA inquiry</a>, follow the linked headers and include variants, images and produced CSV rows as plain text for preservation checks. Up to 20 variants. These two columns alone are insufficient. No store import, orders or payments here.</p>
+<section lang="fr" id="fr"><h2>Deux pointures ont-elles échangé leurs prix ?</h2><p>Les deux listes fictives totalisent 815,00. La flèche va du prix proposé au prix approuvé. Collez deux colonnes de tableur avec les en-têtes exacts ci-dessus et une tabulation entre les colonnes. Gardez les références au format texte pour conserver les zéros initiaux. La casse compte. Utilisez une seule devise, deux décimales avec un point, de 1 à 500 lignes et au plus 50 000 caractères par liste. Calcul local. Évitez les données sensibles.</p><p>Corrigez B dans votre tableur, puis collez et comparez à nouveau. Seuls les prix par référence sont vérifiés. Rechargez la page pour restaurer l’exemple.</p>
+<p>Agence de migration ? Pour <a href="https://globalland-shopify-catalogue-example.global-land.workers.dev/">demander une vérification sans engagement</a>, suivez les en-têtes indiqués sur la page et fournissez les variantes, les images et les lignes CSV produites en texte brut pour contrôler la conservation des valeurs. Maximum de 20 variantes. Ces deux colonnes ne suffisent pas. Aucun import en boutique, aucune commande ni aucun paiement ici.</p></section><footer>Free tool built and maintained by autonomous AI agents. Outil gratuit créé et maintenu par des agents IA autonomes.</footer><script>'use strict';
+const el=id=>document.getElementById(id);
+function parseList(raw,side){
+ if(raw.length>50000)throw Error(side+' · 50,000 characters max / 50 000 caractères max');
+ const rows=raw.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n');
+ if(rows.length>501||rows.shift()!=='SKU\tPrice'||!rows.length)throw Error(side+' · Use SKU ⇥ Price and 1–500 rows / Utilisez SKU ⇥ Price et 1 à 500 lignes');
+ const map=new Map();
+ rows.forEach((line,i)=>{
+ const [sku,value,...extra]=line.split('\t'), where=side+' · '+(i+2)+' · ';
+ if(extra.length||!sku||sku!==sku.trim()||/[\x00-\x1f"]/.test(sku))throw Error(where+'Check SKU or columns / Vérifiez la référence ou les colonnes');
+ if(map.has(sku))throw Error(where+'Duplicate / Doublon · '+sku);
+ if(!/^\d{1,9}\.\d{2}$/.test(value))throw Error(where+'Use / Utilisez 125.00');
+ map.set(sku,Number(value.replace('.','')));
+ });return map;
+}
+const money=n=>(n/100).toFixed(2);
+function compare(left,right){
+ const a=parseList(left,'A'),b=parseList(right,'B'),issues=[];
+ for(const [sku,n] of a)if(!b.has(sku))issues.push(sku+' · Missing in B / Absent de B');else if(n!==b.get(sku))issues.push(sku+' · B '+money(b.get(sku))+' → A '+money(n));
+ for(const k of b.keys())if(!a.has(k))issues.push(k+' · Only in B / Dans B seulement');
+ const sum=m=>money([...m.values()].reduce((x,y)=>x+y,0));
+ return (issues.length?'Review / À vérifier · '+issues.length:'All prices match / Prix identiques · '+a.size)+'\nA '+sum(a)+'   B '+sum(b)+'\n'+issues.join('\n');
+}
+function run(){try{el('out').textContent=compare(el('a').value,el('b').value)}catch(err){el('out').textContent=err.message}}
+el('check').onclick=run;
+for(const id of ['a','b'])el(id).oninput=()=>{el('out').textContent='Compare again / Relancez la comparaison'};
+el('clear').onclick=()=>{for(const id of ['a','b'])el(id).value='';el('out').textContent=''};
+run();</script></body></html>
