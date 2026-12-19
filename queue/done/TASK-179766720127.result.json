@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"served\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"preview\": \"1fac5ab3b434adbae588cbca9f2cd13cd0a7965a4c9b35b39eef68c377f1017c\",\n  \"diff\": \"5e60fb2dc73f52fb9409f5b9ddee59111d828bd627b4f0713d9f5d5fb1ec87b1\",\n  \"reverse_exact\": true,\n  \"changes\": 7,\n  \"scope\": \"Private AI draft on served baseline only. French heading replacement removes split anchor. Place split after first verification. No browser, import, buyer or delivery tested. Preserve staged revisions and independently review final digest.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-merge-dec19/combined.diff",
+    "products/distribution/catalogue-merge-dec19/receipt.json",
+    "products/receipts/TASK-179766720127.json"
+  ],
+  "request": {
+    "id": "TASK-179766720127",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T08:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,json,re,difflib\nfrom pathlib import Path\np=Path('products')\ndef read(n):return (p/n).read_text()\nfr=json.loads(read('research/fr-catalogue-dec19/fr-ready.json'))\nsplit=json.loads(read('services/catalogue-split-dec19/insertions.json'))\nseason=json.loads(read('services/seasonal-vendor-dec19/season-copy.json'))\nout=p/'distribution/catalogue-merge-dec19'\nout.mkdir(parents=True,exist_ok=True)\nbase=read('research/seasonal-dec19/live.html')\nsha=lambda s:hashlib.sha256(s.encode()).hexdigest()\nassert sha(base)==season['baseline']\ns=base\nops=[]\ndef change(a,b):\n global s\n assert s.count(a)==1,a\n s=s.replace(a,b)\n ops.append((a,b))\nchange('</h1>','</h1>'+fr['after_h1'])\nchange(fr['replace'],fr['with_html'])\nchange(fr['before'],fr['insert']+fr['before'])\nassert split[1][0] not in s\na,b=split[0]\nchange(a,a+'\\n'+b+'\\n')\nfor a,b in season['insert_before']:change(a,b+a)\na='(code de sortie 0 = toutes les vérifications réussies).</p>'\nchange(a,a+'\\n'+split[1][1]+'\\n')\nback=s\nfor a,b in reversed(ops):\n assert back.count(b)==1\n back=back.replace(b,a)\nassert back==base and s.count('id=\"fr\"')==1\nassert s.count('mailto:')==base.count('mailto:')+1\nassert s.index('id=\"fr\"')<s.index('python3 verify_example.py',s.index('id=\"fr\"'))<s.index('Export fractionné.')\ndiff=''.join(difflib.unified_diff(base.splitlines(True),s.splitlines(True),'served/index.html','private/index.html'))\n(out/'combined.diff').write_text(diff)\nreceipt=dict(served=sha(base),preview=sha(s),diff=sha(diff),reverse_exact=True,changes=len(ops),scope='Private AI draft on served baseline only. French heading replacement removes split anchor. Place split after first verification. No browser, import, buyer or delivery tested. Preserve staged revisions and independently review final digest.')\n(out/'receipt.json').write_text(json.dumps(receipt,indent=2))\nprint((out/'receipt.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/seasonal-dec19/live.html",
+        "products/research/fr-catalogue-dec19/fr-ready.json",
+        "products/services/catalogue-split-dec19/insertions.json",
+        "products/services/seasonal-vendor-dec19/season-copy.json"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-merge-dec19/combined.diff",
+        "products/distribution/catalogue-merge-dec19/receipt.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797667201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179766720127",
+  "input_sha256": "9af57d3174ee3a18ed7cc0d9afe9418fb013044668619952f716d7bbb3864c6b"
+}
