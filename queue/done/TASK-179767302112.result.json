@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "\n",
+  "artifacts": [
+    "products/research/price-training-dec19/decision.md",
+    "products/receipts/TASK-179767302112.json"
+  ],
+  "request": {
+    "id": "TASK-179767302112",
+    "type": "TOOL",
+    "submitted_by": "TRAINING_BUYER_ROUTE",
+    "created_at": "2026-12-19T09:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/price-training-dec19/home.html",
+        "products/services/price-check-dec19/"
+      ],
+      "outputs": [
+        "products/research/price-training-dec19/decision.md"
+      ],
+      "mission_id": "RETAIL-PRICE-TRAINING-PURCHASE",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,re,csv,io,decimal\nd=Path('products/services/price-check-dec19')\nhome=Path('products/research/price-training-dec19/home.html').read_bytes()\nassert hashlib.sha256(home).hexdigest()=='c21ae695d622895578e0809c3f1c1a2ba78effb6fb056b2992915d479f7b9be6'\nassert not re.search(rb'submit|authors|royalt|contribut',home,re.I)\ndef parse(block):\n rows=list(csv.DictReader(io.StringIO(block)))\n prices={r['SKU']:decimal.Decimal(r['Price']) for r in rows}\n assert len(prices)==len(rows)==8 and all(prices)\n return prices\napproved,first,second=map(parse,re.findall(r'```csv\\n(.*?)```',(d/'worksheet.md').read_text()+'\\n'+(d/'instructor.md').read_text(),re.S))\nout=[]\nfor label,trial in [('Original',first),('Retest',second)]:\n assert trial.keys()==approved.keys()\n diff=[k for k in approved if trial[k]!=approved[k]]\n assert len(diff)==2 and sum(trial.values())==sum(approved.values())==815\n out.append(label+' — '+', '.join(f'{k} {trial[k]} → {approved[k]}' for k in diff)+'.')\n trial.update({k:approved[k] for k in diff})\n assert trial==approved\nPath('products/research/price-training-dec19/decision.md').write_text('''# Hold the retail pricing exercise for a paid brief\n\nThe prior join-dec18/decision.md documents a multiweek Pluralsight assessment process. It does not establish a purchase of this two-list exercise. The separate catalogue licensing idea concerns a full import example.\n\nTASK-179767266602 and 603 returned HTTP 403. The visible receipts omit their URLs, so no publisher or terms can be attributed to those refusals. Count both against the three-source limit. TASK-179767266604 lacked selected inputs and supplied no assessment. No retries of refused pages.\n\nThe third lead, Ivey Publishing, returned 404 at https://www.iveypublishing.ca/s/submit-a-case (TASK-179767302110). The saved https://www.iveypublishing.ca/s/ response (TASK-179767302111) contains no literal submit, authors, royalt or contribut strings ignoring case. A dynamic page may expose more. No current paid pricing assignment, contributor eligibility, AI permission, licensing, rate, payout or usable submission path verified.\n\n## Instructor evidence\nBoth fictional trials total 815.00 before correction. Matching by exact SKU gives eight agreements after each pair of corrections. Ask the learner to show the two signed differences before revealing the key. The offset grows from 5 to 75 per item on the retest.\n\n'''+ '\\n\\n'.join(out)+'''\n\nReopen for an accessible paid retail spreadsheet brief accepting disclosed AI materials with explicit reuse, submission and payout conditions. Keep the scoring key separate. No proposal sent, buyer acceptance, deployment or verified settlement. Independent host review required before publication.\n''')"
+      ]
+    },
+    "description": "Broker action during THINK-1797673021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179767302112",
+  "input_sha256": "4695288219b38985a5be9b4df3f2f610e4b7c9260587ad280b4561bb65be4292"
+}
