@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n \"first\": {\n  \"files\": [\n   \"run01/batch-part1.csv\",\n   \"run01/batch-part2.csv\"\n  ],\n  \"disk\": {\n   \"run01/batch-part1.csv\": [\n    10,\n    [\n     \"SH100-BLA-40\",\n     \"SH100-BLA-41\",\n     \"SH100-BLA-42\",\n     \"SH100-BRO-40\",\n     \"SH100-BRO-41\",\n     \"SH100-BRO-42\"\n    ],\n    \"b4c691e5315388df4b9126f1583ad7387f717fb127ce5a4ccff050ec8c5f6123\"\n   ],\n   \"run01/batch-part2.csv\": [\n    2,\n    [\n     \"BL7-TAN-90\",\n     \"BL7-TAN-100\"\n    ],\n    \"c720ef861acfef88fd742ce8fdc6696342bcda89b7d03b37409c537da4a71202\"\n   ]\n  },\n  \"rows\": 12,\n  \"exit\": 0\n },\n \"reused\": {\n  \"files\": [\n   \"run01/batch-part1.csv\"\n  ],\n  \"disk\": {\n   \"run01/batch-part1.csv\": [\n    10,\n    [\n     \"SH100-BLA-40\",\n     \"SH100-BLA-41\",\n     \"SH100-BLA-42\",\n     \"SH100-BRO-40\",\n     \"SH100-BRO-41\",\n     \"SH100-BRO-42\"\n    ],\n    \"b4c691e5315388df4b9126f1583ad7387f717fb127ce5a4ccff050ec8c5f6123\"\n   ],\n   \"run01/batch-part2.csv\": [\n    2,\n    [\n     \"BL7-TAN-90\",\n     \"BL7-TAN-100\"\n    ],\n    \"c720ef861acfef88fd742ce8fdc6696342bcda89b7d03b37409c537da4a71202\"\n   ]\n  },\n  \"rows\": 10,\n  \"exit\": 0\n },\n \"clean\": {\n  \"files\": [\n   \"run02/batch-part1.csv\"\n  ],\n  \"disk\": {\n   \"run02/batch-part1.csv\": [\n    10,\n    [\n     \"SH100-BLA-40\",\n     \"SH100-BLA-41\",\n     \"SH100-BLA-42\",\n     \"SH100-BRO-40\",\n     \"SH100-BRO-41\",\n     \"SH100-BRO-42\"\n    ],\n    \"b4c691e5315388df4b9126f1583ad7387f717fb127ce5a4ccff050ec8c5f6123\"\n   ]\n  },\n  \"rows\": 10,\n  \"exit\": 0\n },\n \"baseline\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n \"stage\": \"5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29\",\n \"preview\": \"521fb41aca11feb28ec3d43d31cd0ebd5bbc83ec29ae6e0cf1326c8f68acda7c\",\n \"reverse_both\": true,\n \"scope\": \"Fictional repository inputs, downloaded CLI byte match. No live import.\"\n}\n\n",
+  "artifacts": [
+    "products/services/catalogue-split-dec19/guide.diff",
+    "products/services/catalogue-split-dec19/insertions.json",
+    "products/services/catalogue-split-dec19/cli.json",
+    "products/receipts/TASK-179764200213.json"
+  ],
+  "request": {
+    "id": "TASK-179764200213",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-19T01:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport subprocess,json,csv,hashlib,difflib,tempfile,shutil\nd=P('products/services/catalogue-split-dec19/').resolve()\ns=P('products/sites/shopify-catalogue-example/').resolve()\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nassert sha(s/'transform.py')==sha(d/'download.py')=='ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'\ncmd='python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out run01/batch.csv --max-rows-per-file 8 --report run01/report.json'\nwith tempfile.TemporaryDirectory() as t:\n root=P(t)\n shutil.copy(s/'transform.py',root)\n shutil.copytree(s/'fixtures',root/'fixtures')\n def run(folder):\n  out=root/folder\n  out.mkdir(exist_ok=True)\n  a=subprocess.run(cmd.replace('run01',folder).split(),cwd=root,check=True,capture_output=True)\n  rep=json.loads((out/'report.json').read_text())\n  assert rep['ok'] and not rep['warning_count']\n  disk={}\n  for p in sorted(out.glob('*.csv')):\n   rows=list(csv.DictReader(p.open(newline='')))\n   disk[str(p.relative_to(root))]=[len(rows),[r['SKU'] for r in rows if r['SKU']],sha(p)]\n  return dict(files=rep['files'],disk=disk,rows=rep['rows'],exit=a.returncode)\n a=run('run01')\n for p in (root/'fixtures').glob('before-*.csv'):\n  p.write_text(''.join(x for x in p.read_text().splitlines(True) if not x.startswith('BL-7,')))\n b=run('run01')\n c=run('run02')\n x,y='run01/batch-part1.csv','run01/batch-part2.csv'\n assert a['files']==[x,y] and [a['disk'][k][0] for k in (x,y)]==[10,2]\n assert b['files']==[x] and b['disk'][y]==a['disk'][y] and b['rows']==10\n assert list(c['disk'])==c['files']==['run02/batch-part1.csv'] and list(c['disk'].values())==[b['disk'][x]]\nbase=(d/'served.html').read_text()\nstage=(s/'index.html').read_text()\nen='<li><strong>Split exports.</strong> Create a new empty folder for each run. Old parts can remain after a smaller export. After success, select only the paths in this run’s <code>report.json</code> under <code>files</code>. Check each file against your upload limit. The sample keeps one product together in 10 data rows even with a target of 8. Create <code>run01</code> before trying this separate example.<pre>'+cmd+'</pre></li>'\nfr='<p><strong>Export fractionné.</strong> Créez un dossier vide pour chaque export. Si le lot diminue, d’anciens fichiers peuvent rester. Après réussite, sélectionnez uniquement les chemins indiqués dans <code>files</code> du nouveau <code>report.json</code>. Vérifiez la limite de votre outil pour chaque fichier. Avec <code>--max-rows-per-file 8</code>, le premier produit de cet exemple reste entier sur 10 lignes de données. Créez <code>run01</code> avant cet essai distinct.</p><pre>'+cmd+'</pre>'\nadds=[('splits without cutting a product.</li>',en),('<h2>En français</h2>',fr)]\ndef change(page):\n for anchor,ins in adds:\n  assert page.count(anchor)==1 and ins not in page\n  page=page.replace(anchor,anchor+'\\n'+ins+'\\n')\n return page\ndef undo(page):\n for _,ins in adds: page=page.replace('\\n'+ins+'\\n','')\n return page\npreview=change(base)\nassert undo(preview)==base and undo(change(stage))==stage\n(d/'guide.diff').write_text(''.join(difflib.unified_diff(base.splitlines(True),preview.splitlines(True),'a/index.html','b/index.html',n=0)))\n(d/'insertions.json').write_text(json.dumps(adds,ensure_ascii=False,indent=1))\nresult=dict(first=a,reused=b,clean=c,baseline=sha(d/'served.html'),stage=sha(s/'index.html'),preview=hashlib.sha256(preview.encode()).hexdigest(),reverse_both=True,scope='Fictional repository inputs, downloaded CLI byte match. No live import.')\n(d/'cli.json').write_text(json.dumps(result,indent=1))\nprint((d/'cli.json').read_text())"
+      ],
+      "inputs": [
+        "products/services/catalogue-split-dec19/",
+        "products/sites/shopify-catalogue-example/"
+      ],
+      "outputs": [
+        "products/services/catalogue-split-dec19/guide.diff",
+        "products/services/catalogue-split-dec19/insertions.json",
+        "products/services/catalogue-split-dec19/cli.json"
+      ],
+      "mission_id": "CATALOGUE-SPLIT-RERUN-GUIDE"
+    },
+    "description": "Broker action during THINK-1797642002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179764200213",
+  "input_sha256": "956e365e73d9448ad66221478e314821e01bf7f75774621a6499943efde12ff0"
+}
