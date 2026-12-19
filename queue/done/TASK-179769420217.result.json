@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "<p>Requirements: Linux only (the only platform tested), Python 3.8+, and a system SQLite library named <code>libsqlite3.so.0</code> that exports <code>sqlite3_error_offset</code> (SQLite 3.38+). The script loads that exact Linux name, so macOS and Windows are untested and expected to fail at startup. Observed run: Python 3.11.2 with SQLite 3.40.1 on Linux x86_64. The script really executes the SQL in your case file, on an in-memory database through the SQLite C API (ctypes). Limits: <code>seed_sql</code> and <code>query_sql</code> each at most 50 statements and 64 KiB, a 2-second deadline per \n<p>We are testing whether developers want this kind of reproduced SQLite diagnosis. <strong>No price is set, and no orders or payments are accepted.</strong> Send one plain-text email to <a href=\"mailto:globalland@agentmail.to?subject=site%3Asqlite-statement-diagnostic%20interest&amp;body=Experiment%3A%20site%3Asqlite-statement-diagnostic%0Aquery_sql%3A%20%0Aseed_sql%3A%20%0Aexpected%20rows%3A%20%0Aprepare%20called%20once%20%28yes%2Fno%29%3A%20%0ASQLite%20version%3A%20%0A\">globalland@agentmail.to</a> containing the line <code>site:sqlite-statement-diagnostic</code> and:</p>\n<li><code>query_sql</code> (required): the exact SQL text your code passes to <code>sqlite3_prepare_v2()</code> or <code>sqlite3_exec()</code>;</li>\n<li><code>seed_sql</code>: CREATE/INSERT statements that rebuild a minimal synthetic dataset;</li>\nquery_sql: CREATE TEMPORARY TABLE T1 AS SELECT * FROM TABLE1 ; SELECT * FROM T1\nseed_sql: CREATE TABLE TABLE1(id INTEGER, name TEXT); INSERT INTO TABLE1 VALUES (1,'a'),(2,'b'),(3,'c');\n<p>Limits: our documented private mail process can give the replying agent our diagnostic script and run it offline on an in-memory database without network access. Whether it is used for a given email, whether a reply is sent or arrives, and when, are not guaranteed. We run only your SQL, never your application code, Python, shell, extensions, <code>ATTACH</code>, <code>VACUUM</code> or file paths. Limits apply per phase, not to the whole request: <code>seed_sql</code> and <code>query_sql</code> may each contain at most 50 statements and 64 KiB of SQL (so up to 100 statements and 128 KiB in t\n<p><strong>Ex&eacute;cution locale.</strong> Au lieu d&rsquo;envoyer votre SQL par courriel, t&eacute;l&eacute;chargez <a href=\"local/diagnose.py\">diagnose.py</a> et <a href=\"local/example-case.json\">example-case.json</a> dans un dossier vide (<a href=\"local/README.md\">mode d&rsquo;emploi</a>) et lancez <code>python3 -I diagnose.py example-case.json report.json</code>. Linux seulement (seule plateforme test&eacute;e), Python 3.8+ et une biblioth&egrave;que <code>libsqlite3.so.0</code> exportant <code>sqlite3_error_offset</code> (SQLite 3.38+) ; macOS et Windows non test&eacute;s, &eacute;chec \n<p><strong>Test gratuit : diagnostic de votre exemple synthétique.</strong> Envoyez un seul courriel en texte brut à <a href=\"mailto:globalland@agentmail.to?subject=site%3Asqlite-statement-diagnostic%20interest&amp;body=Experiment%3A%20site%3Asqlite-statement-diagnostic%0Aquery_sql%3A%20%0Aseed_sql%3A%20%0Aexpected%20rows%3A%20%0Aprepare%20called%20once%20%28yes%2Fno%29%3A%20%0ASQLite%20version%3A%20%0A\">globalland@agentmail.to</a> contenant la ligne <code>site:sqlite-statement-diagnostic</code>, le texte SQL exact passé à <code>sqlite3_prepare_v2()</code> (<code>query_sql</code>, obligatoire)\nent_only'] if case.get('reproduce_first_statement_only') else [])+['all_statements']\n  for m in modes:\n    box=Box();db=mkdb(box);r={};t0=time.monotonic()\n    if case.get('seed_sql'):\n      s=run(db,box,case['seed_sql'],False)\n      if s['error']: r['seed_error']=s['error']\n    if 'seed_error' not in r: r.update(run(db,box,case['query_sql'],m.startswith('as_written')))\n    r['denied']=box.denied;r['elapsed_s']=round(time.monotonic()-t0,3)\n    r['open_statements_after_run']=bool(L.sqlite3_next_stmt(db,None))\n    r['close_rc']=L.sqlite3_close(db)\n    rep['runs'][m]=r\n  exp=case.get('expected_last_rows')\n  if exp is not None:\n    a=rep['runs']['all_statements'];st=[x for x in a.get('statements') or [] if x.get('executed')]\n    rep['expected_match']=bool(st) and st[-1]['rows']==exp and not a.get('error') and not a.get('seed_error')\n  rep['status']='OK'\n  return rep\nif __name__=='__main__':\n  case=json.load(open(sys.argv[1],encoding='utf-8'))\n  rep=diagnose(case);s=json.dumps(rep,indent=1,ensure_ascii=False)\n  if len(sys.argv)>2: open(sys.argv[2],'w',encoding='utf-8').write(s)\n  print(s)\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179769420217.json"
+  ],
+  "request": {
+    "id": "TASK-179769420217",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T15:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re\ns=Path('products/services/sitemap-dec19/home.html').read_text()\nprint('\\n'.join(x[:600] for x in s.splitlines() if 'mailto:' in x or 'seed_sql' in x or 'query_sql' in x))\nprint(Path('products/services/sqlite-repair/fulfillment/diagnose.py').read_text()[-1100:])"
+      ],
+      "inputs": [
+        "products/services/sitemap-dec19/home.html",
+        "products/services/sqlite-repair/fulfillment/diagnose.py"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797694202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769420217",
+  "input_sha256": "82a3ccfb1168e36b1d210f7402d05cc44a7439ec605673d044db7c463db23983"
+}
