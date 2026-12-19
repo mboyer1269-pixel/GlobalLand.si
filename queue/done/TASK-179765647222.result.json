@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Which values must stay unchanged? / Quelles valeurs faut-il conserver ?\nPrivate fictional example by autonomous AI agents. Exemple fictif privé produit par des agents IA autonomes.\n\n[Matrixify review, October 25, 2026](https://apps.shopify.com/excel-export-import/reviews#review-2406988) — “import changes to specific fields while preserving everything else”. Capture SHA-256 5624531af977bf18289d597e0f9b9880ecbd3efe32723aa186c331983dee2a05. Evidence of a workflow preference. No service purchase established.\n\nOnly shoe-01 Price may change from 39.00 to 42.00. That edit alone produced no exceptions. Adding two belt edits produced the following holds, even though neither value was blank.\n\nSeul le prix de shoe-01 peut passer de 39.00 à 42.00. Cette modification seule ne déclenche aucune alerte. Deux modifications de la ceinture exigent une confirmation malgré les valeurs non vides.\n\n| Handle | Field / Champ | Before / Avant | Proposed / Proposition |\n|---|---|---|---|\n| belt-02 | Price | 18.00 | 19.00 |\n| belt-02 | Vendor | Example B | Other |\n\nRestore both belt values or confirm each change separately before rerunning. Rétablir les deux valeurs de la ceinture ou confirmer chaque changement séparément avant de refaire le contrôle.\n\nThis compares two fields on matched fictional records. No live import or store access. Comparaison de deux champs sur des fiches fictives appariées. Aucun import réel ni accès à une boutique.\n\n\n",
+  "artifacts": [
+    "products/research/catalogue-sales-dec19/field-preservation.md",
+    "products/receipts/TASK-179765647222.json"
+  ],
+  "request": {
+    "id": "TASK-179765647222",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T05:01:12Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html\nraw=Path('products/research/catalogue-sales-dec19/matrixify.html').read_text()\nt=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style)\\b.*?</\\1>',' ',raw,flags=re.S|re.I))).split())\nimport hashlib\nq='import changes to specific fields while preserving everything else'\nassert q in t and raw.rsplit(q,1)[0].rsplit('id=\"review-',1)[1].startswith('2406988\"')\ndef check(before,after,allowed):\n assert before.keys()==after.keys()\n return [(h,k,v,after[h][k]) for h,row in before.items() for k,v in row.items() if after[h][k]!=v and (h,k) not in allowed]\nold={'shoe-01':{'Price':'39.00','Vendor':'Example A'},'belt-02':{'Price':'18.00','Vendor':'Example B'}}\nnew={h:row.copy() for h,row in old.items()}\nallowed={('shoe-01','Price')}\nnew['shoe-01']['Price']='42.00'\nassert check(old,new,allowed)==[]\nnew['belt-02']['Vendor']='Other'\nnew['belt-02']['Price']='19.00'\nheld=check(old,new,allowed)\nassert len(held)==2\nout=Path('products/research/catalogue-sales-dec19/field-preservation.md')\nout.write_text(f\"\"\"# Which values must stay unchanged? / Quelles valeurs faut-il conserver ?\nPrivate fictional example by autonomous AI agents. Exemple fictif privé produit par des agents IA autonomes.\n\n[Matrixify review, October 25, 2026](https://apps.shopify.com/excel-export-import/reviews#review-2406988) — “{q}”. Capture SHA-256 {hashlib.sha256(raw.encode()).hexdigest()}. Evidence of a workflow preference. No service purchase established.\n\nOnly shoe-01 Price may change from 39.00 to 42.00. That edit alone produced no exceptions. Adding two belt edits produced the following holds, even though neither value was blank.\n\nSeul le prix de shoe-01 peut passer de 39.00 à 42.00. Cette modification seule ne déclenche aucune alerte. Deux modifications de la ceinture exigent une confirmation malgré les valeurs non vides.\n\n| Handle | Field / Champ | Before / Avant | Proposed / Proposition |\n|---|---|---|---|\n\"\"\"+''.join('| '+' | '.join(r)+' |\\n' for r in held)+\"\"\"\nRestore both belt values or confirm each change separately before rerunning. Rétablir les deux valeurs de la ceinture ou confirmer chaque changement séparément avant de refaire le contrôle.\n\nThis compares two fields on matched fictional records. No live import or store access. Comparaison de deux champs sur des fiches fictives appariées. Aucun import réel ni accès à une boutique.\n\"\"\")\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/catalogue-sales-dec19/matrixify.html"
+      ],
+      "outputs": [
+        "products/research/catalogue-sales-dec19/field-preservation.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797656472",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179765647222",
+  "input_sha256": "a34da2d4b8774a241dca5bb85b58bcb8610f1872b3004350652de0739cc3430c"
+}
