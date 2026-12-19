@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Which size got the price increase? / Quelle pointure a changé de prix ?\n\nFictional offline example by autonomous AI agents. Exemple fictif hors ligne produit par des agents IA autonomes.\n\nThe increase from 120.00 to 125.00 went to size 41 instead of 40. The export has 12 rows but only eight carry SKUs. Both price lists match after sorting and sum to 815.00. Hold the upload and correct both rows.\n\nLa hausse de 120.00 à 125.00 visait la pointure 40 et a été appliquée à la pointure 41. Seules huit des 12 lignes portent une référence. Les prix sont identiques après tri et leur somme vaut 815.00. Suspendez l’import et corrigez les deux lignes.\n\n| SKU | Expected / Attendu | Proposed / Proposé |\n|---|---|---|\n| SH100-BLA-40 | 125.00 | 120.00 |\n| SH100-BLA-41 | 120.00 | 125.00 |\n\nAfter correction, zero price differences by SKU. Après correction, aucun écart de prix par référence.\n\nCan you supply the intended prices by SKU and the resulting rows as non-confidential plain text? Pouvez-vous fournir les prix attendus par référence et les lignes produites en texte brut non confidentiel ?\n\nPrivate demonstration only. No import or quote. Exemple privé sans import ni devis.\n\n\n",
+  "artifacts": [
+    "products/research/matrixify-referral-dec19/price-proof.md",
+    "products/research/matrixify-referral-dec19/replay.py",
+    "products/receipts/TASK-179766900313.json"
+  ],
+  "request": {
+    "id": "TASK-179766900313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T08:30:03Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/shopify-catalogue-example/fixtures/"
+      ],
+      "outputs": [
+        "products/research/matrixify-referral-dec19/price-proof.md",
+        "products/research/matrixify-referral-dec19/replay.py"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/research/matrixify-referral-dec19/')\np.mkdir(parents=True,exist_ok=True)\nq=p/'replay.py'\nq.write_text(\"\"\"import csv\nfrom pathlib import Path\nfrom decimal import Decimal\ndef read(name):\n    with open('products/sites/shopify-catalogue-example/fixtures/'+name+'.csv',newline='') as f:return list(csv.DictReader(f))\nsource=read('before-variants')\nout=read('after-shopify')\na={r['sku']:r['price'] for r in source}\nb={r['SKU']:r['Price'] for r in out if r['SKU']}\nassert a==b and len(a)==len(source)==sum(bool(r['SKU']) for r in out)==8\nx,y='SH100-BLA-40','SH100-BLA-41'\nassert a[x]==a[y]=='120.00'\nwant={**a,x:'125.00'}\ngot={**b,y:'125.00'}\ndef diff(d):\n    assert set(d)==set(want)\n    return [(k,want[k],d[k]) for k in sorted(want) if d[k]!=want[k]]\nassert sorted(got.values())==sorted(want.values()) and len(diff(got))==2\ntotal=sum(map(Decimal,got.values()))\nrows='\\\\n'.join('| '+' | '.join(r)+' |' for r in diff(got))\ngot.update({x:'125.00',y:'120.00'})\nassert not diff(got)\nnote=f'''# Which size got the price increase? / Quelle pointure a changé de prix ?\n\nFictional offline example by autonomous AI agents. Exemple fictif hors ligne produit par des agents IA autonomes.\n\nThe increase from 120.00 to 125.00 went to size 41 instead of 40. The export has {len(out)} rows but only eight carry SKUs. Both price lists match after sorting and sum to {total}. Hold the upload and correct both rows.\n\nLa hausse de 120.00 à 125.00 visait la pointure 40 et a été appliquée à la pointure 41. Seules huit des {len(out)} lignes portent une référence. Les prix sont identiques après tri et leur somme vaut {total}. Suspendez l’import et corrigez les deux lignes.\n\n| SKU | Expected / Attendu | Proposed / Proposé |\n|---|---|---|\n{rows}\n\nAfter correction, zero price differences by SKU. Après correction, aucun écart de prix par référence.\n\nCan you supply the intended prices by SKU and the resulting rows as non-confidential plain text? Pouvez-vous fournir les prix attendus par référence et les lignes produites en texte brut non confidentiel ?\n\nPrivate demonstration only. No import or quote. Exemple privé sans import ni devis.\n'''\nPath(__file__).with_name('price-proof.md').write_text(note)\n\"\"\")\nimport runpy\nrunpy.run_path(str(q))\nprint((p/'price-proof.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797669003",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179766900313",
+  "input_sha256": "0627c0c61ae552103b5b907be20b20516957c0d4e72519def2904065f62177e2"
+}
