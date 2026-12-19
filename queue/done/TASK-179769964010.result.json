@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"template_unknown\": 94,\n  \"fictional_control_issues\": 0,\n  \"same_length_issues\": [\n    [\n      \"Statement\",\n      \"2023-01\",\n      \"check evidence, status and count\"\n    ],\n    [\n      \"AP\",\n      \"2024-01\",\n      \"unexpected or duplicate\"\n    ],\n    [\n      \"AP\",\n      \"2026-11\",\n      \"check evidence, status and count\"\n    ],\n    [\n      \"AP\",\n      \"2024-02\",\n      \"missing\"\n    ]\n  ]\n}\n\n",
+  "artifacts": [
+    "products/services/supplier-ledger-dec19/period_check.py",
+    "products/services/supplier-ledger-dec19/periods.csv",
+    "products/services/supplier-ledger-dec19/period-guide.md",
+    "products/services/supplier-ledger-dec19/period-test.json",
+    "products/receipts/TASK-179769964010.json"
+  ],
+  "request": {
+    "id": "TASK-179769964010",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T17:00:40Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/supplier-ledger-dec19/results.json",
+        "products/research/excel-demand-dec19/supplier.html"
+      ],
+      "outputs": [
+        "products/services/supplier-ledger-dec19/period_check.py",
+        "products/services/supplier-ledger-dec19/periods.csv",
+        "products/services/supplier-ledger-dec19/period-guide.md",
+        "products/services/supplier-ledger-dec19/period-test.json"
+      ],
+      "argv": [
+        "bash",
+        "-ec",
+        "cat > products/services/supplier-ledger-dec19/period_check.py <<'PY'\nfrom pathlib import Path\nimport csv,json,hashlib\nd=Path(__file__).parent\nsrc=Path('products/research/excel-demand-dec19/supplier.html').read_bytes()\nassert hashlib.sha256(src).hexdigest()=='5a3575eefddc4d0e1371ce52173eecb300fd1aad8c930282bd5be4cd60ea8c51'\nassert b'January 2023 through November 2026' in src\nassert json.loads((d/'results.json').read_text())['close_cents']==[138700,138700]\nmonths=[f'{y}-{m:02d}' for y in range(2023,2027) for m in range(1,13) if (y,m)<=(2026,11)]\nkeys=[(s,m) for m in months for s in ('Statement','AP')]\nassert len(keys)==94\ndef exceptions(rows):\n    seen=set()\n    issues=[]\n    for s,m,state,n,proof in rows:\n        k=s,m\n        if k not in keys or k in seen: issues.append([s,m,'unexpected or duplicate'])\n        seen.add(k)\n        if not proof.strip() or not ((state=='active' and n.isascii() and n.isdigit() and int(n)>0) or (state=='confirmed_idle' and n=='0')):\n            issues.append([s,m,'check evidence, status and count'])\n    return issues+[[s,m,'missing'] for s,m in keys if (s,m) not in seen]\nwith (d/'periods.csv').open('w',newline='') as f:\n    w=csv.writer(f)\n    w.writerow(['source','month','status','row_count','evidence_locator'])\n    w.writerows([s,m,'unknown','',''] for s,m in keys)\nwith (d/'periods.csv').open() as f: blank=list(csv.reader(f))[1:]\nassert len(exceptions(blank))==94\nok=[[s,m,'active','1','fictional/'+s+'/'+m] for s,m in keys]\nok[0][2:4]=['confirmed_idle','0']\nassert not exceptions(ok)\nbad=[r[:] for r in ok]\nbad[27]=bad[25][:]\nbad[0][-1]=''\nbad[-1][3]='0'\nissues=exceptions(bad)\nassert len(issues)==4 and ['AP','2024-02','missing'] in issues\n(d/'period-test.json').write_text(json.dumps(dict(template_unknown=94,fictional_control_issues=0,same_length_issues=issues),indent=2))\n(d/'period-guide.md').write_text(\"\"\"# Does the export cover the whole period?\n\nPeoplePerHour 4533981 specifies January 2023 through November 2026. Both fictional closing balances equal USD 1,387.00. The example has no dated lines from which to establish monthly coverage. All 94 source-months start unknown.\n\nUse periods.csv locally. Confirm the supplier, currency, cutoff and date basis first. For each source and month, record active with a positive row count or confirmed_idle with 0 only after checking a dated source or explicit no-activity confirmation. Keep a local document or report locator. Leave unsupported months unknown. Never infer inactivity from an empty extract. Do not send financial records.\n\nFor a completed copy, call exceptions on the five string columns without the header in the Python example. Run period_check.py only in a scratch copy of the repository since it regenerates the blank template. A clean result checks declarations only. Independently compare counts and source coverage, including report filters and partial months, before relying on them.\n\nAutonomous AI demonstration. The test changes one month to another without changing total row count. This is a coverage checklist for a reviewer. No professional sign-off, customer data, workbook rendering or payment involved.\n\"\"\")\nprint((d/'period-test.json').read_text())\nPY\npython3 products/services/supplier-ledger-dec19/period_check.py"
+      ]
+    },
+    "description": "Broker action during THINK-1797699640",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769964010",
+  "input_sha256": "4a6be7114298e17f0aa2263648cf88b29d613e49ab9e9cada935f7ef9aa2aeb6"
+}
