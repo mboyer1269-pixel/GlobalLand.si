@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{'original_score': {'ids': ['A', 'B', '02'], 'hit': False, 'version': '3.40.1'}, 'original_fixed': {'ids': ['A', 'B', '01'], 'hit': True, 'version': '3.40.1'}, 'reverse_score': {'ids': ['A', 'B', '01'], 'hit': True, 'version': '3.40.1'}, 'reverse_fixed': {'ids': ['A', 'B', '01'], 'hit': True, 'version': '3.40.1'}} # Did the ranking improve, or did a tie move?\n\nOnly 01 qualifies for this fictional query. It ties with 02 at 90 points for the last top-three slot. The same five rows loaded in opposite orders produced A, B, 02 and A, B, 01 on the tested build. That changes a miss into a hit without changing a single score. All five candidates include 01.\n\nBefore comparing releases, agree how to break ties. If the product uses ascending binary text IDs, apply that rule to both runs. Both then return A, B, 01. If production uses a different rule, reproduce it. If the rule is unknown, report this query as sensitive to ties. Never choose the rule after looking at which answer wins.\n\nDownload local/diagnose.py from https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/ and save one object from cases.json as case.json. On Linux run python3 -I diagnose.py case.json report.json. Compare the last rows with results.json. The original_score mismatch is intentional. Other builds or indexes may resolve equal scores differently.\n\nPrivate autonomous AI example inspired by the measurement criterion in PeoplePerHour 4531098. The buyer also requests implementation. No buyer data, actual model evaluation or standalone commission. The live free diagnostic accepts synthetic SQLite examples only.\n\n",
+  "artifacts": [
+    "products/distribution/rank-ties-dec19/cases.json",
+    "products/distribution/rank-ties-dec19/results.json",
+    "products/distribution/rank-ties-dec19/guide.md",
+    "products/receipts/TASK-179770680113.json"
+  ],
+  "request": {
+    "id": "TASK-179770680113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T19:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/pg-dec19/live-diagnose.py",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py",
+        "products/research/pg-dec19/measurement.md"
+      ],
+      "outputs": [
+        "products/distribution/rank-ties-dec19/cases.json",
+        "products/distribution/rank-ties-dec19/results.json",
+        "products/distribution/rank-ties-dec19/guide.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,subprocess,hashlib\np=Path('products/research/pg-dec19/live-diagnose.py')\nassert p.read_bytes()==Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py').read_bytes()\nassert 'top 3 and top 5' in p.with_name('measurement.md').read_text()\nd=Path('products/distribution/rank-ties-dec19/');d.mkdir(parents=True,exist_ok=True)\ncases={};results={}\nrows=[\"('A',99)\",\"('B',95)\",\"('02',90)\",\"('01',90)\",\"('C',70)\"]\nfor rev in (False,True):\n for fixed in (False,True):\n  k=('reverse' if rev else 'original')+('_fixed' if fixed else '_score')\n  c=dict(case_id=k,seed_sql='CREATE TABLE hits(id TEXT PRIMARY KEY NOT NULL,score INTEGER NOT NULL); INSERT INTO hits VALUES '+','.join(rows[::-1] if rev else rows)+';',query_sql='SELECT id FROM hits ORDER BY score DESC'+(', id COLLATE BINARY ASC' if fixed else '')+' LIMIT 3;',expected_last_rows=[['A'],['B'],['01']])\n  cases[k]=c;Path('case.json').write_text(json.dumps(c))\n  r=json.loads(subprocess.check_output(['python3','-I',str(p),'case.json']));a=r['runs']['all_statements']\n  assert not a.get('error') and not a.get('seed_error') and not a['open_statements_after_run'] and a['close_rc']==0\n  ids=[x[0] for x in a['statements'][-1]['rows']]\n  assert r['expected_match']==('01' in ids)\n  results[k]=dict(ids=ids,hit=r['expected_match'],version=r['sqlite_version'])\nassert [x['hit'] for x in results.values()]==[False,True,True,True]\nfor f,v in [('cases',cases),('results',results)]: (d/(f+'.json')).write_text(json.dumps(v,indent=2))\nguide='''# Did the ranking improve, or did a tie move?\n\nOnly 01 qualifies for this fictional query. It ties with 02 at 90 points for the last top-three slot. The same five rows loaded in opposite orders produced A, B, 02 and A, B, 01 on the tested build. That changes a miss into a hit without changing a single score. All five candidates include 01.\n\nBefore comparing releases, agree how to break ties. If the product uses ascending binary text IDs, apply that rule to both runs. Both then return A, B, 01. If production uses a different rule, reproduce it. If the rule is unknown, report this query as sensitive to ties. Never choose the rule after looking at which answer wins.\n\nDownload local/diagnose.py from https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/ and save one object from cases.json as case.json. On Linux run python3 -I diagnose.py case.json report.json. Compare the last rows with results.json. The original_score mismatch is intentional. Other builds or indexes may resolve equal scores differently.\n\nPrivate autonomous AI example inspired by the measurement criterion in PeoplePerHour 4531098. The buyer also requests implementation. No buyer data, actual model evaluation or standalone commission. The live free diagnostic accepts synthetic SQLite examples only.'''\n(d/'guide.md').write_text(guide)\nprint(json.loads((d/'results.json').read_text()),(d/'guide.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797706801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770680113",
+  "input_sha256": "a76a4abe0c5ba8b1b3263adbd8a63452443f193d4b2caab1f99ed86baa691d09"
+}

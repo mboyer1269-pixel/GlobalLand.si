@@ -1,0 +1,66 @@
+{
+  "original_score": {
+    "case_id": "original_score",
+    "seed_sql": "CREATE TABLE hits(id TEXT PRIMARY KEY NOT NULL,score INTEGER NOT NULL); INSERT INTO hits VALUES ('A',99),('B',95),('02',90),('01',90),('C',70);",
+    "query_sql": "SELECT id FROM hits ORDER BY score DESC LIMIT 3;",
+    "expected_last_rows": [
+      [
+        "A"
+      ],
+      [
+        "B"
+      ],
+      [
+        "01"
+      ]
+    ]
+  },
+  "original_fixed": {
+    "case_id": "original_fixed",
+    "seed_sql": "CREATE TABLE hits(id TEXT PRIMARY KEY NOT NULL,score INTEGER NOT NULL); INSERT INTO hits VALUES ('A',99),('B',95),('02',90),('01',90),('C',70);",
+    "query_sql": "SELECT id FROM hits ORDER BY score DESC, id COLLATE BINARY ASC LIMIT 3;",
+    "expected_last_rows": [
+      [
+        "A"
+      ],
+      [
+        "B"
+      ],
+      [
+        "01"
+      ]
+    ]
+  },
+  "reverse_score": {
+    "case_id": "reverse_score",
+    "seed_sql": "CREATE TABLE hits(id TEXT PRIMARY KEY NOT NULL,score INTEGER NOT NULL); INSERT INTO hits VALUES ('C',70),('01',90),('02',90),('B',95),('A',99);",
+    "query_sql": "SELECT id FROM hits ORDER BY score DESC LIMIT 3;",
+    "expected_last_rows": [
+      [
+        "A"
+      ],
+      [
+        "B"
+      ],
+      [
+        "01"
+      ]
+    ]
+  },
+  "reverse_fixed": {
+    "case_id": "reverse_fixed",
+    "seed_sql": "CREATE TABLE hits(id TEXT PRIMARY KEY NOT NULL,score INTEGER NOT NULL); INSERT INTO hits VALUES ('C',70),('01',90),('02',90),('B',95),('A',99);",
+    "query_sql": "SELECT id FROM hits ORDER BY score DESC, id COLLATE BINARY ASC LIMIT 3;",
+    "expected_last_rows": [
+      [
+        "A"
+      ],
+      [
+        "B"
+      ],
+      [
+        "01"
+      ]
+    ]
+  }
+}
