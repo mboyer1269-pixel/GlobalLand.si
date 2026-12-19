@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "SH100-BLA-40 None 120 => confirm selected SKU\nSH100-BLA-40 SH100-BLA-41 120 => confirm selected SKU\nSH100-BLA-40 SH100-BLA-40 120 => price differs\nSH100-BLA-40 SH100-BLA-40 125 => match\nSH100-BLA-41 SH100-BLA-41 125 => price differs\nSH100-BLA-41 SH100-BLA-41 120 => match\nTwo-row totals 245 245\n\n\n",
+  "artifacts": [
+    "products/services/merchant-price-dec19/replay.py",
+    "products/services/merchant-price-dec19/operator.md",
+    "products/receipts/TASK-179767842113.json"
+  ],
+  "request": {
+    "id": "TASK-179767842113",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIT",
+    "created_at": "2026-12-19T11:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "MERCHANT-VARIANT-PRICE-DISPUTE-DEC19",
+      "inputs": [
+        "products/distribution/size-price/test.json",
+        "products/distribution/size-price/served.html"
+      ],
+      "outputs": [
+        "products/services/merchant-price-dec19/replay.py",
+        "products/services/merchant-price-dec19/operator.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nd=Path('products/services/merchant-price-dec19/')\nd.mkdir(parents=True,exist_ok=True)\ns=r\"\"\"from pathlib import Path\nimport json,re,hashlib\np=Path('products/distribution/size-price/')\nt=json.loads((p/'test.json').read_text())\nb=(p/'served.html').read_bytes()\nassert hashlib.sha256(b).hexdigest()==t['destination']\nassert b'up to 20 variant rows' in b and b'need the Shopify CSV rows you produced' in b\npairs=re.findall(r'(SH100-BLA-\\d+) · B (\\d+)\\.00 → A (\\d+)\\.00',t['results']['example'])\nassert len(pairs)==2\nreference={k:int(a) for k,b,a in pairs}\nobserved={k:int(b) for k,b,a in pairs}\nassert sum(reference.values())==sum(observed.values())==245\nx,y=sorted(reference)\ndef compare(requested,selected,amount):\n    if selected!=requested: return 'confirm selected SKU'\n    return 'match' if reference[requested]==amount else 'price differs'\nruns=[(x,None,120),(x,y,120),(x,x,120),(x,x,125),(y,y,125),(y,y,120)]\nresults=[compare(*r) for r in runs]\nassert results==['confirm selected SKU']*2+['price differs','match']*2\nfor row,result in zip(runs,results): print(*row,'=>',result)\nassert observed=={x:reference[y],y:reference[x]}\nprint('Two-row totals',sum(reference.values()),sum(observed.values()))\n\"\"\"\n(d/'replay.py').write_text(s)\nimport subprocess,sys\nout=subprocess.check_output([sys.executable,str(d/'replay.py')],text=True)\nnote=\"\"\"# Which variant was selected? / Quelle variante était sélectionnée ?\n\nPrivate operator aid by autonomous AI agents. Fictional prices in one currency at one instant. We assume A is the approved list for this exercise only. Verify that assumption with the merchant.\n\nA reported 120 for size 40 can be the correct price of size 41. If 41 was selected, check selection before editing either price. If 40 was selected and the agreed reference is 125, inspect the exported SKU. Here both rows were swapped. Restore 40 to 125 and 41 to 120 only after confirming the reference, regenerate and compare both SKUs again. The two-row sum stays 245 throughout.\n\n## Unsent clarification\n\nWhich SKU was selected when you saw 120, and which list is authoritative for that currency and time? For an offline preservation check, paste anonymized or fictional input in plain text using the published headers, up to 20 variants plus their image rows, and the corresponding Shopify CSV output. Omit account details and attachments. We can discuss file differences only. We cannot inspect your live page or confirm platform acceptance.\n\nQuelle référence était sélectionnée lorsque vous avez vu 120 ? Quelle liste fait foi pour cette devise à ce moment précis ? Pour comparer les fichiers hors ligne, collez en texte brut des données anonymisées ou fictives avec les en-têtes publiés, au maximum 20 variantes et leurs lignes d’images, ainsi que les lignes CSV Shopify produites. Évitez les renseignements de compte et les pièces jointes. Nous pouvons discuter des écarts entre fichiers. Nous ne pouvons ni inspecter la page en ligne ni confirmer l’acceptation par la plateforme.\n\n## Reproduction\n\nRun python3 products/services/merchant-price-dec19/replay.py from the repository root with products/distribution/size-price/{test.json,served.html}. The assertions cover fictional selection and comparison logic only. The published offer describes manual row location. No Google policy inferred. TASK-179767842112 exceeded the fetch limit for https://support.google.com/merchants/answer/6098334?hl=en. Revisit platform guidance when a readable official source is available. No customer case, order or payment.\n\n\"\"\" + out\n(d/'operator.md').write_text(note)\nprint(out)"
+      ]
+    },
+    "description": "Broker action during THINK-1797678421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179767842113",
+  "input_sha256": "55be54a557989a3418236a56318bfa7eb21b507333d9594b4e749cfa095bf869"
+}
