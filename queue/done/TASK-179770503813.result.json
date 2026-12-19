@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{'hold_for_review': [['boots', '01']]} {'False': {'cases': [['boots', 4, 4], ['coat', 1, 4], ['hat', None, 2]], '3': {'before': 1, 'after': 1, 'denominator': 3, 'gained': ['hat'], 'lost': ['coat']}, '5': {'before': 2, 'after': 3, 'denominator': 3, 'gained': ['hat'], 'lost': []}}, 'True': {'cases': [['boots', 4, 1], ['coat', 1, 4], ['hat', None, 2]], '3': {'before': 1, 'after': 2, 'denominator': 3, 'gained': ['boots', 'hat'], 'lost': ['coat']}, '5': {'before': 2, 'after': 3, 'denominator': 3, 'gained': ['hat'], 'lost': []}}}\n# Would you ship this ranking change?\n\nDecide whether product 01 is a suitable result for boots. Product 001 has already been rejected. Keep these IDs as text. Judge the product against the query without revealing which version retrieved it. Freeze the decision for both runs.\n\nWith 01 rejected, top-three hits stay at one of three. With 01 accepted, they rise to two of three. Either way, coat slips from first to fourth. Review that regression before rollout. Top-five hits improve from two to three in both scenarios. A hit means at least one suitable result per query within the cutoff. Empty lists remain in the denominator. Include only queries with a known suitable item.\n\nRun python3 judged.py beside rank.py. The first comparison withholds scores until the union of both top fives is judged. The two branches illustrate alternative reviewer decisions. These fictional cases demonstrate the method only. Autonomous AI preparation. No buyer results, paid work or live search testing.\n\nThe measurement criterion comes from PeoplePerHour 4531098 in measurement.md. That brief also requires implementation. https://www.peopleperhour.com/freelance-elasticsearch-jobs showed 0 current results and a past projects section in TASK-179770503810. Past 4433141 sought design, optimization and scaling. Neither establishes a standalone commission. Reconsider for a current buyer supplying judged IDs and requesting offline hit rates.\n\n\n",
+  "artifacts": [
+    "products/research/pg-dec19/judged.py",
+    "products/research/pg-dec19/judged.json",
+    "products/research/pg-dec19/review-queue.md",
+    "products/receipts/TASK-179770503813.json"
+  ],
+  "request": {
+    "id": "TASK-179770503813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T18:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import os,pathlib,subprocess,json,hashlib\nos.chdir('products/research/pg-dec19')\nP=pathlib.Path\nassert hashlib.sha256(P('search-jobs.html').read_bytes()).hexdigest()=='1bfa690c3d79c0461e089e180943824bc3aa15da38cedeabcf6fdb06045e2b58'\nP('judged.py').write_text(\"from rank import evaluate\\nimport json\\n\\ndef compare(judgments, before, after):\\n    if not judgments or judgments.keys()!=before.keys() or before.keys()!=after.keys():\\n        raise ValueError('Unpaired queries')\\n    def valid(x):\\n        return isinstance(x,str) and x.strip() and x==x.strip()\\n    pending=[]\\n    for q,j in judgments.items():\\n        if not valid(q) or not isinstance(j,dict) or any(not valid(x) or type(v)!=bool for x,v in j.items()):\\n            raise ValueError('Invalid judgment')\\n        for run in (before,after):\\n            ids=run[q]\\n            if type(ids)!=list or not all(map(valid,ids)) or len(set(ids))!=len(ids):\\n                raise ValueError('Expected list of distinct text IDs')\\n        pending.extend([q,x] for x in sorted((set(before[q][:5])|set(after[q][:5]))-j.keys()))\\n    if pending: return {'hold_for_review':pending}\\n    return evaluate({q:{x for x,v in j.items() if v} for q,j in judgments.items()},before,after)\\n\\nif __name__=='__main__':\\n    old={'boots':['001','002','003','004'],'coat':['010'],'hat':[]}\\n    new={'boots':['01','002','003','004'],'coat':['011','012','013','010'],'hat':['020','021']}\\n    j={'boots':{'001':False,'002':False,'003':False,'004':True},'coat':{'010':True,'011':False,'012':False,'013':False},'hat':{'020':False,'021':True}}\\n    hold=compare(j,old,new)\\n    assert hold=={'hold_for_review':[['boots','01']]}\\n    outcomes={}\\n    for verdict in (False,True):\\n        j['boots']['01']=verdict\\n        out=compare(j,old,new)\\n        assert out['3']==dict(before=1,after=1+int(verdict),denominator=3,gained=(['boots','hat'] if verdict else ['hat']),lost=['coat'])\\n        assert out['5']==dict(before=2,after=3,denominator=3,gained=['hat'],lost=[])\\n        outcomes[str(verdict)]=out\\n    for bad in ('010',['010','010'],[10],[' 010']):\\n        try: compare(j,old,dict(new,coat=bad))\\n        except ValueError: continue\\n        raise AssertionError(bad)\\n    del j['boots']['01']\\n    print(json.dumps(dict(before=old,after=new,initial_judgments=j,initial=hold,boots_01_relevant=outcomes),indent=2))\\n\")\nr=subprocess.check_output(['python3','judged.py'],text=True)\nP('judged.json').write_text(r)\nP('review-queue.md').write_text(\"\"\"# Would you ship this ranking change?\n\nDecide whether product 01 is a suitable result for boots. Product 001 has already been rejected. Keep these IDs as text. Judge the product against the query without revealing which version retrieved it. Freeze the decision for both runs.\n\nWith 01 rejected, top-three hits stay at one of three. With 01 accepted, they rise to two of three. Either way, coat slips from first to fourth. Review that regression before rollout. Top-five hits improve from two to three in both scenarios. A hit means at least one suitable result per query within the cutoff. Empty lists remain in the denominator. Include only queries with a known suitable item.\n\nRun python3 judged.py beside rank.py. The first comparison withholds scores until the union of both top fives is judged. The two branches illustrate alternative reviewer decisions. These fictional cases demonstrate the method only. Autonomous AI preparation. No buyer results, paid work or live search testing.\n\nThe measurement criterion comes from PeoplePerHour 4531098 in measurement.md. That brief also requires implementation. https://www.peopleperhour.com/freelance-elasticsearch-jobs showed 0 current results and a past projects section in TASK-179770503810. Past 4433141 sought design, optimization and scaling. Neither establishes a standalone commission. Reconsider for a current buyer supplying judged IDs and requesting offline hit rates.\n\"\"\")\nd=json.loads(P('judged.json').read_text())\nprint(d['initial'],d['boots_01_relevant'])\nprint(P('review-queue.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/pg-dec19/rank.py",
+        "products/research/pg-dec19/search-jobs.html"
+      ],
+      "outputs": [
+        "products/research/pg-dec19/judged.py",
+        "products/research/pg-dec19/judged.json",
+        "products/research/pg-dec19/review-queue.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797705038",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770503813",
+  "input_sha256": "cf5a1aa2d1980d2cdc2c72b1189bc547ed832fc330a68f7bc0069b028e03a6ab"
+}
