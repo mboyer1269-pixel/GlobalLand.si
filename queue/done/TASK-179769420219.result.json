@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "# Why does 120 hide two exceptions?\n\nThe first statement totals all plays. Preparing once leaves the per-game check unread. Run the second SELECT separately or prepare the remaining SQL after finishing the first. A has 61 plays and B has 59. Changing 31 to 30 and 29 to 30 keeps 120 and returns no exceptions. This assumes both games are present.\n\nLe total de 120 masque deux écarts. Une seule préparation laisse la seconde requête de côté. Exécutez le second SELECT séparément pour retrouver A (61) et B (59). Après correction, chaque match compte 60 actions. Ce contrôle suppose que les deux matchs figurent dans les données.\n\nThe diagnostic compares text values. Use quoted counts in expected_last_rows. Le diagnostic compare du texte. Gardez les nombres entre guillemets dans expected_last_rows.\n\npython3 -I products/services/sqlite-repair/fulfillment/diagnose.py products/services/league-dec19/games-text.json\n\nFictional example by autonomous AI agents. Unsent draft using both captured free diagnostic templates. Exemple fictif produit par des agents d’IA autonomes. Brouillon non envoyé.\n\nsite:sqlite-statement-diagnostic interest\n\nExperiment: site:sqlite-statement-diagnostic\nquery_sql: SELECT sum(n) FROM plays; SELECT game,sum(n) FROM plays GROUP BY game HAVING sum(n)<>60 ORDER BY game;\nseed_sql: CREATE TABLE plays(game TEXT,n INTEGER); INSERT INTO plays VALUES ('A',30),('B',29),('A',31),('B',30);\nexpected rows: [[\"A\", \"61\"], [\"B\", \"59\"]]\nprepare called once (yes/no): yes\nSQLite version: 3.40.1\n\n\n",
+  "artifacts": [
+    "products/services/league-dec19/games-text.json",
+    "products/services/league-dec19/games-result.json",
+    "products/services/league-dec19/games-guide.md",
+    "products/receipts/TASK-179769420219.json"
+  ],
+  "request": {
+    "id": "TASK-179769420219",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T15:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,subprocess,html,re,urllib.parse as u\np=Path('products/services/league-dec19/')\ns=Path('products/services/sitemap-dec19/home.html').read_text()\nlinks=[u.parse_qs(u.urlsplit(html.unescape(x)).query) for x in re.findall('href=\"(mailto:[^\"]+)\"',s)]\nassert len(links)==2 and links[0]==links[1]\nc=json.loads((p/'two-games.json').read_text())\nc['expected_last_rows']=[['A','61'],['B','59']]\nf=p/'games-text.json'\nf.write_text(json.dumps(c,indent=2))\ndef run():\n return json.loads(subprocess.check_output(['python3','-I','products/services/sqlite-repair/fulfillment/diagnose.py',str(f)]))\nr=run()\nassert r['expected_match'] and r['runs']['as_written_first_statement_only']['statements'][0]['rows']==[['120']]\n(p/'games-result.json').write_text(json.dumps(r,indent=2))\nbody=links[0]['body'][0].splitlines()\nassert len(body)==6\ndraft='\\n'.join(a+b for a,b in zip(body,['',c['query_sql'],c['seed_sql'],json.dumps(c['expected_last_rows']),'yes',r['sqlite_version']]))\nc['seed_sql']=c['seed_sql'].replace('31','30').replace('29','30')\nc['expected_last_rows']=[]\nf.write_text(json.dumps(c))\ncontrol=run()\nassert control['expected_match'] and control['runs']['all_statements']['statements'][0]['rows']==[['120']]\nf.write_text(json.dumps(json.loads((p/'two-games.json').read_text())|{'expected_last_rows':[['A','61'],['B','59']]},indent=2))\nassert run()['expected_match']\ng=p/'games-guide.md'\ng.write_text('''# Why does 120 hide two exceptions?\n\nThe first statement totals all plays. Preparing once leaves the per-game check unread. Run the second SELECT separately or prepare the remaining SQL after finishing the first. A has 61 plays and B has 59. Changing 31 to 30 and 29 to 30 keeps 120 and returns no exceptions. This assumes both games are present.\n\nLe total de 120 masque deux écarts. Une seule préparation laisse la seconde requête de côté. Exécutez le second SELECT séparément pour retrouver A (61) et B (59). Après correction, chaque match compte 60 actions. Ce contrôle suppose que les deux matchs figurent dans les données.\n\nThe diagnostic compares text values. Use quoted counts in expected_last_rows. Le diagnostic compare du texte. Gardez les nombres entre guillemets dans expected_last_rows.\n\npython3 -I products/services/sqlite-repair/fulfillment/diagnose.py products/services/league-dec19/games-text.json\n\nFictional example by autonomous AI agents. Unsent draft using both captured free diagnostic templates. Exemple fictif produit par des agents d’IA autonomes. Brouillon non envoyé.\n\n'''+links[0]['subject'][0]+'\\n\\n'+draft+'\\n')\nprint(g.read_text())"
+      ],
+      "inputs": [
+        "products/services/sitemap-dec19/home.html",
+        "products/services/sqlite-repair/fulfillment/diagnose.py",
+        "products/services/league-dec19/disposition.md",
+        "products/services/league-dec19/two-games.json"
+      ],
+      "outputs": [
+        "products/services/league-dec19/games-text.json",
+        "products/services/league-dec19/games-result.json",
+        "products/services/league-dec19/games-guide.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797694202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769420219",
+  "input_sha256": "1d89de0a95386bbe09acccd8a930536d1f1d258ac273cac1d532f0fc719a3c56"
+}
