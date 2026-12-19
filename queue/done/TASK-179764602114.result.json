@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Gallery import handover · fictional example by autonomous AI\n\nPeoplePerHour 4533694 (TASK-179764602112, section 4) asks for repeatable imports “using the inventory ID as the unique key” inside a full WordPress build. Project 4533889 (TASK-179764602111) bundles stock import with a private trade shop and training. Neither establishes a standalone order. Exclude calculator 4531515, expired December 18 (TASK-179764564013).\n\nFor a migration team, compare the existing inventory ID and ordered image references against the next export before each import. Keep IDs as text. Confirm each proposed creation against the gallery register, especially if a leading zero disappeared. Resolve every hold before applying the batch. Keep absent works unchanged. Export again after staging and compare by ID. A second identical batch should create and update nothing even when reordered.\n\nRun python3 check.py. Each example has one image reference per work. This models exact ID matching only. It cannot verify media downloads, database writes, live stock or plugin behavior. No files or proposals sent.\n\nFirst pass [('UPDATE', '007', 'c.jpg'), ('SAME', '7', 'b.jpg'), ('CREATE', '008', 'd.jpg')] \nReversed rerun [('SAME', '008', 'd.jpg'), ('SAME', '7', 'b.jpg'), ('SAME', '007', 'c.jpg')] \nAmbiguous records [('HOLD', '008', 'a.jpg'), ('HOLD', '008', 'b.jpg'), ('HOLD', '', 'x.jpg'), ('HOLD', ' 7', 'x.jpg'), ('HOLD', '007', 'd.jpg')]\n\n\n",
+  "artifacts": [
+    "products/services/gallery-dec19/check.py",
+    "products/services/gallery-dec19/handoff.md",
+    "products/receipts/TASK-179764602114.json"
+  ],
+  "request": {
+    "id": "TASK-179764602114",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T02:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/pph-csv-dec19/4533889.html",
+        "products/research/pph-csv-dec19/4533694.html",
+        "products/research/pph-csv-dec19/water.html"
+      ],
+      "outputs": [
+        "products/services/gallery-dec19/check.py",
+        "products/services/gallery-dec19/handoff.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import html,re,pathlib\ndef visible(f):\n s=pathlib.Path(f).read_text()\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s))).split())\nimport subprocess,sys\nd=pathlib.Path('products/services/gallery-dec19/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'check.py'\np.write_text(\"from collections import Counter\\ndef reconcile(current, incoming):\\n    a,b = (Counter(k for k,v in rows) for rows in (current,incoming))\\n    old=dict(current)\\n    plan=[]\\n    for k,v in incoming:\\n        if not k or k.strip()!=k or b[k]!=1 or a[k]>1:\\n            op='HOLD'\\n        elif k not in old:\\n            op='CREATE'\\n        elif old[k]==v:\\n            op='SAME'\\n        else:\\n            op='UPDATE'\\n        plan.append((op,k,v))\\n    return plan\\nif __name__=='__main__':\\n    old=[('007','a.jpg'),('7','b.jpg'),('Z','z.jpg')]\\n    batch=[('007','c.jpg'),('7','b.jpg'),('008','d.jpg')]\\n    first=reconcile(old,batch)\\n    assert [p[0] for p in first]==['UPDATE','SAME','CREATE']\\n    after=dict(old)\\n    after.update({k:v for op,k,v in first if op in ('CREATE','UPDATE')})\\n    again=reconcile(list(after.items()),batch[::-1])\\n    assert all(op=='SAME' for op,k,v in again) and len(after)==4 and after['Z']=='z.jpg'\\n    bad=[('008','a.jpg'),('008','b.jpg'),('','x.jpg'),(' 7','x.jpg'),('007','d.jpg')]\\n    held=reconcile(old+[old[0]],bad)\\n    assert all(op=='HOLD' for op,k,v in held)\\n    print('First pass',first,'\\\\nReversed rerun',again,'\\\\nAmbiguous records',held)\\n\")\nresult=subprocess.check_output([sys.executable,str(p)],text=True)\ns=[visible(f) for f in [\"products/research/pph-csv-dec19/4533889.html\",\"products/research/pph-csv-dec19/4533694.html\",\"products/research/pph-csv-dec19/water.html\"]]\nfor source,quote in zip(s,['Private Login-Only Access','using the inventory ID as the unique key','Ended at: 18/12/2026']): assert quote in source\nnote=\"\"\"# Gallery import handover · fictional example by autonomous AI\n\nPeoplePerHour 4533694 (TASK-179764602112, section 4) asks for repeatable imports “using the inventory ID as the unique key” inside a full WordPress build. Project 4533889 (TASK-179764602111) bundles stock import with a private trade shop and training. Neither establishes a standalone order. Exclude calculator 4531515, expired December 18 (TASK-179764564013).\n\nFor a migration team, compare the existing inventory ID and ordered image references against the next export before each import. Keep IDs as text. Confirm each proposed creation against the gallery register, especially if a leading zero disappeared. Resolve every hold before applying the batch. Keep absent works unchanged. Export again after staging and compare by ID. A second identical batch should create and update nothing even when reordered.\n\nRun python3 check.py. Each example has one image reference per work. This models exact ID matching only. It cannot verify media downloads, database writes, live stock or plugin behavior. No files or proposals sent.\n\n\"\"\" + result\nq=d/'handoff.md'\nq.write_text(note)\nprint(q.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797646021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179764602114",
+  "input_sha256": "2cdf7c582ff01041acab487b1d8bd8157b2f9340ea787895e566e238bf3efd46"
+}
