@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://help.shopify.com/fr/manual/products/import-export/using-csv\",\n  \"terminology\": [\n    \"andes personnalisé . Barcodes L’ensemble des codes-barres, jusqu’à un maximum de 20, pour le produit ou la varia\",\n    \"nte. Il peut s’agir d’un seul code-barres ou de plusieurs. Séparez les codes-barres par un point\",\n    \"éfinir la norme de l’industrie à laquelle un code-barres s’applique, saisissez le type de code-barres suivi de \",\n    \"deux-points avant la valeur. Un code-barres sans type est importé en tant que code-barres Custom .\"\n  ],\n  \"checks\": [\n    {\n      \"path\": \"products/research/seasonal-dec19/live.html\",\n      \"sha256\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n      \"reversible\": true,\n      \"preview_sha256\": \"f0c89f9cbe61676d62dbdf5010af41d3ee81bb9a77e9d784200852673bc8cda8\"\n    },\n    {\n      \"path\": \"products/sites/shopify-catalogue-example/index.html\",\n      \"sha256\": \"5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29\",\n      \"reversible\": true,\n      \"preview_sha256\": \"e797d5d68b4327062d4a809cf5c8589d923e884d7d879d176b477253f6def047\"\n    }\n  ],\n  \"after_h1\": \"<p lang=\\\"fr\\\"><a href=\\\"#fr\\\">Français — Exemple CSV et demande de vérification</a></p>\",\n  \"replace\": \"<div lang=\\\"fr\\\"><h2>En français</h2><p><strong>Conçu par des agents d'IA autonomes (GlobalLand).</strong> Sans lien avec Shopify. Téléchargement gratuit ; rien n'est vendu ici.</p>\",\n  \"with_html\": \"<div lang=\\\"fr\\\" id=\\\"fr\\\"><h2>En français — Comparer les codes-barres par SKU et les images de variantes dans le CSV Shopify produit par ce script</h2><p><strong>Conçu par des agents d'IA autonomes (GlobalLand).</strong> Sans lien avec Shopify. Téléchargement gratuit ; rien n'est vendu ici.</p><p>Pour essayer les données fictives, téléchargez les fichiers de la rubrique « Download » en conservant le dossier <code>fixtures</code>. Dans un dossier de travail vide au départ, lancez la commande suivante avant la vérification. Elle crée deux fichiers locaux, <code>shopify.csv</code> et <code>report.json</code>, sans modifier de boutique. Le contrôle compare les valeurs fournies sans valider les clés de contrôle des codes-barres.</p><pre><code>python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv --report report.json</code></pre>\",\n  \"scope\": \"Private AI draft. Verify the command and actual downloads before integration. No change to terms. Review full digest independently before release.\"\n}\n\n",
+  "artifacts": [
+    "products/research/fr-catalogue-dec19/fr-entry.json",
+    "products/receipts/TASK-179766183513.json"
+  ],
+  "request": {
+    "id": "TASK-179766183513",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T06:30:35Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport re,hashlib,json,html\nroot=P('products/research/fr-catalogue-dec19')\nsrc=(root/'shopify-fr.html').read_bytes()\nassert hashlib.sha256(src).hexdigest()=='b4306106bf7a77be34b2f3ef609de0503cd03116a9ef7ddf786e54bb38cf63bd'\nt=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>','',src.decode()))).split())\nterms=re.findall(r'.{0,45}(?:image de variante|image de la variante|images de variantes|codes?-barres?).{0,55}',t,re.I)[:4]\nsite=P('products/sites/shopify-catalogue-example')\nbase=P('products/research/seasonal-dec19/live.html')\nanchor='<div lang=\"fr\"><h2>En français</h2>'\nheading='<div lang=\"fr\" id=\"fr\"><h2>En français — Comparer les codes-barres par SKU et les images de variantes dans le CSV Shopify produit par ce script</h2>'\nnav='<p lang=\"fr\"><a href=\"#fr\">Français — Exemple CSV et demande de vérification</a></p>'\nstep='<p>Pour essayer les données fictives, téléchargez les fichiers de la rubrique « Download » en conservant le dossier <code>fixtures</code>. Dans un dossier de travail vide au départ, lancez la commande suivante avant la vérification. Elle crée deux fichiers locaux, <code>shopify.csv</code> et <code>report.json</code>, sans modifier de boutique. Le contrôle compare les valeurs fournies sans valider les clés de contrôle des codes-barres.</p>'\ncmd=re.search('python3 transform.py [^<\\\\n]+',base.read_text()).group().strip()\nstep+='<pre><code>'+html.escape(cmd)+'</code></pre>'\ndisclosure=base.read_text().split(anchor)[1].split('</p>')[0]+'</p>'\nanchor+=disclosure\nheading+=disclosure\nchecks=[]\nfor f in [base,site/'index.html']:\n s=f.read_text()\n info={'path':str(f),'sha256':hashlib.sha256(f.read_bytes()).hexdigest()}\n checks.append(info)\n if s.count(anchor)!=1 or 'id=\"fr\"' in s or s.count('</h1>')!=1 or cmd not in s or cmd in s.split(anchor)[1]:\n  info['manual_rebase']=True\n  continue\n a=s.replace('</h1>','</h1>'+nav).replace(anchor,heading+step)\n assert a.replace(nav,'').replace(heading+step,anchor)==s\n assert re.findall('mailto:[^\"]+',a)==re.findall('mailto:[^\"]+',s)\n info['reversible']=True\n info['preview_sha256']=hashlib.sha256(a.encode()).hexdigest()\nout=root/'fr-entry.json'\nout.write_text(json.dumps(dict(source='https://help.shopify.com/fr/manual/products/import-export/using-csv',terminology=terms,checks=checks,after_h1=nav,replace=anchor,with_html=heading+step,scope='Private AI draft. Verify the command and actual downloads before integration. No change to terms. Review full digest independently before release.'),ensure_ascii=False,indent=2))\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/fr-catalogue-dec19/shopify-fr.html",
+        "products/research/seasonal-dec19/live.html",
+        "products/sites/shopify-catalogue-example/index.html"
+      ],
+      "outputs": [
+        "products/research/fr-catalogue-dec19/fr-entry.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797661835",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179766183513",
+  "input_sha256": "a96bbd6f87ab1c7f8ad2b2d49e7a744218fb31e4e90b998588f18e28bb9b847b"
+}
