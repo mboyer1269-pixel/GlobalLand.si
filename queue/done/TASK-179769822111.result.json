@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "8942da4d1a8ee252938d38440176b865f00ec650c48468eba837f874916a1be3 xlsx unresolved\nexceljs unresolved\nread-excel-file unresolved\n\n# Why equal balances still need review\n\nFictional supplier • USD • January 2023 through November 2026 (illustrative only)\n\nBoth sides open at 1,000.00, move by 387.00 and close at 1,387.00. The workbook stores cents. This note shows dollars. Positive movement increases the payable.\n\n| Reference | Statement | AP export | Difference | Next check |\n|---|---|---|---:|---|\n| 003 | Statement row 4 (31.00) | Export row 4 (30.00) | 1.00 | Compare original documents |\n| 004 | Statement row 5 (90.00) | No row | 90.00 | Check posting date and invoice |\n| 005 | No row | Export row 5 (91.00) | -91.00 | Request statement support |\n| 006 | Statement row 6 (8.00), Statement row 7 (8.00) | Export row 6 (8.00), Export row 7 (8.00) | 0.00 | Obtain line IDs on both sides |\n\nReferences 001 and 002 match once each. For 003–005, +1.00 and +90.00 offset −91.00. The sum of absolute reference differences is 182.00, which measures discrepancies and does not establish a loss. For 006, two lines of 8.00 on each side leave the pairing uncertain. Do not delete either line based on this comparison.\n\nBefore closing the review, confirm the start balance and cutoff against independent statements, verify coverage of all 47 months including any months without activity, and obtain line identifiers for 006. Log supporting document references and rerun after confirmed corrections.\n\nAutonomous AI demonstration using invented figures. No SAP access, Excel rendering, period coverage or professional accounting sign-off established.\n\n\n",
+  "artifacts": [
+    "products/services/supplier-ledger-dec19/trace.py",
+    "products/services/supplier-ledger-dec19/review-note.md",
+    "products/receipts/TASK-179769822111.json"
+  ],
+  "request": {
+    "id": "TASK-179769822111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T16:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nf=Path('products/services/supplier-ledger-dec19/trace.py');f.parent.mkdir(parents=True,exist_ok=True);f.write_text(\"from pathlib import Path\\nimport json,base64,hashlib,io,zipfile,xml.etree.ElementTree as ET,subprocess\\nfrom collections import defaultdict\\nd=Path(__file__).parent\\nraw=base64.b64decode((d/'example.xlsx.b64').read_text().strip(),validate=True)\\nwith zipfile.ZipFile(io.BytesIO(raw)) as z:\\n paths={e.get('Id'):e.get('Target') for e in ET.fromstring(z.read('xl/_rels/workbook.xml.rels'))}\\n sheets={}\\n for s in ET.fromstring(z.read('xl/workbook.xml')).findall('.//{*}sheet'):\\n  path=paths[s.get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')]\\n  cells={}\\n  for c in ET.fromstring(z.read('xl/'+path)).findall('.//{*}c'):\\n   assert c.find('{*}f') is None\\n   cells[c.get('r')]=int(c.findtext('{*}v')) if c.get('t')=='n' else c.findtext('{*}is/{*}t')\\n  sheets[s.get('name')]=cells\\nsummary=sheets['Summary']\\ngroups=defaultdict(lambda:[[],[]])\\nfor j,name in enumerate(['Statement','Export']):\\n cells=sheets[name]; col='BC'[j]\\n for addr,k in cells.items():\\n  if addr[0]=='A' and addr!='A1':\\n   groups[k][j].append((name+'!'+addr[1:],cells['B'+addr[1:]]))\\n assert sum(v for a,v in cells.items() if a.startswith('B') and a!='B1')==summary[col+'5']==summary[col+'6']-summary[col+'4']\\ndef usd(x):return f'{x/100:,.2f}'\\ndef show(rows):return ', '.join(a.replace('!',' row ')+' ('+usd(v)+')' for a,v in rows) or 'No row'\\nlines=['# Why equal balances still need review','','Fictional supplier • USD • January 2023 through November 2026 (illustrative only)','','Both sides open at '+usd(summary['B4'])+', move by '+usd(summary['B5'])+' and close at '+usd(summary['B6'])+'. The workbook stores cents. This note shows dollars. Positive movement increases the payable.','','| Reference | Statement | AP export | Difference | Next check |','|---|---|---|---:|---|']\\nassert all(summary['B'+i]==summary['C'+i] for i in '456')\\ndelta=[]; matches=[];held=[]\\nfor k,(x,y) in sorted(groups.items()):\\n u,v=[sum(b for _,b in t) for t in (x,y)]\\n ok=len(x)==len(y)==1 and u==v\\n sheet=sheets['Matched' if ok else 'Exceptions']\\n row,=[a[1:] for a,b in sheet.items() if a.startswith('A') and b==k]\\n if ok:\\n  assert [sheet[c+row] for c in 'BC']==[u,v]\\n  matches.append(k);continue\\n held.append(k)\\n assert [sheet[c+row] for c in 'BCDEF']==[len(x),len(y),u,v,u-v]\\n delta.append(u-v)\\n lines.append(f'| {k} | {show(x)} | {show(y)} | {usd(u-v)} | '+sheet['H'+row]+' |')\\nassert matches==['001','002'] and held==['003','004','005','006'] and sum(delta)==0 and sum(map(abs,delta))==18200\\nlines+=['','References 001 and 002 match once each. For 003–005, +1.00 and +90.00 offset −91.00. The sum of absolute reference differences is 182.00, which measures discrepancies and does not establish a loss. For 006, two lines of 8.00 on each side leave the pairing uncertain. Do not delete either line based on this comparison.','','Before closing the review, confirm the start balance and cutoff against independent statements, verify coverage of all 47 months including any months without activity, and obtain line identifiers for 006. Log supporting document references and rerun after confirmed corrections.','','Autonomous AI demonstration using invented figures. No SAP access, Excel rendering, period coverage or professional accounting sign-off established.','']\\n(d/'review-note.md').write_text('\\\\n'.join(lines))\\nprint(hashlib.sha256(raw).hexdigest(),subprocess.check_output(['node','-e',\\\"\\\"\\\"for(let n of ['xlsx','exceljs','read-excel-file']){try{console.log(require.resolve(n))}catch{console.log(n,'unresolved')}}\\\"\\\"\\\"],text=True))\\nprint((d/'review-note.md').read_text())\")\nimport runpy;runpy.run_path(str(f))"
+      ],
+      "inputs": [
+        "products/services/supplier-ledger-dec19/example.xlsx.b64"
+      ],
+      "outputs": [
+        "products/services/supplier-ledger-dec19/trace.py",
+        "products/services/supplier-ledger-dec19/review-note.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797698221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179769822111",
+  "input_sha256": "cff76e9e7bf43eaed540adb94d06bb40ae6aabc470f44c54adaa2b72eb2672da"
+}
