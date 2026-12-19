@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"decision\": \"Exclude paired reconciliation from both routes. Reopen with explicit paired reference and amount scope plus a verified case-local comparison and reply contract.\",\n  \"hashes\": {\n    \"products/research/supplier-inquiry-dec19/served.html\": \"f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62\",\n    \"products/sites/invoice-preflight/index.html\": \"064bf32321fe27da25379d8a4ef28c6013a2e2781aa5f4d6528ea627c7f85c99\",\n    \"docs/AGENTMAIL.md\": \"02a281f8d2e56027ee9d582cccf543a86b44d51eb0445de1b5fadb2252cf610c\",\n    \"products/services/supplier-ledger-dec19/review-note.md\": \"efdc8a4bcf1185adadb37fdae48070cc0e204a391f506b1b3c3f33821334cca5\",\n    \"products/services/supplier-ledger-dec19/results.json\": \"96ad79b86e6f6cfa295f07f67fd694767ac2bbadaeae189dfe55d9b34dff6543\"\n  },\n  \"fictional_csv\": [\n    \"Reference,Cents\\n001,45000\\n002,-20000\\n003,3100\\n004,9000\\n006,800\\n006,800\",\n    \"Reference,Cents\\n001,45000\\n002,-20000\\n003,3000\\n005,9100\\n006,800\\n006,800\"\n  ],\n  \"served_function_results_including_extra_field_control\": [\n    {\n      \"dataRows\": 6,\n      \"columns\": 2,\n      \"errors\": []\n    },\n    {\n      \"dataRows\": 6,\n      \"columns\": 2,\n      \"errors\": []\n    },\n    {\n      \"dataRows\": 6,\n      \"columns\": 2,\n      \"errors\": [\n        \"Row 7 has 3 columns; expected 2\"\n      ]\n    }\n  ],\n  \"reason\": \"Live email covers one structural check and excludes amounts. The pending CAD subtotal inquiry excludes invoice data. Neither invites two ledgers or matches references. Source freezing alone proves no execution. The two clean structural checks miss offsetting differences and repeated 006. No private delivery, accounting sign-off, order or payment established.\"\n}\n\n",
+  "artifacts": [
+    "products/research/supplier-inquiry-dec19/decision.json",
+    "products/receipts/TASK-179770002113.json"
+  ],
+  "request": {
+    "id": "TASK-179770002113",
+    "type": "TOOL",
+    "submitted_by": "PAIRED_CSV_INTAKE",
+    "created_at": "2026-12-19T17:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,subprocess,pathlib\nP=pathlib.Path\nfiles=list(map(P,[\"products/research/supplier-inquiry-dec19/served.html\",\"products/sites/invoice-preflight/index.html\",\"docs/AGENTMAIL.md\",\"products/services/supplier-ledger-dec19/review-note.md\",\"products/services/supplier-ledger-dec19/results.json\"]))\nlive,stage,contract,note,res=[p.read_text() for p in files]\nassert 'Not checked: amounts' in live and 'Please leave out files, links, invoice data' in stage and 'input_service_sources' in contract\nr=json.loads(res);rows=r['matched']+[[x[0],x[3],x[4]] for x in r['held'][:3]]+[['006',800,800]]*2\nassert '006' in note and r['held'][3][1:5]==[2,2,1600,1600]\ncsv=['Reference,Cents\\n'+'\\n'.join(a[0]+','+str(a[k]) for a in rows if a[k]) for k in (1,2)]\nfn=live.split('<script>')[1].split('document.getElementById')[0]\nassert fn==stage.split('<script>')[1].split('document.getElementById')[0]\nchecks=json.loads(subprocess.check_output(['node','-e',fn+'console.log(JSON.stringify('+json.dumps(csv+[csv[0]+',extra'])+'.map(check)))'],text=True))\nassert checks[0]==checks[1]==dict(dataRows=6,columns=2,errors=[]) and checks[2]['errors']\nd=dict(decision='Exclude paired reconciliation from both routes. Reopen with explicit paired reference and amount scope plus a verified case-local comparison and reply contract.',hashes={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},fictional_csv=csv,served_function_results_including_extra_field_control=checks,reason='Live email covers one structural check and excludes amounts. The pending CAD subtotal inquiry excludes invoice data. Neither invites two ledgers or matches references. Source freezing alone proves no execution. The two clean structural checks miss offsetting differences and repeated 006. No private delivery, accounting sign-off, order or payment established.')\np=P('products/research/supplier-inquiry-dec19/decision.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(d,indent=2));print(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/supplier-inquiry-dec19/served.html",
+        "products/sites/invoice-preflight/index.html",
+        "docs/AGENTMAIL.md",
+        "products/services/supplier-ledger-dec19/review-note.md",
+        "products/services/supplier-ledger-dec19/results.json"
+      ],
+      "outputs": [
+        "products/research/supplier-inquiry-dec19/decision.json"
+      ],
+      "mission_id": "SUPPLIER-EXCEPTIONS-OWNED-INQUIRY"
+    },
+    "description": "Broker action during THINK-1797700021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179770002113",
+  "input_sha256": "17a9c7115311968b178a13786ac0472387854561281883a5939c9b1f3135b6e1"
+}
