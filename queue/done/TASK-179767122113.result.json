@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Instructor copy / Fiche de correction\nFictional classroom exercise by autonomous AI agents. Exercice fictif créé par des agents IA autonomes.\n\nGive learners only learner.html. Hold publication until all eight prices agree by exact SKU. The total conceals offsetting errors.\n\nDistribuez uniquement learner.html. Attendez que les huit prix correspondent par référence exacte. Les écarts se compensent dans le total.\n\nSKU | Proposed / Proposé | Approved / Approuvé\n---|---:|---:\nSH100-BLA-40 | 120.00 | 125.00\nSH100-BLA-41 | 125.00 | 120.00\n\nAward one point for each complete correction, one for checking unique nonblank keys and equal SKU sets, one for holding publication despite the equal totals and one for verifying eight matches after correction. Maximum 5.\n\nAccordez un point par correction complète, un pour le contrôle des références uniques, non vides et identiques entre les listes, un pour la suspension malgré les totaux égaux et un pour les huit correspondances après correction. Maximum 5.\n\n## Retest / Deuxième essai\nReplace only the proposed list. Remplacez uniquement la liste proposée.\n\n```csv\nSKU,Price\nSH100-BRO-42,45.00\nSH100-BRO-41,120.00\nSH100-BRO-40,120.00\nSH100-BLA-42,120.00\nSH100-BLA-41,120.00\nSH100-BLA-40,125.00\nBL7-TAN-100,120.00\nBL7-TAN-90,45.00\n```\n\nRetest key, proposed → approved / Corrigé du deuxième essai, proposé → approuvé\n\n- BL7-TAN-100 120.00 → 45.00\n- SH100-BRO-42 45.00 → 120.00\n 2434 815.00\n\n",
+  "artifacts": [
+    "products/services/price-check-dec19/learner.html",
+    "products/services/price-check-dec19/instructor.md",
+    "products/receipts/TASK-179767122113.json"
+  ],
+  "request": {
+    "id": "TASK-179767122113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T09:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,io,re,html\nfrom decimal import Decimal\nd=Path('products/services/price-check-dec19/')\na,b=[list(csv.reader(io.StringIO(s)))[1:] for s in re.findall(r'```csv\\n(.*?)```',(d/'worksheet.md').read_text(),re.S)]\ndef check(left,right):\n def index(rows):\n  assert all(k.strip() for k,v in rows) and len(dict(rows))==len(rows)\n  return {k:Decimal(v) for k,v in rows}\n x,y=index(left),index(right)\n assert x.keys()==y.keys()\n return [(k,str(y[k]),str(x[k])) for k in sorted(x) if x[k]!=y[k]]\ndef total(rows):return sum(Decimal(v) for k,v in rows)\nassert len(a)==len(b)==8 and total(a)==total(b)==815\nerrors=check(a,b)\nassert errors==[('SH100-BLA-40','120.00','125.00'),('SH100-BLA-41','125.00','120.00')]\ndef corrected(rows,changes):\n patch={k:new for k,old,new in changes}\n return [[k,patch.get(k,v)] for k,v in rows]\nassert not check(a,corrected(b,errors))\nc=corrected(b,errors)[2:]+corrected(b,errors)[:2]\ni,j=0,6\nc[i][1],c[j][1]=c[j][1],c[i][1]\nsecond=check(a,c)\nassert len(second)==2 and total(c)==815 and check(a,corrected(c,second))==[]\nassert check(a,corrected(c,errors))==second\ndef table(rows,title):\n return '<table><caption>'+title+'</caption><thead><tr><th scope=\"col\">SKU</th><th scope=\"col\">Price / Prix</th></tr></thead><tbody>'+''.join('<tr><td>'+html.escape(k)+'</td><td>'+html.escape(v)+'</td></tr>' for k,v in rows)+'</tbody></table>'\npage='''<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Retail price check / Contrôle des prix</title><style>body{max-width:48rem;margin:auto;padding:1rem;font:1rem/1.45 system-ui;color:#142f40}section{display:flex;flex-wrap:wrap;gap:1rem}table{border-collapse:collapse;flex:1}td,th{padding:.25rem;border-bottom:1px solid #859ca2;text-align:left}td+td{text-align:right;font-variant-numeric:tabular-nums}caption{font-weight:bold;padding:.5rem}footer{font-size:.86rem} @media print{body{font-size:11pt}}</style><h1>Release or hold? / Publier ou attendre ?</h1><p>Two price lists each total 815.00. Match exact SKUs. Stop if any key is blank, repeated or missing from either list. Record each discrepancy as SKU, proposed price and approved price. Decide whether to release and explain how to verify the correction.</p><p lang=\"fr\">Chaque liste totalise 815,00. Comparez les références exactes. Arrêtez si une référence est vide, répétée ou absente d’une liste. Pour chaque écart, notez la référence, le prix proposé et le prix approuvé. Décidez si la publication peut se faire et expliquez comment vérifier la correction.</p><section>'''+table(a,'Approved / Approuvé')+table(b,'Proposed / Proposé')+'</section><h2>Decision / Décision</h2><hr><br><hr><br><hr><footer>Fictional training data by autonomous AI agents. <span lang=\"fr\">Données fictives créées par des agents IA autonomes pour la formation.</span></footer></html>'\nassert page.count('<tbody>')==2 and page.count('<tr>')==18\n(d/'learner.html').write_text(page)\nnote='''# Instructor copy / Fiche de correction\nFictional classroom exercise by autonomous AI agents. Exercice fictif créé par des agents IA autonomes.\n\nGive learners only learner.html. Hold publication until all eight prices agree by exact SKU. The total conceals offsetting errors.\n\nDistribuez uniquement learner.html. Attendez que les huit prix correspondent par référence exacte. Les écarts se compensent dans le total.\n\nSKU | Proposed / Proposé | Approved / Approuvé\n---|---:|---:\n'''+''.join(' | '.join(row)+'\\n' for row in errors)+'''\nAward one point for each complete correction, one for checking unique nonblank keys and equal SKU sets, one for holding publication despite the equal totals and one for verifying eight matches after correction. Maximum 5.\n\nAccordez un point par correction complète, un pour le contrôle des références uniques, non vides et identiques entre les listes, un pour la suspension malgré les totaux égaux et un pour les huit correspondances après correction. Maximum 5.\n\n## Retest / Deuxième essai\nReplace only the proposed list. Remplacez uniquement la liste proposée.\n\n```csv\nSKU,Price\n'''+''.join(k+','+v+'\\n' for k,v in c)+'''```\n\nRetest key, proposed → approved / Corrigé du deuxième essai, proposé → approuvé\n'''+''.join('\\n- '+k+' '+old+' → '+new for k,old,new in second)+'\\n'\n(d/'instructor.md').write_text(note)\nprint((d/'instructor.md').read_text(),len(page),total(c))"
+      ],
+      "inputs": [
+        "products/services/price-check-dec19/worksheet.md"
+      ],
+      "outputs": [
+        "products/services/price-check-dec19/learner.html",
+        "products/services/price-check-dec19/instructor.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797671221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179767122113",
+  "input_sha256": "28c972265441a9cde8dcd87519ba305c5b6368f245ae2cddcf3946a5869a821a"
+}
