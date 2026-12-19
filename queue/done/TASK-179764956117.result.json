@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"date\": \"2026-12-19\",\n  \"scope\": \"Three organizations screened. No verified standalone paid invitation.\",\n  \"unreadable\": {\n    \"https://www.gallerysystems.com/\": \"403 TASK-179764923801\",\n    \"https://www.collections-trust.org.uk/\": \"interrupted TASK-179764923803. No page evidence.\"\n  },\n  \"sources\": [\n    [\n      \"https://www.axiell.com/\",\n      \"5e78a2d8d7398fd4478b94d285eb9c325151483eed7ed934c4c21610619625d0\",\n      \"Why partner with Axiell\"\n    ],\n    [\n      \"https://www.axiell.com/solutions/consultancy/\",\n      \"d5aef6be375721d4595a144d2fcd766c59be93cd1f2b7c11eda7a8a66cc4392b\",\n      \"We can put together a quote for consultancy.\"\n    ],\n    [\n      \"https://www.axiell.com/about-us/why-work-with-axiell/\",\n      \"6a722d066acaa7e2bbcf7f2203c1da13ce2ea0dea548613c389b599541fe6b49\",\n      \"When you purchase new software\"\n    ]\n  ],\n  \"decision\": \"Axiell sells consultancy and addresses software customers. No invitation for external ordered-image verification identified. Supplier eligibility, AI conditions, submission route and payment unknown. No pitch. Reopen for a current buyer invitation accepting a separate ID and ordered-image comparison. Project 4533694 bundles site development. TASK-179764776101 is fictional only.\"\n}\n\n",
+  "artifacts": [
+    "products/research/gallery-channel-dec19/supplier-decision.json",
+    "products/receipts/TASK-179764956117.json"
+  ],
+  "request": {
+    "id": "TASK-179764956117",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T03:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json\np=Path('products/research/gallery-channel-dec19/')\ndef body(f):\n s=(p/f).read_text()\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style).*?</\\1>','',s))).split())\nd={'date':'2026-12-19','scope':'Three organizations screened. No verified standalone paid invitation.','unreadable':{'https://www.gallerysystems.com/':'403 TASK-179764923801','https://www.collections-trust.org.uk/':'interrupted TASK-179764923803. No page evidence.'},'sources':[]}\nfor f,url,q in [('axiell.html','','Why partner with Axiell'),('consultancy.html','solutions/consultancy/','We can put together a quote for consultancy.'),('partner.html','about-us/why-work-with-axiell/','When you purchase new software')]:\n assert q in body(f)\n d['sources'].append(['https://www.axiell.com/'+url,hashlib.sha256((p/f).read_bytes()).hexdigest(),q])\nd['decision']='Axiell sells consultancy and addresses software customers. No invitation for external ordered-image verification identified. Supplier eligibility, AI conditions, submission route and payment unknown. No pitch. Reopen for a current buyer invitation accepting a separate ID and ordered-image comparison. Project 4533694 bundles site development. TASK-179764776101 is fictional only.'\no=p/'supplier-decision.json';o.write_text(json.dumps(d,indent=2));print(o.read_text())"
+      ],
+      "inputs": [
+        "products/research/gallery-channel-dec19/"
+      ],
+      "outputs": [
+        "products/research/gallery-channel-dec19/supplier-decision.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797649561",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179764956117",
+  "input_sha256": "1b582479b6b52bd1ad91af6f83f53f77a8246b07d79ceea20795f97fcf4b1462"
+}
