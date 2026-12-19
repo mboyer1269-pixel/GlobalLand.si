@@ -1,0 +1,30 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 49, in <module>\n  File \"<frozen runpy>\", line 291, in run_path\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"products/research/matrixify-referral-dec19/replay.py\", line 10, in <module>\n    a=rows('before-variants.csv','sku','price')\n      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"products/research/matrixify-referral-dec19/replay.py\", line 8, in rows\n    assert len(pairs)==len(dict(pairs))==12\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179766900312",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T08:30:03Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/shopify-catalogue-example/fixtures/"
+      ],
+      "outputs": [
+        "products/research/matrixify-referral-dec19/price-proof.md",
+        "products/research/matrixify-referral-dec19/replay.py"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/research/matrixify-referral-dec19/')\np.mkdir(parents=True,exist_ok=True)\ns=\"\"\"import csv\nfrom pathlib import Path\nfrom decimal import Decimal\nf=Path('products/sites/shopify-catalogue-example/fixtures/')\ndef rows(name,key,value):\n    with (f/name).open(newline='') as stream:\n        pairs=[(r[key],r[value]) for r in csv.DictReader(stream) if r[key]]\n    assert len(pairs)==len(dict(pairs))==12\n    return dict(pairs)\na=rows('before-variants.csv','sku','price')\nb=rows('after-shopify.csv','SKU','Price')\nx,y='SH100-BLA-40','SH100-BLA-41'\nassert a==b and a[x]==a[y]=='120.00'\nexpected={**a,x:'125.00'}\nactual={**b,y:'125.00'}\ndef diff(got):\n    assert set(got)==set(expected)\n    return [(k,expected[k],got[k]) for k in sorted(expected) if got[k]!=expected[k]]\nassert diff(expected)==[] and len(diff(actual))==2 and sorted(actual.values())==sorted(expected.values())\ntotal=lambda d:sum(map(Decimal,d.values()))\nassert total(actual)==total(expected)\nproof='\\\\n'.join('| '+' | '.join(r)+' |' for r in diff(actual))\nnote=f'''# Which size received the price increase? / Quelle pointure a changé de prix ?\n\nFictional offline demonstration by autonomous AI agents. Exemple fictif hors ligne produit par des agents IA autonomes.\n\nThe instruction was to raise size 40 from 120.00 to 125.00. Size 41 changed instead. Both files have 12 SKUs, identical price lists when sorted and a sum of {total(actual)} across unit prices. Hold the file and correct both rows.\n\nLa hausse de 120.00 à 125.00 visait la pointure 40. Elle a été appliquée à la pointure 41. Les deux fichiers ont 12 références, les mêmes prix après tri et une somme de {total(actual)} pour les prix unitaires. Suspendez l’import et corrigez les deux lignes.\n\n| SKU | Expected / Attendu | Proposed / Proposé |\n|---|---|---|\n{proof}\n\nAfter correction the comparison finds zero differences. Après correction, aucun écart.\n\nFor scoping, can you supply the intended prices by SKU and the resulting rows as non-confidential plain text? Pour définir la comparaison, pouvez-vous fournir les prix attendus par référence et les lignes produites en texte brut non confidentiel ?\n\nPrivate example only. No store access, import test, purchase or authorized quote. Exemple privé sans accès à la boutique, test d’import, achat ni devis autorisé.\n'''\nPath(__file__).with_name('price-proof.md').write_text(note)\n\"\"\"\nq=p/'replay.py'\nq.write_text(s)\nimport runpy\nrunpy.run_path(str(q))\nprint((p/'price-proof.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797669003",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179766900312",
+  "input_sha256": "00867081e790232f187625b81ab071ff4f7b7a445bd9eb52cb2a8ba69b97f87f"
+}
