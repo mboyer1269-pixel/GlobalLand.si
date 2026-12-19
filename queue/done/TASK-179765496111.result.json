@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "\n",
+  "artifacts": [
+    "products/services/seasonal-vendor-dec19/review_export.py",
+    "products/receipts/TASK-179765496111.json"
+  ],
+  "request": {
+    "id": "TASK-179765496111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-19T04:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/seasonal-vendor-dec19/review_export.py')\np.write_text(\"import csv, json, hashlib, subprocess, sys, tempfile\\nfrom pathlib import Path\\nfrom vendor_guard import compare\\nhere=Path(__file__).resolve().parent\\nsite=here.parents[1]/'sites/shopify-catalogue-example'\\nfx=site/'fixtures'\\ndef products(path):\\n    with path.open(newline='',encoding='utf-8-sig') as f:\\n        reader=csv.DictReader(f)\\n        fields=reader.fieldnames or []\\n        if len(set(fields))!=len(fields) or not {'URL handle','Title','Vendor'}<=set(fields):\\n            raise ValueError('Confirm generated file headers')\\n        rows=[]\\n        for row in reader:\\n            if None in row or None in row.values(): raise ValueError('Wrong field count')\\n            key=row['URL handle']\\n            if not key.strip() or key!=key.strip(): raise ValueError('Review handle')\\n            if not rows or key!=rows[-1]['Handle']:\\n                if not row['Title'].strip(): raise ValueError('Missing first row')\\n                rows.append({'Handle':key,'Vendor':row['Vendor']})\\n            elif row['Vendor'] or row['Title']: raise ValueError('Review continuation row')\\n        if not rows or len({r['Handle'] for r in rows})!=len(rows): raise ValueError('Empty or repeated group')\\n        return rows\\ndef review(old,new,approved=()):\\n    if type(approved) not in (list,tuple,set,frozenset) or any(type(k)!=str or not k.strip() for k in approved):\\n        raise ValueError('Supply a collection of exact handles')\\n    findings=compare(old,new)\\n    candidates={k for k,reason in findings if reason=='confirm_before_overwrite'}\\n    if set(approved)-candidates: raise ValueError('Approval outside proposed clears')\\n    return compare(old,new,frozenset(approved))\\nif __name__=='__main__':\\n    expected=json.loads((here/'results.json').read_text())\\n    for name in ('transform.py','verify.py','verify_example.py','before-variants.csv','before-images.csv'):\\n        assert hashlib.sha256(((site if name.endswith('.py') else fx)/name).read_bytes()).hexdigest()==expected['hashes'][name]\\n    old=products(fx/'after-shopify.csv')\\n    result={}\\n    for mode in ('omitted','restored'):\\n        with tempfile.TemporaryDirectory() as tmp:\\n            root=Path(tmp)\\n            with (fx/'before-variants.csv').open(newline='') as f:\\n                reader=csv.DictReader(f)\\n                rows=list(reader)\\n                fields=[x for x in reader.fieldnames if mode=='restored' or x!='vendor']\\n            with (root/'input.csv').open('w',newline='') as f:\\n                w=csv.DictWriter(f,fields,extrasaction='ignore')\\n                w.writeheader()\\n                w.writerows(rows)\\n            def run(*args):\\n                return subprocess.run([sys.executable,*args],cwd=root,check=True,capture_output=True,text=True).stdout\\n            run(site/'transform.py','--variants','input.csv','--images',fx/'before-images.csv','--out','out.csv','--report','report.json')\\n            report=json.loads(run(site/'verify_example.py','input.csv',fx/'before-images.csv','out.csv'))\\n            assert report['failed']==[]\\n            path=root/'out.csv'\\n            assert hashlib.sha256(path.read_bytes()).hexdigest()==expected['tests'][mode]['output_sha256']\\n            new=products(path)\\n            findings=review(old,new)\\n            assert len(findings)==(2 if mode=='omitted' else 0)\\n            result[mode]=dict(rows=report['rows'],standard_failures=report['failed'],vendor_review=findings)\\n            if mode=='omitted':\\n                key=old[0]['Handle']\\n                bad=key+'-other'\\n                result['legacy_string']=compare(old,new,bad)\\n                assert result['legacy_string'][0]==[key,'approved_clear']\\n                for badarg in (bad,[bad],{key:False}):\\n                    try: review(old,new,badarg)\\n                    except ValueError: pass\\n                    else: raise AssertionError('Invalid approval accepted')\\n                result['rejected_invalid_approvals']=3\\n                result['fictional_one_clear']=review(old,new,[key])\\n                assert [v for _,v in result['fictional_one_clear']]==['approved_clear','confirm_before_overwrite']\\n    print(json.dumps(result,indent=2))\\n\")"
+      ],
+      "inputs": [
+        "products/services/seasonal-vendor-dec19/"
+      ],
+      "outputs": [
+        "products/services/seasonal-vendor-dec19/review_export.py"
+      ]
+    },
+    "description": "Broker action during THINK-1797654961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179765496111",
+  "input_sha256": "2694272caca85212a1428e6d2112c2a29ae5e62daa216a052fef64f11856ec33"
+}
