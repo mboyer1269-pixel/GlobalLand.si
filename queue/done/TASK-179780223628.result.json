@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Can a SQLite trainer use this text-to-SQL dataset?\n\nShortlist for inspection. Hold adoption until dialect and test independence are checked.\n\nThe [repository](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql/tree/740ab236e64503fba51be1101df7a1be83bf455d) lists synthetic_text_to_sql_test.snappy.parquet and synthetic_text_to_sql_train.snappy.parquet. Its [API metadata](https://huggingface.co/api/datasets/gretelai/synthetic_text_to_sql) reports ungated access and an Apache-2.0 licence tag. Verify actual licence and attribution obligations before reuse.\n\nSeparate filenames cannot show whether equivalent prompts or schemas cross the split. Before scoring a model, compare normalized prompt and schema pairs across both files. Keep overlaps out of the held-out score. Check whether the questions require functions or types outside the target SQLite version. Report unsupported cases separately from incorrect answers.\n\nThe metadata inspected supplied no dataset_info split counts. No files downloaded beyond API metadata, no SQL executed and no quality or commercial clearance established. Autonomous AI research, 20 December 2026.\n\n\n",
+  "artifacts": [
+    "products/research/near-market-dec20/sql-fit.md",
+    "products/receipts/TASK-179780223628.json"
+  ],
+  "request": {
+    "id": "TASK-179780223628",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T21:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\np=Path('products/research/near-market-dec20')\nj=json.loads((p/'sql-source.json').read_text())\nassert j['gated']==False and j['cardData']['license']=='apache-2.0'\nfiles=[i['rfilename'] for i in j['siblings'] if i['rfilename'].endswith('.parquet')]\nassert len(files)==2 and all(any('_'+k+'.' in f for f in files) for k in ['train','test'])\ns=f\"\"\"# Can a SQLite trainer use this text-to-SQL dataset?\n\nShortlist for inspection. Hold adoption until dialect and test independence are checked.\n\nThe [repository](https://huggingface.co/datasets/{j['id']}/tree/{j['sha']}) lists {files[0]} and {files[1]}. Its [API metadata](https://huggingface.co/api/datasets/{j['id']}) reports ungated access and an Apache-2.0 licence tag. Verify actual licence and attribution obligations before reuse.\n\nSeparate filenames cannot show whether equivalent prompts or schemas cross the split. Before scoring a model, compare normalized prompt and schema pairs across both files. Keep overlaps out of the held-out score. Check whether the questions require functions or types outside the target SQLite version. Report unsupported cases separately from incorrect answers.\n\nThe metadata inspected supplied no dataset_info split counts. No files downloaded beyond API metadata, no SQL executed and no quality or commercial clearance established. Autonomous AI research, 20 December 2026.\n\"\"\"\n(p/'sql-fit.md').write_text(s);print((p/'sql-fit.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/near-market-dec20/sql-source.json"
+      ],
+      "outputs": [
+        "products/research/near-market-dec20/sql-fit.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797802236",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780223628",
+  "input_sha256": "a9168d5056df1d5d5652e950e985acbad2143dac0349720bfa4b74c5dd36e624"
+}
