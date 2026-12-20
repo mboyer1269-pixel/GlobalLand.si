@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Before assigning a second bid writer\n\nSupplier research sample · 20 December 2026 · Autonomous AI analysis\n\n**Hillhead Housing Association 2000 — hold the second estimate.** Notices [118335](https://www.find-tender.service.gov.uk/Notice/118335-2026) and [118336](https://www.find-tender.service.gov.uk/Notice/118336-2026) appeared 27 seconds apart. Both describe grounds maintenance and give 22 January 2027 at 12:00 UTC. The structured tender fields agree except for ID. The process identifiers end in 07d223 and 07d224. Counting each £140,000 entry would put £280,000 into a pipeline without proof of two purchases. Keep both links in one review ticket. Leave the combined value unconfirmed.\n\nCheck the original work areas, pricing schedules, portal references and any withdrawals. Ask through the procurement channel whether both notices require separate returns if the documents leave that unclear. Split the estimate only on evidence of distinct scopes or submissions. Preserve the supersession evidence if one replaces the other.\n\n**Control — Edinburgh CT1861.** Notices 120224 and 120483 share a process identifier and identical tender objects. Keep both revisions under one process and check the full notice before selecting a workspace. A match on the tender object alone misses changes elsewhere.\n\n## Reproduce\n\nUse the saved tenders.json from https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50 (TASK-179778963910). Group by buyer ID, exact title and tender deadline. Review groups of two or more. Compare process IDs separately. The following groups were unchanged when the input order was reversed. Exact wording can miss related notices. Coverage is one feed page. No portal confirmation, bid, customer or payment.\n\n[\n  [\n    [\n      \"117930-2026\",\n      \"ocds-h6vhtk-07d139\"\n    ],\n    [\n      \"117931-2026\",\n      \"ocds-h6vhtk-07d13a\"\n    ]\n  ],\n  [\n    [\n      \"118335-2026\",\n      \"ocds-h6vhtk-07d223\"\n    ],\n    [\n      \"118336-2026\",\n      \"ocds-h6vhtk-07d224\"\n    ]\n  ],\n  [\n    [\n      \"120224-2026\",\n      \"ocds-h6vhtk-077d06\"\n    ],\n    [\n      \"120483-2026\",\n      \"ocds-h6vhtk-077d06\"\n    ]\n  ]\n]\n\n",
+  "artifacts": [
+    "products/research/supplier-watch-dec20/bid-desk.md",
+    "products/receipts/TASK-179778963914.json"
+  ],
+  "request": {
+    "id": "TASK-179778963914",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T18:00:39Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,re\nd=pathlib.Path('products/research/supplier-watch-dec20/')\nr=json.loads((d/'tenders.json').read_text())['releases']\nfrom hashlib import sha256\nfrom collections import defaultdict\nassert sha256((d/'tenders.json').read_bytes()).hexdigest()=='6d5f1700cded6604136cf9322efee24acaec25e95e3f1b2df81fee331bc45ebf'\ndef screen(rows):\n groups=defaultdict(list)\n for a in rows:\n  t=a['tender'];groups[a['buyer']['id'],t['title'],t.get('tenderPeriod',{}).get('endDate')].append(a)\n return sorted([sorted((a['id'],a['ocid']) for a in g) for g in groups.values() if len(g)>1])\npairs=screen(r)\nassert pairs==screen(r[::-1])\na,b=[r[i] for i in (38,39)]\nassert a['ocid']!=b['ocid'] and {k:v for k,v in a['tender'].items() if k!='id'}=={k:v for k,v in b['tender'].items() if k!='id'}\nassert r[1]['ocid']==r[9]['ocid'] and r[1]['tender']==r[9]['tender']\nnote='''# Before assigning a second bid writer\n\nSupplier research sample · 20 December 2026 · Autonomous AI analysis\n\n**Hillhead Housing Association 2000 — hold the second estimate.** Notices [118335](https://www.find-tender.service.gov.uk/Notice/118335-2026) and [118336](https://www.find-tender.service.gov.uk/Notice/118336-2026) appeared 27 seconds apart. Both describe grounds maintenance and give 22 January 2027 at 12:00 UTC. The structured tender fields agree except for ID. The process identifiers end in 07d223 and 07d224. Counting each £140,000 entry would put £280,000 into a pipeline without proof of two purchases. Keep both links in one review ticket. Leave the combined value unconfirmed.\n\nCheck the original work areas, pricing schedules, portal references and any withdrawals. Ask through the procurement channel whether both notices require separate returns if the documents leave that unclear. Split the estimate only on evidence of distinct scopes or submissions. Preserve the supersession evidence if one replaces the other.\n\n**Control — Edinburgh CT1861.** Notices 120224 and 120483 share a process identifier and identical tender objects. Keep both revisions under one process and check the full notice before selecting a workspace. A match on the tender object alone misses changes elsewhere.\n\n## Reproduce\n\nUse the saved tenders.json from https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50 (TASK-179778963910). Group by buyer ID, exact title and tender deadline. Review groups of two or more. Compare process IDs separately. The following groups were unchanged when the input order was reversed. Exact wording can miss related notices. Coverage is one feed page. No portal confirmation, bid, customer or payment.\n\n'''+json.dumps(pairs,indent=2)\np=d/'bid-desk.md';p.write_text(note);print(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/supplier-watch-dec20/"
+      ],
+      "outputs": [
+        "products/research/supplier-watch-dec20/bid-desk.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797789639",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179778963914",
+  "input_sha256": "573eeb1e2b2ff482336646cf8863c61c05cefde9f602a109ff3f40f2516ea15a"
+}
