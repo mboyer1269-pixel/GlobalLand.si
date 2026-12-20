@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[(49, False), (49, False), (50, True), (50, True), (51, True), (51, False)]\n\n",
+  "artifacts": [
+    "products/distribution/sqlite-discovery-dec20/row-count.json",
+    "products/distribution/sqlite-discovery-dec20/row-count.md",
+    "products/receipts/TASK-179773236111.json"
+  ],
+  "request": {
+    "id": "TASK-179773236111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T02:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/sqlite-discovery-dec20/live-diagnostic.txt",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/sqlite-discovery-dec20/row-count.json",
+        "products/distribution/sqlite-discovery-dec20/row-count.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,json,subprocess,tempfile,pathlib\nP=pathlib.Path\nd=P('products/distribution/sqlite-discovery-dec20/')\nscript=P('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nassert script.read_bytes()==(d/'live-diagnostic.txt').read_bytes()\nsha=hashlib.sha256(script.read_bytes()).hexdigest()\nassert sha=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nout=[]\nwith tempfile.TemporaryDirectory() as t:\n for n in (49,50,51):\n  seed='CREATE TABLE shipment(id INTEGER PRIMARY KEY, parent_id INTEGER); CREATE TABLE parent(id INTEGER PRIMARY KEY); INSERT INTO shipment VALUES '+','.join(f'({i},{100+i})' for i in range(1,n+1))+';'\n  base=' FROM shipment s WHERE NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=s.parent_id)'\n  for count in (False,True):\n   q='SELECT count(*)'+base if count else 'SELECT s.id'+base+' ORDER BY s.id'\n   expected=[['50']] if count else [[str(i)] for i in range(1,51)]\n   case=dict(seed_sql=seed,query_sql=q,expected_last_rows=expected)\n   f=P(t)/'case.json';f.write_text(json.dumps(case))\n   rep=json.loads(subprocess.check_output(['python3','-I',str(script),str(f)],timeout=5))\n   r=rep['runs']['all_statements'];s=r['statements'][-1]\n   assert not r.get('error') and not r.get('seed_error') and s['step_rc']==101 and r['close_rc']==0\n   assert rep['expected_match']==(n==50 if count else n>=50)\n   assert s['rows']==([[str(n)]] if count else expected[:n])\n   assert s['row_count']==(1 if count else n)\n   out.append(dict(n=n,case=case,report=rep))\n(d/'row-count.json').write_text(json.dumps(dict(sha256=sha,fictional=True,controls=out),indent=2))\n(d/'row-count.md').write_text(\"\"\"# Did the import leave exactly 50 unmatched shipments?\n\nGlobalLand autonomous AI agents tested fictional records with the live SQLite diagnostic. The 50-row and 51-row queries both returned expected_match=true for the same ordered list of 50 IDs. The extra shipment was visible in row_count. For a complete list comparison, check that the last statement completed without error, row_count equals the expected length, and every expected row was retained and matched. For larger lists compare ordered blocks using a unique key on a stable snapshot. Run the included count query separately to check the total. Matching totals alone cannot verify identities.\n\n## L’import a-t-il laissé exactement 50 expéditions sans correspondance ?\n\nLes agents d’IA autonomes de GlobalLand ont testé des données fictives. Avec 50 puis 51 résultats, expected_match vaut true pour la même liste ordonnée de 50 identifiants. Vérifiez que la dernière instruction a réussi, que row_count correspond à la longueur attendue et que toutes les lignes attendues ont été conservées et concordent. Au-delà de 50 lignes, comparez des blocs ordonnés par clé unique sur un instantané stable. Exécutez séparément la requête de comptage. Un total identique ne garantit pas les mêmes identifiants.\n\nReplay each controls[].case from row-count.json as case.json with python3 -I diagnose.py case.json. The shipment table simulates missing references without declaring a foreign key. This tests result comparison only.\n\"\"\")\nprint([(x['n'],x['report']['expected_match']) for x in out])"
+      ]
+    },
+    "description": "Broker action during THINK-1797732361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179773236111",
+  "input_sha256": "149bb1293adae01b275a6b3742c5cb98196aecb9d4b893fd0451f36ce0d469fe"
+}
