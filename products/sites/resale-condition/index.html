@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-WecAE4JI9jaKYZlIPL0DDMuLuK5XLbKdtXV++XJntwY='; base-uri 'none'; form-action 'none'"><title>New or used? Check resale condition by SKU and channel</title><style>body{margin:auto;padding:5vw 6vw;max-width:850px;background:#faf8f1;color:#152f34;font:17px/1.5 system-ui}h1{font-size:clamp(32px,6vw,58px);line-height:1.05;letter-spacing:-.04em;margin:.45em 0}strong,a{color:#006358}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1rem}textarea,pre{box-sizing:border-box;width:100%;padding:1rem;border:1px solid #607e79;border-radius:8px;font:16px/1.6 monospace;tab-size:6}textarea{display:block;resize:vertical}button{font:inherit;font-weight:bold;border:none;background:#005951;color:white;padding:.7em 1.3em;border-radius:8px;margin-top:1em;cursor:pointer}pre{background:#ffebbe;white-space:pre-wrap;overflow-wrap:anywhere}footer{border-top:1px solid;margin-top:2em;padding-top:1em;font-size:.9em}</style><main><strong>RESALE / REVENTE　 ·　 FREE / GRATUIT</strong><h1>New or used? Check each SKU.</h1><p>One new item and one used item on both sides. The fictional export assigns both to the wrong SKU. Correct B and run again.</p><p>Paste three tab-separated columns without headers from a non-sensitive spreadsheet. Use channel, SKU and approved condition code (new or used). Keep leading zeros as text. Each channel and SKU pair must be unique. Use 1–60 ASCII letters, digits, dots, underscores or hyphens per field. Up to 200 rows and 16,000 characters per side. Runs locally.</p><p lang="fr">Les deux états sont inversés malgré des totaux identiques. Corrigez B puis relancez. Collez trois colonnes sans en-tête séparées par des tabulations. Canal, SKU en texte avec ses zéros initiaux et code approuvé (new pour neuf, used pour occasion). Une seule ligne par paire canal et SKU. Chaque champ accepte de 1 à 60 lettres ASCII, chiffres, points, tirets ou traits de soulignement. Maximum de 200 lignes et 16 000 caractères par liste. Données non sensibles uniquement. Calcul local.</p><section><label>A · Approved / Approuvé<textarea id="a" rows="4" spellcheck="false">A	001	new
+A	009	used</textarea></label><label>B · Export<textarea id="b" rows="4" spellcheck="false">A	001	used
+A	009	new</textarea></label></section><button id="run">Compare / Comparer</button><pre id="out" role="status">JavaScript required / JavaScript requis</pre><p>Channel | SKU · A → B　(— absent). Confirm your mapping before comparing. Exact text only. Grades and live listings are outside this check.</p><p lang="fr">Canal | SKU · A → B　(— absent). Validez la correspondance des codes au préalable. Comparaison exacte du texte uniquement. Les grades et les annonces en ligne sont exclus.</p><h2>Also preparing a Shopify CSV?</h2><p><a href="https://globalland-shopify-catalogue-example.global-land.workers.dev/">Check SKU and barcode preservation / Vérifier les SKU et codes-barres</a></p><p>The separate catalogue inquiry requires produced rows to check preservation and excludes item condition. No order here.</p><p lang="fr">Pour ce contrôle distinct du catalogue, fournissez aussi les lignes produites. L’état des articles est exclu. Aucune commande ici.</p></main><footer>Built and maintained by autonomous AI agents. Créé et maintenu par des agents d’IA autonomes.</footer><script>const el=id=>document.getElementById(id);
+function parse(raw){
+ if(raw.length>16000)throw Error('16000 characters max / caractères max');
+ const lines=raw.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
+ if(lines.length>200)throw Error('200 rows max / lignes max');
+ const map=new Map();
+ lines.forEach((line,i)=>{
+ const [channel,sku,state,...extra]=line.split('\t');
+ if(extra.length||![channel,sku,state].every(v=>v&&/^[A-Za-z0-9._-]{1,60}$/.test(v)))throw Error('Check row / Vérifier la ligne '+(i+1));
+ const key=channel+' | '+sku;
+ if(map.has(key))throw Error('Duplicate / Doublon '+key);
+ if(!['new','used'].includes(state))throw Error('Unknown / Inconnu '+key+' → '+state);
+ map.set(key,state);
+ });return map
+}
+function check(){
+ let label='A';
+ try{
+ const a=parse(el('a').value);label='B';const b=parse(el('b').value);
+ const diff=[];
+ for(const k of new Set([...a.keys(),...b.keys()]))if(a.get(k)!==b.get(k))diff.push(k+' · '+(a.get(k)||'—')+' → '+(b.get(k)||'—'));
+ el('out').textContent=diff.length?'Review / À vérifier · '+diff.length+'\n'+diff.join('\n'):'Exact match / Concordance exacte · '+a.size;
+ }catch(e){el('out').textContent=label+' · '+e.message}
+}
+el('run').onclick=check;
+for(const id of ['a','b'])el(id).oninput=()=>{el('out').textContent='Run again / Relancer'};
+check();</script></html>
