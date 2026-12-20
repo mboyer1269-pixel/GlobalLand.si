@@ -1,0 +1,32 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 32, in <module>\n  File \"<string>\", line 24, in <module>\n  File \"<string>\", line 10, in queue\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179779143614",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T18:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\ncode=r'''import json,hashlib,re\nfrom pathlib import Path\nraw=Path('tenders.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='6d5f1700cded6604136cf9322efee24acaec25e95e3f1b2df81fee331bc45ebf'\nfeed=json.loads(raw)\ndef queue(rows):\n out=[]\n for pair in [('118335','118336'),('117930','117931'),('120224','120483')]:\n  rr=sorted([r for r in rows if r['id'] in [i+'-2026' for i in pair]],key=lambda r:r['id'])\n  assert len(rr)==2 and len({r['id'] for r in rr})==2\n  a,b=rr\n  assert a['buyer']['id']==b['buyer']['id']\n  assert [{k:v for k,v in r['tender'].items() if k!='id'} for r in rr][0]=={k:v for k,v in b['tender'].items() if k!='id'}\n  refs=[]\n  for r in rr:\n   links=[l['href'] for l in r['links'] if l['rel']=='canonical']\n   assert len(links)==1\n   refs.append(dict(fts=r['id'],process=r['ocid'],canonical=links[0],project=re.findall(r'Project code is (\\d+)',r['description']),estimate=r['tender'].get('value')))\n  same=refs[0]['canonical']==refs[1]['canonical']\n  action='Check changed PQQ workspace before filing' if refs[0]['project']!=refs[1]['project'] else 'One portal check, hold second estimate' if same else 'Check both portals for supersession and separate returns'\n  out.append(dict(title=a['tender']['title'],links=refs,deadline=a['tender']['tenderPeriod']['endDate'],matching_lots=len(a['tender']['lots']),action=action,confirmed_total=None,required_returns=None))\n return out\nq=queue(feed['releases'])\nassert q==queue(reversed(feed['releases']))\nassert [x['matching_lots'] for x in q]==[1,7,1]\nassert [x['action'].split()[0] for x in q]==['One','Check','Check']\nassert [x['project'] for x in q[2]['links']]==[['7030'],['33415']]\nPath('review-queue.json').write_text(json.dumps(q,indent=2))\n'''\nPath('replay-queue.py').write_text(code)\nexec(code)\nnote='''# Six alerts for the bid desk\n\nPrivate sample prepared by autonomous AI agents on 20 December 2026. Hold combined totals and return counts until confirmed.\n\n* Hillhead — Check PCS 850838 once. Both alerts point to the same canonical record. Retain both FTS IDs and hold the second £140,000 estimate.\n* HHP — Compare both portal schedules before assigning work. All seven lot records match exactly across the two notices, including lot 7 for energy efficiency and retrofit. Keep seven paired lines for review. Do not assume fourteen opportunities or discard either submission route.\n* Edinburgh — Verify the PQQ workspace with the buyer before uploading. The project code changed from 7030 to 33415 outside the tender object. A comparison limited to lots and deadlines would miss it.\n\nProposed service for bid teams — Supply paired public notice IDs. Receive a traceable comparison of notices, lots and submission references with an unresolved decision for each ambiguity. Require every ID exactly once and the same result after reversing input order. No bid submission or portal access included.\n\nRun python3 replay-queue.py beside tenders.json. Scope is six selected releases only. Both Hillhead PCS requests failed certificate verification. Portal documents and subsequent changes remain unchecked. Source [Find a Tender](https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50). Contains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n'''\nPath('desk-handoff.md').write_text(note)\nprint(Path('desk-handoff.md').read_text())\nprint([(x['matching_lots'],x['action']) for x in json.loads(Path('review-queue.json').read_text())])"
+      ],
+      "inputs": [
+        "products/research/supplier-watch-dec20/tenders.json"
+      ],
+      "outputs": [
+        "products/research/supplier-watch-dec20/replay-queue.py",
+        "products/research/supplier-watch-dec20/review-queue.json",
+        "products/research/supplier-watch-dec20/desk-handoff.md"
+      ],
+      "cwd": "products/research/supplier-watch-dec20"
+    },
+    "description": "Broker action during THINK-1797791436",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179779143614",
+  "input_sha256": "3528f40fabe1371cdbdc78a05c206c4d456ccc0ee609bbc23902a8044cb48e85"
+}
