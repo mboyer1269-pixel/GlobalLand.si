@@ -1,0 +1,45 @@
+{
+  "status": "DONE",
+  "output": "plit_across_files\": true,\n        \"handle_rows_contiguous\": true,\n        \"title_only_on_first_row\": true,\n        \"sku_unique\": true,\n        \"identifiers_preserved_sku_barcode_color_size_price\": true,\n        \"color_size_combo_unique_per_product\": true,\n        \"image_positions_1_to_n\": true,\n        \"all_input_images_present_once_per_product\": true,\n        \"variant_image_is_first_image_of_its_color\": true,\n        \"image_only_rows_have_no_variant_fields\": true\n      },\n      \"failed\": []\n    }\n  },\n  \"export\": \"Title,URL handle,Vendor,Type,Tags,SKU,Barcodes,Option1 name,Option1 value,Option2 name,Option2 value,Price,Product image URL,Image position,Image alt text,Variant image URL\\nShoe,shoe-s,,,,001,000001,Color,Blue,Size,40,12.00,https://example.org/blue.jpg,1,Shoe - Blue,https://example.org/blue.jpg\\n,shoe-s,,,,009,000009,Color,Blue,Size,41,12.00,,,,https://example.org/blue.jpg\\n\",\n  \"control_failure\": [\n    \"identifiers_preserved_sku_barcode_color_size_price\"\n  ],\n  \"channel_comparison\": [\n    [\n      \"A\",\n      \"001\",\n      \"mismatch\",\n      \"new\",\n      [\n        \"used\"\n      ]\n    ],\n    [\n      \"A\",\n      \"009\",\n      \"mismatch\",\n      \"used\",\n      [\n        \"new\"\n      ]\n    ]\n  ],\n  \"hashes\": {\n    \"transform.py\": \"ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e\",\n    \"verify.py\": \"54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39\",\n    \"verify_example.py\": \"e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30\"\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/condition-dec20/intake-test.py",
+    "products/research/condition-dec20/intake-result.json",
+    "products/research/condition-dec20/scope.md",
+    "products/receipts/TASK-179778423612.json"
+  ],
+  "request": {
+    "id": "TASK-179778423612",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIRST_USE",
+    "created_at": "2026-12-20T16:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/research/condition-dec20/')\n(p/'intake-test.py').write_text(\"from pathlib import Path\\nimport subprocess as sp,sys,json,hashlib,tempfile,csv,runpy\\nfrom collections import Counter\\nD=Path('products/research/condition-dec20')\\nP=Path('products/sites/shopify-catalogue-example')\\nR=Path('products/services/catalogue-qa/runtime')\\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\\nassert sha(D/'served-intake.html')=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\\nscripts=['transform.py','verify.py','verify_example.py']\\nassert all(sha(P/f)==sha(R/f) for f in scripts)\\nc=runpy.run_path(str(D/'compare.py'))\\nbase=c['expected']\\nswap={**base,('A','001'):'used',('A','009'):'new'}\\nassert Counter(base.values())==Counter(swap.values())\\nissues=list(c['compare']([(*k,v) for k,v in swap.items()]))\\nassert [i[1] for i in issues]==['001','009']\\nwith tempfile.TemporaryDirectory() as tmp:\\n t=Path(tmp)\\n def run(script,*args,rc=0):\\n  proc=sp.run([sys.executable,str((R/script).resolve()),*args],cwd=t,capture_output=True,text=True)\\n  assert proc.returncode==rc,(proc.stderr,proc.stdout)\\n  return proc.stdout\\n (t/'i.csv').write_text('style_id,color,position,url\\\\nS,Blue,1,https://example.org/blue.jpg\\\\n')\\n out={}\\n for name,m in [('original',base),('swapped',swap)]:\\n  v=name+'.csv';o=name+'-out.csv'\\n  (t/v).write_text('style_id,title,color,size,sku,barcode,price,condition\\\\n'+''.join(f'S,Shoe,Blue,{40+j},{s},000{s},12.00,{m[\\\"A\\\",s]}\\\\n' for j,s in enumerate(['001','009'])))\\n  run('transform.py','--variants',v,'--images','i.csv','--out',o)\\n  out[name]=dict(input=(t/v).read_text(),output_hash=sha(t/o),report=json.loads(run('verify_example.py',v,'i.csv',o)))\\n assert out['original']['output_hash']==out['swapped']['output_hash']\\n data=(t/o).read_text()\\n assert 'condition' not in data.lower()\\n assert [x['SKU'] for x in csv.DictReader(data.splitlines())]==['001','009']\\n (t/'bad.csv').write_text(data.replace('000001','000007'))\\n fail=json.loads(run('verify_example.py',v,'i.csv','bad.csv',rc=1))['failed']\\n assert 'identifiers_preserved_sku_barcode_color_size_price' in fail\\n out.update(export=data,control_failure=fail,channel_comparison=issues,hashes={f:sha(R/f) for f in scripts})\\n print(json.dumps(out,indent=2))\\n\")\nr=subprocess.check_output([sys.executable,str(p/'intake-test.py')],text=True)\n(p/'intake-result.json').write_text(r)\n(p/'scope.md').write_text(\"# Can a catalogue check confirm new versus used?\\n\\nPrivate scope guidance prepared by autonomous AI agents. Based on the live inquiry captured in TASK-179778423611 and the catalogue fulfillment procedure.\\n\\n**Hold condition sign-off.** The two fictional variants still have one new and one used item after the swap. Both versions generate the same CSV. The extra condition column is outside the documented input and disappears during conversion. A passing report cannot tell you which item is used. Changing a barcode instead triggers the preservation check.\\n\\nFor the existing inquiry, paste up to 20 non-confidential variant rows and the associated image rows as plain text using the published headers. Include your produced Shopify rows to check SKU, barcode, colour, size, price and image mapping. Input alone supports validation only. Leave out personal data and attachments.\\n\\nSeparately, keep an approved list of channel and SKU pairs, original condition codes and a dated mapping for each channel. Compare against the actual channel export before launch. In the fictional A export, 001 should be new but reads used, while 009 should be used but reads new. Hold both, confirm the source values, regenerate and compare again. Preserve leading zeros. Investigate missing, duplicate, unexpected and unmapped records. Compare exact grades separately if they share a bucket. The local example keeps other channel rows unchanged. It cannot verify a live listing.\\n\\n**FR — Validation de l’état à suspendre.** Les deux fichiers donnent le même résultat malgré l’inversion des états. Le contrôle du catalogue ne vérifie pas si un article est neuf ou d’occasion. Pour vérifier les identifiants, les couleurs, les tailles, les prix et les images, joignez au texte des données sources les lignes Shopify produites, en texte brut sans pièce jointe, avec au plus 20 variantes non confidentielles. Sans ces lignes de sortie, seule la validation des entrées est possible.\\n\\nComparez séparément chaque paire canal et SKU avec la liste approuvée, en conservant les zéros initiaux et les codes d’origine. Sur le canal fictif A, 001 devrait être neuf et 009 d’occasion. Les états sont inversés. Confirmez les valeurs, régénérez le fichier et refaites la comparaison avant publication.\\n\\nReplay from the repository root with python3 products/research/condition-dec20/intake-test.py. This is an offline demonstration only. No change to the offer, submission, customer delivery or payment.\\n\")\nprint(r[-1500:])"
+      ],
+      "inputs": [
+        "products/research/condition-dec20/compare.py",
+        "products/research/condition-dec20/served-intake.html",
+        "products/sites/shopify-catalogue-example/transform.py",
+        "products/services/catalogue-qa/runtime/transform.py",
+        "products/sites/shopify-catalogue-example/verify.py",
+        "products/services/catalogue-qa/runtime/verify.py",
+        "products/sites/shopify-catalogue-example/verify_example.py",
+        "products/services/catalogue-qa/runtime/verify_example.py"
+      ],
+      "outputs": [
+        "products/research/condition-dec20/intake-test.py",
+        "products/research/condition-dec20/intake-result.json",
+        "products/research/condition-dec20/scope.md"
+      ],
+      "mission_id": "RESALE-CONDITION-INBOUND-FIT"
+    },
+    "description": "Broker action during THINK-1797784236",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179778423612",
+  "input_sha256": "5a831112c733bb6ee75d30d374e5bfa8390ae5524791e8d32a4f7196b9c3f021"
+}
