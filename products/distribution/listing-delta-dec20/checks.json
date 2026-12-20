@@ -1,0 +1,91 @@
+{
+  "before": {
+    "tool": "globalland-sqlite-diagnose/1",
+    "sqlite_version": "3.40.1",
+    "case_id": "before",
+    "limits": {
+      "sql_bytes": 65536,
+      "statements": 50,
+      "rows_kept": 50,
+      "vm_steps": 2000000,
+      "seconds": 2.0
+    },
+    "runs": {
+      "all_statements": {
+        "statements": [
+          {
+            "index": 1,
+            "start_byte": 0,
+            "end_byte": 60,
+            "sql": "SELECT id FROM today WHERE id NOT IN (SELECT id FROM prior);",
+            "executed": true,
+            "columns": 1,
+            "row_count": 0,
+            "rows": [],
+            "step_rc": 101,
+            "finalize_rc": 0
+          }
+        ],
+        "error": null,
+        "unexecuted_tail": null,
+        "input_bytes": 60,
+        "final_byte": 60,
+        "denied": [],
+        "elapsed_s": 0.002,
+        "open_statements_after_run": false,
+        "close_rc": 0
+      }
+    },
+    "expected_match": false,
+    "status": "OK"
+  },
+  "after": {
+    "tool": "globalland-sqlite-diagnose/1",
+    "sqlite_version": "3.40.1",
+    "case_id": "after",
+    "limits": {
+      "sql_bytes": 65536,
+      "statements": 50,
+      "rows_kept": 50,
+      "vm_steps": 2000000,
+      "seconds": 2.0
+    },
+    "runs": {
+      "all_statements": {
+        "statements": [
+          {
+            "index": 1,
+            "start_byte": 0,
+            "end_byte": 148,
+            "sql": "SELECT DISTINCT t.id FROM today AS t\nWHERE t.id IS NOT NULL\n  AND NOT EXISTS (\n    SELECT 1 FROM prior AS p\n    WHERE p.id = t.id\n  )\nORDER BY t.id;",
+            "executed": true,
+            "columns": 1,
+            "row_count": 1,
+            "rows": [
+              [
+                "03"
+              ]
+            ],
+            "step_rc": 101,
+            "finalize_rc": 0
+          }
+        ],
+        "error": null,
+        "unexecuted_tail": null,
+        "input_bytes": 148,
+        "final_byte": 148,
+        "denied": [],
+        "elapsed_s": 0.001,
+        "open_statements_after_run": false,
+        "close_rc": 0
+      }
+    },
+    "expected_match": true,
+    "status": "OK"
+  },
+  "files": {
+    "index.html": "17aa2a86eb9a5f5f16a98264ff883b81217b2b469afa400143ddbb9c6135ff91",
+    "after.json": "2fb68e8aceece7c491c1f60463ab14ecddbec5f4902316802493da99283ab83e",
+    "before.json": "0f29d5a306543330dd6d7f7ea54357f7ffb5ea88c793e9c9530d68964dc91758"
+  }
+}

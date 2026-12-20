@@ -1,0 +1,11 @@
+{
+  "case_id": "after",
+  "seed_sql": "CREATE TABLE prior(id TEXT);\nINSERT INTO prior VALUES ('01'),('02'),(NULL);\nCREATE TABLE today(id TEXT);\nINSERT INTO today VALUES ('02'),('03'),('03');",
+  "query_sql": "SELECT DISTINCT t.id FROM today AS t\nWHERE t.id IS NOT NULL\n  AND NOT EXISTS (\n    SELECT 1 FROM prior AS p\n    WHERE p.id = t.id\n  )\nORDER BY t.id;",
+  "expected_last_rows": [
+    [
+      "03"
+    ]
+  ],
+  "reproduce_first_statement_only": false
+}

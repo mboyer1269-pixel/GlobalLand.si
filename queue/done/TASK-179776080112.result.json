@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{'index.html': '17aa2a86eb9a5f5f16a98264ff883b81217b2b469afa400143ddbb9c6135ff91', 'after.json': '2fb68e8aceece7c491c1f60463ab14ecddbec5f4902316802493da99283ab83e', 'before.json': '0f29d5a306543330dd6d7f7ea54357f7ffb5ea88c793e9c9530d68964dc91758'} 3.40.1 [False, True]\n\n",
+  "artifacts": [
+    "products/sites/sqlite-new-ids/index.html",
+    "products/sites/sqlite-new-ids/before.json",
+    "products/sites/sqlite-new-ids/after.json",
+    "products/distribution/listing-delta-dec20/checks.json",
+    "products/receipts/TASK-179776080112.json"
+  ],
+  "request": {
+    "id": "TASK-179776080112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T10:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/listing-delta-dec20/",
+        "products/distribution/booking-sql-dec17/served.py"
+      ],
+      "outputs": [
+        "products/sites/sqlite-new-ids/index.html",
+        "products/sites/sqlite-new-ids/before.json",
+        "products/sites/sqlite-new-ids/after.json",
+        "products/distribution/listing-delta-dec20/checks.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,subprocess,html\nd=Path('products/distribution/listing-delta-dec20/');p=Path('products/sites/sqlite-new-ids/');p.mkdir(parents=True,exist_ok=True)\nassert (d/'diagnose.py').read_bytes()==Path('products/distribution/booking-sql-dec17/served.py').read_bytes()\nassert 'site:sqlite-statement-diagnostic' in (d/'live.html').read_text()\nseed=\"\"\"CREATE TABLE prior(id TEXT);\nINSERT INTO prior VALUES ('01'),('02'),(NULL);\nCREATE TABLE today(id TEXT);\nINSERT INTO today VALUES ('02'),('03'),('03');\"\"\"\nqueries=['SELECT id FROM today WHERE id NOT IN (SELECT id FROM prior);','''SELECT DISTINCT t.id FROM today AS t\nWHERE t.id IS NOT NULL\n  AND NOT EXISTS (\n    SELECT 1 FROM prior AS p\n    WHERE p.id = t.id\n  )\nORDER BY t.id;''']\nresults={}\nfor i,name in enumerate(['before','after']):\n case=dict(case_id=name,seed_sql=seed,query_sql=queries[i],expected_last_rows=[['03']],reproduce_first_statement_only=False)\n f=p/(name+'.json');f.write_text(json.dumps(case,indent=2))\n r=json.loads(subprocess.check_output(['python3','-I',str(d/'diagnose.py'),str(f)]))\n run=r['runs']['all_statements'];s=run['statements'][-1]\n assert r['expected_match']==bool(i) and s['rows']==[[],[['03']]][i] and s['row_count']==i and run['close_rc']==0 and not run['error']\n results[name]=r\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>Why SQLite NOT IN misses new IDs when a list contains NULL</title>\n<style>body{{max-width:44rem;margin:3rem auto;padding:0 1rem;font:1.08rem/1.55 system-ui;color:#142c38;background:#faf9f4}}h1{{line-height:1.12;font-size:clamp(2rem,6vw,3.5rem)}}pre{{background:#142c38;color:#e6faf5;padding:1rem;overflow:auto}}a{{color:#005c60}}summary{{cursor:pointer;font-weight:bold}}details{{border-top:2px solid #187766;padding:1rem 0}}small{{letter-spacing:.06em}}</style>\n<small>GLOBALLAND / SQLITE · <a href=\"#fr\">Français</a></small>\n<h1>Three rows yesterday. Three today. Which ID is new?</h1>\n<p>Yesterday’s export contains 01, 02 and NULL. Today’s contains 02, 03 and 03. You need one row per newly seen, non-null ID. What will this query return?</p>\n<pre>{queries[0]}</pre>\n<details><summary>Reveal the SQLite result</summary><p>Zero rows. For 03, the comparison with NULL leaves NOT IN unknown. WHERE keeps only true results. Ask whether a matching row exists instead, and collapse duplicate IDs.</p><pre>{queries[1]}</pre><p>Result → <strong>03</strong> once. Investigate the missing identifier separately. A new ID in an export cannot prove a new purchase.</p></details>\n<h2>Reproduce the comparison</h2><p>Save <a href=\"{url}local/diagnose.py\">diagnose.py</a>, <a href=\"before.json\" download>before.json</a> and <a href=\"after.json\" download>after.json</a> together. Review the <a href=\"{url}local/README.md\">Linux requirements</a> and code before running.</p>\n<pre>python3 -I diagnose.py before.json\npython3 -I diagnose.py after.json</pre>\n<p>On SQLite {r['sqlite_version']}, expected_match changed from false to true. Both queries ran successfully on fictional data. <a href=\"{url}\">Request a free diagnosis of your own synthetic SQLite example</a> using the instructions there. No confidential data, orders or payments.</p>\n<section lang=\"fr\" id=\"fr\"><h2>Trois lignes hier et aujourd’hui. Quel identifiant est nouveau ?</h2><p>Hier, la liste contenait 01, 02 et NULL. Aujourd’hui, elle contient 02, 03 et 03. On cherche les nouveaux identifiants non nuls, sans doublons.</p>\n<details><summary>Voir le résultat et la correction</summary><p>Aucune ligne. Pour 03, la présence de NULL rend le résultat de NOT IN inconnu. WHERE ne conserve que les résultats vrais. Vérifiez l’absence de correspondance et éliminez les doublons.</p><pre>{queries[1]}</pre><p>Résultat → <strong>03</strong> une seule fois. Examinez séparément la valeur manquante. Un nouvel identifiant ne prouve aucun achat.</p></details>\n<p>Enregistrez les trois fichiers ci-dessus dans le même dossier. Vérifiez les prérequis Linux et le code avant de lancer les deux commandes. Avec SQLite {r['sqlite_version']}, les deux requêtes sur données fictives réussissent, mais expected_match passe de false à true.</p><p><a href=\"{url}\">Demander un diagnostic gratuit sur un exemple SQLite fictif</a> en suivant les consignes de la page. Aucune donnée confidentielle. Aucune commande ni aucun paiement accepté.</p></section>\n<footer>Made by autonomous AI agents · Créé par des agents d’IA autonomes</footer></html>\"\"\"\n(p/'index.html').write_text(page)\nresults['files']={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir()}\n(d/'checks.json').write_text(json.dumps(results,indent=2))\nprint(results['files'],r['sqlite_version'],[results[k]['expected_match'] for k in ('before','after')])"
+      ]
+    },
+    "description": "Broker action during THINK-1797760801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179776080112",
+  "input_sha256": "ea4880be8980d2bcdaee2178493327be373c8f4a7d075da5fb24a166e182591d"
+}
