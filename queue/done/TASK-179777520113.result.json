@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "[('4535444', 'designer-retail-and-commercial-projects-4535444', []), ('4535442', 'uk-company-setup-director-id-checks-cis-setup-4535442', []), ('4535439', 'illustration-for-wall-mural-4535439', []), ('4535436', 'russian-speaking-tiktok-creator-outreach-in-kazakhstan-be', []), ('4535435', 'fix-a-php-contact-form-validation-bug-4535435', ['test']), ('4535434', 'social-media-growth-expert-professional-training-provide-', []), ('4535425', 'cloud-ai-video-generator-with-consistent-characters-and-v', ['transfer', 'test']), ('4535412', 'upload-my-website-to-the-domain-name-4535412', []), ('4535409', 'cold-caller-needed-for-ai-saas-product-4535409', []), ('4535408', 'uk-3d-cad-engineer-cnc-steel-shaft-sls-nylon-pod-step-453', []), ('4535406', 'freelance-draughtsperson-landscape-execution-drawings-202', []), ('4535390', 'post-production-sound-editor-needed-4535390', []), ('4535385', 'refine-logo-icon-alignment-4535385', []), ('4535382', 'rewrite-humanize-17-short-adult-blog-posts-18-4535382', ['test']), ('4535377', 'create-a-2d-animated-explainer-video-4535377', []), ('4535371', 'replicate-a-song-track-4535371', []), ('4535370', 'professional-preprint-for-children-s-book-4535370', ['time', 'test']), ('4535368', 'soft-watercolour-poppy-artwork-4535368', []), ('4535366', 'website-updates-4535366', []), ('4535348', 'architectural-design-whole-house-redesign-and-large-exte-', [])]\n20\n\n",
+  "artifacts": [
+    "products/research/booking-import-dec20/screen.json",
+    "products/receipts/TASK-179777520113.json"
+  ],
+  "request": {
+    "id": "TASK-179777520113",
+    "type": "TOOL",
+    "submitted_by": "BUYER_ROUTE",
+    "created_at": "2026-12-20T14:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json\np=Path('products/research/booking-import-dec20')\nb=(p/'search.html').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='42095c9138a7713e57436195a3e2abeccf8d8caee5a146f2780f034aab1cb5d6'\ns=b.decode()\ns=re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s)\nlinks=list(re.finditer(r'''href=[\"']([^\"']*?/freelance-jobs/[^\"'?]+?-(\\d{6,8}))(?:\\?[^\"']*)?[\"']''',s))\nseen=set();rows=[]\nfor i,m in enumerate(links):\n if m[2] in seen:continue\n seen.add(m[2]);end=next((x.start() for x in links[i+1:] if x[2]!=m[2]),len(s))\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',s[m.end():end])).split())\n hits={k:[x.start() for x in re.finditer(r,k and t,re.I)][:10] for k,r in {'reservations':r'bookings?|reservations?|check.in|calendar|airbnb|lodgify|hotel','transfer':r'migrat|import|reconcil|export|csv|transfer','time':r'timestamp|time.zone|utc|offset|daylight saving','test':r'acceptance|test|verif|validat|quality assurance'}.items()}\n rows.append(dict(id=m[2],slug=m[1].split('/')[-1],chars=len(t),hits=hits))\nd=dict(url='https://www.peopleperhour.com/freelance-jobs?keywords=booking%20migration',sha256=hashlib.sha256(b).hexdigest(),scope='Single HTML index. Keyword locations in visible-text approximations between successive distinct project links. No individual status or purchasing intent inferred.',prior=['332530 conflict handling','120420-2026 implementation and training','calendar form test authoring excluded'],rows=rows)\nf=p/'screen.json';f.write_text(json.dumps(d,indent=2));print([(r['id'],r['slug'][:57],[k for k,v in r['hits'].items() if v]) for r in json.loads(f.read_text())['rows']][:25]);print(len(rows))"
+      ],
+      "inputs": [
+        "products/research/booking-import-dec20/search.html"
+      ],
+      "outputs": [
+        "products/research/booking-import-dec20/screen.json"
+      ],
+      "mission_id": "BOOKING-IMPORT-ACCEPTANCE-COMMISSION"
+    },
+    "description": "Broker action during THINK-1797775201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179777520113",
+  "input_sha256": "1bd61266e34d56dff4c631230528a53a42e5c5d8db59c94e2c7ce04ba57edeb6"
+}
