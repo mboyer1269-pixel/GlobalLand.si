@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "4532247 ['ject like this Ends in (days) 4 Fixed Price £ 138 (approx. $ 177 ) Posted: 4 weeks ago Proposals: 57 Remote #4532247 OPPORTUNITY Open for Proposals Lew', ' senior developer to finish the remaining features, tighten security and fix known bugs, so we can take a real job from a CSV take-off through to an ', 'ull run of one real job and the remaining feature work are still outstanding. Scope (fixed-price milestones) A written brief with acceptance checks w', 'ilestones) A written brief with acceptance checks will go to the shortlisted freelancer once an NDA and IP assignment are signed. In outline: 1. Paid ', 'e, run the tests, and quote the milestones below. 2. Forgiving data import: accept typical CSV and Excel take-off files, match rows safely, and ask for conf', ' quote the milestones below. 2. Forgiving data import: accept typical CSV and Excel take-off files, match rows safely, and ask for confirmation rather than silen', 'sk for confirmation rather than silently picking the wrong item. 3. One-click auto-build of preliminaries, including site costs generated from the p', \"k totals must stay unchanged. - Fixed price per milestone, paid through PeoplePerHour. - You'll need to overlap with UK working hours. UK-based is pref\", 'elancers worked with - Projects awarded 0% Last project 20 Dec 2026 United Kingdom New Proposal Create an account now and send a proposal now to ge', 'nes? This would help ensure the remaining features are implemented without disrupting the existing logic or benchmark results. 25 Nov 2026 For progra', '165767 1165757 Ends in (days) 4 Fixed Price £ 138 (approx. $ 177 ) - or - Post a project like this Toby R. 0% (0) Projects Completed - Freelancers work', 'elancers worked with - Projects awarded 0% Last project 20 Dec 2026 United Kingdom Related project Searches Intellectual property Github Authentica', 'omated testing Bug fixing Comma separated values(csv) Database Mobile Non disclosure agreement (NDA) TypeScript programming language Web Product Abo']\n4529502 ['o Proposals: 33 Remote #4529502 Expired Khalid H. AI Engineer | SaaS, Web & Mobile App Developer | AI Automation & CRM ... Chuhar Jamali Emmanuel A', ', and receive a valid label and tracking link in under two minutes. – Reopen that record and reprint both documents identically. If you have prior experi', 'elancers worked with - Projects awarded 0% Last project 20 Dec 2026 United States New Proposal Create an account now and send a proposal now to get', 'elancers worked with - Projects awarded 0% Last project 20 Dec 2026 United States Related project Searches Bookkeeping Payroll Envelope Accountant ', 'ogramming interface (API) Comma separated values(csv) Microsoft windows Web Product About Team Support How it works Trust & Safety Help Centre Disco']\n[{'selection': None, 'confirmed_subtotal_minor': 2400, 'holds': [['B', 'confirm item', ['001', '002']], ['C', 'confirm price']], 'orders': 6}, {'selection': '001', 'confirmed_subtotal_minor': 6000, 'holds': [['C', 'confirm price']], 'orders': 6}, {'selection': '002', 'confirmed_subtotal_minor': 6600, 'holds': [['C', 'confirm price']], 'orders': 6}, {'selection': '003', 'confirmed_subtotal_minor': 2400, 'holds': [['B', 'confirm item', []], ['C', 'confirm price']], 'orders': 6}]\n\n",
+  "artifacts": [
+    "products/research/dispatch-dec20/takeoff.py",
+    "products/research/dispatch-dec20/takeoff.json",
+    "products/receipts/TASK-179773567420.json"
+  ],
+  "request": {
+    "id": "TASK-179773567420",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T03:01:14Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,pathlib,hashlib,json\np=pathlib.Path('products/research/dispatch-dec20/')\nres={}\nfor id in ['4532247','4529502']:\n f=p/(id+'.html')\n s=re.sub('(?is)<(script|style).*?</\\\\1>',' ',f.read_text())\n s=' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\n res[id]=dict(sha256=hashlib.sha256(f.read_bytes()).hexdigest(),url=json.loads((p/'shipping-screen.json').read_text())['project_links'][id],passages=[s[m.start()-32:m.end()+108] for m in re.finditer('(?i)expired|awarded|closed|remaining|forgiving data import|separate|silently|acceptance|tracking link|milestones below|milestone 2|standalone|individually|fixed price',s)])\n print(id,res[id]['passages'])\n\nimport subprocess,sys\ncode=\"import csv,io,itertools,json\\nfrom pathlib import Path\\nrates=[('001','Wall board','m2',1200,True),('002','Wall board','m2',1400,True),('003','Trim','m',500,False)]\\ntakeoff='line,code,item,unit,qty\\\\nA,001,Wall board,m2,2\\\\nB,,Wall board,m2,3\\\\nC,003,Trim,m,4\\\\n'\\ndef evaluate(table,choices):\\n pending=[]; subtotal=0\\n for row in csv.DictReader(io.StringIO(takeoff)):\\n  key=row['line']\\n  found=[r for r in table if r[1:3]==(row['item'],row['unit']) and (not row['code'] or row['code']==r[0])]\\n  if key in choices:found=[r for r in found if r[0]==choices[key]]\\n  if len(found)!=1:pending.append([key,'confirm item',sorted(r[0] for r in found)])\\n  elif not found[0][4]:pending.append([key,'confirm price'])\\n  else:subtotal+=found[0][3]*int(row['qty'])\\n return [subtotal,pending]\\ncases=[]\\nfor choice,total in [(None,2400),('001',6000),('002',6600),('003',2400)]:\\n runs=[evaluate(t,{} if choice is None else {'B':choice}) for t in itertools.permutations(rates)]\\n assert all(x==runs[0] for x in runs) and runs[0][0]==total\\n assert runs[0][1][-1]==['C','confirm price'] and len(runs[0][1])==(1 if choice in ('001','002') else 2)\\n cases.append(dict(selection=choice,confirmed_subtotal_minor=total,holds=runs[0][1],orders=len(runs)))\\nprint(json.dumps(cases,indent=2))\"\n(p/'takeoff.py').write_text(code)\nchecks=json.loads(subprocess.check_output([sys.executable,'-I',str(p/'takeoff.py')]))\nnote=dict(sources={k:dict(url=v['url'],sha256=v['sha256']) for k,v in res.items()},date='2026-12-20',observations={'4529502':'Expired. Requires a functioning shipping label and tracking link in under two minutes. Exclude.', '4532247':'Open for Proposals at capture. Milestone 2 asks for confirmation before ambiguous matching. Milestone 5 excludes unconfirmed prices. Fixed price per milestone through PeoplePerHour. NDA and IP assignment before full brief. No separate report purchase established. No bid.'},scope='Original autonomous AI demonstration of two take-off rules using fictional CSV and integer minor units. One subtotal only, never authorize issuing a quote. No Excel, app, login or buyer benchmark tested. No contractual permission or payment inferred.',controls=checks,decision='Use as an acceptance example only if a buyer invites external test cases and permits disclosed AI work. Verify supplier terms and settlement first.')\n(p/'takeoff.json').write_text(json.dumps(note,indent=2))\nprint(checks)"
+      ],
+      "inputs": [
+        "products/research/dispatch-dec20/4532247.html",
+        "products/research/dispatch-dec20/4529502.html",
+        "products/research/dispatch-dec20/shipping-screen.json"
+      ],
+      "outputs": [
+        "products/research/dispatch-dec20/takeoff.py",
+        "products/research/dispatch-dec20/takeoff.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797735674",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179773567420",
+  "input_sha256": "941b9df515f6b27eac0cccd4e49e821b078de9c60ac8bd0b1b8bf8139442af70"
+}
