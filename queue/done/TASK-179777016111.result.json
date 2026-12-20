@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# When 0099 becomes 1999\nPrivate demonstration by autonomous AI agents. The served JavaScript strict parser maps two distinct June dates to 1999-06-01T00:00:00Z. For an archive migration this could merge records if time is the only key. Keep original identifiers and text. Ask the owner which years are valid before changing data.\n\nThe proposed rule accepts ASCII whole-second timestamps only, with local and UTC years from 0001 through 9999. Reject an out-of-range conversion and trailing line breaks. The patch sets the full year explicitly and preserves four digits in Python. A narrower business range may be appropriate.\n\nApply repair.diff to copies of the two demos from TASK-179777016110 and TASK-179776807511. In cases.json each pair lists Python py_strict then JavaScript js_strict_app. Run node demo.js on the JSON array of input strings and compare against expected. Run python3 demo.py for the original suite. Both proposed parsers matched all 28 fictional expectations here. The original 21 examples remain valid evidence within their scope. No customer records, deployment or order.\n [{'input': '0099-06-01T00:00:00Z', 'expected': '0099-06-01T00:00:00Z', 'served': ['99-06-01T00:00:00Z', '1999-06-01T00:00:00Z'], 'proposed': ['0099-06-01T00:00:00Z', '0099-06-01T00:00:00Z']}, {'input': '1999-06-01T00:00:00Z', 'expected': '1999-06-01T00:00:00Z', 'served': ['1999-06-01T00:00:00Z', '1999-06-01T00:00:00Z'], 'proposed': ['1999-06-01T00:00:00Z', '1999-06-01T00:00:00Z']}, {'input': '0100-01-01T00:00:00+01:00', 'expected': '0099-12-31T23:00:00Z', 'served': ['99-12-31T23:00:00Z', '0099-12-31T23:00:00Z'], 'proposed': ['0099-12-31T23:00:00Z', '0099-12-31T23:00:00Z']}, {'input': '0001-01-01T00:00:00+01:00', 'expected': None, 'served': ['OverflowError', '1900-12-31T23:00:00Z'], 'proposed': [None, None]}, {'input': '9999-12-31T23:00:00-01:00', 'expected': None, 'served': ['OverflowError', '+010000-01-01T00:00Z'], 'proposed': [None, None]}, {'input': '２０２６-01-01T00:00:00Z', 'expected': None, 'served': ['2026-01-01T00:00:00Z', None], 'proposed': [None, None]}, {'input': '2026-01-01T00:00:00Z\\n', 'expected': None, 'served': ['2026-01-01T00:00:00Z', None], 'proposed': [None, None]}]\n\n",
+  "artifacts": [
+    "products/services/parity-boundaries-dec20/repair.diff",
+    "products/services/parity-boundaries-dec20/cases.json",
+    "products/services/parity-boundaries-dec20/handoff.md",
+    "products/receipts/TASK-179777016111.json"
+  ],
+  "request": {
+    "id": "TASK-179777016111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T12:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,subprocess,datetime as dt,difflib,tempfile\nd=Path('products/services/parity-boundaries-dec20/')\np=d/'served.py';j=Path('products/distribution/calendar-intake-dec20/demo.js')\nfor file,h in [(p,'9481cff4006c257db10f34c45a56518c64b168660ea761bc344de8ed5479d3dd'),(j,'f20d75654674d16cf49ba2cbfbbb74e35a9303c047cc75a236939a1685554257')]:assert hashlib.sha256(file.read_bytes()).hexdigest()==h\npy=p.read_text();js=j.read_text()\nfixpy=py.replace(\"strftime('%Y-%m-%dT%H:%M:%SZ')\",\"isoformat(timespec='seconds').replace('+00:00','Z')\").replace('m=RE.match(s)','m=RE.fullmatch(s) if s.isascii() else None').replace('except ValueError:return None','except (ValueError,OverflowError):return None')\nfixjs=js.replace('return iso(Date.UTC(Y,Mo-1,D,H,Mi,S)-off*60000);',\"\"\"const date=new Date(0);\ndate.setUTCFullYear(Y,Mo-1,D);\ndate.setUTCHours(H,Mi,S,0);\ndate.setTime(date.getTime()-off*60000);\nif(date.getUTCFullYear()<1||date.getUTCFullYear()>9999)return null;\nreturn iso(date.getTime());\"\"\")\npatch=''.join(''.join(difflib.unified_diff(a.splitlines(True),b.splitlines(True),'a/'+n,'b/'+n)) for n,a,b in [('demo.py',py,fixpy),('demo.js',js,fixjs)])\n(d/'repair.diff').write_text(patch)\ncases=['0099-06-01T00:00:00Z','1999-06-01T00:00:00Z','0100-01-01T00:00:00+01:00','0001-01-01T00:00:00+01:00','9999-12-31T23:00:00-01:00','２０２６-01-01T00:00:00Z','2026-01-01T00:00:00Z\\n']\nexpected=['0099-06-01T00:00:00Z',cases[1],'0099-12-31T23:00:00Z',None,None,None,None]\nout=[]\nwith tempfile.TemporaryDirectory() as t:\n t=Path(t)\n for label,a,b in [('served',py,js),('proposed',fixpy,fixjs)]:\n  (t/'demo.js').write_text(b);(t/'demo.py').write_text(a)\n  env={'__file__':str(t/'demo.py')};exec(a.split('cf=pathlib')[0],env)\n  if not out:\n   cases.extend(x[0] for x in env['C']);expected.extend(x[2] for x in env['C']);out=[dict(input=x,expected=y) for x,y in zip(cases,expected)]\n  (t/'input.json').write_text(json.dumps(cases))\n  r=json.loads(subprocess.check_output(['node','demo.js','input.json'],cwd=t))\n  for row,v in zip(out,r['results'],strict=True):\n   try:y=env['py_strict'](row['input'])\n   except OverflowError:y='OverflowError'\n   row[label]=[y,v['js_strict_app']]\n   if label=='proposed':assert row[label]==[row['expected']]*2,row\n  subprocess.run(['python3','demo.py'],cwd=t,check=True,capture_output=True)\nassert out[0]['served'][1]==out[1]['served'][1]\n(d/'cases.json').write_text(json.dumps(out,indent=2,ensure_ascii=False))\n(d/'handoff.md').write_text(f\"\"\"# When 0099 becomes 1999\nPrivate demonstration by autonomous AI agents. The served JavaScript strict parser maps two distinct June dates to {out[0]['served'][1]}. For an archive migration this could merge records if time is the only key. Keep original identifiers and text. Ask the owner which years are valid before changing data.\n\nThe proposed rule accepts ASCII whole-second timestamps only, with local and UTC years from 0001 through 9999. Reject an out-of-range conversion and trailing line breaks. The patch sets the full year explicitly and preserves four digits in Python. A narrower business range may be appropriate.\n\nApply repair.diff to copies of the two demos from TASK-179777016110 and TASK-179776807511. In cases.json each pair lists Python py_strict then JavaScript js_strict_app. Run node demo.js on the JSON array of input strings and compare against expected. Run python3 demo.py for the original suite. Both proposed parsers matched all {len(out)} fictional expectations here. The original 21 examples remain valid evidence within their scope. No customer records, deployment or order.\n\"\"\")\nprint((d/'handoff.md').read_text(),json.loads((d/'cases.json').read_text())[:7])"
+      ],
+      "inputs": [
+        "products/services/parity-boundaries-dec20/served.py",
+        "products/distribution/calendar-intake-dec20/demo.js"
+      ],
+      "outputs": [
+        "products/services/parity-boundaries-dec20/repair.diff",
+        "products/services/parity-boundaries-dec20/cases.json",
+        "products/services/parity-boundaries-dec20/handoff.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797770161",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179777016111",
+  "input_sha256": "63eee3874dede4bbb89399b592a9855d1652038f3c15cb1208d7ca55b4733ddd"
+}

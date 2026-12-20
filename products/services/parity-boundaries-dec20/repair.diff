@@ -1,0 +1,41 @@
+--- a/demo.py
++++ b/demo.py
+@@ -7,12 +7,12 @@
+ ('2026-12-07T25:00:00Z','hour',None),('2026-12-07T24:00:00Z','hour',None),('2026-12-07T12:60:00Z','minute',None),('2026-12-07T12:00:60Z','second',None),
+ ('2026-12-07T12:00:00+24:00','offset',None),('2026-12-07T12:00:00+05:60','offset',None),
+ ('2028-02-29T12:00:00Z','valid','2028-02-29T12:00:00Z'),('2000-02-29T12:00:00Z','valid','2000-02-29T12:00:00Z'),('2026-12-31T23:59:59Z','valid','2026-12-31T23:59:59Z'),('2026-12-07T12:00:00-05:00','valid-offset','2026-12-07T17:00:00Z'),('2026-12-07T12:00:00+05:30','valid-offset','2026-12-07T06:30:00Z'),('2026-12-07T12:00:00+23:59','valid-offset','2026-12-06T12:01:00Z'),('2026-12-31T23:30:00-01:00','valid-offset','2027-01-01T00:30:00Z'),('2026-04-30T00:00:00+00:00','valid-offset','2026-04-30T00:00:00Z')]
+-f=lambda d:d.astimezone(UTC).strftime('%Y-%m-%dT%H:%M:%SZ')
++f=lambda d:d.astimezone(UTC).isoformat(timespec='seconds').replace('+00:00','Z')
+ def py_raw(s):
+   try:return f(dt.datetime.fromisoformat(s.replace('Z','+00:00')))
+   except ValueError as e:return 'ValueError: '+str(e)
+ def py_strict(s):
+-  m=RE.match(s)
++  m=RE.fullmatch(s) if s.isascii() else None
+   if not m:return None
+   Y,Mo,D,H,Mi,S=map(int,m.groups()[:6]);z=m.group(7);off=0
+   if z!='Z':
+@@ -20,7 +20,7 @@
+     if oh>23 or om>59:return None
+     off=(-1 if z[0]=='-' else 1)*(oh*60+om)
+   try:return f(dt.datetime(Y,Mo,D,H,Mi,S,tzinfo=dt.timezone(dt.timedelta(minutes=off))))
+-  except ValueError:return None
++  except (ValueError,OverflowError):return None
+ cf=pathlib.Path(tempfile.mkdtemp())/'pp-cases.json';cf.write_text(json.dumps([c[0] for c in C]))
+ q=subprocess.run(['node',str(O/'demo.js'),str(cf)],capture_output=True,text=True,timeout=30)
+ if q.returncode!=0:sys.exit('demo.js failed (is node on PATH?): '+q.stderr[-500:])
+--- a/demo.js
++++ b/demo.js
+@@ -10,6 +10,11 @@
+ const dim=[31,(Y%4===0&&(Y%100!==0||Y%400===0))?29:28,31,30,31,30,31,31,30,31,30,31];
+ if(Y<1||Mo<1||Mo>12||D<1||D>dim[Mo-1]||H>23||Mi>59||S>59)return null;
+ let off=0;if(m[7]!=='Z'){const oh=+m[7].slice(1,3),om=+m[7].slice(4,6);if(oh>23||om>59)return null;off=(m[7][0]==='-'?-1:1)*(oh*60+om);}
+-return iso(Date.UTC(Y,Mo-1,D,H,Mi,S)-off*60000);}
++const date=new Date(0);
++date.setUTCFullYear(Y,Mo-1,D);
++date.setUTCHours(H,Mi,S,0);
++date.setTime(date.getTime()-off*60000);
++if(date.getUTCFullYear()<1||date.getUTCFullYear()>9999)return null;
++return iso(date.getTime());}
+ function raw(s){const d=new Date(s);return isNaN(d.getTime())?'Invalid Date':iso(d.getTime());}
+ console.log(JSON.stringify({node:process.version,results:cases.map(s=>({input:s,js_raw_new_Date:raw(s),js_naive_app:naive(s),js_strict_app:strict(s)}))}));
