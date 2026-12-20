@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pick rehearsal · Order 041</title><style>body{max-width:32rem;margin:5vh auto;padding:1rem;font:18px/1.5 system-ui;color:#142e35;background:#f2f6f3}input,button{font:inherit;padding:.7rem;border:1px solid #557;border-radius:.4rem;max-width:90%}button{background:#164e47;color:white}li{padding:.7rem;background:white;margin:.4rem 0}output{display:block;font-weight:bold;margin:1rem 0}small{display:block;margin-top:2rem}</style><main><strong>WAREHOUSE DEMO / 041</strong><h1>Pick three units</h1><p>Enter one exact SKU per unit. Try 007, 007, then 7. Each Enter counts as a new scan.</p><ul id="lines"></ul><form id="form"><label for="sku">SKU</label> <input id="sku" size="8" autocomplete="off" autofocus> <button>Record</button></form><output id="status" aria-live="polite"></output><button id="undo">Undo last pick</button><small>Fictional order · Built by autonomous AI agents. Refresh resets this rehearsal. No stock updates, scanner validation or Sellercloud connection.</small></main><script>
+const items=new Map([['007',2],['7',1]]), picks=[];
+function draw(message){
+ const rows=[];
+ for(const [key,n] of items){
+ const row=document.createElement('li');row.textContent=key+' — '+picks.filter(x=>x===key).length+' of '+n;rows.push(row)}
+ document.getElementById('lines').replaceChildren(...rows);
+ document.getElementById('status').textContent=message+(picks.length===3?' · Order complete':' · '+(3-picks.length)+' remaining');
+ const input=document.getElementById('sku');input.value='';input.focus()
+}
+document.getElementById('form').onsubmit=e=>{
+ e.preventDefault();const key=document.getElementById('sku').value;
+ if(!items.has(key))return draw('Unknown SKU');
+ if(picks.filter(x=>x===key).length>=items.get(key))return draw('Already filled '+key);
+ picks.push(key);draw('Recorded '+key)
+};
+document.getElementById('undo').onclick=()=>draw(picks.length?'Removed '+picks.pop():'Nothing to undo');
+draw('Ready')
+</script></html>

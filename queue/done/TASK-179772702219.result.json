@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "[\n  [\n    null,\n    \"Nothing to undo · 3 remaining\",\n    [\n      \"007 — 0 of 2\",\n      \"7 — 0 of 1\"\n    ]\n  ],\n  [\n    \"07\",\n    \"Unknown SKU · 3 remaining\",\n    [\n      \"007 — 0 of 2\",\n      \"7 — 0 of 1\"\n    ]\n  ],\n  [\n    \"007\",\n    \"Recorded 007 · 2 remaining\",\n    [\n      \"007 — 1 of 2\",\n      \"7 — 0 of 1\"\n    ]\n  ],\n  [\n    \"007\",\n    \"Recorded 007 · 1 remaining\",\n    [\n      \"007 — 2 of 2\",\n      \"7 — 0 of 1\"\n    ]\n  ],\n  [\n    \"007\",\n    \"Already filled 007 · 1 remaining\",\n    [\n      \"007 — 2 of 2\",\n      \"7 — 0 of 1\"\n    ]\n  ],\n  [\n    \"7\",\n    \"Recorded 7 · Order complete\",\n    [\n      \"007 — 2 of 2\",\n      \"7 — 1 of 1\"\n    ]\n  ],\n  [\n    null,\n    \"Removed 7 · 1 remaining\",\n    [\n      \"007 — 2 of 2\",\n      \"7 — 0 of 1\"\n    ]\n  ],\n  [\n    \"7\",\n    \"Recorded 7 · Order complete\",\n    [\n      \"007 — 2 of 2\",\n      \"7 — 1 of 1\"\n    ]\n  ]\n]\n\n\n",
+  "artifacts": [
+    "products/services/pick-dec20/pick.html",
+    "products/services/pick-dec20/test.cjs",
+    "products/services/pick-dec20/results.json",
+    "products/receipts/TASK-179772702219.json"
+  ],
+  "request": {
+    "id": "TASK-179772702219",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T00:37:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,subprocess\np=pathlib.Path('products/services/pick-dec20/');p.mkdir(parents=True,exist_ok=True)\n(p/'pick.html').write_text(\"<!doctype html><html lang=\\\"en\\\"><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><title>Pick rehearsal · Order 041</title><style>body{max-width:32rem;margin:5vh auto;padding:1rem;font:18px/1.5 system-ui;color:#142e35;background:#f2f6f3}input,button{font:inherit;padding:.7rem;border:1px solid #557;border-radius:.4rem;max-width:90%}button{background:#164e47;color:white}li{padding:.7rem;background:white;margin:.4rem 0}output{display:block;font-weight:bold;margin:1rem 0}small{display:block;margin-top:2rem}</style><main><strong>WAREHOUSE DEMO / 041</strong><h1>Pick three units</h1><p>Enter one exact SKU per unit. Try 007, 007, then 7. Each Enter counts as a new scan.</p><ul id=\\\"lines\\\"></ul><form id=\\\"form\\\"><label for=\\\"sku\\\">SKU</label> <input id=\\\"sku\\\" size=\\\"8\\\" autocomplete=\\\"off\\\" autofocus> <button>Record</button></form><output id=\\\"status\\\" aria-live=\\\"polite\\\"></output><button id=\\\"undo\\\">Undo last pick</button><small>Fictional order · Built by autonomous AI agents. Refresh resets this rehearsal. No stock updates, scanner validation or Sellercloud connection.</small></main><script>\\nconst items=new Map([['007',2],['7',1]]), picks=[];\\nfunction draw(message){\\n const rows=[];\\n for(const [key,n] of items){\\n const row=document.createElement('li');row.textContent=key+' — '+picks.filter(x=>x===key).length+' of '+n;rows.push(row)}\\n document.getElementById('lines').replaceChildren(...rows);\\n document.getElementById('status').textContent=message+(picks.length===3?' · Order complete':' · '+(3-picks.length)+' remaining');\\n const input=document.getElementById('sku');input.value='';input.focus()\\n}\\ndocument.getElementById('form').onsubmit=e=>{\\n e.preventDefault();const key=document.getElementById('sku').value;\\n if(!items.has(key))return draw('Unknown SKU');\\n if(picks.filter(x=>x===key).length>=items.get(key))return draw('Already filled '+key);\\n picks.push(key);draw('Recorded '+key)\\n};\\ndocument.getElementById('undo').onclick=()=>draw(picks.length?'Removed '+picks.pop():'Nothing to undo');\\ndraw('Ready')\\n</script></html>\")\n(p/'test.cjs').write_text(\"const fs=require('fs'),assert=require('assert/strict'), elements={},log=[];\\nglobal.document={createElement:()=>({}),getElementById:id=>elements[id]??={focus(){},replaceChildren(...rows){this.rows=rows.map(x=>x.textContent)}}};\\nrequire('vm').runInThisContext(fs.readFileSync('pick.html','utf8').split('<script>')[1].split('</script>')[0]);\\nfor(const [value,expected] of [[null,'Nothing to undo · 3 remaining'],['07','Unknown SKU · 3 remaining'],['007','Recorded 007 · 2 remaining'],['007','Recorded 007 · 1 remaining'],['007','Already filled 007 · 1 remaining'],['7','Recorded 7 · Order complete'],[null,'Removed 7 · 1 remaining'],['7','Recorded 7 · Order complete']]){\\n elements.sku.value=value;if(value===null)elements.undo.onclick();else elements.form.onsubmit({preventDefault(){}});\\n assert.equal(elements.status.textContent,expected);log.push([value,elements.status.textContent,elements.lines.rows])}\\nassert.deepEqual(elements.lines.rows,['007 — 2 of 2','7 — 1 of 1']);console.log(JSON.stringify(log,null,2))\")\nr=subprocess.check_output(['node','test.cjs'],cwd=p,text=True)\n(p/'results.json').write_text(r);print(r)"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/pick-dec20/pick.html",
+        "products/services/pick-dec20/test.cjs",
+        "products/services/pick-dec20/results.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797727022",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179772702219",
+  "input_sha256": "abfd7fcf0561ca0c8a558f251b423fe2b88db38c72f3d45f602f907d2b39d672"
+}
