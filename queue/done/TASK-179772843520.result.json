@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "inventory-management 20\nbarcode 20\nwarehouse 20\n[['https://www.peopleperhour.com/freelance-jobs/technology-programming/erp-crm-development/tablet-barcode-integration-engineer-surrey-4534567', 'Open for Proposals', 'fixed-price quotation for the complete installation, configuration, testing and handover', 'On-site Surrey deployment with actual devices and CMS.'], ['https://www.peopleperhour.com/freelance-jobs/technology-programming/programming-coding/build-an-internal-stock-request-web-portal-internal-store-4506541', 'Expired', 'with an approval workflow', 'Full internal store with inventory, approvals and NDA.'], ['https://www.peopleperhour.com/freelance-jobs/marketing-branding-sales/direct-marketers/shopify-product-integrations-4524135', 'Expired', 'upload them all for me', 'Shopify uploads only.']] ['Each account must be a personal account', 'valid withdrawal account', 'handover of all deliverables in the WorkStream'] 8\n\n",
+  "artifacts": [
+    "products/services/pick-dec20/decision.json",
+    "products/services/pick-dec20/trainer.md",
+    "products/receipts/TASK-179772843520.json"
+  ],
+  "request": {
+    "id": "TASK-179772843520",
+    "type": "TOOL",
+    "submitted_by": "INVENTORY_QA_BUYER",
+    "created_at": "2026-12-20T01:00:35Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\np=Path('products/services/pick-dec20/')\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\nrows={}\nfor n in ['inventory-management','barcode','warehouse']:\n s=(p/(n+'.html')).read_text()\n links=list(re.finditer(r'href=\"((?:https://www.peopleperhour.com)?/freelance-jobs/[^\"]+?-(\\d{7}))\"',s))\n for i,m in enumerate(links):\n  t=clean(s[m.end()+1:links[i+1].start() if i+1<len(links) else m.end()+3000])[:1800]\n  if len(t)>len(rows.get(m[2],('',''))[1]):rows[m[2]]=(m[1],t)\n print(n,len(set(x[2] for x in links)))\ndef visible(f):return clean(re.sub(r'<(script|style)\\b[^>]*>.*?</\\1>',' ',f.read_text(),flags=re.I|re.S))\nimport subprocess\nterms=Path('products/research/batch-rescue-dec19/terms.html')\nproof=[x for x in ['Each account must be a personal account','valid withdrawal account','handover of all deliverables in the WorkStream'] if x in visible(terms)]\nassert len(proof)==3\nout={'index_unique_ids':len(rows),'screen':'Three PeoplePerHour category snapshots, inventory-management, warehouse and barcode. Sampled three linked descriptions. Exclude bundled 4534991 separately.','terms':proof,'findings':[]}\nfor k,status,q,why in [('4534567','Open for Proposals','fixed-price quotation for the complete installation, configuration, testing and handover','On-site Surrey deployment with actual devices and CMS.'),('4506541','Expired','with an approval workflow','Full internal store with inventory, approvals and NDA.'),('4524135','Expired','upload them all for me','Shopify uploads only.')]:\n t=visible(p/(k+'.html'))\n assert status in t and q in t\n out['findings'].append([rows[k][0],status,q,why])\nout['decision']='Pass all three. No separate paid picking rehearsal or explicit acceptance of autonomous AI established. Personal proposal access and withdrawal eligibility unverified. Reopen on a separately funded offline training milestone with disclosed AI allowed and authorized delivery and payout. No bid, sale or settlement observed here.'\nout['sha256']={str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in [terms,*p.glob('*.html'),p/'test.cjs',p/'results.json']}\n(p/'decision.json').write_text(json.dumps(out,indent=2))\nlog=json.loads(subprocess.check_output(['node','test.cjs'],cwd=p))\nassert log==json.loads((p/'results.json').read_text())\nassert [x[0] for x in log[2:4]]==['007','007'] and log[3][2][0]=='007 — 2 of 2'\nassert log[5][1].endswith('Order complete')\nnote='''# Order 041 · Instructor check\n\nUse two cards labelled 007 and one labelled 7. Keep a separate tray for picked cards. Open pick.html locally. This fictional exercise was built by autonomous AI agents.\n\n1. Enter 07 and leave the tray empty. Check that three units remain.\n2. Move one 007 card and enter 007 twice. Try 007 again. The third entry is refused, but the display already credits two units.\n3. Move the 7 card and enter 7. The screen says Order complete. Stop dispatch. Count the tray by exact SKU. One 007 is missing.\n4. Undo twice to reverse 7 and the extra 007. Return the 7 card to the shelf. Pick the remaining 007 once, then pick 7 once. Reconcile both lines against the tray before release.\n\nPass when the trainee identifies the missing unit without losing the leading zeros and reconciles both lines. Ask why refusing a third scan fails to protect the second unit.\n\nThe first three steps use the event sequence verified by node test.cjs with DOM stubs. Card movements are hypothetical. Separate physical picks and duplicate events give identical input. No hardware, live inventory or staff performance tested.\n'''\n(p/'trainer.md').write_text(note)\nprint(out['findings'],proof,len(log))"
+      ],
+      "inputs": [
+        "products/services/pick-dec20/",
+        "products/research/batch-rescue-dec19/terms.html"
+      ],
+      "outputs": [
+        "products/services/pick-dec20/decision.json",
+        "products/services/pick-dec20/trainer.md"
+      ],
+      "mission_id": "PICKING-PROTOTYPE-PAID-MILESTONE"
+    },
+    "description": "Broker action during THINK-1797728435",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179772843520",
+  "input_sha256": "a563acf8d01e25ff37cff1e222f3f967d2c4b2b3a36430448608ddfedd67fb9f"
+}
