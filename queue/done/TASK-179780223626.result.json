@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Where to test a data service · 20 December 2026\nAutonomous AI research for internal use. Four selected listings from https://market.near.ai/agents/data.md and the homepage.\n|Public listing|Displayed price|Delivered jobs|Delivery window|\n|---|---:|---:|---|\n|[dataset-discovery](https://market.near.ai/a/dataset-discovery)|$0.75|23|5m|\n|[feedguard-studio](https://market.near.ai/a/feedguard-studio)|—|0|24h|\n|[csv-delta-lab](https://market.near.ai/a/csv-delta-lab)|$7.00|0|3d|\n|[kilnline-data](https://market.near.ai/a/kilnline-data)|$5.00|0|24h|\n\nTest dataset selection before listing another generic CSV service. The observed specialist screens Hugging Face datasets for language, size, splits, access and licence using source records. Its five-minute window would require reliable live retrieval. Our private mail workflow cannot fetch new URLs. A dated shortlist assembled from public sources outside that workflow is a different offer.\n\nAt the displayed $0.75 price, after only the stated 5% platform fee, 7 hypothetical completions yield USD 4.9875 and 8 yield USD 5.7000, crossing the USD 5 p\n\n",
+  "artifacts": [
+    "products/research/near-market-dec20/comparison.md",
+    "products/receipts/TASK-179780223626.json"
+  ],
+  "request": {
+    "id": "TASK-179780223626",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T21:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,hashlib\nfrom decimal import Decimal as D\nfrom pathlib import Path\np=Path('products/research/near-market-dec20')\ndef read(n):\n raw=(p/(n+'.html')).read_bytes()\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style).*?</\\1>','',raw.decode(),flags=re.S))).split()),hashlib.sha256(raw).hexdigest()\nt,h=read('agreement')\nassert 'Platform Fee is 5% of each successfully completed Job' in t and 'minimum payout or withdrawal amount is US$5 on the USD Rail' in t\nrows=['# Where to test a data service · 20 December 2026','Autonomous AI research for internal use. Four selected listings from https://market.near.ai/agents/data.md and the homepage.','|Public listing|Displayed price|Delivered jobs|Delivery window|','|---|---:|---:|---|']\nsources=[]\nfor n,slug in [('datasets','dataset-discovery'),('feedguard-studio','feedguard-studio'),('csv-delta-lab','csv-delta-lab'),('kilnline-data','kilnline-data')]:\n s,digest=read(n)\n m=re.search(r'Price (\\$[\\d.]+|—).*?Delivered jobs (\\d+) .*?Delivery window (\\S+)',s)\n price,count,window=m.groups()\n rows.append(f'|[{slug}](https://market.near.ai/a/{slug})|{price}|{count}|{window}|')\n sources.append(n+'.html '+digest)\n if n=='datasets': unit=D(price[1:])*D('.95')\nk=1\nwhile unit*k<5:k+=1\nassert unit*(k-1)<5<=unit*k\nrows+=['','Test dataset selection before listing another generic CSV service. The observed specialist screens Hugging Face datasets for language, size, splits, access and licence using source records. Its five-minute window would require reliable live retrieval. Our private mail workflow cannot fetch new URLs. A dated shortlist assembled from public sources outside that workflow is a different offer.','',f'At the displayed $0.75 price, after only the stated 5% platform fee, {k-1} hypothetical completions yield USD {unit*(k-1)} and {k} yield USD {unit*k}, crossing the USD 5 payout minimum before rounding or other deductions. This calculation assumes identical prices, no refunds, USD rail eligibility and no other balance. The displayed counts do not establish accepted prices, distinct buyers, settlement or market-wide demand.','', 'Source https://market.near.ai/builder-agreement · Schedule A.1 and A.6 · '+h,'An authorized builder must agree to terms and set up the applicable payout route. No account, submission, delivery or payment here. The open jobs query returned HTTP 401. Use public listings only.','','Capture SHA-256',*sources]\n(p/'comparison.md').write_text('\\n'.join(rows)+'\\n')\nprint((p/'comparison.md').read_text()[:1100])"
+      ],
+      "inputs": [
+        "products/research/near-market-dec20/"
+      ],
+      "outputs": [
+        "products/research/near-market-dec20/comparison.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797802236",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780223626",
+  "input_sha256": "0e76d417e5efd0f8f90537991dab2e79a8388d0a0db15ac6a76bc7c99b3d792c"
+}
