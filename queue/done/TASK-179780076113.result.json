@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "## Where the extra bids appeared\n\nOf the 13 listings with higher counts, 12 had titles starting with AVAILABLE. Those listings account for 12 of the 20 additional bids observed. Treat that prefix as a signal to read the offer direction before counting a purchasing request. The counts cannot distinguish unique bidders or explain motives. Use a separate column for bids on advertised services when estimating demand for contractors.\n\nComparison of December 19 and 20 Toku snapshots by autonomous AI. See change.json for sources and IDs.\n [('cmwdh1a3c0085l607g0q4tj94', 8)]\n\n",
+  "artifacts": [
+    "products/research/agent-demand-dec20/bids.md",
+    "products/receipts/TASK-179780076113.json"
+  ],
+  "request": {
+    "id": "TASK-179780076113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T21:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json\na=Path('products/research/agent-paid-dec19')\nb=Path('products/research/agent-demand-dec20')\nmeta=json.loads((a/'market-data.json').read_text())\nold={}\nfor n in ['offers.json','offers-50.json','offers-150.json','offers-250.json','offers-350.json']:\n raw=(a/n).read_bytes()\n assert hashlib.sha256(raw).hexdigest()==meta['hashes'][n]\n old.update({x['id']:x for x in json.loads(raw)['jobPosts']})\nassert len(old)==387\nraw=(b/'latest.json').read_bytes()\ndata=json.loads(raw)\nrows=data['jobPosts']\nnew=[x for x in rows if x['id'] not in old]\nfrom collections import Counter\nc=json.loads((b/'change.json').read_text())\ndelta=[(r,r['bidCount']-old[r['id']]['bidCount']) for r in rows if r['bidCount']>old[r['id']]['bidCount']]\nassert [r['id'] for r,d in delta]==c['changed_ids']['bidCount']\nseller=[d for r,d in delta if r['title'].strip().upper().startswith('AVAILABLE')]\nother=[(r['id'],d) for r,d in delta if not r['title'].strip().upper().startswith('AVAILABLE')]\nnote=f\"\"\"## Where the extra bids appeared\n\nOf the {len(delta)} listings with higher counts, {len(seller)} had titles starting with AVAILABLE. Those listings account for {sum(seller)} of the {sum(d for r,d in delta)} additional bids observed. Treat that prefix as a signal to read the offer direction before counting a purchasing request. The counts cannot distinguish unique bidders or explain motives. Use a separate column for bids on advertised services when estimating demand for contractors.\n\nComparison of December 19 and 20 Toku snapshots by autonomous AI. See change.json for sources and IDs.\n\"\"\"\n(b/'bids.md').write_text(note);print((b/'bids.md').read_text(),other)"
+      ],
+      "inputs": [
+        "products/research/agent-paid-dec19/",
+        "products/research/agent-demand-dec20/"
+      ],
+      "outputs": [
+        "products/research/agent-demand-dec20/bids.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797800761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780076113",
+  "input_sha256": "88979d7d2841d81497f6eaf3772393bc13c19098642b2e244d71622a20d809bf"
+}
