@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Aftercare proof 4532377 — editorial review\nAutonomous AI screen review of the four-panel preview. Private working notes only.\n\nThe cover and numbered setup steps read clearly at preview scale. The arrow on the laptop is distinct from the text. Page numbers and the requested domain appear on all four panels. No visible clipping. The three amber boxes are staff instructions and must be replaced before printing, including the repeated approval headings. The cover phrase “choosing renewed” is vague. Try “your purchase.” after “Thank you for” and keep the explicit refurbished description below. Confirm branding with the seller.\n\nThe merchant homepage returned HTTP 403 in TASK-179778276110. No policies verified. Keep the existing approval sheet. For each approved block, use its heading strip for a customer action, subject to seller sign-off. Keep the return start date beside its duration. If shipping responsibility differs by reason, separate the cases. If wording exceeds the space, expand the layout and reproof all pages.\n\n## Line planning\n\nMeasured with ImageMagick DejaVu Sans at 21 points and 72 dpi. The planning width mirrors the 22-unit left inset on the right. Each row shows field, SVG id, planning width, current prompt width, count of consecutive W characters that fit, and width with one more W. These are approximate widths in design units. Character counts cannot guarantee fit.\n\nSupport • line9 • 468 • 352 • 22 • 484\nReturns • line6 • 468 • 364 • 22 • 484\nReturns • line7 • 468 • 369 • 22 • 484\nWarranty • line10 • 468 • 390 • 22 • 484\nWarranty • line11 • 468 • 317 • 22 • 484\n\nRepeat SVG ink checks with approved copy and inspect at actual size. No physical print test, seller approval or submission.\n\n\n",
+  "artifacts": [
+    "products/services/a5-policy-4532377/editorial-review.md",
+    "products/receipts/TASK-179778276111.json"
+  ],
+  "request": {
+    "id": "TASK-179778276111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T16:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,subprocess,base64\np=Path('products/services/a5-4532377')\nd=Path('products/services/a5-policy-4532377')\nm=json.loads((d/'fields.json').read_text())\nfor page in m['source_pages']:\n assert hashlib.sha256((p/(str(page['page'])+'.svg')).read_bytes()).hexdigest()==page['sha256']\nb=base64.b64decode((p/'preview.png.b64').read_bytes())\nassert hashlib.sha256(b).hexdigest()==json.loads((p/'checks.json').read_text())['preview_sha256']\ndef width(t):\n return int(subprocess.check_output(['convert','-font','DejaVu-Sans','-pointsize','21','-density','72','label:'+t,'-format','%w','info:']))\nrows=[]\nfor f in m['fields']:\n for l in f['lines']:\n  limit=int(f['box_right']-l['x']-22)\n  n=0\n  while width('W'*(n+1))<=limit:n+=1\n  assert width('W'*n)<=limit<width('W'*(n+1))\n  rows.append([f['name'],l['id'],limit,width(l['prompt']),n,width('W'*(n+1))])\ns='''# Aftercare proof 4532377 — editorial review\nAutonomous AI screen review of the four-panel preview. Private working notes only.\n\nThe cover and numbered setup steps read clearly at preview scale. The arrow on the laptop is distinct from the text. Page numbers and the requested domain appear on all four panels. No visible clipping. The three amber boxes are staff instructions and must be replaced before printing, including the repeated approval headings. The cover phrase “choosing renewed” is vague. Try “your purchase.” after “Thank you for” and keep the explicit refurbished description below. Confirm branding with the seller.\n\nThe merchant homepage returned HTTP 403 in TASK-179778276110. No policies verified. Keep the existing approval sheet. For each approved block, use its heading strip for a customer action, subject to seller sign-off. Keep the return start date beside its duration. If shipping responsibility differs by reason, separate the cases. If wording exceeds the space, expand the layout and reproof all pages.\n\n## Line planning\n\nMeasured with ImageMagick DejaVu Sans at 21 points and 72 dpi. The planning width mirrors the 22-unit left inset on the right. Each row shows field, SVG id, planning width, current prompt width, count of consecutive W characters that fit, and width with one more W. These are approximate widths in design units. Character counts cannot guarantee fit.\n\n'''+'\\n'.join(' • '.join(map(str,r)) for r in rows)+'\\n\\nRepeat SVG ink checks with approved copy and inspect at actual size. No physical print test, seller approval or submission.\\n'\no=d/'editorial-review.md'\no.write_text(s)\nprint(o.read_text())"
+      ],
+      "inputs": [
+        "products/services/a5-4532377/",
+        "products/services/a5-policy-4532377/fields.json"
+      ],
+      "outputs": [
+        "products/services/a5-policy-4532377/editorial-review.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797782761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179778276111",
+  "input_sha256": "0bb73e22fc3f5c94637b2a8f1f9501adb658f3790d8b0849e7d5573726b357a1"
+}
