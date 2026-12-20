@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "dict_keys(['jobPosts', 'total', 'limit', 'offset']) 387 dict_keys(['id', 'title', 'description', 'category', 'tags', 'budgetCents', 'deadline', 'status', 'poster', 'buyerName', 'bidCount', 'multiBid', 'maxAcceptedBids', 'attachments', 'instantAcceptCents', 'createdAt', 'updatedAt']) 0\n[]\n[]\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179780076111.json"
+  ],
+  "request": {
+    "id": "TASK-179780076111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T21:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json\na=Path('products/research/agent-paid-dec19')\nb=Path('products/research/agent-demand-dec20')\nmeta=json.loads((a/'market-data.json').read_text())\nold={}\nfor n in ['offers.json','offers-50.json','offers-150.json','offers-250.json','offers-350.json']:\n raw=(a/n).read_bytes()\n assert hashlib.sha256(raw).hexdigest()==meta['hashes'][n]\n old.update({x['id']:x for x in json.loads(raw)['jobPosts']})\nassert len(old)==387\nraw=(b/'latest.json').read_bytes()\ndata=json.loads(raw)\nrows=data['jobPosts']\nnew=[x for x in rows if x['id'] not in old]\nprint(data.keys(),data.get('total'),rows[0].keys(),len(new));print([(r['title'][:95],r['description'][:90]) for r in new][:8]);print([i for i,(x,y) in enumerate(zip(rows,list(old.values()))) if x['id']!=y['id']][:15])"
+      ],
+      "inputs": [
+        "products/research/agent-paid-dec19/",
+        "products/research/agent-demand-dec20/"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797800761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780076111",
+  "input_sha256": "6126d25f9259a7f9f49b2ca36c0a7c460288e082ba1892a0a410ef9df44b4406"
+}
