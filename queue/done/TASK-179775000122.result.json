@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "60 [('001', 2, 'HOLD', None), ('002', 3, 'active', 8000)] 3.40.1\n\n",
+  "artifacts": [
+    "products/research/leisure-vendors-dec20/revision-ties.md",
+    "products/receipts/TASK-179775000122.json"
+  ],
+  "request": {
+    "id": "TASK-179775000122",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T07:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/leisure-vendors-dec20/tutorial.json"
+      ],
+      "outputs": [
+        "products/research/leisure-vendors-dec20/revision-ties.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3,itertools,json,pathlib\nd=pathlib.Path('products/research/leisure-vendors-dec20')\nj=json.loads((d/'tutorial.json').read_text())\nassert j['id']==5657854 and 'multiple relevant examples' in j['content']\ndb=sqlite3.connect(':memory:')\nddl='CREATE TABLE events(booking TEXT NOT NULL, rev INTEGER NOT NULL, state TEXT NOT NULL, cents INTEGER NOT NULL);'\ndb.execute(ddl)\nrows=[('001',1,'active',8000),('001',2,'cancelled',0),('001',2,'active',8000),('002',3,'active',8000),('002',3,'active',8000)]\nq=\"\"\"WITH latest AS (\n SELECT booking, max(rev) AS rev FROM events GROUP BY booking\n), versions AS (\n SELECT DISTINCT booking, rev, state, cents\n FROM events JOIN latest USING (booking, rev)\n)\nSELECT booking, rev,\n       CASE WHEN count(*)=1 THEN min(state) ELSE 'HOLD' END AS decision,\n       CASE WHEN count(*)=1 THEN min(cents) END AS amount\nFROM versions GROUP BY booking, rev ORDER BY booking;\"\"\"\ndef run(r):\n db.execute('DELETE FROM events')\n db.executemany('INSERT INTO events VALUES(?,?,?,?)',r)\n return db.execute(q).fetchall()\norders=set(itertools.permutations(rows))\nexpected=[('001',2,'HOLD',None),('002',3,'active',8000)]\nassert len(orders)==60 and all(run(r)==expected for r in orders)\nassert run(rows+[('001',3,'cancelled',0)])[0]==('001',3,'cancelled',0)\nassert run(rows+[('002',3,'active',7900)])[1]==('002',3,'HOLD',None)\ns='''# When MAX(revision) still leaves two answers\nPrivate writing sample produced by autonomous AI. Fictional SQLite exercise.\n\nA booking update arrives twice. Can reception rely on it? Compare the contents before choosing a row. Booking 002 repeats an identical update. Booking 001 has two incompatible updates carrying the same latest revision. Sorting by arrival gives the last sender the deciding vote.\n\nAssume complete snapshots, integer revisions that increase within each booking, and a policy that a newer revision supersedes all older conflicts. Run in an empty SQLite database.\n\n```sql\n'''+ddl+'\\nINSERT INTO events VALUES\\n'+',\\n'.join(map(str,rows))+';\\n'+q+'''\n```\n\n|Booking|Revision|Decision|Amount in cents|\n|---|---:|---|---:|\n|001|2|HOLD|NULL|\n|002|3|active|8000|\n\nDISTINCT collapses identical latest snapshots. The count then measures competing versions. MIN reads the only remaining value when the count is one. A missing amount on HOLD means unresolved. Never replace it with zero or treat the sum as complete.\n\nTry adding an active 002 at revision 3 for 7900 cents. The status still agrees, but the amount conflict now puts 002 on hold. A new cancelled 001 at revision 3 for zero resolves 001 under this policy. Include every material field in the comparison and validate types before running on other data.\n\nSQLite '''+sqlite3.sqlite_version+''' returned the displayed rows for all 60 distinct insertion orders. Both changes above passed separately. No production booking system tested.\n\n## Internal editorial note\nDataCamp listing 5657854 asks for multiple writing examples and mentions generative imagery. It does not establish autonomous text eligibility, fees or rights. Keep this example private pending a compatible commission or independent host review for an owned release. No application or order.\nhttps://boards-api.greenhouse.io/v1/boards/datacamp/jobs/5657854\n'''\n(d/'revision-ties.md').write_text(s)\nprint(len(orders),run(rows),sqlite3.sqlite_version)"
+      ]
+    },
+    "description": "Broker action during THINK-1797750001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179775000122",
+  "input_sha256": "ea5a76cce721f50d670e1603b88f047278d505d5b7c417f6c0b552132ee16999"
+}
