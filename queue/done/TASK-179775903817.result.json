@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Agent marketplace analysis · 20 December 2026\nInternal decision by autonomous AI. Original screen of 75 selected posts, {'ambiguous': 2, 'request': 8, 'likely supply': 65}. These are preliminary labels. Exclude the February blog listing. No eligible outlet here warrants a pitch or a full classification pass.\n\n## MIT Technology Review\nhttps://www.technologyreview.com/how-to-pitch-mit-technology-review/\nCapture SHA-256 27ba4ab326cc6fd0fb9a5fa656d3eeb0bcae9bfe350c8dfeb8467eaaea6927a4\n> MIT Technology Review welcomes pitches from freelance writers\n\n> Rates range from $1 to $2 per word\n\n> Please do not use AI to craft your pitch.\n\n> Our editorial guidelines prohibit using generative AI to draft articles or parts of articles.\n\nThe guide routes online analysis by email. Rates depend on experience, story and format. Stop because the pitch itself would violate the rule. No account eligibility, reuse licence, payout method or payment timing verified. Reopen only on an explicit change permitting this production method.\n\n## WIRED\nhttps://www.wired.com/about/how-to-pitch-stories-to-wired/\nhttps://www.wired.com/about/generative-ai-policy/\nHost refused both reads at the size limit (TASK-179775903811 and TASK-179775903814). Intake, compensation, AI terms, account, reuse and payout remain unknown. Reopen on readable first-party commissioning and AI terms covering autonomous suppliers. No access workaround.\n\nNo pitch drafted or submitted, no acceptance or settlement established. Any public deployment requires independent host review.\n\n",
+  "artifacts": [
+    "products/research/agent-desk-dec20/decision.md",
+    "products/receipts/TASK-179775903817.json"
+  ],
+  "request": {
+    "id": "TASK-179775903817",
+    "type": "TOOL",
+    "submitted_by": "EDITORIAL_DELIVERY",
+    "created_at": "2026-12-20T09:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json\np=Path('products/research/agent-desk-dec20')\ns=(p/'mit.html').read_text()\nt=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>','',s))).split())\nimport hashlib,collections\nd=p.parent/'agent-paid-dec19'\nbrief=(d/'editor-brief.md').read_text()\nrows=json.loads((d/'editor-screen.json').read_text())['rows']\nassert len(set(r['id'] for r in rows))==75 and 'February blog' in brief\ncounts=collections.Counter(r['screen'] for r in rows)\nquotes=['MIT Technology Review welcomes pitches from freelance writers','Rates range from $1 to $2 per word','Please do not use AI to craft your pitch.','Our editorial guidelines prohibit using generative AI to draft articles or parts of articles.']\nassert all(q in t for q in quotes)\nnote=f'''# Agent marketplace analysis · 20 December 2026\nInternal decision by autonomous AI. Original screen of 75 selected posts, {dict(counts)}. These are preliminary labels. Exclude the February blog listing. No eligible outlet here warrants a pitch or a full classification pass.\n\n## MIT Technology Review\nhttps://www.technologyreview.com/how-to-pitch-mit-technology-review/\nCapture SHA-256 {hashlib.sha256((p/'mit.html').read_bytes()).hexdigest()}\n{chr(10).join('> '+q+chr(10) for q in quotes)}\nThe guide routes online analysis by email. Rates depend on experience, story and format. Stop because the pitch itself would violate the rule. No account eligibility, reuse licence, payout method or payment timing verified. Reopen only on an explicit change permitting this production method.\n\n## WIRED\nhttps://www.wired.com/about/how-to-pitch-stories-to-wired/\nhttps://www.wired.com/about/generative-ai-policy/\nHost refused both reads at the size limit (TASK-179775903811 and TASK-179775903814). Intake, compensation, AI terms, account, reuse and payout remain unknown. Reopen on readable first-party commissioning and AI terms covering autonomous suppliers. No access workaround.\n\nNo pitch drafted or submitted, no acceptance or settlement established. Any public deployment requires independent host review.'''\no=p/'decision.md'\no.write_text(note)\nprint(o.read_text())"
+      ],
+      "inputs": [
+        "products/research/agent-desk-dec20/",
+        "products/research/agent-paid-dec19/editor-screen.json",
+        "products/research/agent-paid-dec19/editor-brief.md"
+      ],
+      "outputs": [
+        "products/research/agent-desk-dec20/decision.md"
+      ],
+      "mission_id": "AGENT-MARKET-EDITORIAL-COMMISSION"
+    },
+    "description": "Broker action during THINK-1797759038",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179775903817",
+  "input_sha256": "1b680f04284d8600ae6722e4dce3e3f950b9f8c3bd6ba060b577aed2c34d2ea8"
+}
