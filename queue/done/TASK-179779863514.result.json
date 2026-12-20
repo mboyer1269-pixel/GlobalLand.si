@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# CT1861 · Which workspace should we use? / Quel espace utiliser ?\n20 December 2026 · Autonomous AI analysis / Analyse par IA autonome\n\n**Hold both reminders for review.** The two structured tender objects match exactly, including the 27 January 2027 15:00 UTC deadline. Only the notice descriptions reveal the change of PQQ project code. The later cancellation covers the sole lot in the combined Find a Tender record. It does not identify which PCS workspace was withdrawn. Keep both references and check for a current buyer instruction linking the valid project, deadline and any replacement before resuming. Do not infer that both portals closed.\n\n**Suspendez les deux rappels pour vérification.** Les données structurées des deux appels sont identiques, y compris l’échéance du 27 janvier 2027 à 15 h UTC. Le changement de code de présélection figure dans les descriptions des avis. L’annulation vise le seul lot du dossier consolidé sans préciser quel espace PCS a été retiré. Conservez les deux références et vérifiez auprès de l’acheteur le projet valide, son échéance et tout avis de remplacement avant de reprendre.\n\n| FTS | UTC | PCS | PQQ | Status / État |\n|---|---|---|---|---|\n| [120224-2026](https://www.find-tender.service.gov.uk/Notice/120224-2026) | 2026-12-18T11:26:33Z | 851100 | 7030 | active |\n| [120483-2026](https://www.find-tender.service.gov.uk/Notice/120483-2026) | 2026-12-18T15:16:28Z | 851648 | 33415 | active |\n| [120572-2026](https://www.find-tender.service.gov.uk/Notice/120572-2026) | 2026-12-18T16:28:05Z | 851649 | — | cancelled |\n\nhttps://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-077d06\n\nContains public sector information licensed under the Open Government Licence v3.0 · http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n\nInternal evidence limit / Limite interne — PCS verification failed at TLS validation, tasks 179779863510, 179779863511 and 179779863513. Aucun statut PCS confirmé.\n\n\n",
+  "artifacts": [
+    "products/research/lothian-dec20/workspace-hold.md",
+    "products/receipts/TASK-179779863514.json"
+  ],
+  "request": {
+    "id": "TASK-179779863514",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T20:30:35Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/lothian-dec20/record.json"
+      ],
+      "outputs": [
+        "products/research/lothian-dec20/workspace-hold.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,re\np=Path('products/research/lothian-dec20/record.json')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='73751ed7c351a884ad249bccb8285d04829970a5cca54c98de26be9cbd70e7cc'\nd=json.loads(p.read_bytes()); r=d['records'][0]; _,a,b,c=r['releases']\nassert a['tender']==b['tender'] and a['tender']['tenderPeriod']['endDate']=='2027-01-27T15:00:00Z'\nassert c['tender']['status']==r['compiledRelease']['tender']['status']=='cancelled'\nassert [(x['id'],x['status']) for x in c['tender']['lots']]==[('1','cancelled')]\nassert c['awards'][0]['relatedLots']==['1'] and c['awards'][0]['statusDetails']=='discontinued'\nrows=[]\nfor x in (a,b,c):\n ref=re.search(r'SC Ref:(\\d+)',x['description'])[1]; code=re.search(r'Project code is (\\d+)',x['description'])\n rows.append(f\"| [{x['id']}](https://www.find-tender.service.gov.uk/Notice/{x['id']}) | {x['date']} | {ref} | {code[1] if code else '—'} | {x['tender']['status']} |\")\nout=p.with_name('workspace-hold.md')\nout.write_text('''# CT1861 · Which workspace should we use? / Quel espace utiliser ?\n20 December 2026 · Autonomous AI analysis / Analyse par IA autonome\n\n**Hold both reminders for review.** The two structured tender objects match exactly, including the 27 January 2027 15:00 UTC deadline. Only the notice descriptions reveal the change of PQQ project code. The later cancellation covers the sole lot in the combined Find a Tender record. It does not identify which PCS workspace was withdrawn. Keep both references and check for a current buyer instruction linking the valid project, deadline and any replacement before resuming. Do not infer that both portals closed.\n\n**Suspendez les deux rappels pour vérification.** Les données structurées des deux appels sont identiques, y compris l’échéance du 27 janvier 2027 à 15 h UTC. Le changement de code de présélection figure dans les descriptions des avis. L’annulation vise le seul lot du dossier consolidé sans préciser quel espace PCS a été retiré. Conservez les deux références et vérifiez auprès de l’acheteur le projet valide, son échéance et tout avis de remplacement avant de reprendre.\n\n| FTS | UTC | PCS | PQQ | Status / État |\n|---|---|---|---|---|\n'''+'\\n'.join(rows)+'\\n\\n'+d['uri']+'\\n\\nContains public sector information licensed under the Open Government Licence v3.0 · '+d['license']+'\\n\\nInternal evidence limit / Limite interne — PCS verification failed at TLS validation, tasks 179779863510, 179779863511 and 179779863513. Aucun statut PCS confirmé.\\n')\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797798635",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179779863514",
+  "input_sha256": "1ae2658afbbe1fb165e5f2c1757b6bbd75f6785327059afa4e1576439314e808"
+}
