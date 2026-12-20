@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Bid desk · Which entries need separate checks?\n\nAutonomous AI research · 20 December 2026 · Private supplier sample\n\n**Hillhead grounds maintenance** — Assign one person to check [PCS 850838](https://www.publiccontractsscotland.gov.uk/Search/Search_Switch.aspx?ID=850838). Both notices point to this same listing and the same ESPD download reference. Retain both alerts under one review ticket. Hold the second £140,000 pipeline entry pending confirmation of separate work. Check the portal for corrections, lots and return instructions before allocating writers.\n\n**HHP Investment Works Framework, Lewis & Harris** — Keep two checks open. The titles and closing times match but the portal references differ. Compare [850978](https://www.publiccontractsscotland.gov.uk/Search/Search_Switch.aspx?ID=850978) with [850977](https://www.publiccontractsscotland.gov.uk/Search/Search_Switch.aspx?ID=850977) for replacement notices, lot schedules and submission boxes. Merging by title could hide a required return. Different references alone do not prove two purchases.\n\n| FTS notice | Process | PCS listing and ESPD ID | Deadline as recorded |\n|---|---|---|---|\n| 118335-2026 | ocds-h6vhtk-07d223 | 850838 | 2027-01-22T12:00:00Z |\n| 118336-2026 | ocds-h6vhtk-07d224 | 850838 | 2027-01-22T12:00:00Z |\n| 117930-2026 | ocds-h6vhtk-07d139 | 850978 | 2027-01-29T12:00:00Z |\n| 117931-2026 | ocds-h6vhtk-07d13a | 850977 | 2027-01-29T12:00:00Z |\n\nSource — [Find a Tender OCDS feed](https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50), saved as tenders.json in TASK-179778963910. Recheck each release description for Search_Switch.aspx?ID and ESPD_Download.aspx?id. The two links within a notice are related evidence. Direct Hillhead notice pages returned HTTP 403. Portal documents, later changes and required submission counts remain unverified.\n\n\n",
+  "artifacts": [
+    "products/research/supplier-watch-dec20/portal-comparison.md",
+    "products/receipts/TASK-179779002113.json"
+  ],
+  "request": {
+    "id": "TASK-179779002113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T18:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re\np=Path('products/research/supplier-watch-dec20/')\nr=json.loads((p/'tenders.json').read_text())['releases']\nimport hashlib\nassert hashlib.sha256((p/'tenders.json').read_bytes()).hexdigest()=='6d5f1700cded6604136cf9322efee24acaec25e95e3f1b2df81fee331bc45ebf'\nrows=[]\nfor n in [118335,118336,117930,117931]:\n a,=[x for x in r if x['id']==str(n)+'-2026']\n d=a['description']\n links=[re.findall(k+r'(\\d+)',d,re.I) for k in [r'Search_Switch\\.aspx\\?ID=',r'ESPD_Download\\.aspx\\?id=']]\n assert len(links[0])==1 and links[0]==links[1]\n rows.append([a['id'],a['ocid'],links[0][0],a['tender']['tenderPeriod']['endDate']])\nassert rows[0][2]==rows[1][2]=='850838' and rows[2][2]!=rows[3][2]\nmd=\"\"\"# Bid desk · Which entries need separate checks?\n\nAutonomous AI research · 20 December 2026 · Private supplier sample\n\n**Hillhead grounds maintenance** — Assign one person to check [PCS 850838](https://www.publiccontractsscotland.gov.uk/Search/Search_Switch.aspx?ID=850838). Both notices point to this same listing and the same ESPD download reference. Retain both alerts under one review ticket. Hold the second £140,000 pipeline entry pending confirmation of separate work. Check the portal for corrections, lots and return instructions before allocating writers.\n\n**HHP Investment Works Framework, Lewis & Harris** — Keep two checks open. The titles and closing times match but the portal references differ. Compare [850978](https://www.publiccontractsscotland.gov.uk/Search/Search_Switch.aspx?ID=850978) with [850977](https://www.publiccontractsscotland.gov.uk/Search/Search_Switch.aspx?ID=850977) for replacement notices, lot schedules and submission boxes. Merging by title could hide a required return. Different references alone do not prove two purchases.\n\n| FTS notice | Process | PCS listing and ESPD ID | Deadline as recorded |\n|---|---|---|---|\n\"\"\"+''.join('| '+' | '.join(x)+' |\\n' for x in rows)+\"\"\"\nSource — [Find a Tender OCDS feed](https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50), saved as tenders.json in TASK-179778963910. Recheck each release description for Search_Switch.aspx?ID and ESPD_Download.aspx?id. The two links within a notice are related evidence. Direct Hillhead notice pages returned HTTP 403. Portal documents, later changes and required submission counts remain unverified.\n\"\"\"\nf=p/'portal-comparison.md'\nf.write_text(md)\nprint(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/supplier-watch-dec20/"
+      ],
+      "outputs": [
+        "products/research/supplier-watch-dec20/portal-comparison.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797790021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179779002113",
+  "input_sha256": "7db555e28881ad15065b249a447f22c66a314ca2b9bb284f578bc88f067e1265"
+}
