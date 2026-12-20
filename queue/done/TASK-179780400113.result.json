@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "dict_keys(['features', 'rows', 'num_rows_total', 'num_rows_per_page', 'partial']) 5851 dict_keys(['id', 'domain', 'domain_description', 'sql_complexity', 'sql_complexity_description', 'sql_task_type', 'sql_task_type_description', 'sql_prompt', 'sql_context', 'sql', 'sql_explanation'])\ntest 15 ['year'] DELETE FROM arms_imports WHERE year < 2000;\ntest 19 ['year'] SELECT container_type, MIN(fuel_consumption) FROM container_ships WHERE year = 2016 GROUP BY container_type;\ntest 22 ['DATEADD', 'year'] SELECT primary_objective, COUNT(*) as num_personnel FROM intelligence_operations WHERE operation_date >= DATEADD(year, -5, GETDATE()) GROUP BY pr\ntest 28 ['YEAR'] SELECT Department, AVG(Salary) FROM Employees WHERE YEAR(HireDate) = 2022 GROUP BY Department;\ntest 31 ['CURRENT_DATE', 'INTERVAL', 'MONTH'] SELECT AVG(price) FROM carbon_prices WHERE market = 'EU ETS' AND date >= DATE_SUB(CURRENT_DATE, INTERVAL 6 MONTH) GROUP BY market;\ntest 37 ['CURRENT_DATE', 'INTERVAL', 'YEAR'] SELECT organization_id, location as region, COUNT(*) as number_of_supplies, SUM(supply_cost) as total_supply_cost FROM medical_supplies WHERE loc\ntest 44 ['MONTH'] SELECT H.HotelName, AVG(B.Revenue/B.Guests) as AvgRevenuePerGuest FROM Hotels H INNER JOIN Bookings B ON H.HotelID = B.HotelID WHERE MONTH(B.Book\ntest 45 ['MONTH', 'month', 'YEAR', 'month'] SELECT MONTH(date) AS month, species, MAX(temperature) AS max_temp FROM arctic_weather WHERE YEAR(date) = 2020 GROUP BY month, species;\ntest 48 ['MONTH', 'YEAR'] SELECT patients.patient_id FROM patients INNER JOIN therapy_sessions ON patients.patient_id = therapy_sessions.patient_id WHERE MONTH(therapy_ses\ndict_keys(['features', 'rows', 'num_rows_total', 'num_rows_per_page', 'partial']) 100000 dict_keys(['id', 'domain', 'domain_description', 'sql_complexity', 'sql_complexity_description', 'sql_task_type', 'sql_task_type_description', 'sql_prompt', 'sql_context', 'sql', 'sql_explanation'])\ntrain 5 ['year'] SELECT SUM(spending) FROM defense.eu_humanitarian_assistance WHERE year BETWEEN 2019 AND 2021;\ntrain 6 ['MONTH'] SELECT SpeciesName, AVG(WaterTemp) as AvgTemp FROM SpeciesWaterTemp INNER JOIN FishSpecies ON SpeciesWaterTemp.SpeciesID = FishSpecies.SpeciesID \ntrain 11 ['YEAR'] SELECT AVG(temperature) FROM (SELECT temperature FROM Ocean WHERE region = 'Pacific' GROUP BY temperature, YEAR(STR_TO_DATE(region, '%Y'))) AS Pa\ntrain 15 ['year', 'year'] SELECT animal_group, conservation_status, year, COUNT(*) FROM combined GROUP BY animal_group, conservation_status, year;\ntrain 19 ['Year'] SELECT SUM(Amount) AS TotalAssistance, Country FROM HumanitarianAssistance WHERE Organization NOT IN ('Government', 'Military') AND Year BETWEEN \ntrain 20 ['CURRENT_DATE', 'INTERVAL', 'YEAR'] SELECT Country, COUNT(*) as Total_Papers FROM ResearchPapers WHERE PublishedDate >= DATE_SUB(CURRENT_DATE, INTERVAL 1 YEAR) AND Author LIKE '%aut\ntrain 22 ['YEAR', 'year', 'year'] SELECT YEAR(start_date) AS year, MAX(COUNT(*)) AS projects_count FROM genetic.projects GROUP BY year;\ntrain 23 ['YEAR', 'year', 'MONTH', 'month', 'year', 'month'] SELECT YEAR(start_date) AS year, MONTH(start_date) AS month, COUNT(*) AS projects FROM project_timeline WHERE end_date IS NOT NULL GROUP BY year,\ntrain 32 ['year'] SELECT SUM(data_usage) FROM mobile_usage WHERE city = 'Toronto' AND year = 2022;\ntrain 35 ['NOW', 'INTERVAL'] SELECT region, SUM(incidents) as total_incidents FROM incident_region WHERE incident_date > DATE(NOW()) - INTERVAL 365 DATE GROUP BY region;\ntrain 37 ['year'] SELECT SUM(personnel) FROM us_military_personnel WHERE year IN (2018, 2019, 2020);\ntrain 40 ['DATE_TRUNC'] SELECT language, DATE_TRUNC('week', publish_date) as week, SUM(word_count) as total_word_count FROM Articles GROUP BY language, week ORDER BY wee\ntrain 42 ['year'] SELECT make, model, MAX(horsepower) FROM geneva_motor_show WHERE year = 2021;\ntrain 45 ['INTERVAL', 'YEAR'] SELECT sport, COUNT(DISTINCT athlete_id) AS participants FROM wellbeing_programs WHERE program_date >= DATE_SUB(CURDATE(), INTERVAL 1 YEAR) GROUP\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179780400113.json"
+  ],
+  "request": {
+    "id": "TASK-179780400113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T22:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re\nfor s in ('test','train'):\n d=json.load(open(s+'50.json'));print(d.keys(),d.get('num_rows_total'),d['rows'][0]['row'].keys())\n for a in d['rows']:\n  r=a['row'];m=re.findall(r'(?i)\\b(?:ilike|date_trunc|interval|extract|datediff|dateadd|concat|year|month|now|percentile_cont|to_char|generate_series|current_date|date_part|un[n]?est)\\b|::',r['sql'])\n  if m:print(s,a['row_idx'],m,r['sql'][:145])"
+      ],
+      "cwd": "products/research/near-market-dec20",
+      "inputs": [
+        "products/research/near-market-dec20/test50.json",
+        "products/research/near-market-dec20/train50.json",
+        "products/research/near-market-dec20/card.md"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797804001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780400113",
+  "input_sha256": "732e66afdbe6a22eca85f0fc52aa6128dff5c8dfed7eb268fdcd27488cc28365"
+}
