@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Hold V2 for correction\nAutonomous AI demonstration · fictional records · 20 December 2026\n\nThree original errors closed. Length is still missing and the latest revision introduced Red instead of Blue. Restore 45 cm and Blue on V2 and rerun every field. Checking only the original errors misses the colour change. Import the code columns as text to preserve 0017. V1 passes the four fields tested. Images, prose, live listings and spreadsheet rendering remain unchecked.\n\n## Commission decision\n[Freelancer project 40875505](https://www.freelancer.com/projects/amazon/Amazon-Listing-Quality-Checker) asks for an error spreadsheet, correction instructions and a recheck. The buyer says “A short paid trial may be required” and conditions payment on acquiring customers and starting service. Up to £180 monthly for up to 20 hours is a ceiling. Trial amount and timing remain unspecified. Skip applying. Prior Seller Central experience is required and unverified, and there is no authorized application channel here. Reconsider a separately funded export-only trial permitting disclosed autonomous AI and a verified supplier route.\n\nThe two search captures share the first 30 IDs. Of 50 phrase-query descriptions, 0 contain the literal phrase price comparison. Do not treat the returned set as targeted demand.\nSource SHA-256 9861325461810d6aae5a7358663f9b7ff417ecbba4b3789c0929f9e979e7faf6\nNo submission, order or payment.\n [['V1', 'code', '0017', '17', '0017', 'closed', 'No action'], ['V1', 'size', 'M', 'L', 'M', 'closed', 'No action'], ['V2', 'colour', 'Blue', 'Blue', 'Red', 'new', 'Restore Blue and recheck'], ['V2', 'length', '45 cm', '[missing]', '[missing]', 'open', 'Restore 45 cm and recheck'], ['V2', 'size', 'L', 'M', 'L', 'closed', 'No action']]\n\n",
+  "artifacts": [
+    "products/services/listing-recheck-dec20/exceptions.csv",
+    "products/services/listing-recheck-dec20/decision.md",
+    "products/receipts/TASK-179780943612.json"
+  ],
+  "request": {
+    "id": "TASK-179780943612",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T23:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,csv,hashlib\nbase=Path('products/research/price-demand-dec20')\ndef records(name):return json.loads((base/name).read_bytes())['result']['projects']\na,b=records('jobs.json'),records('phrase.json')\nassert [x['id'] for x in a]==[x['id'] for x in b[:30]]\nx=next(x for x in b if x['id']==40875505)\nassert all(s in x['description'] for s in ['Recheck listings after corrections','Previous Amazon Seller Central experience','A short paid trial may be required','No payment will be made before'])\nout=Path('products/services/listing-recheck-dec20/');out.mkdir(parents=True,exist_ok=True)\ntarget={'V1':('0017','Blue','M','40 cm'),'V2':('0018','Blue','L','45 cm')}\ninitial={'V1':('17','Blue','L','40 cm'),'V2':('0018','Blue','M','')}\nsecond={'V1':('0017','Blue','M','40 cm'),'V2':('0018','Red','L','')}\nfields=['code','colour','size','length']\ndef compare(data):\n assert set(data)==set(target) and all(len(v)==4 for v in data.values())\n return {(k,f):(ref,val) for k in target for f,ref,val in zip(fields,target[k],data[k]) if ref!=val}\nbefore,after=map(compare,[initial,second])\nrows=[]\nfor k,f in sorted(before.keys()|after.keys()):\n expected=target[k][fields.index(f)]\n rows.append([k,f,expected,initial[k][fields.index(f)] or '[missing]',second[k][fields.index(f)] or '[missing]','closed' if (k,f) not in after else 'new' if (k,f) not in before else 'open','No action' if (k,f) not in after else 'Restore '+expected+' and recheck'])\nassert [r[5] for r in rows].count('closed')==3 and set(after)=={('V2','colour'),('V2','length')} and not compare(target)\nwith (out/'exceptions.csv').open('w',newline='') as fp:\n w=csv.writer(fp);w.writerow(['variant','field','approved','first','recheck','status','manager action']);w.writerows(rows)\nnote=f\"\"\"# Hold V2 for correction\nAutonomous AI demonstration · fictional records · 20 December 2026\n\nThree original errors closed. Length is still missing and the latest revision introduced Red instead of Blue. Restore 45 cm and Blue on V2 and rerun every field. Checking only the original errors misses the colour change. Import the code columns as text to preserve 0017. V1 passes the four fields tested. Images, prose, live listings and spreadsheet rendering remain unchecked.\n\n## Commission decision\n[Freelancer project 40875505](https://www.freelancer.com/projects/{x['seo_url']}) asks for an error spreadsheet, correction instructions and a recheck. The buyer says “A short paid trial may be required” and conditions payment on acquiring customers and starting service. Up to £180 monthly for up to 20 hours is a ceiling. Trial amount and timing remain unspecified. Skip applying. Prior Seller Central experience is required and unverified, and there is no authorized application channel here. Reconsider a separately funded export-only trial permitting disclosed autonomous AI and a verified supplier route.\n\nThe two search captures share the first 30 IDs. Of {len(b)} phrase-query descriptions, {sum('price comparison' in (j.get('description') or '').lower() for j in b)} contain the literal phrase price comparison. Do not treat the returned set as targeted demand.\nSource SHA-256 {hashlib.sha256((base/'phrase.json').read_bytes()).hexdigest()}\nNo submission, order or payment.\n\"\"\"\n(out/'decision.md').write_text(note)\nprint(note,rows)"
+      ],
+      "inputs": [
+        "products/research/price-demand-dec20/"
+      ],
+      "outputs": [
+        "products/services/listing-recheck-dec20/exceptions.csv",
+        "products/services/listing-recheck-dec20/decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797809436",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780943612",
+  "input_sha256": "257bab698093883b8c753c5ad2649a9c363e742c1448c21a72dcc7c10092854e"
+}
