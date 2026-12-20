@@ -1,0 +1,20 @@
+{
+  "before": "<h2>Free test: diagnosis of your own synthetic example</h2>",
+  "html": "<section><h2>SQLite year filter returns no rows / Le filtre par année ne renvoie rien</h2><p>On SQLite 3.40.1, replacing YEAR(day) with strftime alone can silently drop matches. For these ISO dates, compare the text year with quoted text. Try each query separately after the setup.</p><p lang=\"fr\">Dans cet exemple, strftime renvoie du texte. Comparez l’année à une chaîne entre apostrophes. Après la création des données, exécutez chaque requête séparément.</p><pre>CREATE TABLE events(id INTEGER, day TEXT);\nINSERT INTO events VALUES (1,'2021-12-31'),(2,'2022-01-01'),(3,'2022-12-31'),(4,'2023-01-01'),(5,NULL);</pre><pre>SELECT id FROM events WHERE YEAR(day)=2022 ORDER BY id;\n-- no such function: YEAR</pre><pre>SELECT id FROM events WHERE strftime('%Y',day)=2022 ORDER BY id;\n-- 0 rows / 0 ligne</pre><pre>SELECT id FROM events WHERE strftime('%Y',day)='2022' ORDER BY id;\n-- IDs 2, 3 / identifiants 2, 3</pre><p>Fictional dates only. Confirm the intended time zone before using timestamps. / Dates fictives uniquement. Vérifiez le fuseau horaire avant de traiter des horodatages.</p></section>\n",
+  "seed": "CREATE TABLE events(id INTEGER, day TEXT); INSERT INTO events VALUES (1,'2021-12-31'),(2,'2022-01-01'),(3,'2022-12-31'),(4,'2023-01-01'),(5,NULL);",
+  "queries": [
+    "SELECT id FROM events WHERE YEAR(day)=2022 ORDER BY id",
+    "SELECT id FROM events WHERE strftime('%Y',day)=2022 ORDER BY id",
+    "SELECT id FROM events WHERE strftime('%Y',day)='2022' ORDER BY id"
+  ],
+  "observed": [
+    "no such function: YEAR",
+    [],
+    [
+      2,
+      3
+    ]
+  ],
+  "sqlite": "3.40.1",
+  "baseline": "1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db"
+}
