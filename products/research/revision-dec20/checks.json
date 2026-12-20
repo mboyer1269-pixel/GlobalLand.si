@@ -1,0 +1,100 @@
+{
+  "script": "d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7",
+  "source": "5e2d474f9855aab73d46dc4af4ab534240621c5c77e4f78890dde1bfa8c9c3c7",
+  "destination": "1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db",
+  "files": {
+    "index.html": "88b13928b61360bec8e982aef35abbf5fbd40d72e2307456feb3d826814dcce7",
+    "revision.json": "2a3a8683e3f6640ae0790a34e0a9d3b70e65a8ba8d8938910555815097f5f8ff",
+    "arrival.json": "0eee00144e6b9fb3a489e689667208b73cab6dbb6bb56397428defe15c2671c0"
+  },
+  "reports": {
+    "arrival": {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "arrival",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 152,
+              "sql": "SELECT DISTINCT booking FROM events AS e\nWHERE state='active' AND arrival=(\n SELECT MAX(arrival) FROM events\n WHERE booking=e.booking)\nORDER BY booking;",
+              "executed": true,
+              "columns": 1,
+              "row_count": 1,
+              "rows": [
+                [
+                  "001"
+                ]
+              ],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 152,
+          "final_byte": 152,
+          "denied": [],
+          "elapsed_s": 0.012,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": false,
+      "status": "OK"
+    },
+    "revision": {
+      "tool": "globalland-sqlite-diagnose/1",
+      "sqlite_version": "3.40.1",
+      "case_id": "revision",
+      "limits": {
+        "sql_bytes": 65536,
+        "statements": 50,
+        "rows_kept": 50,
+        "vm_steps": 2000000,
+        "seconds": 2.0
+      },
+      "runs": {
+        "all_statements": {
+          "statements": [
+            {
+              "index": 1,
+              "start_byte": 0,
+              "end_byte": 154,
+              "sql": "SELECT DISTINCT booking FROM events AS e\nWHERE state='active' AND revision=(\n SELECT MAX(revision) FROM events\n WHERE booking=e.booking)\nORDER BY booking;",
+              "executed": true,
+              "columns": 1,
+              "row_count": 1,
+              "rows": [
+                [
+                  "002"
+                ]
+              ],
+              "step_rc": 101,
+              "finalize_rc": 0
+            }
+          ],
+          "error": null,
+          "unexecuted_tail": null,
+          "input_bytes": 154,
+          "final_byte": 154,
+          "denied": [],
+          "elapsed_s": 0.001,
+          "open_statements_after_run": false,
+          "close_rc": 0
+        }
+      },
+      "expected_match": true,
+      "status": "OK"
+    }
+  }
+}

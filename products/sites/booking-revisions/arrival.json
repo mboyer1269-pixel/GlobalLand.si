@@ -1,0 +1,10 @@
+{
+  "seed_sql": "-- Fictional booking revisions. Arrival order differs from business order.\nCREATE TABLE events(arrival INTEGER PRIMARY KEY, booking TEXT, revision INTEGER, state TEXT, cents INTEGER);\nINSERT INTO events VALUES\n (1,'001',1,'active',8000),(2,'002',1,'active',8000),\n (3,'001',3,'cancelled',0),(4,'002',2,'cancelled',0),\n (5,'002',3,'active',8000),(6,'001',2,'active',8000),\n (7,'002',2,'cancelled',0);\n",
+  "query_sql": "SELECT DISTINCT booking FROM events AS e\nWHERE state='active' AND arrival=(\n SELECT MAX(arrival) FROM events\n WHERE booking=e.booking)\nORDER BY booking;",
+  "expected_last_rows": [
+    [
+      "002"
+    ]
+  ],
+  "case_id": "arrival"
+}

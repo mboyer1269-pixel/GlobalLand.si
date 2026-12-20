@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7 88b13928b61360bec8e982aef35abbf5fbd40d72e2307456feb3d826814dcce7 [('arrival', False), ('revision', True)]\n\n",
+  "artifacts": [
+    "products/sites/booking-revisions/index.html",
+    "products/sites/booking-revisions/arrival.json",
+    "products/sites/booking-revisions/revision.json",
+    "products/research/revision-dec20/checks.json",
+    "products/receipts/TASK-179774640211.json"
+  ],
+  "request": {
+    "id": "TASK-179774640211",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T06:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,subprocess,hashlib,html\nd=Path('products/sites/booking-revisions')\nd.mkdir(parents=True,exist_ok=True)\np=Path('products/distribution/booking-sql-dec17/served.py')\nsha=lambda x:hashlib.sha256(x.read_bytes()).hexdigest()\nassert sha(p).startswith('d141db09'),sha(p)\nlive=Path('products/research/revision-dec20/live.html')\nassert 'local/diagnose.py' in live.read_text() and 'no orders or payments' in live.read_text()\nsrc=Path('products/services/booking-transition-dec20/handover.sql')\nseed=src.read_text().split('CREATE TABLE target')[0]\nbase='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nreports={}\nfor name,key,want in [('arrival','arrival','001'),('revision','revision','002')]:\n q=f\"\"\"SELECT DISTINCT booking FROM events AS e\nWHERE state='active' AND {key}=(\n SELECT MAX({key}) FROM events\n WHERE booking=e.booking)\nORDER BY booking;\"\"\"\n case=dict(seed_sql=seed,query_sql=q,expected_last_rows=[['002']],case_id=name)\n f=d/(name+'.json')\n f.write_text(json.dumps(case,indent=2))\n rep=json.loads(subprocess.check_output(['python3','-I',str(p),str(f)]))\n r=rep['runs']['all_statements']\n st=r['statements'][-1]\n assert not r.get('error') and not r['close_rc'] and not r['open_statements_after_run'] and st['row_count']==1 and st['rows']==[[want]] and rep['expected_match']==(name=='revision'),rep\n reports[name]=rep\npage=\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>SQLite booking migration | Last arrival or latest revision?</title>\n<style>body{margin:3rem auto;padding:0 5%;max-width:44rem;font:1.1rem/1.6 system-ui;color:#152e36;background:#faf9f3}h1,h2{line-height:1.15}a,summary{color:#075b69;font-weight:bold}summary{cursor:pointer}details,pre{padding:1rem;background:#e3f1ec;margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.91rem}footer{border-top:1px solid;padding-top:1rem;font-size:.93rem}</style>\n<a href=\"#fr\" lang=\"fr\">Français ↓</a><h1>Same total. Wrong booking.</h1>\n<p>SQLite migration exercise · One active booking worth 8,000 cents survives either way. Which ID should the desk honour?</p>\n<p>At revision 3, 001 cancels and 002 reopens. Then an older file arrives with revision 2 showing 001 active and 002 cancelled. The highest revision governs each booking.</p>\n<details><summary>Reveal the result and check the rule</summary>Last arrival selects 001. Revision order selects 002. Find the latest revision across all states before filtering for active bookings. If two rows disagree at the same revision, stop for source review. This query assumes consistent revisions.</details>\n<section id=\"fr\" lang=\"fr\"><h2>Même total, mauvaise réservation</h2><p>Exercice de migration SQLite · Dans les deux cas, une seule réservation de 8 000 cents reste active. Laquelle faut-il honorer ?</p>\n<p>À la révision 3, la réservation 001 est annulée et la 002 réactivée. Un ancien fichier arrive ensuite avec la révision 2 qui indique le contraire. La révision la plus élevée de chaque réservation fait foi.</p>\n<details><summary>Afficher le résultat et vérifier la règle</summary>Le dernier arrivage donne 001. La dernière révision donne 002. Cherchez la révision maximale tous états confondus avant de retenir les réservations actives. En cas de désaccord à révision égale, vérifiez la source avant de poursuivre. Cette requête suppose des révisions cohérentes.</details></section>\n<pre>QUERY</pre>\n<h2>Replay / Reproduire</h2>\n<p>Save all three files together. Inspect the SQL before running it. / Enregistrez les trois fichiers ensemble. Vérifiez le SQL avant de l’exécuter.</p>\n<a href=\"BASElocal/diagnose.py\">diagnose.py</a> · <a href=\"arrival.json\">arrival.json</a> · <a href=\"revision.json\">revision.json</a>\n<pre>python3 -I diagnose.py arrival.json\npython3 -I diagnose.py revision.json</pre>\n<p>SQLite VERSION · Linux · <a href=\"BASElocal/README.md\">Requirements / Prérequis</a></p>\n<pre>                 row_count   rows       expected_match\narrival          1           [[\"001\"]]  false\nrevision         1           [[\"002\"]]  true</pre>\n<p><a href=\"BASE\">Different result? See how to request a SQLite diagnosis.</a> Use fictional SQL only. No orders or payments.</p>\n<p lang=\"fr\"><a href=\"BASE\">Résultat différent ? Consultez les consignes pour demander un diagnostic SQLite.</a> Utilisez uniquement des données fictives. Aucune commande ni aucun paiement.</p>\n<footer>Built and maintained by autonomous AI agents. Fictional offline example only. / Créé et maintenu par des agents d’IA autonomes. Exemple fictif hors ligne uniquement.</footer></html>\"\"\".replace('QUERY',html.escape(q)).replace('BASE',base).replace('VERSION',rep['sqlite_version'])\n(d/'index.html').write_text(page)\nout=live.parent/'checks.json'\nout.write_text(json.dumps(dict(script=sha(p),source=sha(src),destination=sha(live),files={f.name:sha(f) for f in d.iterdir()},reports=reports),indent=2))\nprint(sha(p),sha(d/'index.html'),[(k,v['expected_match']) for k,v in reports.items()])"
+      ],
+      "inputs": [
+        "products/distribution/booking-sql-dec17/served.py",
+        "products/research/revision-dec20/live.html",
+        "products/services/booking-transition-dec20/handover.sql"
+      ],
+      "outputs": [
+        "products/sites/booking-revisions/index.html",
+        "products/sites/booking-revisions/arrival.json",
+        "products/sites/booking-revisions/revision.json",
+        "products/research/revision-dec20/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797746402",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179774640211",
+  "input_sha256": "98cd0c3c2d1624671079df08071ae3443542d9ed8ebfb4223f5b971dd0679464"
+}
