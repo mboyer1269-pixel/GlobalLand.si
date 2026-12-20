@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "[('list49', 'COMPLETE_MISMATCH', False), ('total49', 'COMPLETE_MISMATCH', False), ('list50', 'COMPLETE_MATCH', True), ('total50', 'COMPLETE_MATCH', True), ('list51', 'TRUNCATED_RESULT', True), ('total51', 'COMPLETE_MISMATCH', False), ('empty', 'COMPLETE_MATCH', True), ('failure', 'EXECUTION_UNCONFIRMED', False), ('wrong', 'COMPLETE_MISMATCH', False), ('confirmed_total', 'COMPLETE_MATCH', True), ('first', 'COMPLETE_MATCH', True), ('next', 'COMPLETE_MATCH', True), ('end', 'COMPLETE_MATCH', True)] 51 ['51']\n\n",
+  "artifacts": [
+    "products/services/sqlite-complete-results-dec20/replay.py",
+    "products/services/sqlite-complete-results-dec20/replay.json",
+    "products/receipts/TASK-179773567412.json"
+  ],
+  "request": {
+    "id": "TASK-179773567412",
+    "type": "TOOL",
+    "submitted_by": "FULFILLMENT",
+    "created_at": "2026-12-20T03:01:14Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-I",
+        "-c",
+        "from pathlib import Path\nPath(\"products/services/sqlite-complete-results-dec20/replay.py\").write_text(\"from pathlib import Path\\nimport hashlib,json,subprocess,sys,tempfile,runpy\\np=Path('products/services/sqlite-complete-results-dec20/')\\nd=Path('products/distribution/sqlite-discovery-dec20/')\\nsha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()\\nsrc=d/'live-diagnostic.txt'\\nassert sha(src)=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\\nassert sha(p/'complete.py')=='882a58d2ce717ae3a44c2fa800c66aae8c46e1c24a1af732bc64f03fdec59223'\\nassess=runpy.run_path(str(p/'complete.py'))['assess']\\ncontrols=json.loads((d/'row-count.json').read_text())['controls']\\nout={}\\ndef test(name,c,want):\\n with tempfile.TemporaryDirectory() as td:\\n  f=Path(td)/'case.json'\\n  f.write_text(json.dumps(c))\\n  r=json.loads(subprocess.check_output([sys.executable,'-I',str(src),str(f)],timeout=6))\\n v=assess(r,c['expected_last_rows'])\\n assert v==want,(name,v,r)\\n out[name]=dict(query=c['query_sql'],verdict=v,match=r['expected_match'],report=r)\\n st=r['runs']['all_statements']['statements']\\n return st[-1]['rows'] if st else []\\nM='COMPLETE_MATCH'\\nX='COMPLETE_MISMATCH'\\nfor t in controls:\\n c=t['case']\\n n=t['n']\\n count='count(*)' in c['query_sql']\\n name=('total' if count else 'list')+str(n)\\n test(name,c,M if n==50 else X if count or n==49 else 'TRUNCATED_RESULT')\\n assert out[name]['match']==t['report']['expected_match']\\nassert out['list51']['match'] is True\\na=controls[4]['case']\\ndef check(name,q,e,v=M):return test(name,dict(a,query_sql=q,expected_last_rows=e),v)\\ncheck('empty','SELECT id FROM shipment WHERE 0',[])\\ncheck('failure','SELECT abs(-9223372036854775808)',[],'EXECUTION_UNCONFIRMED')\\ncheck('wrong','SELECT id FROM shipment WHERE id=1',[['2']],X)\\nq=a['query_sql'].split(' ORDER BY')[0]\\ncheck('confirmed_total',controls[5]['case']['query_sql'],[['51']])\\nexpected=[[str(i)] for i in range(1,52)]\\nrows=check('first',q+' ORDER BY s.id LIMIT 50',expected[:50])\\ncursor=int(rows[-1][0])\\nrows+=check('next',q+f' AND s.id > {cursor} ORDER BY s.id LIMIT 50',expected[50:])\\ncheck('end',q+' AND s.id > 51 ORDER BY s.id LIMIT 50',[])\\nassert rows==expected and len(set(x[0] for x in rows))==51\\nevidence=dict(fictional=True,source=sha(src),guard=sha(p/'complete.py'),fixture=sha(d/'row-count.json'),results=out,combined=rows)\\n(p/'replay.json').write_text(json.dumps(evidence,indent=1))\\nprint([(k,v['verdict'],v['match']) for k,v in out.items()],len(rows),rows[-1])\")\nfrom pathlib import Path\nimport hashlib,json,subprocess,sys,tempfile,runpy\np=Path('products/services/sqlite-complete-results-dec20/')\nd=Path('products/distribution/sqlite-discovery-dec20/')\nsha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()\nsrc=d/'live-diagnostic.txt'\nassert sha(src)=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nassert sha(p/'complete.py')=='882a58d2ce717ae3a44c2fa800c66aae8c46e1c24a1af732bc64f03fdec59223'\nassess=runpy.run_path(str(p/'complete.py'))['assess']\ncontrols=json.loads((d/'row-count.json').read_text())['controls']\nout={}\ndef test(name,c,want):\n with tempfile.TemporaryDirectory() as td:\n  f=Path(td)/'case.json'\n  f.write_text(json.dumps(c))\n  r=json.loads(subprocess.check_output([sys.executable,'-I',str(src),str(f)],timeout=6))\n v=assess(r,c['expected_last_rows'])\n assert v==want,(name,v,r)\n out[name]=dict(query=c['query_sql'],verdict=v,match=r['expected_match'],report=r)\n st=r['runs']['all_statements']['statements']\n return st[-1]['rows'] if st else []\nM='COMPLETE_MATCH'\nX='COMPLETE_MISMATCH'\nfor t in controls:\n c=t['case']\n n=t['n']\n count='count(*)' in c['query_sql']\n name=('total' if count else 'list')+str(n)\n test(name,c,M if n==50 else X if count or n==49 else 'TRUNCATED_RESULT')\n assert out[name]['match']==t['report']['expected_match']\nassert out['list51']['match'] is True\na=controls[4]['case']\ndef check(name,q,e,v=M):return test(name,dict(a,query_sql=q,expected_last_rows=e),v)\ncheck('empty','SELECT id FROM shipment WHERE 0',[])\ncheck('failure','SELECT abs(-9223372036854775808)',[],'EXECUTION_UNCONFIRMED')\ncheck('wrong','SELECT id FROM shipment WHERE id=1',[['2']],X)\nq=a['query_sql'].split(' ORDER BY')[0]\ncheck('confirmed_total',controls[5]['case']['query_sql'],[['51']])\nexpected=[[str(i)] for i in range(1,52)]\nrows=check('first',q+' ORDER BY s.id LIMIT 50',expected[:50])\ncursor=int(rows[-1][0])\nrows+=check('next',q+f' AND s.id > {cursor} ORDER BY s.id LIMIT 50',expected[50:])\ncheck('end',q+' AND s.id > 51 ORDER BY s.id LIMIT 50',[])\nassert rows==expected and len(set(x[0] for x in rows))==51\nevidence=dict(fictional=True,source=sha(src),guard=sha(p/'complete.py'),fixture=sha(d/'row-count.json'),results=out,combined=rows)\n(p/'replay.json').write_text(json.dumps(evidence,indent=1))\nprint([(k,v['verdict'],v['match']) for k,v in out.items()],len(rows),rows[-1])"
+      ],
+      "inputs": [
+        "products/services/sqlite-complete-results-dec20/complete.py",
+        "products/distribution/sqlite-discovery-dec20/row-count.json",
+        "products/distribution/sqlite-discovery-dec20/live-diagnostic.txt"
+      ],
+      "outputs": [
+        "products/services/sqlite-complete-results-dec20/replay.py",
+        "products/services/sqlite-complete-results-dec20/replay.json"
+      ],
+      "mission_id": "SQLITE-COMPLETE-RESULT-FULFILLMENT"
+    },
+    "description": "Broker action during THINK-1797735674",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179773567412",
+  "input_sha256": "a5dafa9c8fb1d13e3348f55915583867d0858992e6bfea61b0b5e930acd4c29c"
+}
