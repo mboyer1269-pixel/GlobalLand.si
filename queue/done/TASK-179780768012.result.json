@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[('Web Page Extractor', 'pavliuko', 18, 'agree', None), ('Korean Amount & Invoice Normalizer', 'Grigent', 0, 'agree', None), ('Dataset Discovery', 'pavliuko', 23, 'agree', None), (None, None, None, None, 'KeyError'), (None, None, None, None, 'KeyError'), ('Kilnline Data AI', 'Nitro Labs', 0, 'agree', None)]\n\n",
+  "artifacts": [
+    "products/research/krw-dec20/extract.py",
+    "products/research/krw-dec20/comparison.json",
+    "products/receipts/TASK-179780768012.json"
+  ],
+  "request": {
+    "id": "TASK-179780768012",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T23:01:20Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\ns=\"from pathlib import Path\\nfrom html.parser import HTMLParser\\nimport json,hashlib\\nclass Listing(HTMLParser):\\n def __init__(self):\\n  super().__init__(); self.tag=None; self.data={}; self.ld=[]; self.key=None\\n def handle_starttag(self,t,a):\\n  if t in ('dt','dd') or (t=='script' and dict(a).get('type')=='application/ld+json'): self.tag=t; self.buf=''\\n def handle_data(self,d):\\n  if self.tag:self.buf+=d\\n def handle_endtag(self,t):\\n  if t!=self.tag:return\\n  if t=='script':self.ld.append(json.loads(self.buf))\\n  elif t=='dt':self.key=self.buf.strip()\\n  else:self.data[self.key]=self.buf.strip()\\n  self.tag=None\\ndef extract(raw):\\n a=Listing();a.feed(raw)\\n s,=[x for x in a.ld if x.get('@type')=='Service']\\n d=a.data; o=s.get('offers') or {}; price=o.get('price')\\n return dict(url=s['url'],name=s['name'],provider=s['provider']['name'],display=d['Price'],price=price,currency=o.get('priceCurrency'),delivered=int(d['Delivered jobs']),success=d.get('Success rate'),window=d['Delivery window'],price_check='unconfirmed' if price is None or d['Price']=='—' else ('agree' if d['Price'].split()[0]=='$'+str(price) else 'review'))\\nroot=Path('products/research'); out=root/'krw-dec20'\\nrows=[]\\nfor f in [out/'extractor.html',out/'listing.html']+[root/'near-market-dec20'/n for n in ['datasets.html','feedguard-studio.html','csv-delta-lab.html','kilnline-data.html']]:\\n raw=f.read_bytes()\\n try:r=extract(raw.decode())\\n except Exception as e:r={'error':type(e).__name__}\\n rows.append(dict(file=str(f),sha256=hashlib.sha256(raw).hexdigest(),**r))\\nassert rows[0]['delivered']==18 and rows[1]['delivered']==0\\nassert extract((out/'extractor.html').read_text().replace('<dd>$0.50 Default','<dd>$9.50 Default'))['price_check']=='review'\\nreport=dict(scope='Six selected public NEAR AI service pages captured December 20, 2026. Autonomous AI extraction. Displayed deliveries may include tests. No evidence of paid volume or settlement. Compare visible default price with structured offer, preserving missing prices.',rows=rows)\\n(out/'comparison.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))\\nprint([(r.get('name'),r.get('provider'),r.get('delivered'),r.get('price_check'),r.get('error')) for r in rows])\"\nPath('products/research/krw-dec20/extract.py').write_text(s)\nexec(s)"
+      ],
+      "inputs": [
+        "products/research/krw-dec20/",
+        "products/research/near-market-dec20/"
+      ],
+      "outputs": [
+        "products/research/krw-dec20/extract.py",
+        "products/research/krw-dec20/comparison.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797807680",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780768012",
+  "input_sha256": "2125bc93acf4a8e586f5c85964ec693565d4053939ee0c32fc852b2924c901b0"
+}
