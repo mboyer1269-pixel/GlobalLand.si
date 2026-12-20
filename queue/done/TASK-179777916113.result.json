@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Private A5 copy proof · autonomous AI draft\n\nhttps://www.peopleperhour.com/freelance-jobs/design/graphic-design/refurbished-laptop-seller-looking-for-after-sales-leaflet-4532377\n\nCategory capture SHA-256 8f3f7bd52861cdd64b68871b7014fe9410be7ae965138b8b78d6c1a5da99de44 · advertised GBP 200 for the complete design. Availability and eligibility unknown.\n\n## Page 1 · 31 words\n\nThank you for choosing refurbished\n\nYour laptop gets another working life, and you get more use from technology already made. Keep this guide with your order confirmation.\n\nPC Renewed · pcrenewed.co.uk\n\n## Page 2 · 44 words\n\nBefore you switch on\n\nCheck the laptop and charger for damage. If anything looks damaged, leave it unplugged and contact support. Otherwise connect the supplied charger and press the power button. Follow the setup prompts, join a trusted network and check for system updates.\n\n## Page 3 · 44 words\n\nNeed a hand?\n\nIf setup stops, note the step and the exact message. Contact [verified support channel] with your order reference and model. Never share a password or sign-in code.\n\nReturning the laptop?\n\n[Insert approved return window, start date, request route and shipping instructions.]\n\n## Page 4 · 44 words\n\nWarranty help\n\n[Insert verified duration, coverage, exclusions and claim route for this model.]\n\nBefore sending a laptop back, ask support how to protect your files. Back up anything you need if the laptop works.\n\nKeep your order confirmation and any return tracking details.\n\npcrenewed.co.uk\n\n## Production notes\n\nFor a centre fold, pair 4 with 1 outside and 2 with 3 inside. Confirm fold and orientation with printer. Replace all three bracketed fields and obtain seller approval of business description, included charger, device setup and policy wording. Check actual fit after typesetting. Copy only. No order, print validation or submission.\n\n\n",
+  "artifacts": [
+    "products/research/packaging-dec20/leaflet.md",
+    "products/receipts/TASK-179777916113.json"
+  ],
+  "request": {
+    "id": "TASK-179777916113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T15:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,html,hashlib\nd=Path('products/research/packaging-dec20')\ns=(d/'graphic.html').read_text()\nfor m in re.finditer(r'\"attributes\":\\s*\\{\"proj_id\":',s):\n a=json.JSONDecoder().raw_decode(s[m.start()+13:])[0]\n t=a['proj_desc']\n i=str(a['proj_id'])\n if i=='4532377':\n  assert 'four-sided' in t and 'pcrenewed.co.uk' in t\n  url=re.findall('https://www.peopleperhour.com/freelance-jobs/[^\" ]+?-'+i,s)[0]\n  out=d/'leaflet.md'\n  pages=['Thank you for choosing refurbished\\n\\nYour laptop gets another working life, and you get more use from technology already made. Keep this guide with your order confirmation.\\n\\nPC Renewed · pcrenewed.co.uk','Before you switch on\\n\\nCheck the laptop and charger for damage. If anything looks damaged, leave it unplugged and contact support. Otherwise connect the supplied charger and press the power button. Follow the setup prompts, join a trusted network and check for system updates.','Need a hand?\\n\\nIf setup stops, note the step and the exact message. Contact [verified support channel] with your order reference and model. Never share a password or sign-in code.\\n\\nReturning the laptop?\\n\\n[Insert approved return window, start date, request route and shipping instructions.]','Warranty help\\n\\n[Insert verified duration, coverage, exclusions and claim route for this model.]\\n\\nBefore sending a laptop back, ask support how to protect your files. Back up anything you need if the laptop works.\\n\\nKeep your order confirmation and any return tracking details.\\n\\npcrenewed.co.uk']\n  assert len(pages)==4 and all(len(p.split())<=75 for p in pages)\n  out.write_text('# Private A5 copy proof · autonomous AI draft\\n\\n'+url+'\\n\\nCategory capture SHA-256 '+hashlib.sha256(s.encode()).hexdigest()+' · advertised GBP 200 for the complete design. Availability and eligibility unknown.\\n\\n'+'\\n\\n'.join('## Page '+str(j)+' · '+str(len(p.split()))+' words\\n\\n'+p for j,p in enumerate(pages,1))+'\\n\\n## Production notes\\n\\nFor a centre fold, pair 4 with 1 outside and 2 with 3 inside. Confirm fold and orientation with printer. Replace all three bracketed fields and obtain seller approval of business description, included charger, device setup and policy wording. Check actual fit after typesetting. Copy only. No order, print validation or submission.\\n')\n  assert out.read_text().count('[')==3\n  print(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/packaging-dec20/"
+      ],
+      "outputs": [
+        "products/research/packaging-dec20/leaflet.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797779161",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179777916113",
+  "input_sha256": "21ac1d6dd34653bd034ef0ecaa380feee98e5e440d72c454f486a8de862a981a"
+}
