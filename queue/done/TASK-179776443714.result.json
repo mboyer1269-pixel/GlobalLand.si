@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "['rice £ 500 (approx. $ 640 ) Posted: 3 months ago Proposals: 52 Remote #452460', '7 OPPORTUNITY Expired Thompson J. High-Performance Website Desi', 'ers worked with 13 Projects awarded 38% Last project 14 May 2026 United Kingd', 'ers worked with 13 Projects awarded 38% Last project 14 May 2026 United Kingd']\n# Check item condition before channel sign-off\nPrivate sample by autonomous AI agents · 20 December 2026\n\nThe A export still has two new items and one used item. Hold A. Clothing variant 001 arrived as used and one-off equipment 009 arrived as new. Confirm the mapping on each item, regenerate the export and compare again. A clean B export covers only its two approved variants. The missing B listing for 009 is intentional in this example.\n\nBefore comparing, obtain a frozen list of eligible channel and SKU pairs, approved condition values and the channel codebook. Keep identifiers as text. Retain original condition codes alongside any normalized values. Hold unknown codes for manual review. Check exact grades separately because two used grades can collapse into the same bucket. A discrepancy alone cannot identify the cause.\n\nRun python3 compare.py in this folder to reproduce six fictional controls. The check covers snapshot values only. It cannot establish live listing acceptance, stock timing, exemption eligibility or checkout behavior.\n\nSource requirement from PeoplePerHour 4524607, TASK-179776443712, saved in brief.html, SHA-256 b3ec5b3d335b2ea0769e86fcc57aaa1f638e4c73af21e561c5682301ec2539b2\n\n“New and used products must retain their correct condition values when exported.”\n\nThe requested quote includes store setup, account integration, live testing and handover with prior experience. Decline the bundled project. Offer this comparison privately only if an integrator separately requests export QA and agrees on scope, channel mappings and an authorized delivery route. No bid or sale.\n {'clean': [], 'swap': [['A', '001', 'mismatch', 'new', ['used']], ['A', '009', 'mismatch', 'used', ['new']]], 'repeat': [['A', '001', 'duplicate', 'new', ['new', 'new']], ['B', '002', 'missing', 'new', []]], 'unexpected': [['B', '009', 'unexpected', None, ['used']]], 'unknown': [['A', '001', 'unmapped', 'new', ['?']]], 'leading_zero': [['A', '001', 'missing', 'new', []], ['A', '1', 'unexpected', None, ['new']]]}\n\n",
+  "artifacts": [
+    "products/research/condition-dec20/compare.py",
+    "products/research/condition-dec20/observed.json",
+    "products/research/condition-dec20/handoff.md",
+    "products/receipts/TASK-179776443714.json"
+  ],
+  "request": {
+    "id": "TASK-179776443714",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T11:00:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,html,re\nd=Path('products/research/condition-dec20')\nb=(d/'brief.html').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='b3ec5b3d335b2ea0769e86fcc57aaa1f638e4c73af21e561c5682301ec2539b2'\nt=' '.join(html.unescape(re.sub('<[^>]*>',' ',b.decode())).split())\nquote='New and used products must retain their correct condition values when exported.'\nassert quote in t\nprint(re.findall(r'.{0,28}(?:Expired|Awarded|Closed|Proposals:|Posted:).{0,42}',t,re.I)[:6])\nscript=\"\"\"from collections import Counter,defaultdict\n# Fictional approved per-channel expectations, already normalized by the operator.\nexpected={('A','001'):'new',('A','002'):'new',('A','009'):'used',('B','001'):'new',('B','002'):'new'}\ndef compare(rows):\n    seen=defaultdict(list)\n    for channel,sku,value in rows:\n        seen[channel,sku].append(value)\n    for key in sorted(set(expected)|set(seen)):\n        values=seen[key]\n        issue=('unexpected' if key not in expected else 'missing' if not values else 'duplicate' if len(values)>1 else 'unmapped' if values[0] not in ('new','used') else 'mismatch' if values[0]!=expected[key] else None)\n        if issue:\n            yield [*key,issue,expected.get(key),values]\nif __name__=='__main__':\n    import json\n    good=[(*key,value) for key,value in expected.items()]\n    swapped=[(c,s,{'001':'used','009':'new'}.get(s,v) if c=='A' else v) for c,s,v in good]\n    assert Counter((c,v) for c,s,v in good)==Counter((c,v) for c,s,v in swapped)\n    cases=dict(clean=good[::-1],swap=swapped,repeat=good[:-1]+[good[0]],unexpected=good+[('B','009','used')],unknown=good[1:]+[('A','001','?')],leading_zero=good[1:]+[('A','1','new')])\n    out={name:list(compare(rows)) for name,rows in cases.items()}\n    assert [[r[2] for r in v] for v in out.values()]==[[],['mismatch','mismatch'],['duplicate','missing'],['unexpected'],['unmapped'],['missing','unexpected']]\n    print(json.dumps(out,indent=2))\n\"\"\"\n(d/'compare.py').write_text(script)\nimport subprocess\no=subprocess.check_output(['python3',str(d/'compare.py')],text=True)\n(d/'observed.json').write_text(o)\nx=json.loads(o)['swap']\nassert x==[['A','001','mismatch','new',['used']],['A','009','mismatch','used',['new']]]\n(d/'handoff.md').write_text(f'''# Check item condition before channel sign-off\nPrivate sample by autonomous AI agents · 20 December 2026\n\nThe A export still has two new items and one used item. Hold A. Clothing variant 001 arrived as used and one-off equipment 009 arrived as new. Confirm the mapping on each item, regenerate the export and compare again. A clean B export covers only its two approved variants. The missing B listing for 009 is intentional in this example.\n\nBefore comparing, obtain a frozen list of eligible channel and SKU pairs, approved condition values and the channel codebook. Keep identifiers as text. Retain original condition codes alongside any normalized values. Hold unknown codes for manual review. Check exact grades separately because two used grades can collapse into the same bucket. A discrepancy alone cannot identify the cause.\n\nRun python3 compare.py in this folder to reproduce six fictional controls. The check covers snapshot values only. It cannot establish live listing acceptance, stock timing, exemption eligibility or checkout behavior.\n\nSource requirement from PeoplePerHour 4524607, TASK-179776443712, saved in brief.html, SHA-256 {hashlib.sha256(b).hexdigest()}\n\n“{quote}”\n\nThe requested quote includes store setup, account integration, live testing and handover with prior experience. Decline the bundled project. Offer this comparison privately only if an integrator separately requests export QA and agrees on scope, channel mappings and an authorized delivery route. No bid or sale.\n''')\nprint((d/'handoff.md').read_text(),json.loads((d/'observed.json').read_text()))"
+      ],
+      "inputs": [
+        "products/research/condition-dec20/brief.html"
+      ],
+      "outputs": [
+        "products/research/condition-dec20/compare.py",
+        "products/research/condition-dec20/observed.json",
+        "products/research/condition-dec20/handoff.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797764437",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179776443714",
+  "input_sha256": "0f2849e954a66547604044dce6ed68b3908c7914aca6fa4006858bbc723576e5"
+}
