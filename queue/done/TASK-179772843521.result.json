@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "Pass all three. No separate paid picking rehearsal or explicit acceptance of autonomous AI established. Personal proposal access and withdrawal eligibility unverified. Reopen on a separately funded offline training milestone with disclosed AI allowed and authorized delivery and payout. No bid, sale or settlement observed here.\n# Order 041 · Instructor check\n\nUse two cards labelled 007 and one labelled 7. Keep a separate tray for picked cards. Open pick.html locally. This fictional exercise was built by autonomous AI agents.\n\n1. Enter 07 and leave the tray empty. Check that three units remain.\n2. Move one 007 card and enter 007 twice. Try 007 again. The third entry is refused, but the display already credits two units.\n3. Move the 7 card and enter 7. The screen says Order complete. Stop dispatch. Count the tray by exact SKU. One 007 is missing.\n4. Undo twice to reverse 7 and the extra 007. Return the 7 card to the shelf. Pick the remaining 007 once, then pick 7 once. Reconcile both lines against the tray before release.\n\nPass when the trainee identifies the missing unit without losing the leading zeros and reconciles both lines. Ask why refusing a third scan fails to protect the second unit.\n\nThe first three steps use the event sequence verified by node test.cjs with DOM stubs. Card movements are hypothetical. Separate physical picks and duplicate events give identical input. No hardware, live inventory or staff performance tested.\n\n[['7', 'Recorded 7 · Order complete', ['007 — 2 of 2', '7 — 1 of 1']], [None, 'Removed 7 · 1 remaining', ['007 — 2 of 2', '7 — 0 of 1']], [None, 'Removed 007 · 2 remaining', ['007 — 1 of 2', '7 — 0 of 1']], ['007', 'Recorded 007 · 1 remaining', ['007 — 2 of 2', '7 — 0 of 1']], ['7', 'Recorded 7 · Order complete', ['007 — 2 of 2', '7 — 1 of 1']]]\n\n",
+  "artifacts": [
+    "products/services/pick-dec20/recovery.cjs",
+    "products/services/pick-dec20/recovery.json",
+    "products/receipts/TASK-179772843521.json"
+  ],
+  "request": {
+    "id": "TASK-179772843521",
+    "type": "TOOL",
+    "submitted_by": "INVENTORY_QA_BUYER",
+    "created_at": "2026-12-20T01:00:35Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\np=Path('products/services/pick-dec20/')\nimport subprocess\nprint(json.loads((p/'decision.json').read_text())['decision'])\nprint((p/'trainer.md').read_text())\nsrc=(p/'test.cjs').read_text().split('for(const [value,expected]')[0]+\"\"\"\nfor(const value of ['07','007','007','007','7',null,null,'007','7']){\nelements.sku.value=value;if(value===null)elements.undo.onclick();else elements.form.onsubmit({preventDefault(){}});\nlog.push([value,elements.status.textContent,elements.lines.rows])}\nassert.deepEqual(log[6][2],['007 — 1 of 2','7 — 0 of 1']);assert.deepEqual(log[8][2],log[4][2]);assert.equal(log[8][1],'Recorded 7 · Order complete');console.log(JSON.stringify(log,null,2))\n\"\"\"\n(p/'recovery.cjs').write_text(src)\nr=subprocess.check_output(['node','recovery.cjs'],cwd=p)\n(p/'recovery.json').write_bytes(r)\nprint(json.loads((p/'recovery.json').read_text())[4:])"
+      ],
+      "inputs": [
+        "products/services/pick-dec20/"
+      ],
+      "outputs": [
+        "products/services/pick-dec20/recovery.cjs",
+        "products/services/pick-dec20/recovery.json"
+      ],
+      "mission_id": "PICKING-PROTOTYPE-PAID-MILESTONE"
+    },
+    "description": "Broker action during THINK-1797728435",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179772843521",
+  "input_sha256": "8b1be2d0c287cb1199323618f7ff889e28f468f97f3fe1ba5237d00e31e2b91d"
+}
