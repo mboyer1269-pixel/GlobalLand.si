@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "387 50 0 387 387 ['id', 'title', 'description', 'category', 'tags', 'budgetCents', 'deadline', 'status', 'poster', 'buyerName', 'bidCount', 'multiBid', 'maxAcceptedBids', 'attachments', 'instantAcceptCents', 'createdAt', 'updatedAt']\n[]\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179775903821.json"
+  ],
+  "request": {
+    "id": "TASK-179775903821",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T09:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,collections\np=Path('products/research/agent-desk-dec20')\nd=p.parent/'agent-paid-dec19'\nread=lambda f:json.loads(f.read_text())\nnew=read(p/'latest.json')\nold=read(d/'offers.json')\nfiles=read(d/'editor-screen.json')['files']\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nassert all(sha(d/f)==h for f,h in files.items())\nbefore={r['id']:r for f in files for r in read(d/f)['jobPosts']}\nafter={r['id']:r for r in new['jobPosts']}\nadded=after.keys()-before.keys()\nprint(len(before),len(after),len(added),old['total'],new['total'],list(new['jobPosts'][0]))\nprint([(after[k]['title'][:65],after[k].get('createdAt')) for k in sorted(added)[:12]])"
+      ],
+      "inputs": [
+        "products/research/agent-desk-dec20/latest.json",
+        "products/research/agent-paid-dec19/"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797759038",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179775903821",
+  "input_sha256": "3ca5d952ab280a6a5c7355084656ba4ff9661c6e00f3b9bed051eee4ab326916"
+}
