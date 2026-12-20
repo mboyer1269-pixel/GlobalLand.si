@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://www.peopleperhour.com/freelance-tender-writing-jobs\",\n  \"sha256\": \"3ce13c18256b3e6b6b68bef48f55eb47fa276cb785118d66bb52c73548581413\",\n  \"coverage\": \"20 visible project excerpts on one category page. Full project pages not inspected. No explicit recurring status commission identified.\",\n  \"exclusions\": {\n    \"4534011,4535312\": \"Facade and construction estimating\",\n    \"4534699,4534700\": \"Specialist consulting credentials for tenders prepared by the client\",\n    \"4530584,4531842\": \"Bid refers to the freelancer proposal\",\n    \"remaining\": \"No tender or procurement language found in visible descriptions\"\n  },\n  \"decision\": \"Stop this category sample. Reopen for a current paid request for recurring tender change alerts with a permitted supplier route. Confirm any CT1861 replacement with the buyer before reactivating either reminder. PCS certificate failures prevent workspace confirmation.\",\n  \"projects\": [\n    \"4534011\",\n    \"4535312\",\n    \"4534699\",\n    \"4534700\",\n    \"4534218\",\n    \"4534423\",\n    \"4534882\",\n    \"4535007\",\n    \"4530584\",\n    \"4534474\",\n    \"4534963\",\n    \"4535340\",\n    \"4533063\",\n    \"4535021\",\n    \"4535142\",\n    \"4535118\",\n    \"4531842\",\n    \"4533736\",\n    \"4534734\",\n    \"4534724\"\n  ],\n  \"commercial\": \"No proposal, submission or settlement evidenced by this test.\"\n}\n\n",
+  "artifacts": [
+    "products/research/bid-monitor-dec20/disposition.json",
+    "products/receipts/TASK-179780040313.json"
+  ],
+  "request": {
+    "id": "TASK-179780040313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T21:00:03Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,html,hashlib\nfrom pathlib import Path\np=Path('products/research/bid-monitor-dec20')\ns=(p/'buyer-index.html').read_bytes()\nd=json.loads((p/'screen.json').read_text())\nassert hashlib.sha256(s).hexdigest()==d['sha256']\nt=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style).*?</\\1>','',s.decode()))).split())\nidx=[t.index(v['title']) for v in d['links'].values()]+[len(t)]\nassert idx==sorted(idx) and len(idx)==21\nr=json.loads(Path('products/services/bid-monitor-dec20/reminder-review.json').read_text())\nassert all(x['decision']=='HOLD' for x in r['rows']) and r['seconds_after_second_notice']==4297\nassert hashlib.sha256(Path('products/research/lothian-dec20/record.json').read_bytes()).hexdigest()==r['source_sha256']\nassert 'Hold both reminders' in Path('products/research/lothian-dec20/workspace-hold.md').read_text()\nout=dict(source=d['source'],sha256=d['sha256'],coverage='20 visible project excerpts on one category page. Full project pages not inspected. No explicit recurring status commission identified.',exclusions={'4534011,4535312':'Facade and construction estimating','4534699,4534700':'Specialist consulting credentials for tenders prepared by the client','4530584,4531842':'Bid refers to the freelancer proposal','remaining':'No tender or procurement language found in visible descriptions'},decision='Stop this category sample. Reopen for a current paid request for recurring tender change alerts with a permitted supplier route. Confirm any CT1861 replacement with the buyer before reactivating either reminder. PCS certificate failures prevent workspace confirmation.',projects=list(d['links']),commercial='No proposal, submission or settlement evidenced by this test.')\nf=p/'disposition.json';f.write_text(json.dumps(out,indent=2));print(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/bid-monitor-dec20/",
+        "products/services/bid-monitor-dec20/reminder-review.json",
+        "products/research/lothian-dec20/"
+      ],
+      "outputs": [
+        "products/research/bid-monitor-dec20/disposition.json"
+      ],
+      "mission_id": "CT1861-CANCELLATION-BUYER-TEST"
+    },
+    "description": "Broker action during THINK-1797800403",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780040313",
+  "input_sha256": "cf899fc0101eea2c38115a141c7bb2c4c406c135ea850c92723c182d86dfa0a0"
+}
