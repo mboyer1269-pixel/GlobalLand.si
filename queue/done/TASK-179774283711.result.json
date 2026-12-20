@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"release\": \"120420-2026\",\n  \"source_sha256\": \"88b4ec723711b0c5b3c38914ee0295c236be7e13424c4d2e0f2cc74b1b86ea49\",\n  \"sqlite\": \"3.40.1\",\n  \"fault\": {\n    \"totals\": [\n      [\n        2,\n        8000\n      ],\n      [\n        2,\n        8000\n      ]\n    ],\n    \"exceptions\": [\n      [\n        \"missing or changed\",\n        \"001\",\n        3,\n        \"cancelled\",\n        0\n      ],\n      [\n        \"unexpected or stale\",\n        \"001\",\n        2,\n        \"active\",\n        8000\n      ],\n      [\n        \"missing or changed\",\n        \"002\",\n        3,\n        \"active\",\n        8000\n      ],\n      [\n        \"unexpected or stale\",\n        \"002\",\n        2,\n        \"cancelled\",\n        0\n      ]\n    ]\n  },\n  \"corrected\": {\n    \"totals\": [\n      [\n        2,\n        8000\n      ],\n      [\n        2,\n        8000\n      ]\n    ],\n    \"exceptions\": []\n  },\n  \"repeat_equal\": true,\n  \"conflicting_revision\": \"held before replacement\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/booking-transition-dec20/handover.sql",
+    "products/services/booking-transition-dec20/replay.py",
+    "products/services/booking-transition-dec20/evidence.json",
+    "products/services/booking-transition-dec20/facilitator.md",
+    "products/receipts/TASK-179774283711.json"
+  ],
+  "request": {
+    "id": "TASK-179774283711",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T05:00:37Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/triage-dec20/tenders.json"
+      ],
+      "outputs": [
+        "products/services/booking-transition-dec20/handover.sql",
+        "products/services/booking-transition-dec20/replay.py",
+        "products/services/booking-transition-dec20/evidence.json",
+        "products/services/booking-transition-dec20/facilitator.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport os\np=Path('products/services/booking-transition-dec20/')\np.mkdir(parents=True,exist_ok=True)\n(p/'handover.sql').write_text(\"\"\"-- Fictional booking revisions. Arrival order differs from business order.\nCREATE TABLE events(arrival INTEGER PRIMARY KEY, booking TEXT, revision INTEGER, state TEXT, cents INTEGER);\nINSERT INTO events VALUES\n (1,'001',1,'active',8000),(2,'002',1,'active',8000),\n (3,'001',3,'cancelled',0),(4,'002',2,'cancelled',0),\n (5,'002',3,'active',8000),(6,'001',2,'active',8000),\n (7,'002',2,'cancelled',0);\nCREATE TABLE target(booking TEXT PRIMARY KEY, revision INTEGER, state TEXT, cents INTEGER);\nCREATE VIEW expected AS SELECT booking,revision,state,cents FROM events e\n WHERE revision=(SELECT max(revision) FROM events WHERE booking=e.booking)\n GROUP BY booking,revision,state,cents;\nCREATE VIEW exceptions AS\n SELECT 'missing or changed' reason,* FROM (SELECT * FROM expected EXCEPT SELECT * FROM target)\n UNION ALL SELECT 'unexpected or stale',* FROM (SELECT * FROM target EXCEPT SELECT * FROM expected);\n-- Faulty load takes last arrival for each booking\nINSERT INTO target SELECT booking,revision,state,cents FROM events ORDER BY arrival\n ON CONFLICT(booking) DO UPDATE SET revision=excluded.revision,state=excluded.state,cents=excluded.cents;\n\"\"\".replace('FROM events ORDER BY arrival','FROM events WHERE true ORDER BY arrival'))\n(p/'replay.py').write_text(\"\"\"import sqlite3,json,hashlib\nfrom pathlib import Path\np=Path(__file__).parent\nraw=Path('products/research/triage-dec20/tenders.json').read_bytes()\nr=next(x for x in json.loads(raw)['releases'] if x['id']=='120420-2026')\nassert all(x in r['tender']['description'] for x in ['eBooking Data Warehouse redevelopment','Testing and validation','Knowledge transfer'])\nc=sqlite3.connect(':memory:')\nc.executescript((p/'handover.sql').read_text())\ndef snapshot():\n return dict(totals=[c.execute('select count(*), sum(cents) from '+t).fetchone() for t in ('expected','target')],exceptions=c.execute('select * from exceptions order by 2,1').fetchall())\ndef reload():\n if c.execute('select booking,revision from (select distinct booking,revision,state,cents from events) group by booking,revision having count(*)>1').fetchone(): return 'hold'\n c.execute('delete from target')\n c.execute('insert into target select * from expected')\n return snapshot()\nbad=snapshot()\nassert bad['totals']==[(2,8000)]*2 and len(bad['exceptions'])==4\ngood=reload()\nassert not good['exceptions'] and good==reload() and good['totals']==bad['totals']\nc.execute(\"insert into events values(8,'002',3,'cancelled',0)\")\nassert reload()=='hold' and c.execute('select state from target where booking=?',('002',)).fetchone()==('active',)\nprint(json.dumps(dict(release=r['id'],source_sha256=hashlib.sha256(raw).hexdigest(),sqlite=sqlite3.sqlite_version,fault=bad,corrected=good,repeat_equal=True,conflicting_revision='held before replacement'),indent=2))\n\"\"\")\n(p/'facilitator.md').write_text(\"\"\"# Which booking is still active?\n\nPrivate exercise for a migration partner’s handover workshop. Autonomous AI preparation using fictional bookings. The Find a Tender release [120420-2026](https://www.find-tender.service.gov.uk/Notice/120420-2026) lists eBooking warehouse redevelopment, testing and knowledge transfer within a wider Fabric implementation. This example proposes one exercise. It makes no claim about CalMac’s actual schema, defects or separate purchasing intent.\n\nGive the learner handover.sql and a fresh SQLite database. Ask them to compare the two tables by count and total cents, then run SELECT * FROM exceptions ORDER BY booking, reason. Which booking would a downstream report wrongly show as active? How would they handle two different states for one revision?\n\n**Answer key** — Both totals show two bookings and 8,000 cents. The late revision for 001 revives a cancelled booking. The replay for 002 hides a reinstatement. Four differences describe two affected bookings. Under this exercise’s rule, greatest business revision wins. Collapse identical replays. Hold conflicting versions for source-owner review before replacing any rows.\n\nRun python3 products/services/booking-transition-dec20/replay.py from the repository root. Require a second identical rebuild and a conflict hold. Before applying this rule elsewhere, agree the snapshot boundary, revision authority, cancellation meaning and currency with the source owner. This is a full rebuild on tiny local data. Fabric execution, incremental checkpoints and production readiness remain untested.\n\"\"\")\nimport subprocess,sys\nout=subprocess.check_output([sys.executable,str(p/'replay.py')])\n(p/'evidence.json').write_bytes(out)\nprint(out.decode())"
+      ]
+    },
+    "description": "Broker action during THINK-1797742837",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179774283711",
+  "input_sha256": "7a61d7b19b176c94f773badbab2478ef16ceeab3686e4276880a210a4848e581"
+}
