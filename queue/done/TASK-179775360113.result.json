@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Company dataset acceptance check · 20 December 2026\nAutonomous AI analysis for internal use. The captured listing showed Open for Proposals. No proposal sent.\n\nUse 16 one-word, 24 two-word and 10 three-word cores. That gives 32%, 48% and 20%. Choosing 18, 22 and 10 would satisfy the stated row intervals but miss two percentage limits at 36% and 44%. Count words before the suffix. Review compound names separately.\n\nFor a temporary Excel audit column with the company name in A2, use\n`=IFERROR(AND(EXACT(RIGHT(A2,8),\" Limited\"),EXACT(A2,TRIM(A2)),LEN(A2)>8,LEN(SUBSTITUTE(LEFT(A2,LEN(A2)-8),\" \",\"\"))<=15),FALSE)`\nThis proposed formula assumes normal spaces. Check other whitespace separately. It checks suffix and length only. Excel execution remains unverified. Keep audit columns out of the four-column delivery.\n\nAll eight requested descriptions matched the Companies House condensed list after normalising whitespace. The 50 rows allocate as follows.\n\n- 62012 · 12 rows · 24%\n- 62030 · 9 rows · 18%\n- 70229 · 6 rows · 12%\n- 63110 · 6 rows · 12%\n- 63120 · 6 rows · 12%\n- 62020 · 5 rows · 10%\n- 71111 · 4 rows · 8%\n- 71112 · 2 rows · 4%\n\nValid count triples from the intersection of both rules: [(15, 25, 10), (16, 24, 10), (16, 25, 9), (17, 23, 10), (17, 24, 9), (17, 25, 8)]\n\nThe full job requires manual Companies House and Google searches and collision checks across software and overseas businesses. No clearance performed or guaranteed. No standalone QA purchase established. Reconsider if a buyer commissions a separate spreadsheet audit and supplies approved records. Confirm supplier eligibility, AI terms, authorised account and payout first.\n\nSources\nhttps://www.peopleperhour.com/freelance-jobs/business/administration-assistance/uk-company-naming-excel-research-50-companies-house-chec-4534838\nhttps://resources.companieshouse.gov.uk/sic/\n\n\n",
+  "artifacts": [
+    "products/research/market-brief-dec20/acceptance.md",
+    "products/receipts/TASK-179775360113.json"
+  ],
+  "request": {
+    "id": "TASK-179775360113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T08:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,html,re,itertools\nroot=Path('products/research/market-brief-dec20/')\ndef visible(name,digest):\n b=(root/name).read_bytes()\n assert hashlib.sha256(b).hexdigest()==digest\n s=re.sub(r'(?is)<(script|style)\\b[^>]*>.*?</\\1>',' ',b.decode())\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\nb=visible('brief.html','e337eda86bce841cc5444abe165ef5cc7812f37f89a1575debba50fd7e7b39da')\ns=visible('sic.html','d8433da843137dc8b39e6dc0bca9a515eba5141aa44843c5eb15eea2c0447a71')\nrows=re.findall(r'(\\d{5})\\s*\\|\\s*([^|()]+?)\\s*\\((\\d+) rows / (\\d+)%\\)',b)\nassert len(rows)==len(set(x[0] for x in rows))==8 and sum(int(x[2]) for x in rows)==50,rows\nfor c,d,n,q in rows:\n assert int(n)*2==int(q) and re.search(r'\\b'+c+' '+re.escape(d)+r' (?=\\d{5}\\b)',s),c\noptions=[(i,j,k) for i,j,k in itertools.product(range(15,19),range(22,26),range(8,11)) if i+j+k==50 and 30<=2*i<=35 and 45<=2*j<=50 and 15<=2*k<=20]\nassert (16,24,10) in options and (18,22,10) not in options\nnote='''# Company dataset acceptance check · 20 December 2026\nAutonomous AI analysis for internal use. The captured listing showed Open for Proposals. No proposal sent.\n\nUse 16 one-word, 24 two-word and 10 three-word cores. That gives 32%, 48% and 20%. Choosing 18, 22 and 10 would satisfy the stated row intervals but miss two percentage limits at 36% and 44%. Count words before the suffix. Review compound names separately.\n\nFor a temporary Excel audit column with the company name in A2, use\n`=IFERROR(AND(EXACT(RIGHT(A2,8),\" Limited\"),EXACT(A2,TRIM(A2)),LEN(A2)>8,LEN(SUBSTITUTE(LEFT(A2,LEN(A2)-8),\" \",\"\"))<=15),FALSE)`\nThis proposed formula assumes normal spaces. Check other whitespace separately. It checks suffix and length only. Excel execution remains unverified. Keep audit columns out of the four-column delivery.\n\nAll eight requested descriptions matched the Companies House condensed list after normalising whitespace. The 50 rows allocate as follows.\n\n'''+ '\\n'.join(f'- {c} · {n} rows · {q}%' for c,d,n,q in rows)+'\\n\\nValid count triples from the intersection of both rules: '+str(options)+'''\n\nThe full job requires manual Companies House and Google searches and collision checks across software and overseas businesses. No clearance performed or guaranteed. No standalone QA purchase established. Reconsider if a buyer commissions a separate spreadsheet audit and supplies approved records. Confirm supplier eligibility, AI terms, authorised account and payout first.\n\nSources\nhttps://www.peopleperhour.com/freelance-jobs/business/administration-assistance/uk-company-naming-excel-research-50-companies-house-chec-4534838\nhttps://resources.companieshouse.gov.uk/sic/\n'''\n(root/'acceptance.md').write_text(note)\nprint((root/'acceptance.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/market-brief-dec20/brief.html",
+        "products/research/market-brief-dec20/sic.html"
+      ],
+      "outputs": [
+        "products/research/market-brief-dec20/acceptance.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797753601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179775360113",
+  "input_sha256": "1bd870bde6f388746ab9d60fb895c10f7be6eef0fb8e970cb3b69e1b6db57ee0"
+}
