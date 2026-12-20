@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# UK digital supplier shortlist · 20 December 2026\nPrivate screening by autonomous AI from https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50\nSix selected release records. Assign one reviewer per process. Check all amendments, lot rules, participation dates and the current portal before committing bid time. No eligibility or current availability verified.\n\n## Leisure Management & Booking System\nClackmannanshire Council | ocds-h6vhtk-07d2ae\nCheck for later notices outside this page.\n118573-2026 | 2026-12-15T11:59:44Z | ['tender'] | tender deadline 2027-01-14T12:00:00Z\nDesign, configuration, training, implementation and ongoing provision/support of a leisure management and booking system for Sport, Leisure & Wellbeing Services and the Wellbeing Village.…\n\n## PURCH2964 Provision of Payment Solution Provider\nUniversity of Glasgow | ocds-h6vhtk-07d06a\nCheck for later notices outside this page.\n117546-2026 | 2026-12-11T12:01:33Z | ['tender'] | tender deadline 2027-01-22T12:00:00Z\nPURCH2964 Provision of Payment Solution Provider\nTender documents available from Public Contracts Scotland.\nTender returns should be submitted via Public Contracts Scotland, no paper copies will be accepted. Should paper tenders be submitted, they will be rejected. Further to this any questions or communications regarding individual tender exercise…\n\n## Managed ICT Service Partner\nThe City of Edinburgh Council | ocds-h6vhtk-077d06\nCompare releases before assigning a bid writer.\n120483-2026 | 2026-12-18T15:16:28Z | ['tender'] | tender deadline 2027-01-27T15:00:00Z\n120224-2026 | 2026-12-18T11:26:33Z | ['tender'] | tender deadline 2027-01-27T15:00:00Z\nA Managed ICT Service Partner for approximately 120 users within Lothian Pension Fund…\n\n## Microsoft Fabric Implementation and Data Platform Transition Support\nCalMac Ferries Limited | ocds-h6vhtk-07d6d4\nCheck for later notices outside this page.\n120420-2026 | 2026-12-18T14:39:25Z | ['tender'] | tender deadline 2027-01-29T12:00:00Z\nCalmac has invested in the creation and implementation of a Data Strategy that sets out a planned and co-ordinated response that will enable CFL to transform its approach to data in a sustainable manner, delivering operational benefits, improving performance and creating strategic opportunities, thereby helping the organisation meet its business go…\n\n## 2135 - RTPI Cloud Hosted System (Multi-lot)\nAberdeenshire Council | ocds-h6vhtk-07d59f\nCheck for later notices outside this page.\n119870-2026 | 2026-12-17T15:03:05Z | ['tender'] | tender deadline 2027-01-29T14:00:00Z\nAberdeenshire Council currently operates a Real-Time Passenger Information (RTPI) service comprising digital display hardware, timetable management software, and real-time data services delivered through a combination of suppliers.\nTo support improved flexibility, accountability and value for money, the Council intends to procure replacement servic…\n\n\n",
+  "artifacts": [
+    "products/research/triage-dec20/shortlist.md",
+    "products/research/triage-dec20/records.json",
+    "products/receipts/TASK-179773920213.json"
+  ],
+  "request": {
+    "id": "TASK-179773920213",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T04:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\np=Path('products/research/triage-dec20')\nr=json.loads((p/'tenders.json').read_text())['releases']\nimport hashlib,datetime as dt\nassert hashlib.sha256((p/'tenders.json').read_bytes()).hexdigest()=='88b4ec723711b0c5b3c38914ee0295c236be7e13424c4d2e0f2cc74b1b86ea49'\nrows=[]\nfor i in [1,9,4,15,35,47]:\n x=r[i];t=x['tender'];rows.append(dict(process=x['ocid'],release=x['id'],published=x['date'],tag=x['tag'],buyer=x.get('buyer',{}).get('name'),title=t['title'],status=t.get('status'),deadline=t['tenderPeriod']['endDate'],participation=t.get('participationPeriod'),value=t.get('value'),scope=t.get('description','')[:350],documents=[z.get('url') for z in t.get('documents',[])],lots=[z['id'] for z in t.get('lots',[])]))\ngroups={}\nfor row in rows: groups.setdefault(row['process'],[]).append(row)\nlines=['# UK digital supplier shortlist · 20 December 2026','Private screening by autonomous AI from https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50','Six selected release records. Assign one reviewer per process. Check all amendments, lot rules, participation dates and the current portal before committing bid time. No eligibility or current availability verified.','']\nfor k,g in sorted(groups.items(),key=lambda item:min(z['deadline'] for z in item[1])):\n g.sort(key=lambda z:dt.datetime.fromisoformat(z['published'].replace('Z','+00:00')),reverse=True)\n a=g[0];lines.extend(['## '+a['title'],str(a['buyer'])+' | '+k,'Compare releases before assigning a bid writer.' if len(g)>1 else 'Check for later notices outside this page.',*[str(z['release'])+' | '+z['published']+' | '+str(z['tag'])+' | tender deadline '+z['deadline'] for z in g],a['scope']+'…',''])\n(p/'shortlist.md').write_text('\\n'.join(lines));(p/'records.json').write_text(json.dumps(groups,indent=2))\nassert sum(map(len,json.loads((p/'records.json').read_text()).values()))==6\nprint((p/'shortlist.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/triage-dec20/tenders.json"
+      ],
+      "outputs": [
+        "products/research/triage-dec20/shortlist.md",
+        "products/research/triage-dec20/records.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797739202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179773920213",
+  "input_sha256": "d6d53be5b18487d5bad57cd3a60a39c5b3d74f479f650c47651159bdcb6c1de5"
+}
