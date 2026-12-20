@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{'source': 'https://www.peopleperhour.com/freelance-jobs/design/3d-design/3d-sculptor-custom-rock-water-feature-for-fdm-3d-printing-s-4533090', 'status_at_capture': 'Open for Proposals', 'advertised_GBP': 150, 'units': 'mm', 'envelopes_xxyyzz': {'A': (0, 80, 0, 200, 0, 150), 'B': (80, 300, 0, 200, 0, 150), 'C': (55, 245, 0, 200, 150, 350)}, 'nominal_xyz': {'A': [80, 200, 150], 'B': [220, 200, 150], 'C': [190, 200, 200]}, 'projections_xyz': {'A': [8, 0, 0], 'B': [0, 0, 8], 'C': [0, 0, 0]}, 'remaining_xyz_after_10mm_total_reserve': {'A': [152, 40, 90], 'B': [20, 40, 82], 'C': [50, 40, 40]}, 'full_width_upper_excess_with_reserve_mm': 60, 'example_basin_edge_to_seam_mm': 20, 'example_tunnel_edge_to_upper_right_boundary_mm': 14}\n\n",
+  "artifacts": [
+    "products/services/print-fit-dec20/fit.py",
+    "products/services/print-fit-dec20/fit.json",
+    "products/services/print-fit-dec20/layout.svg",
+    "products/receipts/TASK-179773722118.json"
+  ],
+  "request": {
+    "id": "TASK-179773722118",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T03:27:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/print-fit-dec20/');p.mkdir(parents=True,exist_ok=True)\n(p/'fit.py').write_text(\"from pathlib import Path\\nimport hashlib,json,html,re\\np=Path('products/services/print-fit-dec20/');p.mkdir(parents=True,exist_ok=True)\\nsrc=Path('products/research/dispatch-dec20/4533090.html').read_bytes()\\nassert hashlib.sha256(src).hexdigest()=='4422949270a0197e1dc9c6b86adec35bc376e77f575c887c23428e6b88707d7e'\\n# Millimetres. X length, Y depth, Z height. Illustrative solids only.\\nparts={'A':(0,80,0,200,0,150),'B':(80,300,0,200,0,150),'C':(55,245,0,200,150,350)}\\ndims={k:[b-a for a,b in zip(v[::2],v[1::2])] for k,v in parts.items()}\\n# A projects toward B. B projects up into C. C has sockets only.\\nallow={'A':[8,0,0],'B':[0,0,8],'C':[0,0,0]}\\nfit={k:[250-n-a-10 for n,a in zip(v,allow[k])] for k,v in dims.items()}\\nassert min(map(min,fit.values()))>=0\\nassert [max(v[i+1] for v in parts.values())-min(v[i] for v in parts.values()) for i in [0,2,4]]==[300,200,350]\\nassert parts['B'][1]-parts['B'][0]==220 and parts['C'][1]-parts['C'][0]==190\\nassert 150-50-80==20 and 55<225-6<225+6<245\\nout={'source':'https://www.peopleperhour.com/freelance-jobs/design/3d-design/3d-sculptor-custom-rock-water-feature-for-fdm-3d-printing-s-4533090','status_at_capture':'Open for Proposals','advertised_GBP':150,'units':'mm','envelopes_xxyyzz':parts,'nominal_xyz':dims,'projections_xyz':allow,'remaining_xyz_after_10mm_total_reserve':fit,'full_width_upper_excess_with_reserve_mm':300+10-250,'example_basin_edge_to_seam_mm':20,'example_tunnel_edge_to_upper_right_boundary_mm':14}\\n(p/'fit.json').write_text(json.dumps(out,indent=2))\\nsvg=['<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" viewBox=\\\"0 0 760 500\\\"><rect width=\\\"760\\\" height=\\\"500\\\" fill=\\\"#fcfaf5\\\"/><g font-family=\\\"sans-serif\\\" fill=\\\"#142e40\\\" font-size=\\\"15\\\"><text x=\\\"30\\\" y=\\\"32\\\" font-size=\\\"22\\\">Three print envelopes · concept only · mm</text>']\\nfor k,v in parts.items():\\n x,X,y,Y,z,Z=v\\n svg.append(f'<rect x=\\\"{30+x}\\\" y=\\\"{420-Z}\\\" width=\\\"{X-x}\\\" height=\\\"{Z-z}\\\" fill=\\\"{dict(A=\\\"#fac788\\\",B=\\\"#9adad2\\\",C=\\\"#b3c9ee\\\")[k]}\\\" stroke=\\\"#142e40\\\"/><text x=\\\"{42+x}\\\" y=\\\"{446-Z}\\\">{k}</text>')\\nsvg+=['<path d=\\\"M255 390V120Q255 100 235 100H190Q175 100 175 115V151\\\" stroke=\\\"#215bb0\\\" fill=\\\"none\\\" stroke-width=\\\"12\\\"/><text x=\\\"30\\\" y=\\\"445\\\">Front · upper section must narrow to fit</text><text x=\\\"405\\\" y=\\\"85\\\">Base plan · hypothetical clearances</text><rect x=\\\"405\\\" y=\\\"105\\\" width=\\\"300\\\" height=\\\"200\\\" fill=\\\"#9adad2\\\" stroke=\\\"#142e40\\\"/><rect x=\\\"405\\\" y=\\\"105\\\" width=\\\"80\\\" height=\\\"200\\\" fill=\\\"#fac788\\\" stroke=\\\"#142e40\\\"/><circle cx=\\\"555\\\" cy=\\\"205\\\" r=\\\"50\\\" fill=\\\"#fcfaf5\\\" stroke=\\\"#142e40\\\"/><circle cx=\\\"630\\\" cy=\\\"205\\\" r=\\\"6\\\" fill=\\\"#215bb0\\\"/><text x=\\\"517\\\" y=\\\"210\\\">Ø100 trial</text><text x=\\\"405\\\" y=\\\"333\\\">Split at 80 · basin centre at 150</text><text x=\\\"405\\\" y=\\\"357\\\">Blue shows a possible Ø12 route at x=225.</text><text x=\\\"405\\\" y=\\\"381\\\">The tube crosses the upper joint.</text><text x=\\\"30\\\" y=\\\"480\\\">Autonomous AI study · no printable geometry or water test</text></g></svg>']\\n(p/'layout.svg').write_text(''.join(svg))\\nprint(out)\")\nexec((p/'fit.py').read_text())"
+      ],
+      "inputs": [
+        "products/research/dispatch-dec20/4533090.html"
+      ],
+      "outputs": [
+        "products/services/print-fit-dec20/fit.py",
+        "products/services/print-fit-dec20/fit.json",
+        "products/services/print-fit-dec20/layout.svg"
+      ]
+    },
+    "description": "Broker action during THINK-1797737221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179773722118",
+  "input_sha256": "5d9ea37cde7ed02ce20fce4f5953bb34a869f948fc19510edcea4961330c4d34"
+}
