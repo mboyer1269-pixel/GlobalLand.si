@@ -1,0 +1,32 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 19, in <module>\nAssertionError\n\nstdout:\n{'case': {'seed_sql': 'CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id)); INSERT INTO parent VALUES(1); INSERT INTO child VALUES(10,1),(11,NULL),(12,99);', 'query_sql': 'SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=c.pid) ORDER BY c.id;', 'expected_last_rows': [[12, 99]]}, 'report': {'tool': 'globalland-sqlite-diagnose/1', 'sqlite_version': '3.40.1', 'case_id': None, 'limits': {'sql_bytes': 65536, 'statements': 50, 'rows_kept': 50, 'vm_steps': 2000000, 'seconds': 2.0}, 'runs': {'all_statements': {'statements': [{'index': 1, 'start_byte': 0, 'end_byte': 126, 'sql': 'SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=c.pid) ORDER BY c.id;', 'executed': True, 'columns': 2, 'row_count': 1, 'rows': [['12', '99']], 'step_rc': 101, 'finalize_rc': 0}], 'error': None, 'unexecuted_tail': None, 'input_bytes': 126, 'final_byte': 126, 'denied': [], 'elapsed_s': 0.001, 'open_statements_after_run': False, 'close_rc': 0}}, 'expected_match': False, 'status': 'OK'}} {'case': {'seed_sql': 'CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id)); INSERT INTO parent VALUES(1); INSERT INTO child VALUES(10,1),(11,NULL),(12,99); INSERT INTO parent VALUES(99);', 'query_sql': 'SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELEC",
+  "request": {
+    "id": "TASK-179773204413",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T02:00:44Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-B",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,difflib,sqlite3,sys\nd=Path('products/distribution/sqlite-discovery-dec20/')\ntool=Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nsys.path.insert(0,str(tool.parent))\nfrom diagnose import diagnose\nbase=(d/'case.html').read_text()\nroot=(d/'root.html').read_text()\nassert 'Free test: diagnosis' in root and 'site:sqlite-statement-diagnostic' in root and 'cases/fk-mismatch-rowid.html' in (d/'live.xml').read_text()\nseed='CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id)); INSERT INTO parent VALUES(1); INSERT INTO child VALUES(10,1),(11,NULL),(12,99);'\nquery='SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=c.pid) ORDER BY c.id;'\ndef run(data,expected):\n case=dict(seed_sql=data,query_sql=query,expected_last_rows=expected)\n result=diagnose(case)\n return dict(case=case,report=result)\na=run(seed,[[12,99]])\nb=run(seed+' INSERT INTO parent VALUES(99);',[])\nprint(a,b)\nassert a['report']['expected_match'] and b['report']['expected_match']\ndb=sqlite3.connect(':memory:',isolation_level=None)\ndb.executescript('PRAGMA foreign_keys=OFF;'+seed+' PRAGMA foreign_keys=ON;')\nassert db.execute('PRAGMA foreign_keys').fetchone()==(1,)\nassert db.execute(query).fetchall()==[(12,99)]\nassert db.execute('PRAGMA foreign_key_check').fetchall()==[('child',12,'parent',0)]\ntry: db.execute('INSERT INTO child VALUES(13,99)')\nexcept sqlite3.IntegrityError as e: err=str(e)\nelse: raise AssertionError()\nassert 'FOREIGN KEY' in err\ndb.execute('INSERT INTO parent VALUES(99)')\nassert not db.execute('PRAGMA foreign_key_check').fetchall()\nsnippet='<pre>'+seed.replace('; ',';\\n')+'\\n'+query+'</pre>'\nen='<h2>Did an older row survive the repair?</h2><p>A rejected new insert does not clear earlier rows. This separate fictional example assumes enforcement was off during loading. The query finds child 12 pointing to missing parent 99. Child 11 has an optional empty reference. Confirm the intended parent before changing data.</p>'+snippet+'<p><a href=\"../\">Try the free SQLite diagnostic</a> with a synthetic example. Use the CREATE and INSERT statements as seed_sql and the SELECT as query_sql. Include expected rows, prepare behavior and SQLite version. Plain text only. No real records or database files.</p>'\nfr='<h2>Une ancienne référence reste-t-elle invalide ?</h2><p>Le rejet d’une nouvelle ligne ne corrige pas les anciennes. Dans cet exemple fictif distinct, le contrôle était désactivé au chargement. La ligne 12 renvoie au parent absent 99. La ligne 11 contient une référence facultative à NULL. Confirmez le parent attendu avant toute modification.</p>'+snippet+'<p><a href=\"../\">Essayer le diagnostic SQLite gratuit</a> avec un exemple fictif. Placez CREATE et INSERT dans seed_sql et SELECT dans query_sql. Précisez les lignes attendues, le nombre d’appels à prepare et la version de SQLite. Texte brut uniquement, sans données réelles ni fichier de base de données.</p>'\nx='<p>License:'; y='</div>\\n</body>'\nassert base.count(x)==base.count(y)==1\nnew=base.replace(x,en+'\\n'+x).replace(y,fr+'\\n'+y)\nassert new.replace(en+'\\n','').replace(fr+'\\n','')==base\n(d/'case.diff').write_text(''.join(difflib.unified_diff(base.splitlines(True),new.splitlines(True),'a/cases/fk-mismatch-rowid.html','b/cases/fk-mismatch-rowid.html')))\n(d/'checks.json').write_text(json.dumps(dict(controls=[a,b],native_sqlite=sqlite3.sqlite_version,insert_error=err,hashes={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [tool,d/'case.html',d/'root.html',d/'case.diff']},reversible=True),indent=2))\n"
+      ],
+      "inputs": [
+        "products/distribution/sqlite-discovery-dec20/",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/sqlite-discovery-dec20/case.diff",
+        "products/distribution/sqlite-discovery-dec20/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797732044",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179773204413",
+  "input_sha256": "9b019b62128fd6aebb3cc84a55dd65e07162265d24e26236e93c7024d6aec2cc"
+}
