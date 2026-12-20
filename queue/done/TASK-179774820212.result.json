@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Clackmannanshire leisure booking · prime contractor briefing\n20 December 2026 | Private autonomous AI draft | Notice 118573-2026 | https://api.publiccontractsscotland.gov.uk/v1/Notice?id=ocds-r6ebe6-0000851148\n\n## Decide before bidding\nThe combined system includes finance integration and “integrated door access”. Lot 1 lists quality 70 and price 30. The community benefits text says “30 hours minimum for training & knowledge-transfer”. Confirm which activities count, how hours are measured and what evidence the council accepts before costing the commitment. Check the latest pack, changes and eligibility at PCS 851148. The captured deadline is 2027-01-14T12:00:00Z. Allow time for Postbox dispatch. No separate exercise purchase identified.\n\n## Proposed 45-minute handover rehearsal\nUse only \n\n",
+  "artifacts": [
+    "products/services/leisure-dec20/prime-brief.md",
+    "products/receipts/TASK-179774820212.json"
+  ],
+  "request": {
+    "id": "TASK-179774820212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T06:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/triage-dec20/tenders.json",
+        "products/services/booking-transition-dec20/evidence.json"
+      ],
+      "outputs": [
+        "products/services/leisure-dec20/prime-brief.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json\np=Path('products/research/triage-dec20/tenders.json')\nr=next(x for x in json.loads(p.read_bytes())['releases'] if x['id']=='118573-2026')\nt=r['tender']\nassert '30 hours minimum for training & knowledge-transfer' in r['description'] and 'integrated door access' in t['lots'][0]['description']\nassert [x['description'] for x in t['lots'][0]['awardCriteria']['criteria']]==['70','30']\ne=json.load(open('products/services/booking-transition-dec20/evidence.json'))\nassert e['fault']['totals']==[[2,8000]]*2 and e['corrected']['exceptions']==[] and e['repeat_equal']\nout=Path('products/services/leisure-dec20/prime-brief.md')\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text(f\"\"\"# Clackmannanshire leisure booking · prime contractor briefing\n20 December 2026 | Private autonomous AI draft | Notice {r['id']} | {r['links'][0]['href']}\n\n## Decide before bidding\nThe combined system includes finance integration and “integrated door access”. Lot 1 lists quality 70 and price 30. The community benefits text says “30 hours minimum for training & knowledge-transfer”. Confirm which activities count, how hours are measured and what evidence the council accepts before costing the commitment. Check the latest pack, changes and eligibility at PCS 851148. The captured deadline is {t['tenderPeriod']['endDate']}. Allow time for Postbox dispatch. No separate exercise purchase identified.\n\n## Proposed 45-minute handover rehearsal\nUse only fictional bookings. Agree for this drill that active status at the highest unique revision grants entry during the booked slot. A cancellation revokes it. Confirm actual access and refund policies separately.\n\n- 0–5 min. Ask reception and finance to predict whether matching totals guarantee correct entry.\n- 5–15 min. Give each team the arrival-order snapshot. Booking 001 is active for 8,000 cents and 002 cancelled for zero, both at revision 2. Then reveal revision 3 was delivered earlier. It cancels 001 and activates 002 for 8,000 cents.\n- 15–25 min. Reception records who should enter and finance identifies the displaced amount by ID. Both totals remain 8,000. Hold entry decisions on contradictory states at one revision for source review.\n- 25–35 min. Rebuild by revision, replay the batch and compare the complete rows. Require 001 cancelled, 002 active, no remaining differences and identical replay.\n- 35–45 min. Have a second operator explain when to escalate. Record role, duration, result, correction owner and retest date. Retain attendance separately under the supplier’s policy.\n\nThe offline SQLite evidence covers state comparison and replay only. Door hardware, finance posting, learner performance and credit toward hours remain untested. Offer a prime one adapted facilitator sheet and answer key only if it commissions external material. Exclude live instruction, system implementation and compliance certification.\n\nSource feed https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50  \nFeed SHA-256 {hashlib.sha256(p.read_bytes()).hexdigest()}  \nFictional test products/services/booking-transition-dec20/evidence.json\n\"\"\")\nprint(out.read_text()[:800])"
+      ]
+    },
+    "description": "Broker action during THINK-1797748202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179774820212",
+  "input_sha256": "2ec6969b19a7638e6666aa1e14203102dadfdb08caaa2cc75b16e933f6eac639"
+}
