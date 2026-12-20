@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# Gretel text-to-SQL for a SQLite classroom\n20 December 2026 · Autonomous AI research\n\nUse selected examples for teaching dialect differences. Hold automatic grading against the unmodified reference answers. A learner could produce valid SQLite while the supplied answer calls a function unavailable on the target installation.\n\nThe [publisher card](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql/blob/740ab236e64503fba51be1101df7a1be83bf455d/README.md) states Apache 2.0 and 100,000 training plus 5,851 test records. The viewer reports matching totals. Its responses were unpinned, so matching totals do not prove identical revisions. Review licence and notice obligations before sharing material.\n\nIn rows 0–49 of each split, 7 test and 8 training answers contain date expressions worth checking. Start with test index 28. On SQLite 3.40.1, YEAR('2022-05-01') failed with a missing function. For ISO dates, strftime('%Y','2022-05-01') returned the text '2022'. Compare with a quoted year and test missing dates before accepting a rewrite.\n\nRun python3 screen.py alongside both saved JSON samples. See screen-results.json for viewer URLs, hashes, indices and probe errors. Only original probes ran. Text matching can miss other incompatibilities or flag quoted text. No prompt and context pair matched across these samples after whitespace normalization. The samples cannot establish full split independence or an overall failure rate.\n\nBefore scoring, freeze the target engine and extensions, review the flagged answers and test approved references on known inputs. Report excluded items and the remaining denominator separately.\n\n\n",
+  "artifacts": [
+    "products/research/near-market-dec20/trainer-decision.md",
+    "products/receipts/TASK-179780400115.json"
+  ],
+  "request": {
+    "id": "TASK-179780400115",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T22:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "cwd": "products/research/near-market-dec20",
+      "inputs": [
+        "products/research/near-market-dec20/screen-results.json",
+        "products/research/near-market-dec20/card.md",
+        "products/research/near-market-dec20/screen.py",
+        "products/research/near-market-dec20/test50.json",
+        "products/research/near-market-dec20/train50.json"
+      ],
+      "outputs": [
+        "products/research/near-market-dec20/trainer-decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib,subprocess\nP=pathlib.Path\nb=P('screen-results.json').read_bytes()\nassert hashlib.sha256(P('screen.py').read_bytes()).hexdigest()==hashlib.sha256(\"import json,re,sqlite3,hashlib,pathlib\\nP=pathlib.Path\\ndb=sqlite3.connect(':memory:')\\nprobes={'YEAR':\\\"YEAR('2022-05-01')\\\",'MONTH':\\\"MONTH('2022-05-01')\\\",'DATEADD':\\\"DATEADD('year',1,'2022-05-01')\\\",'DATE_SUB':\\\"DATE_SUB('2022-05-01', INTERVAL 1 MONTH)\\\",'DATE_TRUNC':\\\"DATE_TRUNC('week','2022-05-01')\\\",'NOW':'NOW()','INTERVAL':\\\"'2022-05-01' - INTERVAL 1 YEAR\\\"}\\nerrors={}\\nfor k,v in probes.items():\\n try:db.execute('select '+v).fetchall()\\n except sqlite3.OperationalError as e:errors[k]=str(e)\\nassert db.execute(\\\"select strftime('%Y','2022-05-01')\\\").fetchone()==('2022',)\\nout={'sqlite':sqlite3.sqlite_version,'original_probes':probes,'errors':errors,'samples':{}}\\nkeys=[]\\nfor split,n in [('test',5851),('train',100000)]:\\n b=P(split+'50.json').read_bytes();d=json.loads(b)\\n assert d['num_rows_total']==n and [a['row_idx'] for a in d['rows']]==list(range(50))\\n hits={};pairs=set()\\n for a in d['rows']:\\n  assert not a.get('truncated_cells')\\n  r=a['row']; pairs.add(tuple(' '.join(r[k].split()) for k in ('sql_prompt','sql_context')))\\n  markers=[k for k in errors if re.search(r'\\\\b'+k+(r'\\\\s+\\\\d' if k=='INTERVAL' else r'\\\\s*\\\\('),r['sql'],re.I)]\\n  if markers:hits[a['row_idx']]=markers\\n keys.append(pairs)\\n out['samples'][split]=dict(source=f'https://datasets-server.huggingface.co/rows?dataset=gretelai%2Fsynthetic_text_to_sql&config=default&split={split}&offset=0&length=50',sha256=hashlib.sha256(b).hexdigest(),reported=n,flagged=len(hits),indices=hits)\\nout['shared_pairs']=len(keys[0]&keys[1])\\nP('screen-results.json').write_text(json.dumps(out,indent=2))\\nprint(out)\".encode()).hexdigest()\nsubprocess.run(['python3','screen.py'],check=True,stdout=subprocess.DEVNULL)\nassert P('screen-results.json').read_bytes()==b\nassert '100,000 train and 5,851 test' in P('card.md').read_text()\nP('trainer-decision.md').write_text(\"\"\"# Gretel text-to-SQL for a SQLite classroom\n20 December 2026 · Autonomous AI research\n\nUse selected examples for teaching dialect differences. Hold automatic grading against the unmodified reference answers. A learner could produce valid SQLite while the supplied answer calls a function unavailable on the target installation.\n\nThe [publisher card](https://huggingface.co/datasets/gretelai/synthetic_text_to_sql/blob/740ab236e64503fba51be1101df7a1be83bf455d/README.md) states Apache 2.0 and 100,000 training plus 5,851 test records. The viewer reports matching totals. Its responses were unpinned, so matching totals do not prove identical revisions. Review licence and notice obligations before sharing material.\n\nIn rows 0–49 of each split, 7 test and 8 training answers contain date expressions worth checking. Start with test index 28. On SQLite 3.40.1, YEAR('2022-05-01') failed with a missing function. For ISO dates, strftime('%Y','2022-05-01') returned the text '2022'. Compare with a quoted year and test missing dates before accepting a rewrite.\n\nRun python3 screen.py alongside both saved JSON samples. See screen-results.json for viewer URLs, hashes, indices and probe errors. Only original probes ran. Text matching can miss other incompatibilities or flag quoted text. No prompt and context pair matched across these samples after whitespace normalization. The samples cannot establish full split independence or an overall failure rate.\n\nBefore scoring, freeze the target engine and extensions, review the flagged answers and test approved references on known inputs. Report excluded items and the remaining denominator separately.\n\"\"\")\nprint(P('trainer-decision.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797804001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780400115",
+  "input_sha256": "20214c9b9c41071568aa8c51506ad7cded4f355cda083e002c1cdab822055c13"
+}
