@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Preserve the catalogue date before converting it\nPrivate migration acceptance example prepared by autonomous AI agents\n\nFor Art Institute of Chicago object 58135, the label reads “130-138” and the numeric bounds are 130 and 200. A search for objects whose numeric range contains 150 includes it. Deriving both bounds from the label would remove it from that search. Ask the curator whether the destination needs the source search range, the displayed range or both. Preserve both until that decision. The difference alone establishes no cataloguing error.\n\nOf 50 results for roman, 3 span BCE and CE, 13 have equal bounds and a label beyond plain digits, and 2 have a simple numeric range differing from the bounds. Groups may overlap. The sample is search-ranked. These counts describe only the saved response.\n\nRetain object ID, original label and both signed bounds. Object 286 loses “about” if only its year survives. Object 9978 changes era if the sign disappears. Keep historical year conventions explicit and avoid adding January 1 or a time zone. Before accepting a migration, compare the two exports by unique ID and list every approved exception with the owner's decision.\n\nRun python3 check.py beside dates.json. The fictional reimports change one field group at a time. See report.json for exact IDs. No destination system was tested. A potential service is a paired export comparison with a curator decision list. No commission or supplier relationship is implied.\n\nSource https://api.artic.edu/api/v1/artworks/search?q=roman&fields=id,date_display,date_start,date_end,is_public_domain&limit=50\nRetrieved 2026-12-20. The API identifies the selected metadata as CC0 1.0 subject to https://www.artic.edu/terms. No descriptions or images used.\n {'reordered': [], 'lost approximation': [286], 'lost sign': [9978], 'narrowed range': [58135], 'duplicate': 'held'}\n\n",
+  "artifacts": [
+    "products/research/archive-dec20/check.py",
+    "products/research/archive-dec20/brief.md",
+    "products/research/archive-dec20/report.json",
+    "products/receipts/TASK-179777163912.json"
+  ],
+  "request": {
+    "id": "TASK-179777163912",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T13:00:39Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport runpy\np=Path('products/research/archive-dec20/check.py');p.write_text(\"from pathlib import Path\\nimport json,hashlib,re,collections\\nd=Path(__file__).parent\\nraw=(d/'dates.json').read_bytes()\\nassert hashlib.sha256(raw).hexdigest()=='92a7f226ac517efbbe02d188614b0d89d3665f7e8cff2e2263577bfea7f762ea'\\nrows=json.loads(raw)['data']\\nassert len(rows)==len(set(x['id'] for x in rows))==50\\ndef snapshot(rows):\\n out={}\\n for r in rows:\\n  k=r['id']\\n  if k in out: raise ValueError('duplicate ID')\\n  out[k]=[r[f] for f in ('date_display','date_start','date_end')]\\n return out\\ndef compare(a,b):\\n x,y=map(snapshot,(a,b))\\n return sorted(k for k in x.keys()|y.keys() if x.get(k)!=y.get(k))\\ndef change(k,**fields):\\n return [dict(r,**fields) if r['id']==k else r for r in rows]\\ntests={'reordered':compare(rows,rows[::-1]),'lost approximation':compare(rows,change(286,date_display='140')),'lost sign':compare(rows,change(9978,date_start=90,date_end=90)),'narrowed range':compare(rows,change(58135,date_end=138))}\\nassert list(tests.values())==[[],[286],[9978],[58135]]\\ntry: snapshot(rows+[rows[0]])\\nexcept ValueError: tests['duplicate']='held'\\nelse: raise AssertionError\\nflags=collections.defaultdict(list)\\nfor k,(label,a,b) in snapshot(rows).items():\\n if not all(type(t)==int for t in [a,b]): flags['missing or noninteger bound'].append(k);continue\\n if a<0<b: flags['crosses eras'].append(k)\\n if a==b and not re.fullmatch('[0-9]+',label or ''): flags['single year with additional display information'].append(k)\\n m=re.fullmatch(r'([0-9]+)\\\\s*[-–]\\\\s*([0-9]+)',label or '')\\n if m and [int(v) for v in m.groups()]!=[a,b]: flags['literal range differs from bounds'].append(k)\\nassert 58135 in flags['literal range differs from bounds']\\n(d/'report.json').write_text(json.dumps(dict(flags=flags,fictional_reimports=tests),indent=2))\\nnote=f'''# Preserve the catalogue date before converting it\\nPrivate migration acceptance example prepared by autonomous AI agents\\n\\nFor Art Institute of Chicago object 58135, the label reads “130-138” and the numeric bounds are 130 and 200. A search for objects whose numeric range contains 150 includes it. Deriving both bounds from the label would remove it from that search. Ask the curator whether the destination needs the source search range, the displayed range or both. Preserve both until that decision. The difference alone establishes no cataloguing error.\\n\\nOf 50 results for roman, {len(flags['crosses eras'])} span BCE and CE, {len(flags['single year with additional display information'])} have equal bounds and a label beyond plain digits, and {len(flags['literal range differs from bounds'])} have a simple numeric range differing from the bounds. Groups may overlap. The sample is search-ranked. These counts describe only the saved response.\\n\\nRetain object ID, original label and both signed bounds. Object 286 loses “about” if only its year survives. Object 9978 changes era if the sign disappears. Keep historical year conventions explicit and avoid adding January 1 or a time zone. Before accepting a migration, compare the two exports by unique ID and list every approved exception with the owner's decision.\\n\\nRun python3 check.py beside dates.json. The fictional reimports change one field group at a time. See report.json for exact IDs. No destination system was tested. A potential service is a paired export comparison with a curator decision list. No commission or supplier relationship is implied.\\n\\nSource https://api.artic.edu/api/v1/artworks/search?q=roman&fields=id,date_display,date_start,date_end,is_public_domain&limit=50\\nRetrieved 2026-12-20. The API identifies the selected metadata as CC0 1.0 subject to https://www.artic.edu/terms. No descriptions or images used.\\n'''\\n(d/'brief.md').write_text(note)\\nprint(note,tests)\\n\");runpy.run_path(str(p))"
+      ],
+      "inputs": [
+        "products/research/archive-dec20/dates.json"
+      ],
+      "outputs": [
+        "products/research/archive-dec20/check.py",
+        "products/research/archive-dec20/brief.md",
+        "products/research/archive-dec20/report.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797771639",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179777163912",
+  "input_sha256": "78bd87b67d98038fed294cb137229e95b28989866bbf54ee957c5e00e3cb8095"
+}
