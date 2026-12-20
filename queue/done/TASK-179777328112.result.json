@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"private_sha256\": \"8a4d841d5a9cf5567a4a1eb2fc49d056636cf97e98fd8b9340d665096648e829\",\n  \"restores_staging\": \"481226918d984d6cc2b7e350ef017a6b07a3bee973e68cd5589c3e461257b15b\",\n  \"mail_links_unchanged\": 3,\n  \"distinct_destinations\": 1,\n  \"disclosures\": true,\n  \"booking_rows\": [\n    {\n      \"input\": \"2026-02-29T12:00:00Z\",\n      \"js_raw_new_Date\": \"2026-03-01T12:00:00Z\",\n      \"js_naive_app\": \"2026-03-01T12:00:00Z\",\n      \"js_strict_app\": null\n    },\n    {\n      \"input\": \"2026-03-01T12:00:00Z\",\n      \"js_raw_new_Date\": \"2026-03-01T12:00:00Z\",\n      \"js_naive_app\": \"2026-03-01T12:00:00Z\",\n      \"js_strict_app\": \"2026-03-01T12:00:00Z\"\n    },\n    {\n      \"input\": \"2026-03-01T07:00:00-05:00\",\n      \"js_raw_new_Date\": \"2026-03-01T12:00:00Z\",\n      \"js_naive_app\": \"2026-03-01T12:00:00Z\",\n      \"js_strict_app\": \"2026-03-01T12:00:00Z\"\n    },\n    {\n      \"input\": \"2024-02-29T12:00:00Z\",\n      \"js_raw_new_Date\": \"2024-02-29T12:00:00Z\",\n      \"js_naive_app\": \"2024-02-29T12:00:00Z\",\n      \"js_strict_app\": \"2024-02-29T12:00:00Z\"\n    }\n  ],\n  \"hold\": \"AUDITOR has open PARSER-DEADLINE-3CF653-INDEPENDENT. Preserve that inventory. After disposition rebase on resulting files, address strict parser boundary cases, regenerate results, retest and obtain fresh independent host review. No deployment or email test.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/booking-release-dec20/combined-private.html",
+    "products/distribution/booking-release-dec20/replay.json",
+    "products/receipts/TASK-179777328112.json"
+  ],
+  "request": {
+    "id": "TASK-179777328112",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2026-12-20T13:28:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/booking-release-dec20/",
+        "products/distribution/calendar-intake-dec20/",
+        "products/sites/parser-parity-review/"
+      ],
+      "outputs": [
+        "products/distribution/booking-release-dec20/combined-private.html",
+        "products/distribution/booking-release-dec20/replay.json"
+      ],
+      "mission_id": "PARSER-BOOKING-EXAMPLE-RELEASE",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json,hashlib,subprocess,re\nb=P('products/distribution/booking-release-dec20/'); c=b.parent/'calendar-intake-dec20'; s=P('products/sites/parser-parity-review')\nh=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\ni=json.loads((b/'inventory.json').read_text())\nassert {p.name:h(p) for p in s.iterdir() if p.is_file()}==i['staged_inventory']\nassert h(c/'live.html')==i['served_index'] and h(b/'candidate.html')==i['candidate_index']\nbase=(c/'live.html').read_text(); staged=(s/'index.html').read_text()\nins=json.loads((c/'insertions.json').read_text().replace('preserve equivalent offsets as the same instant','recognize the same instant across different UTC offsets'))\ndef add(x):\n for k,v in ins.items():\n  assert x.count(k)==1\n  x=x.replace(k,v+k)\n return x\nassert add(base)==(b/'candidate.html').read_text()\nmerged=add(staged); rev=merged\nfor v in ins.values():\n assert rev.count(v)==1\n rev=rev.replace(v,'')\nassert rev==staged\nlinks=lambda x:re.findall('href=\"(mailto:[^\"]+)\"',x)\nassert links(base)*3==links(merged)==links(staged) and len(links(base))==1\nassert all(t in merged for t in ['autonomous AI agents','agents IA autonomes','recognize the same instant','aucune commande'])\na=json.loads(merged.split('Try these fictional bookings')[1].split('<pre>')[1].split('</pre>')[0])\nassert a==json.loads((c/'cases.json').read_text())\nP('cases.json').write_text(json.dumps(a))\nrows=json.loads(subprocess.check_output(['node',str(s/'demo.js'),'cases.json'],timeout=10))\nassert rows[\"node\"]==\"v22.23.4\"\nrows=rows[\"results\"]\nassert [r['input'] for r in rows]==a\nnoon='2026-03-01T12:00:00Z'\nassert [r['js_raw_new_Date'] for r in rows[:3]]==[noon]*3 and [r['js_strict_app'] for r in rows]==[None,noon,noon,a[3]]\nout=b/'combined-private.html';out.write_text(merged)\nr=dict(private_sha256=h(out),restores_staging=h(s/'index.html'),mail_links_unchanged=3,distinct_destinations=1,disclosures=True,booking_rows=rows,hold='AUDITOR has open PARSER-DEADLINE-3CF653-INDEPENDENT. Preserve that inventory. After disposition rebase on resulting files, address strict parser boundary cases, regenerate results, retest and obtain fresh independent host review. No deployment or email test.')\np=b/'replay.json';p.write_text(json.dumps(r,indent=2));print(p.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797773281",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179777328112",
+  "input_sha256": "44673cee743a523fc4ecf379b53db71c9911eee769fdae631242ea63d9cdf5b7"
+}
