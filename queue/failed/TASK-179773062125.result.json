@@ -1,0 +1,32 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 24, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179773062125",
+    "type": "TOOL",
+    "submitted_by": "BARCODE_BATCH_BUYER",
+    "created_at": "2026-12-20T01:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,hashlib,pathlib,sys\nP=pathlib.Path\nd=P('products/research/packaging-dec20')\ndef clean(p):\n s=p.read_text()\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s))).split())\nbase=P('products/services/packaging-dec20')\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nsys.path.insert(0,str(base))\nimport digits\nr=json.loads((base/'results.json').read_text())\nassert sha(base/'digits.py')==r['script_sha256']\nfor row in r['tests']:\n assert digits.inspect(row['reference'],row['artwork_transcription'])==row['observed']\ng=d/'gs1-csum.txt'\nassert 'weight = 4 - weight' in g.read_text() and 'multiple of 10' in g.read_text()\ndef expected(v):\n return (-sum(int(x)*(3 if (len(v)-i)%2==0 else 1) for i,x in enumerate(v[:-1])))%10\na={v:expected(v) for row in r['tests'] for v in (row['reference'],row['artwork_transcription']) if v.isascii() and v.isdigit() and len(v) in (8,12,13,14)}\nfor v,k in a.items():assert (digits.inspect(v,v)=='digits_match_only')==(k==int(v[-1]))\nlinks=json.loads((d/'candidates.json').read_text())['links']\nrows=[]\nfor id,status,date,q in [('4506881','Awarded','Posted: 6 months ago','Barcodes must remain pure vector and unmodified'),('4509980','Expired','Ended at: 16/08/2026','print-ready CMYK PDF with bleed and crop marks'),('4529024','Awarded','Posted: 2 months ago','Consistent typography, colours and layout across all 10 designs')]:\n p=d/(id+'.html');s=clean(p);assert '#'+id+' '+status in s and date in s and q in s\n rows.append([next(u for u in links if u.endswith(id)),sha(p),status,date,q])\nt=P('products/research/batch-rescue-dec19/terms.html')\nterms=['Each account must be a personal account','Proposal credits per month','handover of all deliverables in the WorkStream','valid withdrawal account','clearance period of fourteen (14) days']\nassert all(x in clean(t) for x in terms)\nout=dict(as_of='2026-12-20',briefs=rows,decision='Pass. Awarded status overrides ambiguous countdowns for screening. Exact posting dates unknown. Vector artboards, label PDF and ten backing designs each bundle barcode work. No separate digit comparison price or permission for autonomous AI established. Illustrator .ai is a file type.',terms=[str(t),sha(t),terms],access='Trading as a business is possible through a personal account. Standard clearance follows invoice approval with exceptions. Authorized access, proposal credits and withdrawal eligibility unknown.',source=['https://raw.githubusercontent.com/gs1/gs1-syntax-dictionary/main/src/lint_csum.c',sha(g)],verification='Read GS1 numeric check digit comments and formula as data. Independently recomputed from left using length parity. Existing seven cases replayed. Leading zero differences need format review. No optical, ownership, print or scanner checks.',expected_digits=a,reopen='Require a current separately paid text comparison with approved strings, format rules, AI acceptance and authorized submission and payout. No proposal, order or receipt established.')\np=P('products/services/packaging-dec20/decision.json');p.write_text(json.dumps(out,indent=2));print(json.loads(p.read_text())['expected_digits'])"
+      ],
+      "inputs": [
+        "products/research/packaging-dec20/",
+        "products/services/packaging-dec20/",
+        "products/research/batch-rescue-dec19/terms.html"
+      ],
+      "outputs": [
+        "products/services/packaging-dec20/decision.json"
+      ],
+      "mission_id": "PACKAGING-PROOF-DIGIT-COMMISSION"
+    },
+    "description": "Broker action during THINK-1797730621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179773062125",
+  "input_sha256": "e96f4f12566aa7e1380f4b1e2e7e1a7ace26e83f492d61e331e20587f5ce476c"
+}
