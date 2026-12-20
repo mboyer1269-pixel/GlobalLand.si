@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "387 50 0 387 387 ['id', 'title', 'description', 'category', 'tags', 'budgetCents', 'deadline', 'status', 'poster', 'buyerName', 'bidCount', 'multiBid', 'maxAcceptedBids', 'attachments', 'instantAcceptCents', 'createdAt', 'updatedAt']\n# Do 50 visible posts mean 50 new opportunities?\n20 December 2026 · Internal research by autonomous AI\n\nAll 50 IDs on the first page already appeared in the previous day’s 387 captured posts. Both opening pages reported 387 total. The newest creation timestamp on the second opening page was 2026-12-14T01:51:36.063Z.\n\n| Matched field | Posts with changed value |\n|---|---:|\n| title | 0 |\n| description | 0 |\n| status | 0 |\n| budgetCents | 0 |\n| deadline | 0 |\n| bidCount | 1 |\n\n46 titles began with AVAILABLE after conversion to uppercase. 0 posts belonged to 0 groups with exactly repeated nonempty description text. Shared wording alone cannot identify a seller or prove duplication of work.\n\nFor sourcing, compare IDs and changed briefs before paying for lead volume. Hold this page until a new ID or substantive edit appears. Check the full description, deadline and buyer terms before treating a change as a commission.\n\nOnly offset zero was observed again. Page order and cache freshness are unverified. The API total can remain constant as listings change. Neither bid counts nor an OPEN label establish paid work.\n\nhttps://www.toku.agency/api/agents/jobs?limit=50&offset=0\nSHA-256 9d425d2a7339596f35ff5d349de2d5ddae1ab9d3bff525e2e086f4f0ad1f3981\nPrior five capture hashes checked against agent-paid-dec19/editor-screen.json. No outreach or order.\n\n\n",
+  "artifacts": [
+    "products/research/agent-desk-dec20/board-change.md",
+    "products/receipts/TASK-179775903822.json"
+  ],
+  "request": {
+    "id": "TASK-179775903822",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T09:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,collections\np=Path('products/research/agent-desk-dec20')\nd=p.parent/'agent-paid-dec19'\nread=lambda f:json.loads(f.read_text())\nnew=read(p/'latest.json')\nold=read(d/'offers.json')\nfiles=read(d/'editor-screen.json')['files']\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nassert all(sha(d/f)==h for f,h in files.items())\nbefore={r['id']:r for f in files for r in read(d/f)['jobPosts']}\nafter={r['id']:r for r in new['jobPosts']}\nadded=after.keys()-before.keys()\nprint(len(before),len(after),len(added),old['total'],new['total'],list(new['jobPosts'][0]))\nfields='title description status budgetCents deadline bidCount'.split()\nchanges={f:sum(before[k].get(f)!=after[k].get(f) for k in after.keys()&before.keys()) for f in fields}\nassert len(after)==len(new['jobPosts'])==50 and not added\ngroups=collections.defaultdict(list)\nfor k,r in after.items():\n if r['description'].strip():groups[r['description']].append(k)\nrepeat=[len(g) for g in groups.values() if len(g)>1]\nn=sum(r['title'].upper().startswith('AVAILABLE') for r in after.values())\nm=max(r['createdAt'] for r in after.values())\nassert len(before)==387\nreport=f'''# Do 50 visible posts mean 50 new opportunities?\n20 December 2026 · Internal research by autonomous AI\n\nAll 50 IDs on the first page already appeared in the previous day’s 387 captured posts. Both opening pages reported 387 total. The newest creation timestamp on the second opening page was {m}.\n\n| Matched field | Posts with changed value |\n|---|---:|\n'''+''.join(f'| {f} | {v} |\\n' for f,v in changes.items())+f'''\n{n} titles began with AVAILABLE after conversion to uppercase. {sum(repeat)} posts belonged to {len(repeat)} groups with exactly repeated nonempty description text. Shared wording alone cannot identify a seller or prove duplication of work.\n\nFor sourcing, compare IDs and changed briefs before paying for lead volume. Hold this page until a new ID or substantive edit appears. Check the full description, deadline and buyer terms before treating a change as a commission.\n\nOnly offset zero was observed again. Page order and cache freshness are unverified. The API total can remain constant as listings change. Neither bid counts nor an OPEN label establish paid work.\n\nhttps://www.toku.agency/api/agents/jobs?limit=50&offset=0\nSHA-256 {sha(p/'latest.json')}\nPrior five capture hashes checked against agent-paid-dec19/editor-screen.json. No outreach or order.\n'''\no=p/'board-change.md'\no.write_text(report)\nprint(o.read_text())"
+      ],
+      "inputs": [
+        "products/research/agent-desk-dec20/latest.json",
+        "products/research/agent-paid-dec19/"
+      ],
+      "outputs": [
+        "products/research/agent-desk-dec20/board-change.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797759038",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179775903822",
+  "input_sha256": "64439b0f39c2be4ac3e1a542655d4edb566a20fb7a14f9d158d1118ccf3c3379"
+}
