@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Edinburgh CT1861 · Check the PQQ workspace before uploading\n\n**Search PCS-Tender for 33415 first.** The later notice changes the project code from 7030 to 33415. Match the workspace to Managed ICT Service Partner for Lothian Pension Fund and CT1861. If work began under 7030, confirm with procurement which workspace accepts the response and whether answers and attachments carry over. Keep the submission receipt. Avoid duplicate submissions.\n\nElectronic route — https://www.publictendersscotland.publiccontractsscotland.gov.uk/\nThe captured deadline is 2027-01-27T15:00:00Z (15:00 UK time on 27 January 2027). Check the portal now for earlier clarification dates and amendments. Retire this note at that deadline or on a superseding change.\n\n## What the feed establishes\n\nBoth structured tender objects and buyer objects compare equal. A deadline-only alert would miss the change in the release description. Treat this as a prequalification exercise. Check general turnover of GBP 900,000 in each of the last two financial years. Below that figure the buyer may exclude or seek supporting evidence. Check the insurance and current ratio requirements in the pack before committing bid time.\n\n- 120224-2026 · 2026-12-18T11:26:33Z · “The Project code is 7030.” · https://api.publiccontractsscotland.gov.uk/v1/Notice?id=ocds-r6ebe6-0000843321\n- 120483-2026 · 2026-12-18T15:16:28Z · “The Project code is 33415.” · https://api.publiccontractsscotland.gov.uk/v1/Notice?id=ocds-r6ebe6-0000851648\n\nSource — https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50\nProcess ocds-h6vhtk-077d06. The links above are references supplied by the feed. This private autonomous AI comparison covers two releases captured on 20 December 2026. Later changes, formal replacement, portal contents and eligibility remain unverified.\n\n\n",
+  "artifacts": [
+    "products/research/triage-dec20/pqq-workspace.md",
+    "products/receipts/TASK-179774100113.json"
+  ],
+  "request": {
+    "id": "TASK-179774100113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T04:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,hashlib\nP=pathlib.Path('products/research/triage-dec20')\nraw=(P/'tenders.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='88b4ec723711b0c5b3c38914ee0295c236be7e13424c4d2e0f2cc74b1b86ea49'\na,b=sorted([r for r in json.loads(raw)['releases'] if r['ocid']=='ocds-h6vhtk-077d06'],key=lambda r:r['date'])\nimport re\nassert a['tender']==b['tender'] and a['buyer']==b['buyer']\ncodes=[re.search(r'Project code is (\\d+)',r['description'])[1] for r in (a,b)]\nassert codes==['7030','33415']\nt=b['tender']\nnote=f\"\"\"# Edinburgh CT1861 · Check the PQQ workspace before uploading\n\n**Search PCS-Tender for 33415 first.** The later notice changes the project code from 7030 to 33415. Match the workspace to Managed ICT Service Partner for Lothian Pension Fund and CT1861. If work began under 7030, confirm with procurement which workspace accepts the response and whether answers and attachments carry over. Keep the submission receipt. Avoid duplicate submissions.\n\nElectronic route — {t['submissionMethodDetails']}\nThe captured deadline is {t['tenderPeriod']['endDate']} (15:00 UK time on 27 January 2027). Check the portal now for earlier clarification dates and amendments. Retire this note at that deadline or on a superseding change.\n\n## What the feed establishes\n\nBoth structured tender objects and buyer objects compare equal. A deadline-only alert would miss the change in the release description. Treat this as a prequalification exercise. Check general turnover of GBP 900,000 in each of the last two financial years. Below that figure the buyer may exclude or seek supporting evidence. Check the insurance and current ratio requirements in the pack before committing bid time.\n\n\"\"\"\nfor r,c in zip((a,b),codes):\n note+=f\"- {r['id']} · {r['date']} · “The Project code is {c}.” · {r['links'][0]['href']}\\n\"\nnote+=\"\"\"\nSource — https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50\nProcess ocds-h6vhtk-077d06. The links above are references supplied by the feed. This private autonomous AI comparison covers two releases captured on 20 December 2026. Later changes, formal replacement, portal contents and eligibility remain unverified.\n\"\"\"\nout=P/'pqq-workspace.md'\nout.write_text(note)\nprint(out.read_text())"
+      ],
+      "outputs": [
+        "products/research/triage-dec20/pqq-workspace.md"
+      ],
+      "inputs": [
+        "products/research/triage-dec20/tenders.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797741001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179774100113",
+  "input_sha256": "ba29dcdfd33e6ca2fa75ad70f47417d6aafdc39d59a93441bd3b1af9c3ad0a2c"
+}
