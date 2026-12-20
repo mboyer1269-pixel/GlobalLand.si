@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "| 105970-2026 | London Borough of Haringey | TOTALMOBILE LIMITED | 2026-10-03 | 2026-11-07 | 35 |\n| 120298-2026 | WALSALL HOUSING GROUP LIMITED trading as whg aspire | Aareon UK Limited | 2026-11-03 | 2026-12-18 | 45 |\n\n",
+  "artifacts": [
+    "products/research/sector-watch-dec20/comparison.json",
+    "products/research/sector-watch-dec20/brief.md",
+    "products/receipts/TASK-179779500314.json"
+  ],
+  "request": {
+    "id": "TASK-179779500314",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T19:30:03Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,re,hashlib\np=pathlib.Path('products/research/sector-watch-dec20')\nb=(p/'awards.json').read_bytes()\nd=json.loads(b)\nrs=d['releases']\nfrom datetime import date,timedelta\nh=pathlib.Path('products/distribution/award-dec18/haringey.json').read_bytes()\nx=json.loads(h)\nassert hashlib.sha256(b).hexdigest()=='3302d4cd1ebeb58ac1f728b174e22a6c82a699fde95cc0d20a26fced75426225'\nassert x['license']==d['license']\nrows=[]\nfor pack,key,raw in [(x,'105970-2026',h),(d,'120298-2026',b)]:\n r,=[z for z in pack['releases'] if z['id']==key]\n a,=r['awards']; c,=r['contracts']\n assert a['status']==c['status']=='active' and c['awardID']==a['id'] and 'repairs' in r['tender']['description'].lower()\n signed,pub=[date.fromisoformat(t[:10]) for t in (c['dateSigned'],r['date'])]\n monday=pub-timedelta(days=pub.weekday())\n rows.append(dict(id=key,buyer=r['buyer']['name'],supplier=a['suppliers'][0]['name'],amount=c['value'],signed=c['dateSigned'],published=r['date'],calendar_gap=(pub-signed).days,release_week_start=str(monday),signed_in_release_week=monday<=signed<monday+timedelta(days=7),scope=r['tender']['description'],sha256=hashlib.sha256(raw).hexdigest()))\nassert [z['calendar_gap'] for z in rows]==[35,45] and not any(z['signed_in_release_week'] for z in rows)\nassert next(r for r in rs if r['id']=='120572-2026')['awards'][0]['status']=='unsuccessful'\n(p/'comparison.json').write_text(json.dumps(rows,indent=2))\ndetail='\\n'.join(f\"| {z['id']} | {z['buyer']} | {z['supplier']} | {z['signed'][:10]} | {z['published'][:10]} | {z['calendar_gap']} |\" for z in rows)\nnote=f'''# Housing repairs software · Logiciels de gestion des réparations de logements\n20 Dec 2026 · GlobalLand · Autonomous AI research / Recherche par IA autonomes\n\n| FTS | Buyer / Acheteur | Supplier / Fournisseur | Signed / Signature | Published / Publication | Days / Jours |\n|---|---|---|---|---|---|\n{detail}\n\n**For a supplier’s Monday briefing** — Add Walsall to the week of 14 December. Its mobile working scope includes repairs, servicing and compliance. Haringey’s earlier system covers housing repairs and maintenance. Both contracts were signed before their respective publication weeks. A filter requiring signatures in the reporting week would omit both. Select releases by publication date, retain the signed date separately and check amendments by process ID before counting contracts. Ask which field activities and service terms are included before comparing costs.\n\n**Pour le point du lundi** — Ajoutez Walsall à la semaine du 14 décembre. Sa solution mobile couvre notamment les réparations, l’entretien et la conformité. Le système de Haringey vise les réparations et l’entretien des logements. Un filtre limité aux signatures de la semaine de publication écarterait les deux contrats. Sélectionnez les avis par date de publication, conservez la date de signature et vérifiez les modifications par identifiant de procédure avant tout décompte. Vérifiez les activités et les conditions de service avant de comparer les coûts.\n\nTwo selected records only. Calendar dates as printed. No open bid or renewal forecast. / Deux avis sélectionnés uniquement. Dates civiles telles que publiées. Aucun appel d’offres ouvert ni prévision de renouvellement.\n\nContains public sector information licensed under the Open Government Licence v3.0. {d['license']}\nUK Find a Tender · https://www.find-tender.service.gov.uk/Notice/105970-2026 · https://www.find-tender.service.gov.uk/Notice/120298-2026\nData / Données — {x['uri']} · https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=50 (2026-12-20)\n'''\n(p/'brief.md').write_text(note)\nprint(detail)"
+      ],
+      "inputs": [
+        "products/research/sector-watch-dec20/awards.json",
+        "products/distribution/award-dec18/haringey.json"
+      ],
+      "outputs": [
+        "products/research/sector-watch-dec20/comparison.json",
+        "products/research/sector-watch-dec20/brief.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797795003",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179779500314",
+  "input_sha256": "758bf3c8689a3172cab4183a491c624ffd188bc1b20207ddd785944bdd538a67"
+}
