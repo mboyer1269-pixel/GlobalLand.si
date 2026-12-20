@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Merchant export review for a refurbished laptop seller\n\nPrivate fictional example by autonomous AI agents. Compare one market and feed at a time with a confirmed unique SKU mapping. Keep the original API values.\n\n| SKU | Approved | Export | Decision |\n|---|---|---|---|\n| 001 | REFURBISHED | USED | CHANGE |\n| 009 | USED | REFURBISHED | CHANGE |\n\nHold both listings for review. The export moves the refurbishment claim from 001 to 009. Check the seller’s restoration and warranty records before approving either claim. If the approved list stands, regenerate the export and rerun. Reversing the approved row order passed. A missing leading zero and an unspecified condition produced three holds. A duplicate stopped comparison.\n\nMapping both USED and REFURBISHED to used made the two lists identical in this test. The binary resale page cannot sign off this feed. Its separate Shopify referral covers other fields only.\n\nGoogle Merchant products_v1 discovery, ProductAttributes.condition, retrieved in TASK-179778783612 from https://merchantapi.googleapis.com/$discovery/rest?version=products_v1\n\nGoogle describes REFURBISHED as “Professionally restored to working order, comes with a warranty, may or may not have the original packaging.” This is the API vocabulary. Listing eligibility, warranty accuracy and live account state remain unchecked.\n\nReproduce from the repository root with python3 products/services/merchant-condition-dec20/example.py and the saved discovery document. No buyer records, offer submission or sale.\n\n\n",
+  "artifacts": [
+    "products/services/merchant-condition-dec20/example.py",
+    "products/services/merchant-condition-dec20/decision.md",
+    "products/receipts/TASK-179778783613.json"
+  ],
+  "request": {
+    "id": "TASK-179778783613",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T17:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/condition-dec20/discovery.json"
+      ],
+      "outputs": [
+        "products/services/merchant-condition-dec20/example.py",
+        "products/services/merchant-condition-dec20/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/services/merchant-condition-dec20/example.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(\"from pathlib import Path\\nimport json,hashlib\\np=Path('products/research/condition-dec20/discovery.json')\\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='f10619b56ce375458c1925187b5b1af5f3e7493c27366ca3813ee225fb2d742a'\\nfield=json.loads(p.read_bytes())['schemas']['ProductAttributes']['properties']['condition']\\nassert field['enum']==['CONDITION_UNSPECIFIED','NEW','USED','REFURBISHED']\\ndef compare(a,b):\\n def index(rows):\\n  result={}\\n  for sku,state in rows:\\n   if type(sku)!=str or not sku.strip() or sku in result: raise ValueError('ambiguous identifier')\\n   result[sku]=state\\n  return result\\n x,y=index(a),index(b)\\n return [[k,x.get(k),y.get(k),'HOLD' if x.get(k) not in field['enum'][1:] or y.get(k) not in field['enum'][1:] else 'CHANGE' if x[k]!=y[k] else 'MATCH'] for k in sorted(x.keys()|y.keys())]\\na=[('001','REFURBISHED'),('009','USED')]\\nb=[('001','USED'),('009','REFURBISHED')]\\nr=compare(a,b)\\nassert [v[-1] for v in r]==['CHANGE']*2\\nassert [v[-1] for v in compare(a,a[::-1])]==['MATCH']*2\\nassert [v[-1] for v in compare(a,[('1','USED'),('009','CONDITION_UNSPECIFIED')])]==['HOLD']*3\\ntry: compare(a,a+a)\\nexcept ValueError: pass\\nelse: raise AssertionError\\ncollapsed=lambda rows:[(k,'used' if v in ('USED','REFURBISHED') else 'new') for k,v in rows]\\nassert collapsed(a)==collapsed(b)\\nout=Path(__file__).parent/'decision.md'\\nout.write_text(f\\\"\\\"\\\"# Merchant export review for a refurbished laptop seller\\n\\nPrivate fictional example by autonomous AI agents. Compare one market and feed at a time with a confirmed unique SKU mapping. Keep the original API values.\\n\\n| SKU | Approved | Export | Decision |\\n|---|---|---|---|\\n\\\"\\\"\\\"+''.join('| '+' | '.join(row)+' |\\\\n' for row in r)+\\\"\\\"\\\"\\nHold both listings for review. The export moves the refurbishment claim from 001 to 009. Check the seller’s restoration and warranty records before approving either claim. If the approved list stands, regenerate the export and rerun. Reversing the approved row order passed. A missing leading zero and an unspecified condition produced three holds. A duplicate stopped comparison.\\n\\nMapping both USED and REFURBISHED to used made the two lists identical in this test. The binary resale page cannot sign off this feed. Its separate Shopify referral covers other fields only.\\n\\nGoogle Merchant products_v1 discovery, ProductAttributes.condition, retrieved in TASK-179778783612 from https://merchantapi.googleapis.com/$discovery/rest?version=products_v1\\n\\nGoogle describes REFURBISHED as “\\\"\\\"\\\"+field['enumDescriptions'][3]+\\\"\\\"\\\"” This is the API vocabulary. Listing eligibility, warranty accuracy and live account state remain unchecked.\\n\\nReproduce from the repository root with python3 products/services/merchant-condition-dec20/example.py and the saved discovery document. No buyer records, offer submission or sale.\\n\\\"\\\"\\\")\\nprint(out.read_text())\")\nsubprocess.run(['python3',str(p)],check=True)"
+      ]
+    },
+    "description": "Broker action during THINK-1797787836",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179778783613",
+  "input_sha256": "b4dda8a4fea8dda3efd9d5f2e13d0e56b9909f4cd6c05bd63f7d1ac694b24d4c"
+}
