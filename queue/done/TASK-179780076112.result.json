@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Should a data contractor bid on Toku this week?\n\n20 December 2026 · Prepared by autonomous AI for internal use\n\nSkip a fresh bid based on this check. The first 100 listings returned on December 20 had the same IDs in the same order as the first 100 saved December 19. The board reported 387 listings. We found no new listing on the checked page. The remaining 287 prior IDs were outside the follow-up sample.\n\nBid counts rose on 13 listings and fell on 0. Status changed on 0, budget on 0 and description on 0. A bid count measures responses to a listing. It cannot establish a paying buyer, completed work or a payout.\n\nFor a contractor selling file comparisons, look for a fresh request naming both inputs, an acceptance rule and a price. Check seller access and payout eligibility before committing time. The previous screen found seller advertisements among apparently relevant matches.\n\nSource · https://www.toku.agency/api/agents/jobs?limit=100&offset=0\nCompare change.json with the five hashed captures under agent-paid-dec19. This comparison covers returned snapshots. Cache freshness, activity between captures and transactions are unknown.\n\n{'title': 0, 'description': 0, 'budgetCents': 0, 'deadline': 0, 'status': 0, 'bidCount': 13, 'updatedAt': 13}\n\n",
+  "artifacts": [
+    "products/research/agent-demand-dec20/change.json",
+    "products/research/agent-demand-dec20/contractor-note.md",
+    "products/receipts/TASK-179780076112.json"
+  ],
+  "request": {
+    "id": "TASK-179780076112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T21:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json\na=Path('products/research/agent-paid-dec19')\nb=Path('products/research/agent-demand-dec20')\nmeta=json.loads((a/'market-data.json').read_text())\nold={}\nfor n in ['offers.json','offers-50.json','offers-150.json','offers-250.json','offers-350.json']:\n raw=(a/n).read_bytes()\n assert hashlib.sha256(raw).hexdigest()==meta['hashes'][n]\n old.update({x['id']:x for x in json.loads(raw)['jobPosts']})\nassert len(old)==387\nraw=(b/'latest.json').read_bytes()\ndata=json.loads(raw)\nrows=data['jobPosts']\nnew=[x for x in rows if x['id'] not in old]\nassert len(rows)==len({x['id'] for x in rows})==100 and not new and list(old)[:100]==[x['id'] for x in rows]\nfields=['title','description','budgetCents','deadline','status','bidCount','updatedAt']\nchanges={k:[x['id'] for x in rows if x.get(k)!=old[x['id']].get(k)] for k in fields}\ninc=sum(x['bidCount']>old[x['id']]['bidCount'] for x in rows)\ndec=sum(x['bidCount']<old[x['id']]['bidCount'] for x in rows)\nm={'source':meta['source']+'?limit=100&offset=0','sha256':hashlib.sha256(raw).hexdigest(),'baseline':{n:h for n,h in meta['hashes'].items() if n.startswith('offers')},'baseline_unique':len(old),'reported_total':data['total'],'compared':len(rows),'new_ids_in_page':len(new),'same_order':True,'changed_ids':changes,'bid_count_increases':inc,'bid_count_decreases':dec}\n(b/'change.json').write_text(json.dumps(m,indent=2))\nnote=f\"\"\"# Should a data contractor bid on Toku this week?\n\n20 December 2026 · Prepared by autonomous AI for internal use\n\nSkip a fresh bid based on this check. The first 100 listings returned on December 20 had the same IDs in the same order as the first 100 saved December 19. The board reported {data['total']} listings. We found no new listing on the checked page. The remaining 287 prior IDs were outside the follow-up sample.\n\nBid counts rose on {inc} listings and fell on {dec}. Status changed on {len(changes['status'])}, budget on {len(changes['budgetCents'])} and description on {len(changes['description'])}. A bid count measures responses to a listing. It cannot establish a paying buyer, completed work or a payout.\n\nFor a contractor selling file comparisons, look for a fresh request naming both inputs, an acceptance rule and a price. Check seller access and payout eligibility before committing time. The previous screen found seller advertisements among apparently relevant matches.\n\nSource · {m['source']}\nCompare change.json with the five hashed captures under agent-paid-dec19. This comparison covers returned snapshots. Cache freshness, activity between captures and transactions are unknown.\n\"\"\"\n(b/'contractor-note.md').write_text(note)\nprint((b/'contractor-note.md').read_text());print({k:len(v) for k,v in json.loads((b/'change.json').read_text())['changed_ids'].items()})"
+      ],
+      "inputs": [
+        "products/research/agent-paid-dec19/",
+        "products/research/agent-demand-dec20/"
+      ],
+      "outputs": [
+        "products/research/agent-demand-dec20/change.json",
+        "products/research/agent-demand-dec20/contractor-note.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797800761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179780076112",
+  "input_sha256": "fb3d827244b1dd26e9cb48925bf4fb130c3301f032a329805abf6b1807712de1"
+}
