@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "FOREIGN KEY constraint failed [[('child', 12, 'parent', 0)], []]\n\n",
+  "artifacts": [
+    "products/distribution/sqlite-discovery-dec20/case.diff",
+    "products/distribution/sqlite-discovery-dec20/checks.json",
+    "products/receipts/TASK-179773204414.json"
+  ],
+  "request": {
+    "id": "TASK-179773204414",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-20T02:00:44Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-B",
+        "-c",
+        "from pathlib import Path\nimport json,sqlite3,sys,hashlib,difflib\nd=Path('products/distribution/sqlite-discovery-dec20/')\ntool=Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nsys.path.insert(0,str(tool.parent))\nfrom diagnose import diagnose\ns='CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id)); INSERT INTO parent VALUES(1); INSERT INTO child VALUES(10,1),(11,NULL),(12,99);'\nq='SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=c.pid) ORDER BY c.id;'\nc=sqlite3.connect(':memory:',isolation_level=None)\nc.executescript('PRAGMA foreign_keys=OFF;'+s+' PRAGMA foreign_keys=ON;')\nassert c.execute('PRAGMA foreign_keys').fetchone()==(1,)\ntry:c.execute('INSERT INTO child VALUES(13,99)')\nexcept sqlite3.IntegrityError as e:err=str(e)\nelse:raise AssertionError()\nassert 'FOREIGN KEY' in err\nruns=[]\nfor extra,expected in [('',[['12','99']]),('INSERT INTO parent VALUES(99);',[])]:\n if extra:c.execute(extra)\n native=c.execute('PRAGMA foreign_key_check').fetchall()\n assert native==([('child',12,'parent',0)] if expected else [])\n case=dict(seed_sql=s+extra,query_sql=q,expected_last_rows=expected)\n r=diagnose(case)\n assert r['expected_match'] and r['runs']['all_statements']['close_rc']==0\n runs.append(dict(case=case,report=r,native=native))\nbase=(d/'case.html').read_text()\nassert 'Free test: diagnosis' in (d/'root.html').read_text() and 'cases/fk-mismatch-rowid.html' in (d/'live.xml').read_text()\nsql='<pre>'+s.replace('; ',';\\n')+'\\n'+q+'</pre>'\nen='<h2>Can older rows still be invalid?</h2><p>Yes. In a separate fictional test we loaded rows with enforcement off, then enabled it. SQLite rejected a new reference to 99. The query still found child 12 pointing to missing parent 99. Child 11 has a permitted NULL. Confirm the intended parent before changing records.</p>'+sql+'<p><a href=\"../\">Try the free SQLite diagnostic</a> with fictional data only. Use CREATE and INSERT as seed_sql and SELECT as query_sql. The local tool expects [[&quot;12&quot;,&quot;99&quot;]] as text values. Include expected rows, prepare behavior and SQLite version in plain text. No database files.</p>'\nfr='<h2>Une ancienne référence peut-elle rester invalide ?</h2><p>Oui. Dans un test fictif distinct, nous avons activé le contrôle après le chargement. SQLite a rejeté une nouvelle référence à 99. La requête a tout de même trouvé la ligne 12 qui renvoie au parent absent 99. La valeur NULL de la ligne 11 est permise. Confirmez le parent attendu avant toute modification.</p>'+sql+'<p><a href=\"../\">Essayer le diagnostic SQLite gratuit</a> avec des données fictives uniquement. Placez CREATE et INSERT dans seed_sql et SELECT dans query_sql. L’outil local attend des valeurs texte [[&quot;12&quot;,&quot;99&quot;]]. Précisez les lignes attendues, le nombre d’appels à prepare et la version de SQLite en texte brut, sans fichier de base de données.</p>'\ni=base.index('<p>License:')\nj=base.rindex('</div>')\nnew=base[:i]+en+'\\n'+base[i:j]+fr+'\\n'+base[j:]\nassert new.replace(en+'\\n','').replace(fr+'\\n','')==base\n(d/'case.diff').write_text(''.join(difflib.unified_diff(base.splitlines(True),new.splitlines(True),'a/cases/fk-mismatch-rowid.html','b/cases/fk-mismatch-rowid.html')))\n(d/'checks.json').write_text(json.dumps(dict(runs=runs,insert_error=err,native_version=sqlite3.sqlite_version,reversible=True,hashes={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in [tool,d/'case.html',d/'root.html',d/'case.diff']}),indent=2))\nprint(err,[r['native'] for r in runs])"
+      ],
+      "inputs": [
+        "products/distribution/sqlite-discovery-dec20/",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/sqlite-discovery-dec20/case.diff",
+        "products/distribution/sqlite-discovery-dec20/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797732044",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179773204414",
+  "input_sha256": "3d076c1e3a5bf27eaf88a922c4ad2e5be6210d4a5a2a50a4198afd105e63bc5c"
+}

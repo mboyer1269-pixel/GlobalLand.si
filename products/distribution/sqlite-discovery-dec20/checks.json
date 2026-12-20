@@ -1,0 +1,126 @@
+{
+  "runs": [
+    {
+      "case": {
+        "seed_sql": "CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id)); INSERT INTO parent VALUES(1); INSERT INTO child VALUES(10,1),(11,NULL),(12,99);",
+        "query_sql": "SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=c.pid) ORDER BY c.id;",
+        "expected_last_rows": [
+          [
+            "12",
+            "99"
+          ]
+        ]
+      },
+      "report": {
+        "tool": "globalland-sqlite-diagnose/1",
+        "sqlite_version": "3.40.1",
+        "case_id": null,
+        "limits": {
+          "sql_bytes": 65536,
+          "statements": 50,
+          "rows_kept": 50,
+          "vm_steps": 2000000,
+          "seconds": 2.0
+        },
+        "runs": {
+          "all_statements": {
+            "statements": [
+              {
+                "index": 1,
+                "start_byte": 0,
+                "end_byte": 126,
+                "sql": "SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=c.pid) ORDER BY c.id;",
+                "executed": true,
+                "columns": 2,
+                "row_count": 1,
+                "rows": [
+                  [
+                    "12",
+                    "99"
+                  ]
+                ],
+                "step_rc": 101,
+                "finalize_rc": 0
+              }
+            ],
+            "error": null,
+            "unexecuted_tail": null,
+            "input_bytes": 126,
+            "final_byte": 126,
+            "denied": [],
+            "elapsed_s": 0.001,
+            "open_statements_after_run": false,
+            "close_rc": 0
+          }
+        },
+        "expected_match": true,
+        "status": "OK"
+      },
+      "native": [
+        [
+          "child",
+          12,
+          "parent",
+          0
+        ]
+      ]
+    },
+    {
+      "case": {
+        "seed_sql": "CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id)); INSERT INTO parent VALUES(1); INSERT INTO child VALUES(10,1),(11,NULL),(12,99);INSERT INTO parent VALUES(99);",
+        "query_sql": "SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=c.pid) ORDER BY c.id;",
+        "expected_last_rows": []
+      },
+      "report": {
+        "tool": "globalland-sqlite-diagnose/1",
+        "sqlite_version": "3.40.1",
+        "case_id": null,
+        "limits": {
+          "sql_bytes": 65536,
+          "statements": 50,
+          "rows_kept": 50,
+          "vm_steps": 2000000,
+          "seconds": 2.0
+        },
+        "runs": {
+          "all_statements": {
+            "statements": [
+              {
+                "index": 1,
+                "start_byte": 0,
+                "end_byte": 126,
+                "sql": "SELECT c.id,c.pid FROM child c WHERE c.pid IS NOT NULL AND NOT EXISTS (SELECT 1 FROM parent p WHERE p.id=c.pid) ORDER BY c.id;",
+                "executed": true,
+                "columns": 2,
+                "row_count": 0,
+                "rows": [],
+                "step_rc": 101,
+                "finalize_rc": 0
+              }
+            ],
+            "error": null,
+            "unexecuted_tail": null,
+            "input_bytes": 126,
+            "final_byte": 126,
+            "denied": [],
+            "elapsed_s": 0.0,
+            "open_statements_after_run": false,
+            "close_rc": 0
+          }
+        },
+        "expected_match": true,
+        "status": "OK"
+      },
+      "native": []
+    }
+  ],
+  "insert_error": "FOREIGN KEY constraint failed",
+  "native_version": "3.40.1",
+  "reversible": true,
+  "hashes": {
+    "products/sites/sqlite-statement-diagnostic/local/diagnose.py": "d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7",
+    "products/distribution/sqlite-discovery-dec20/case.html": "ec267b5cc4e69cf1a71726e7d5550c46f1f4b4e6816367f449c63316ed502e40",
+    "products/distribution/sqlite-discovery-dec20/root.html": "1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db",
+    "products/distribution/sqlite-discovery-dec20/case.diff": "93a7e80b319f256963ad40a0a6bc022194e90e244af42089a40d973035c39617"
+  }
+}
