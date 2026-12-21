@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"insert_after\": [\n    [\n      \"Try a few products in a development or test store first.</li>\",\n      \"<li><strong>Before overwriting, compare each SKU’s URL handle with your approved list.</strong> In our fictional file, swapping two handles kept each product’s rows together. All 12 checks passed, yet 8 SKUs changed handles. Pause until you confirm every change. This comparison falls outside the diagnostic. See the migration agency section below to ask about scope without commitment.</li>\"\n    ],\n    [\n      \"Testez d'abord dans une boutique de test.</p>\",\n      \"<p><strong>Avant tout écrasement, comparez l’identifiant d’URL de chaque SKU à votre liste approuvée.</strong> Dans notre fichier fictif, les lignes de chaque produit sont restées groupées après l’échange de deux identifiants. Les 12 contrôles ont réussi, mais 8 SKU ont changé d’identifiant d’URL. Suspendez l’importation jusqu’à confirmation de chaque changement. Cette comparaison dépasse le cadre du diagnostic. La section destinée aux agences de migration ci-dessous permet de poser une question sans engagement.</p>\"\n    ]\n  ],\n  \"verified\": {\n    \"products/distribution/recheck-dec21/live.html\": {\n      \"original\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n      \"candidate\": \"652bf91c02fb1a0b7e60a466794bb68c03321ef48fac38b8ae52f4b826c5fac2\",\n      \"exact_reverse\": true,\n      \"links_unchanged\": true\n    },\n    \"products/sites/shopify-catalogue-example/index.html\": {\n      \"original\": \"5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29\",\n      \"candidate\": \"9d10e64dbccbcd6c34b65d7a6da467622203fc5a09fad42df2185116f0bfdfda\",\n      \"exact_reverse\": true,\n      \"links_unchanged\": true\n    }\n  },\n  \"release\": \"Private only. Rebase onto the combined catalogue revision, check for duplicate warnings and retest both languages. Require independent host approval of the final digest. For 14 days after verified release record explicit mapping inquiries separately from accepted orders and Treasury settlements. Missing coverage remains unknown.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/recheck-dec21/placement.json",
+    "products/receipts/TASK-179781304011.json"
+  ],
+  "request": {
+    "id": "TASK-179781304011",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2026-12-21T00:30:40Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\nd=Path('products/distribution/recheck-dec21/')\nsha=lambda b:hashlib.sha256(b).hexdigest()\nr=json.loads((d/'results.json').read_text())\nfor name in ['verify.py','verify_example.py']:\n assert sha((d/('served-'+name+'.txt')).read_bytes())==r['hashes'][name]\nv=r['revision']\nassert v['checks']==12 and not v['failed'] and len(set(x[1] for x in v['changed'] if x[2]!=x[3]))==8\nedits=[[\"Try a few products in a development or test store first.</li>\", \"\"\"<li><strong>Before overwriting, compare each SKU’s URL handle with your approved list.</strong> In our fictional file, swapping two handles kept each product’s rows together. All 12 checks passed, yet 8 SKUs changed handles. Pause until you confirm every change. This comparison falls outside the diagnostic. See the migration agency section below to ask about scope without commitment.</li>\"\"\"],[\"Testez d'abord dans une boutique de test.</p>\", \"\"\"<p><strong>Avant tout écrasement, comparez l’identifiant d’URL de chaque SKU à votre liste approuvée.</strong> Dans notre fichier fictif, les lignes de chaque produit sont restées groupées après l’échange de deux identifiants. Les 12 contrôles ont réussi, mais 8 SKU ont changé d’identifiant d’URL. Suspendez l’importation jusqu’à confirmation de chaque changement. Cette comparaison dépasse le cadre du diagnostic. La section destinée aux agences de migration ci-dessous permet de poser une question sans engagement.</p>\"\"\"]]\nchecks={}\nfor f in [d/'live.html',Path('products/sites/shopify-catalogue-example/index.html')]:\n raw=f.read_bytes()\n s=raw.decode()\n for (a,b),target in zip(edits,['For migration agencies: catalogue QA scoping request','Pour les agences de migration']):\n  assert s.count(a)==s.count(target)==1 and s.index(a)<s.index(target) and b not in s\n  s=s.replace(a,a+b)\n assert re.findall('href=\"[^\"]+\"',s)==re.findall('href=\"[^\"]+\"',raw.decode()) and 'site:shopify-catalogue-example' in s\n restored=s\n for a,b in reversed(edits):restored=restored.replace(a+b,a)\n assert restored.encode()==raw\n checks[str(f)]=dict(original=sha(raw),candidate=sha(s.encode()),exact_reverse=True,links_unchanged=True)\nout=d/'placement.json'\nout.write_text(json.dumps(dict(insert_after=edits,verified=checks,release='Private only. Rebase onto the combined catalogue revision, check for duplicate warnings and retest both languages. Require independent host approval of the final digest. For 14 days after verified release record explicit mapping inquiries separately from accepted orders and Treasury settlements. Missing coverage remains unknown.'),ensure_ascii=False,indent=2))\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/distribution/recheck-dec21/",
+        "products/sites/shopify-catalogue-example/index.html"
+      ],
+      "outputs": [
+        "products/distribution/recheck-dec21/placement.json"
+      ],
+      "mission_id": "CATALOGUE-HANDLE-RECHECK-PLACEMENT"
+    },
+    "description": "Broker action during THINK-1797813040",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179781304011",
+  "input_sha256": "cd0689bb515fe47ab30b26eaafb63b3cdec8bf286f3f2788b1fef069b6b6648a"
+}
