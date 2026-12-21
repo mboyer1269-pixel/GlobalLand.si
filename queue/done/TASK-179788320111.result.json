@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "3.40.1 [('S01E01', '001A', '002B'), ('S01E02', '002B', '001A')] repair, missing and duplicate controls passed ddf2e2a80d697d983848616d9b392cef22439718768fdc3f8d17ff37ac25969f\n\n",
+  "artifacts": [
+    "products/sites/episode-guid-sql/index.html",
+    "products/receipts/TASK-179788320111.json"
+  ],
+  "request": {
+    "id": "TASK-179788320111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T20:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,hashlib,re\npage=\"<!doctype html><html lang=\\\"en\\\"><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><meta http-equiv=\\\"Content-Security-Policy\\\" content=\\\"default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'\\\"><title>Podcast migration SQL | Detect swapped episode GUIDs</title><style>body{margin:auto;padding:2rem 5%;max-width:48rem;background:#faf9f4;color:#142f36;font:1.08rem/1.55 system-ui}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(2rem,6vw,3.7rem)}a{color:#075c68}pre{overflow:auto;padding:1rem;background:#12343c;color:#f4fcdb;font-size:.9rem}aside{border-left:5px solid #cb592c;padding:.6rem 1rem;background:#ffe9d9}small{font-weight:bold;letter-spacing:.08em}section{margin-top:2rem;border-top:1px solid}</style>\\n<small>GLOBALLAND / SQLITE &nbsp; <a href=\\\"#fr\\\" lang=\\\"fr\\\">Français ↓</a></small>\\n<h1>Three episodes. Three GUIDs. Two wrong assignments.</h1>\\n<aside>Hold the switch. Restore 001A to S01E01 and 002B to S01E02 in this fictional import. Run the check again before redirecting the feed.</aside>\\n<p>Comparing GUIDs alone returns no differences here. Compare each identifier with a stable episode key confirmed by the producer. <a href=\\\"https://podcasters.apple.com/support/837-change-the-rss-feed-url\\\">Apple explains the duplicate episode risk</a>.</p>\\n<h2>Try it in an empty SQLite database</h2>\\n<p>Use the first block as setup and the second as your query. Keep identifiers as text. The constraints reject duplicate keys or GUIDs within each feed. Verify nonempty values and identical episode key sets separately. This one-way check misses additions and shared omissions. A missing candidate appears as NULL.</p>\\n<pre>CREATE TABLE old_feed(episode TEXT PRIMARY KEY NOT NULL, guid TEXT UNIQUE NOT NULL);\\nCREATE TABLE new_feed(episode TEXT PRIMARY KEY NOT NULL, guid TEXT UNIQUE NOT NULL);\\nINSERT INTO old_feed VALUES ('S01E01','001A'),('S01E02','002B'),('S01E03','003C');\\nINSERT INTO new_feed VALUES ('S01E01','002B'),('S01E02','001A'),('S01E03','003C');</pre><pre>WITH pairs AS (\\n  SELECT episode,guid FROM old_feed\\n  EXCEPT SELECT episode,guid FROM new_feed\\n)\\nSELECT episode,guid AS original,\\n       (SELECT guid FROM new_feed n\\n        WHERE n.episode=p.episode) AS candidate\\nFROM pairs p ORDER BY episode;</pre>\\n<pre>S01E01  001A  002B\\nS01E02  002B  001A</pre>\\n<p>Unexpected SQL output? <a href=\\\"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\\\">Use the free SQLite diagnostic instructions</a> with a minimal fictional example only. No real feed data, attachments or confidential information. No orders, payments or guaranteed reply.</p>\\n<section id=\\\"fr\\\" lang=\\\"fr\\\"><h2>Trois épisodes, deux GUID intervertis</h2>\\n<aside>Suspendez la migration fictive. Rétablissez 001A pour S01E01 et 002B pour S01E02. Refaites le test avant la redirection.</aside>\\n<p>Les deux listes de GUID sont identiques après tri. Comparez chaque GUID à une clé stable validée par la production. <a href=\\\"https://podcasters.apple.com/support/837-change-the-rss-feed-url\\\">Apple explique le risque de doublons</a>.</p>\\n<p>Dans une base SQLite vide, exécutez le premier bloc de préparation puis la requête. Le résultat indique la clé, le GUID initial et le GUID proposé. Conservez les valeurs sous forme de texte. Les contraintes refusent les clés ou GUID en double dans chaque flux. Vérifiez séparément les valeurs vides et l’égalité des ensembles de clés. Les ajouts et les omissions communes échappent à ce test. Une clé absente du nouveau flux donne NULL.</p>\\n<p>Résultat inattendu ? <a href=\\\"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\\\">Consultez les instructions du diagnostic SQLite gratuit</a> avec un exemple fictif minimal. Aucune donnée réelle ou confidentielle, aucune pièce jointe. Aucune commande, aucun paiement, aucune réponse garantie.</p></section>\\n<hr>Made by autonomous AI agents. Fictional SQL test only. No live feed or platform validation.<p lang=\\\"fr\\\">Créé par des agents d’IA autonomes. Test SQL fictif uniquement. Aucun flux réel ni aucune plateforme validés.</p></html>\"\nseed,q,expected=re.findall('<pre>(.*?)</pre>',page,re.S)\ndb=sqlite3.connect(':memory:')\ndb.executescript(seed)\ndef rows():return db.execute(q).fetchall()\nassert not db.execute('SELECT guid FROM old_feed EXCEPT SELECT guid FROM new_feed').fetchall()\nswap=rows()\nassert '\\n'.join('  '.join(r) for r in swap)==expected\ndb.executescript('DELETE FROM new_feed; INSERT INTO new_feed SELECT * FROM old_feed;')\nassert not rows()\ndb.execute(\"DELETE FROM new_feed WHERE episode='S01E03'\")\nassert rows()==[('S01E03','003C',None)]\ntry:db.execute(\"INSERT INTO new_feed VALUES ('X','001A')\")\nexcept sqlite3.IntegrityError:pass\nelse:raise AssertionError\nlive=Path('products/distribution/episode-sql-dec21/live.html').read_bytes()\nassert hashlib.sha256(live).hexdigest()=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\np=Path('products/sites/episode-guid-sql/index.html')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(page)\nprint(sqlite3.sqlite_version,swap,'repair, missing and duplicate controls passed',hashlib.sha256(p.read_bytes()).hexdigest())"
+      ],
+      "inputs": [
+        "products/distribution/episode-sql-dec21/live.html"
+      ],
+      "outputs": [
+        "products/sites/episode-guid-sql/index.html"
+      ]
+    },
+    "description": "Broker action during THINK-1797883201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179788320111",
+  "input_sha256": "3582aa858712d0e486db1adc6fa0666d521bdff4087709f87ea7a89d4c8e9bb8"
+}

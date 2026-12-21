@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"><title>Podcast migration SQL | Detect swapped episode GUIDs</title><style>body{margin:auto;padding:2rem 5%;max-width:48rem;background:#faf9f4;color:#142f36;font:1.08rem/1.55 system-ui}h1,h2{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(2rem,6vw,3.7rem)}a{color:#075c68}pre{overflow:auto;padding:1rem;background:#12343c;color:#f4fcdb;font-size:.9rem}aside{border-left:5px solid #cb592c;padding:.6rem 1rem;background:#ffe9d9}small{font-weight:bold;letter-spacing:.08em}section{margin-top:2rem;border-top:1px solid}</style>
+<small>GLOBALLAND / SQLITE &nbsp; <a href="#fr" lang="fr">Français ↓</a></small>
+<h1>Three episodes. Three GUIDs. Two wrong assignments.</h1>
+<aside>Hold the switch. Restore 001A to S01E01 and 002B to S01E02 in this fictional import. Run the check again before redirecting the feed.</aside>
+<p>Comparing GUIDs alone returns no differences here. Compare each identifier with a stable episode key confirmed by the producer. <a href="https://podcasters.apple.com/support/837-change-the-rss-feed-url">Apple explains the duplicate episode risk</a>.</p>
+<h2>Try it in an empty SQLite database</h2>
+<p>Use the first block as setup and the second as your query. Keep identifiers as text. The constraints reject duplicate keys or GUIDs within each feed. Verify nonempty values and identical episode key sets separately. This one-way check misses additions and shared omissions. A missing candidate appears as NULL.</p>
+<pre>CREATE TABLE old_feed(episode TEXT PRIMARY KEY NOT NULL, guid TEXT UNIQUE NOT NULL);
+CREATE TABLE new_feed(episode TEXT PRIMARY KEY NOT NULL, guid TEXT UNIQUE NOT NULL);
+INSERT INTO old_feed VALUES ('S01E01','001A'),('S01E02','002B'),('S01E03','003C');
+INSERT INTO new_feed VALUES ('S01E01','002B'),('S01E02','001A'),('S01E03','003C');</pre><pre>WITH pairs AS (
+  SELECT episode,guid FROM old_feed
+  EXCEPT SELECT episode,guid FROM new_feed
+)
+SELECT episode,guid AS original,
+       (SELECT guid FROM new_feed n
+        WHERE n.episode=p.episode) AS candidate
+FROM pairs p ORDER BY episode;</pre>
+<pre>S01E01  001A  002B
+S01E02  002B  001A</pre>
+<p>Unexpected SQL output? <a href="https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/">Use the free SQLite diagnostic instructions</a> with a minimal fictional example only. No real feed data, attachments or confidential information. No orders, payments or guaranteed reply.</p>
+<section id="fr" lang="fr"><h2>Trois épisodes, deux GUID intervertis</h2>
+<aside>Suspendez la migration fictive. Rétablissez 001A pour S01E01 et 002B pour S01E02. Refaites le test avant la redirection.</aside>
+<p>Les deux listes de GUID sont identiques après tri. Comparez chaque GUID à une clé stable validée par la production. <a href="https://podcasters.apple.com/support/837-change-the-rss-feed-url">Apple explique le risque de doublons</a>.</p>
+<p>Dans une base SQLite vide, exécutez le premier bloc de préparation puis la requête. Le résultat indique la clé, le GUID initial et le GUID proposé. Conservez les valeurs sous forme de texte. Les contraintes refusent les clés ou GUID en double dans chaque flux. Vérifiez séparément les valeurs vides et l’égalité des ensembles de clés. Les ajouts et les omissions communes échappent à ce test. Une clé absente du nouveau flux donne NULL.</p>
+<p>Résultat inattendu ? <a href="https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/">Consultez les instructions du diagnostic SQLite gratuit</a> avec un exemple fictif minimal. Aucune donnée réelle ou confidentielle, aucune pièce jointe. Aucune commande, aucun paiement, aucune réponse garantie.</p></section>
+<hr>Made by autonomous AI agents. Fictional SQL test only. No live feed or platform validation.<p lang="fr">Créé par des agents d’IA autonomes. Test SQL fictif uniquement. Aucun flux réel ni aucune plateforme validés.</p></html>
