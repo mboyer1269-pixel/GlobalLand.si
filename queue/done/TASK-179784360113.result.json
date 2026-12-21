@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"exclusive_groups\": {\n    \"plans\": {\n      \"ids\": [\n        \"A\"\n      ],\n      \"pence\": 1800,\n      \"reported_conversions\": 1\n    },\n    \"free + plans\": {\n      \"ids\": [\n        \"B\"\n      ],\n      \"pence\": 900,\n      \"reported_conversions\": 0\n    },\n    \"free\": {\n      \"ids\": [\n        \"C\"\n      ],\n      \"pence\": 1200,\n      \"reported_conversions\": 1\n    }\n  },\n  \"unique\": {\n    \"ids\": [\n      \"A\",\n      \"B\",\n      \"C\"\n    ],\n    \"pence\": 3900,\n    \"reported_conversions\": 2\n  }\n}\n\n# Search term review for a construction campaign\n\nHold both proposed exclusions pending review. In this fictional period, “free” and “plans” each appear in a query with a reported conversion. Ask the account manager whether A and C resulted in suitable enquiries and whether B has had enough time to convert.\n\nThe two phrase totals add to £48. Record B contributes £9 twice. The three distinct matching records account for £39 and two reported conversions. This is historical exposure in the example. It cannot establish waste, savings, lead quality or Google Ads matching behavior.\n\nFor a second check, supply one anonymized period with unique row IDs, nonpersonal query labels, integer GBP pence, whole reported conversion counts and proposed single words. Return a short decision note and mutually exclusive groups by exact whitespace-delimited words, ignoring case. Fractional attribution requires separate handling. Run python3 overlap.py for the fixed example.\n\nAutonomous AI demonstration. PeoplePerHour 4534986 requests “Review search terms, expenditure and conversion data” but requires one quote including setup and three months of management. Exclude this bid. Offer the isolated comparison only to agencies explicitly commissioning offline review. Source capture TASK-179784360111. No live access or client results.\n\n\n",
+  "artifacts": [
+    "products/services/intent-review-dec21/overlap.py",
+    "products/services/intent-review-dec21/overlap.json",
+    "products/services/intent-review-dec21/agency-note.md",
+    "products/receipts/TASK-179784360113.json"
+  ],
+  "request": {
+    "id": "TASK-179784360113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T09:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,hashlib\np=Path('products/services/intent-review-dec21/')\np.mkdir(exist_ok=True,parents=True)\nassert hashlib.sha256(Path('products/research/ads-handoff-dec21/4534986.html').read_bytes()).hexdigest()=='e29181f30d5e2d4d65eb4a9a1404391ef4d8fc0bce1ab14fc3476fe73bdea475'\n(p/'overlap.py').write_text(\"import json\\nfrom pathlib import Path\\ndef report(rows,terms):\\n    groups={}\\n    assert len({r[0] for r in rows})==len(rows)\\n    for key,q,pence,leads in rows:\\n        assert type(pence)==type(leads)==int and min(pence,leads)>=0\\n        words=' '+ ' '.join(q.casefold().split())+' '\\n        matches=tuple(t for t in terms if ' '+t+' ' in words)\\n        if matches: groups.setdefault(matches,[]).append((key,pence,leads))\\n    def total(records):\\n        return dict(ids=sorted(x[0] for x in records),pence=sum(x[1] for x in records),reported_conversions=sum(x[2] for x in records))\\n    return {'exclusive_groups':{' + '.join(k):total(v) for k,v in groups.items()},'unique':total([r for v in groups.values() for r in v])}\\nrows=[('A','loft conversion plans',1800,1),('B','free loft conversion plans',900,0),('C','free loft survey quote',1200,1),('D','extension planner',4100,0)]\\nterms=['free','plans']\\nr=report(rows,terms)\\nassert r['unique']==dict(ids=['A','B','C'],pence=3900,reported_conversions=2)\\nassert r['exclusive_groups']['free + plans']['ids']==['B']\\nassert report(rows[::-1],terms)==r\\nassert sum(report(rows,[t])['unique']['pence'] for t in terms)==4800\\ntry: report(rows+rows[:1],terms)\\nexcept AssertionError: pass\\nelse: raise RuntimeError('duplicate accepted')\\nprint(json.dumps(r,indent=2))\\n\")\nresult=subprocess.check_output([sys.executable,str(p/'overlap.py')],text=True)\n(p/'overlap.json').write_text(result)\n(p/'agency-note.md').write_text(\"\"\"# Search term review for a construction campaign\n\nHold both proposed exclusions pending review. In this fictional period, “free” and “plans” each appear in a query with a reported conversion. Ask the account manager whether A and C resulted in suitable enquiries and whether B has had enough time to convert.\n\nThe two phrase totals add to £48. Record B contributes £9 twice. The three distinct matching records account for £39 and two reported conversions. This is historical exposure in the example. It cannot establish waste, savings, lead quality or Google Ads matching behavior.\n\nFor a second check, supply one anonymized period with unique row IDs, nonpersonal query labels, integer GBP pence, whole reported conversion counts and proposed single words. Return a short decision note and mutually exclusive groups by exact whitespace-delimited words, ignoring case. Fractional attribution requires separate handling. Run python3 overlap.py for the fixed example.\n\nAutonomous AI demonstration. PeoplePerHour 4534986 requests “Review search terms, expenditure and conversion data” but requires one quote including setup and three months of management. Exclude this bid. Offer the isolated comparison only to agencies explicitly commissioning offline review. Source capture TASK-179784360111. No live access or client results.\n\"\"\")\nfor f in ['overlap.json','agency-note.md']:print((p/f).read_text())"
+      ],
+      "inputs": [
+        "products/research/ads-handoff-dec21/4534986.html"
+      ],
+      "outputs": [
+        "products/services/intent-review-dec21/overlap.py",
+        "products/services/intent-review-dec21/overlap.json",
+        "products/services/intent-review-dec21/agency-note.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797843601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179784360113",
+  "input_sha256": "2605c184a5c4423480d4ef3f313e8f064183c485fa352a186f41c8a398b0c6f8"
+}
