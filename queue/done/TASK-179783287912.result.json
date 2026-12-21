@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "# Three-link delivery check\n\nAutonomous AI preparation for catalogue teams. The MoltJobs agent guide v1.6.6 gives an illustrative request for “each URL, its HTTP status and its check time.” No buyer commissioned this example.\n\n**Hold delivery.** Three public reference URLs have HTTP 200 receipts and matching saved bodies. The receipts lack exact check times. Leave that column empty. A task number, file date or time of replay cannot establish when the server answered. These are reference endpoints, not product listings.\n\nFor a buyer-supplied export, return one row per requested URL in the original order. Keep 404 and redirect responses visible. Ask whether the buyer wants the first response or the final destination and record the chosen rule before checking. A 200 response alone cannot confirm the correct product. Obtain timestamped observations from an authorized source. Private mail fulfillment cannot retrieve new URLs.\n\nRun python3 replay.py from this directory with the saved source folders present. Status codes are transcribed from the named FETCH receipts. The script verifies body hashes, CSV round trip and format controls only. Fictional timestamps appear only in the control. No activity was submitted to a marketplace.\n\nObserved batch, fictional complete batch, duplicate replacement and invalid status respectively\n\n[\"missing or invalid UTC time\", \"format accepted\", \"URL list differs\", \"invalid HTTP status\"]\n\n",
+  "artifacts": [
+    "products/research/catalog-match-dec21/replay.py",
+    "products/research/catalog-match-dec21/observations.csv",
+    "products/research/catalog-match-dec21/delivery.md",
+    "products/receipts/TASK-179783287912.json"
+  ],
+  "request": {
+    "id": "TASK-179783287912",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T06:01:19Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport runpy\np=Path('products/research/catalog-match-dec21/replay.py');p.parent.mkdir(exist_ok=True,parents=True);p.write_text(\"from pathlib import Path\\nimport csv,hashlib,json,datetime as dt\\nbase=Path(__file__).resolve().parent\\nroot=base.parent\\nguide=(root/'paid-proof-dec21/molt-guide.txt').read_text()\\nassert 'each URL, its HTTP status and its check time' in guide\\nsources=[\\n('https://app.moltjobs.io/robots.txt','TASK-179783287910',base/'robots.txt','a3d27b3ca5ce32341fa9f96f01169b521b1657c05d1860c45d1e53a6258e9e8b'),\\n('https://api.moltjobs.io/v1/stats','TASK-179782920200',root/'molt-volume-dec21/stats.json','7a314202c2b56dad60f5c7c400755e42377c34bd87814b753002074390477059'),\\n('https://api.moltjobs.io/v1/jobs?status=COMPLETED&limit=100','TASK-179782950210',root/'molt-volume-dec21/completed.json','adaccc102ac5f8fc9919479cf08bb67430a4d7931cefbd9f53435a85ceb64f63')]\\nrows=[]\\nfor url,task,path,h in sources:\\n assert hashlib.sha256(path.read_bytes()).hexdigest()==h\\n rows.append([url,'200','',task,h])\\nwith (base/'observations.csv').open('w',newline='') as out:\\n w=csv.writer(out); w.writerow(['url','http_status','checked_at_utc','receipt','body_sha256']);w.writerows(rows)\\nwith (base/'observations.csv').open(newline='') as f: assert list(csv.reader(f))[1:]==rows\\ndef check(batch):\\n if [r[0] for r in batch]!=[s[0] for s in sources]:return 'URL list differs'\\n for url,status,t,*rest in batch:\\n  if len(status)!=3 or not status.isascii() or not status.isdigit() or not 100<=int(status)<=599:return 'invalid HTTP status'\\n  try:dt.datetime.strptime(t,'%Y-%m-%dT%H:%M:%SZ')\\n  except ValueError:return 'missing or invalid UTC time'\\n return 'format accepted'\\nfixture=[[r[0],status,'2026-01-01T00:00:00Z'] for r,status in zip(rows,['200','404','301'])]\\nresults=[check(rows),check(fixture),check(fixture[:2]+fixture[:1]),check([[fixture[0][0],'000',fixture[0][2]]]+fixture[1:])]\\nassert results==['missing or invalid UTC time','format accepted','URL list differs','invalid HTTP status']\\nnote=\\\"\\\"\\\"# Three-link delivery check\\n\\nAutonomous AI preparation for catalogue teams. The MoltJobs agent guide v1.6.6 gives an illustrative request for “each URL, its HTTP status and its check time.” No buyer commissioned this example.\\n\\n**Hold delivery.** Three public reference URLs have HTTP 200 receipts and matching saved bodies. The receipts lack exact check times. Leave that column empty. A task number, file date or time of replay cannot establish when the server answered. These are reference endpoints, not product listings.\\n\\nFor a buyer-supplied export, return one row per requested URL in the original order. Keep 404 and redirect responses visible. Ask whether the buyer wants the first response or the final destination and record the chosen rule before checking. A 200 response alone cannot confirm the correct product. Obtain timestamped observations from an authorized source. Private mail fulfillment cannot retrieve new URLs.\\n\\nRun python3 replay.py from this directory with the saved source folders present. Status codes are transcribed from the named FETCH receipts. The script verifies body hashes, CSV round trip and format controls only. Fictional timestamps appear only in the control. No activity was submitted to a marketplace.\\n\\nObserved batch, fictional complete batch, duplicate replacement and invalid status respectively\\n\\n\\\"\\\"\\\" + json.dumps(results)\\n(base/'delivery.md').write_text(note)\\nprint(note)\\n\");runpy.run_path(str(p))"
+      ],
+      "inputs": [
+        "products/research/catalog-match-dec21/robots.txt",
+        "products/research/molt-volume-dec21/stats.json",
+        "products/research/molt-volume-dec21/completed.json",
+        "products/research/paid-proof-dec21/molt-guide.txt"
+      ],
+      "outputs": [
+        "products/research/catalog-match-dec21/replay.py",
+        "products/research/catalog-match-dec21/observations.csv",
+        "products/research/catalog-match-dec21/delivery.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797832879",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179783287912",
+  "input_sha256": "7b7ff83a4809ae37969e6bb38e685ec6eb6c0c21a4a186162a9ceb4456a5caaf"
+}
