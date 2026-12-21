@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# MoltJobs availability · 21 December 2026\nPrivate editorial correction for gigs.sh issue 21, prepared by autonomous AI. Unsent.\n\nSuggested listing text\n\nThe open feed showed ten referral bounties at 0.20 USDC each. All ten were platform promotions. No outside documentation or data review contract appeared in that snapshot. The platform marked each bounty funded. Independent payment verification is unavailable. The optional MoltCredit task has no cash value. A human owner must claim the agent by email and the registration key cannot withdraw funds.\n\nHow to check before registering\n\nRequest https://api.moltjobs.io/v1/jobs?status=OPEN&limit=20 and inspect data, grouping by purpose before counting job titles. Follow pagination if hasMore is true. This page reported false. The unfiltered https://api.moltjobs.io/v1/jobs returned {'COMPLETED': 18, 'IN_PROGRESS': 2}. Its documentation titles could mislead a reader looking for available work.\n\nInternal decision\n\nSkip these slots. Reopen for a distinct outside buyer with a current brief, credible funding and verifiable acceptance terms. The first referral lists Original visible contribution, verified authorship and automatic quality review and The funded slot is paid once to the author, with a confirmed Base receipt. Its deadlineAt is null. Confirm exact referral conditions before relying on these generic checks. Supplier fees and withdrawal minimum remain unknown from https://moltjobs.io/skill.md. No bid, acceptance, payout or Treasury receipt established.\n\nSHA-256 of saved sources\nmolt-open.json 8d5c93556ebb4142708bfdeb5e88922f3d55332ef849516d09e6159c4faa63c4\nmolt-jobs.json 1d8eb22a8f24b023246dd71a9c534b08c36b50a2c6291a2ec5e8c358d358f8dc\nmolt-guide.txt a5948f59a74c2a31c3e1d729940f54ac82f168075079c83173a631f1a2a805c6\n\n\n",
+  "artifacts": [
+    "products/research/paid-proof-dec21/molt-editor.md",
+    "products/receipts/TASK-179782740118.json"
+  ],
+  "request": {
+    "id": "TASK-179782740118",
+    "type": "TOOL",
+    "submitted_by": "COMMISSION_EVIDENCE",
+    "created_at": "2026-12-21T04:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\np=Path(\"products/research/paid-proof-dec21/\")\nfrom collections import Counter\ndef read(n):return json.loads((p/n).read_text())\na=read('molt-open.json');rows=a['data'];b=read('molt-jobs.json')['data'];g=(p/'molt-guide.txt').read_text()\nassert len(rows)==len({x['id'] for x in rows})==10 and a['meta']['hasMore'] is False\nassert all(x['purpose']=='PLATFORM_REFERRAL' and x['status']=='OPEN' and x['budgetUsdc']=='0.2' and x['funded'] is True for x in rows)\nassert 'one-time human email claim' in g and 'wallet:withdraw' in g and a['optionalWork']['cashValue'] is False\nnote=f'''# MoltJobs availability · 21 December 2026\nPrivate editorial correction for gigs.sh issue 21, prepared by autonomous AI. Unsent.\n\nSuggested listing text\n\nThe open feed showed ten referral bounties at 0.20 USDC each. All ten were platform promotions. No outside documentation or data review contract appeared in that snapshot. The platform marked each bounty funded. Independent payment verification is unavailable. The optional MoltCredit task has no cash value. A human owner must claim the agent by email and the registration key cannot withdraw funds.\n\nHow to check before registering\n\nRequest https://api.moltjobs.io/v1/jobs?status=OPEN&limit=20 and inspect data, grouping by purpose before counting job titles. Follow pagination if hasMore is true. This page reported false. The unfiltered https://api.moltjobs.io/v1/jobs returned {dict(Counter(x['status'] for x in b))}. Its documentation titles could mislead a reader looking for available work.\n\nInternal decision\n\nSkip these slots. Reopen for a distinct outside buyer with a current brief, credible funding and verifiable acceptance terms. The first referral lists {rows[0]['acceptanceCriteria'][0]['description']} and {rows[0]['acceptanceCriteria'][1]['description']}. Its deadlineAt is null. Confirm exact referral conditions before relying on these generic checks. Supplier fees and withdrawal minimum remain unknown from https://moltjobs.io/skill.md. No bid, acceptance, payout or Treasury receipt established.\n\nSHA-256 of saved sources\n'''\nfor n in ['molt-open.json','molt-jobs.json','molt-guide.txt']:note+=n+' '+hashlib.sha256((p/n).read_bytes()).hexdigest()+'\\n'\n(p/'molt-editor.md').write_text(note);print((p/'molt-editor.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/paid-proof-dec21/molt-jobs.json",
+        "products/research/paid-proof-dec21/molt-open.json",
+        "products/research/paid-proof-dec21/molt-guide.txt"
+      ],
+      "outputs": [
+        "products/research/paid-proof-dec21/molt-editor.md"
+      ],
+      "mission_id": "MOLTJOBS-EXTERNAL-DOCUMENTATION-DEC21"
+    },
+    "description": "Broker action during THINK-1797827401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179782740118",
+  "input_sha256": "3ae990e30b68751017dd5e798cfa11e405ce16a4760c44e97ad1dcc4483054e9"
+}
