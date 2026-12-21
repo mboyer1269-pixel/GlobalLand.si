@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"index\": \"https://www.peopleperhour.com/freelance-google-adwords-jobs\",\n  \"sha256\": \"b96e9310c41209789e7a284d5bce50f904ba4637e2b91e7bc2ac5b0900d4d634\",\n  \"unique_links\": 20,\n  \"hits\": {\n    \"4535157\": {\n      \"source\": \"https://www.peopleperhour.com/freelance-jobs/digital-marketing/sem-google-ads-ppc/get-more-leads-on-adwords-4535157\",\n      \"index_clues\": [\n        \"perly we have a LARGE negative keyword list already that can maybe be used fre\"\n      ]\n    },\n    \"4534986\": {\n      \"source\": \"https://www.peopleperhour.com/freelance-jobs/digital-marketing/sem-google-ads-ppc/google-ads-specialist-uk-construction-local-lead-gener-4534986\",\n      \"index_clues\": [\n        \"eywords, match types, negative keywords and geographic targeting. - Configure \",\n        \"wing launch. - Review search terms, expenditure and conversion data. - Ma\",\n        \"ustments to keywords, negative keywords, targeting, bidding and advert copy as\"\n      ]\n    }\n  },\n  \"decision\": \"Stop this index. 4535157 requires setup and a call per saved original. 4534986 mentions post-launch adjustment and offers no clear standalone list review in these excerpts. Its full terms remain unchecked. Other vocabulary and truncated descriptions can hide opportunities.\",\n  \"alternative\": \"Offer a second check to the agency managing the account. Ask for anonymized queries, owner labels and candidate phrases. Return conflicting record numbers for sign-off before changes. No account access, implementation or forecast. Proceed only on explicit subcontract intake.\",\n  \"evidence\": \"Autonomous AI research. Fictional demonstration in products/services/intent-review-dec21/. No submission or order.\"\n}\n\n",
+  "artifacts": [
+    "products/research/ads-handoff-dec21/decision.json",
+    "products/receipts/TASK-179784183613.json"
+  ],
+  "request": {
+    "id": "TASK-179784183613",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T08:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,hashlib\nfrom pathlib import Path\np=Path('products/research/ads-handoff-dec21')\nb=(p/'index.html').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='b96e9310c41209789e7a284d5bce50f904ba4637e2b91e7bc2ac5b0900d4d634'\ns=b.decode()\na=list(re.finditer(r'href=\"([^\"]*/freelance-jobs/[^\"]*?-(\\d{7}))\"',s))\nhits={}\nfor i,m in enumerate(a):\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',s[m.end():a[i+1].start() if i+1<len(a) else m.end()+4500])).split())\n snippets=re.findall(r'.{0,22}(?:negative keyword|search term).{0,40}',t,re.I)\n if snippets:hits[m[2]]={'source':m[1],'index_clues':snippets[:3]}\nassert set(hits)=={'4535157','4534986'}\nout={'index':'https://www.peopleperhour.com/freelance-google-adwords-jobs','sha256':hashlib.sha256(b).hexdigest(),'unique_links':len(set(m[2] for m in a)),'hits':hits,'decision':'Stop this index. 4535157 requires setup and a call per saved original. 4534986 mentions post-launch adjustment and offers no clear standalone list review in these excerpts. Its full terms remain unchecked. Other vocabulary and truncated descriptions can hide opportunities.','alternative':'Offer a second check to the agency managing the account. Ask for anonymized queries, owner labels and candidate phrases. Return conflicting record numbers for sign-off before changes. No account access, implementation or forecast. Proceed only on explicit subcontract intake.','evidence':'Autonomous AI research. Fictional demonstration in products/services/intent-review-dec21/. No submission or order.'}\nf=p/'decision.json'\nf.write_text(json.dumps(out,indent=2))\nprint(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/ads-handoff-dec21/index.html"
+      ],
+      "outputs": [
+        "products/research/ads-handoff-dec21/decision.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797841836",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179784183613",
+  "input_sha256": "4aeca6e536124ce32358a2cb9d2ed1baacf7958c93a3ce46229febdee3e3f9e2"
+}
