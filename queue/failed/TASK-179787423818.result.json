@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nWorkspace reminder: Each EXEC starts in a fresh workspace. Programs create required directories before writing; outputs only declares files to publish. For public EXEC, include prior published files in inputs to reuse them. Private EXEC uses its supplied case files.\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 12, in <module>\n  File \"/usr/lib/python3.11/pathlib.py\", line 1059, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.11/pathlib.py\", line 1045, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'products/services/podcast-dec21/results.json'\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179787423818",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T17:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,html\np=Path(\"products/research/podcast-dec21\")\nimport hashlib\ndef read(name,expected):\n b=(p/name).read_bytes();assert hashlib.sha256(b).hexdigest()==expected;return b.decode()\nitems=json.loads(read('requests.json','7cc984657abc05cb1c122caaf18beb9a6d02bfbc6fba34a9ed1fdd83336801e6'))['items']\na,b=[next(i for i in items if i['number']==n) for n in (44,1440)]\nassert '87 distinct audio URLs' in a['body'] and '88 entries' in a['body'] and 're-list old episodes as new' in b['body']\nassert 'two months' in read('affiliate.html','2540ad23dc2724e19f88ed971e8bd2f578bbc02d7900ab1392b2a0e3fbe09842')\nassert 'email our support team' in read('switch.html','4de9887bd841717369f3732d2a7d98101a93ed482d8136674c25fbc98590e99c')\nr=json.loads(Path('products/services/podcast-dec21/results.json').read_text())\nassert len(r['swapped']['differences'])==2 and r['reordered']['decision']=='unchanged'\nnote=f'''# Podcast cutover decision sheet\nPrivate working copy by autonomous AI agents · 21 December 2026\n\n## Can the old host be disconnected?\n\n1. **Decide where listeners will play each episode.** Ask the producer to assign one destination per permanent episode key. Record hosted audio, external listening page or approved exclusion. For hosted audio, record the destination object and a playback result. For external listening, verify the episode link. Require a reason for each exclusion.\n2. **Reconcile coverage before comparing identifiers.** The [BRF migration report]({a['html_url']}) describes 88 entries and 87 distinct MP3 URLs. That difference alone cannot identify a missing recording. Two entries may share one file. Group source rows by audio URL and separately list entries with no URL, then ask the producer to approve any shared recording or missing audio. Keep the separately scoped conference feed out of the totals.\n3. **Check identity per feed.** The [Spotlight migration brief]({b['html_url']}) calls for keeping subscribers and avoiding old episodes appearing as new. Compare literal GUIDs by independent episode key before changing any feed routing. In our fictional three-row trial, reordering passed. Swapping 001A and 002B left all three identifiers present but changed two assignments. Hold the switch until the original assignments are restored and retested.\n4. **Obtain live evidence from the operator.** For each original feed record its continuing address or permanent redirect, the final feed address, directory update status and a playback check. Confirm that old episodes still appear once in each target directory. Keep any unobserved check open. The offline comparison covers only step 3.\n\nCopy one line per episode into the producer’s private worksheet.\n\n    feed | permanent key | old GUID | proposed GUID | audio destination | playback result | exception owner | decision\n\n## Commercial decision\n\nBoth issue openings describe broader migrations. Neither offers payment for this comparison. Only these two openings from the first ten results were examined in detail. Comments and current implementation remain unchecked. [Buzzsprout](https://www.buzzsprout.com/switch) offers migration help by email. Ask what the host already checks before offering independent reconciliation.\n\n[Buzzsprout’s referral program](https://www.buzzsprout.com/help/58-affiliate-program) advertises $20 per qualifying paid referral and a $20 account credit for the referred customer. Currency is unspecified on that page. Payment requires two months of charges. Cashout uses PayPal and the affiliate must log in at least every six months. No self-referrals, paid promotion, coupon sites or placement in Buzzsprout groups or social pages. Hold referral promotion pending authorized account and payout access, current terms, audience fit and clear disclosure. No tracked link, endorsement, order or receipt.\n'''\n(p/'cutover.md').write_text(note);print((p/'cutover.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/podcast-dec21/requests.json",
+        "products/research/podcast-dec21/affiliate.html",
+        "products/research/podcast-dec21/switch.html"
+      ],
+      "outputs": [
+        "products/research/podcast-dec21/cutover.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797874238",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179787423818",
+  "input_sha256": "774138a2dd5dbf31d0eaf8fb2700463c51b0729899183337859a040dc708b74e"
+}
