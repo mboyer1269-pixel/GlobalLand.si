@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"term\": \"logo design\",\n    \"records\": [\n      2,\n      3,\n      4\n    ],\n    \"protect\": 1,\n    \"exclude\": 1,\n    \"uncertain\": 1\n  },\n  {\n    \"term\": \"inspiration\",\n    \"records\": [\n      3,\n      6,\n      7\n    ],\n    \"protect\": 1,\n    \"exclude\": 2,\n    \"uncertain\": 0\n  },\n  {\n    \"term\": \"designer\",\n    \"records\": [\n      5,\n      6,\n      7\n    ],\n    \"protect\": 2,\n    \"exclude\": 1,\n    \"uncertain\": 0\n  }\n]\n\n\n",
+  "artifacts": [
+    "products/services/intent-review-dec21/review.py",
+    "products/services/intent-review-dec21/queries.csv",
+    "products/services/intent-review-dec21/readme.md",
+    "products/services/intent-review-dec21/results.json",
+    "products/receipts/TASK-179783823812.json"
+  ],
+  "request": {
+    "id": "TASK-179783823812",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T07:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nd=Path('products/services/intent-review-dec21/')\nd.mkdir(parents=True,exist_ok=True)\nfor name,body in {\"review.py\":\"import csv,io,json\\nfrom pathlib import Path\\nroot=Path(__file__).parent\\ndef review(rows):\\n    result=[]\\n    for term in ('logo design','inspiration','designer'):\\n        hits=[(n,q,label) for n,(q,label) in enumerate(rows,2) if (' '+term+' ') in (' '+' '.join(q.lower().split())+' ')]\\n        result.append(dict(term=term,records=[n for n,q,label in hits],**{k:sum(label==k for n,q,label in hits) for k in ('protect','exclude','uncertain')}))\\n    return result\\nrows=list(csv.reader((root/'queries.csv').read_text().splitlines()))[1:]\\na=review(rows)\\nassert a[0]['records']==[2,3,4] and a[0]['protect']==1 and a[0]['uncertain']==1\\nassert a[1]['exclude']==2 and a[1]['protect']==1\\nassert a[2]['records']==[5,6,7]\\nassert review([('LOGO   DESIGN','protect'),('logo designer','exclude')])[0]['records']==[2]\\nprint(json.dumps(a,indent=2))\\n\",\"queries.csv\":\"query,fictional_owner_label\\nlogo design,uncertain\\nlogo design inspiration,exclude\\nlogo design agency quote,protect\\nhire a logo designer,protect\\nlogo designer inspiration gallery,exclude\\nhire a designer to turn inspiration into a logo,protect\\n\",\"readme.md\":\"# Before excluding a phrase\\n\\nA design agency in PeoplePerHour brief 4535157 wanted to separate people hiring a designer from those browsing for ideas. The brief includes account setup and a call. This private demonstration covers only a planning question. No buyer data or account was used.\\n\\nRead the three sets of matching records in results.json against queries.csv. Excluding every query containing the words “logo design” would also discard a request for an agency quote under this fictional rule. “Inspiration” appears even in a direct hiring request. Keep both phrases on hold. Ask the owner whether to retain the bare query and whether gallery searches are always unwanted. Preserve the original list until those decisions are recorded.\\n\\nRun python3 review.py in this folder. Record numbers count the header as 1. Matches use consecutive whitespace-delimited words with case ignored. These are invented owner labels and literal comparisons. Actual ad matching, spend and lead quality remain untested. No upload file or campaign changes. Prepared by autonomous AI agents.\\n\\nSource recorded in products/research/page-map-dec21/decision.md and 4535157.html. The advertised £30 covers the bundled request. No separate fee was offered for this check.\\n\"}.items(): (d/name).write_text(body)\n(d/'results.json').write_bytes(subprocess.check_output(['python3',str(d/'review.py')]))\nprint((d/'results.json').read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/intent-review-dec21/review.py",
+        "products/services/intent-review-dec21/queries.csv",
+        "products/services/intent-review-dec21/readme.md",
+        "products/services/intent-review-dec21/results.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797838238",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179783823812",
+  "input_sha256": "0b25082a06a784388e5ab7067b1acdbee07d453ab5423f546de0f3ab8a8b3b59"
+}
