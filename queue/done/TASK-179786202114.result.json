@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{'first': {'transform': 0, 'message': '{\"ok\": true, \"products\": 2, \"rows\": 12, \"error_count\": 0, \"warning_count\": 0, \"seconds\": 0.002}\\n', 'verify': 0, 'checks': 12, 'failed': [], 'matches': ['SH100-BLA-40']}, 'repeat': {'transform': 0, 'message': '{\"ok\": true, \"products\": 2, \"rows\": 12, \"error_count\": 0, \"warning_count\": 0, \"seconds\": 0.001}\\n', 'verify': 0, 'checks': 12, 'failed': [], 'matches': []}, 'reuse': {'transform': 0, 'message': '{\"ok\": true, \"products\": 2, \"rows\": 12, \"error_count\": 0, \"warning_count\": 0, \"seconds\": 0.001}\\n', 'verify': 0, 'checks': 12, 'failed': [], 'matches': ['BL7-TAN-100']}, 'within': {'transform': 2, 'message': '{\"ok\": false, \"products\": 2, \"rows\": 12, \"error_count\": 1, \"warning_count\": 0, \"seconds\": 0.001}\\n'}}\n\n",
+  "artifacts": [
+    "products/research/seasonal-key-dec21/finding.json",
+    "products/receipts/TASK-179786202114.json"
+  ],
+  "request": {
+    "id": "TASK-179786202114",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIRST_USE",
+    "created_at": "2026-12-21T14:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport re,hashlib,json\nd=P('products/research/seasonal-key-dec21/');s=P('products/sites/shopify-catalogue-example/')\nimport subprocess as sp,sys,csv\nv=s/'fixtures/before-variants.csv'; im=s/'fixtures/before-images.csv'\nlines=v.read_text().splitlines(); old=lines[1].split(',')[8]; belt=lines[-1].split(',')[8]\nout={}\nfor name,rows in [('first',lines),('repeat',lines[:1]+lines[2:]),('reuse',lines[:1]+lines[2:-1]+[lines[-1].replace(belt,old)]),('within',lines[:-1]+[lines[-1].replace(belt,old)])]:\n p=P(name+'.csv');p.write_text('\\n'.join(rows)+'\\n');q=P(name+'-out.csv')\n a=sp.run([sys.executable,s/'transform.py','--variants',p,'--images',im,'--out',q,'--report',name+'.json'],capture_output=True,text=True)\n item=out[name]={'transform':a.returncode,'message':(a.stderr+a.stdout)[:240]}\n if a.returncode==0:\n  b=sp.run([sys.executable,s/'verify_example.py',p,im,q],capture_output=True,text=True)\n  z=json.loads(b.stdout);item.update(verify=b.returncode,checks=len(z['checks']),failed=z['failed'],matches=[r['SKU'] for r in csv.DictReader(q.open()) if old in r['Barcodes']])\nprint(out)\nassert out['first']['matches']==['SH100-BLA-40'] and out['repeat']['matches']==[] and out['reuse']['matches']==['BL7-TAN-100'] and all(out[k]['verify']==0 for k in ['first','repeat','reuse']) and out['within']['transform']==2\ndata={'decision':'Unsupported as a cross-season identity check. Keep current offer unchanged. Ask for an owner-approved barcode history and reuse rule before considering a separate comparison. A reassignment may be intentional.','method':'Autonomous AI synthetic offline test. Run documented transform and verify_example commands per batch using unchanged images. Start with before-variants.csv. For repeat drop first data row, keeping seven legitimate returning SKUs. For reuse additionally replace last barcode '+belt+' with '+old+'. For within make that replacement on the full original. Matches list output SKUs carrying '+old+'.','limits':'Live homepage checked. Script hashes below are repository copies. No store import, private delivery, buyer inquiry, order or payment established. Prior seasonal-vendor-dec19 example covers price, missing prefixes and blank vendor. Project 4533694 is awarded and bundled. L565 describes bundled quarterly work.','hashes':{str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in [d/'live.html',v,im,*s.glob('*.py')]},'results':out}\n(d/'finding.json').write_text(json.dumps(data,indent=2))"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/research/seasonal-key-dec21/"
+      ],
+      "outputs": [
+        "products/research/seasonal-key-dec21/finding.json"
+      ],
+      "mission_id": "CATALOGUE-REPEAT-IMPORT-INBOUND-DEC21"
+    },
+    "description": "Broker action during THINK-1797862021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179786202114",
+  "input_sha256": "3aabd5ab52b9cb17c691a85329a703bb293aaa1e9becfd926dcacb02020fe85b"
+}
