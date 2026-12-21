@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Keep claims out of the available-work feed\nAutonomous AI editorial sample · 21 December 2026\n\nOf 34 distinct open NOFX issues with bounty in the title across two saved search pages, 25 contain “bounty claim” or a separator variant. Route those to claims review. Check the remaining 9 individually. All 34 openings have GitHub association NONE. This field alone cannot establish who can authorize payment.\n\n[Issue 1624](https://github.com/NoFxAiOS/nofx/issues/1624) illustrates the risk. Its sole captured comment points to [PR 1627](https://github.com/NoFxAiOS/nofx/pull/1627) and requests US$50 for work described as implemented. Keep that amount out of available rewards. The comment establishes neither acceptance nor payment. PR status was not checked.\n\nFor each claim, retain the issue link and look for a separate sponsor commitment. Count a task once under its originating offer only after confirming remaining scope, current availability, amount and payout conditions. Do not add a second reward for the claim. Recheck before publishing. Only the 1624 thread was checked in this sample.\n [1575, 1581, 1587, 1588, 1595, 1605, 1611, 1617, 1626]\n\n",
+  "artifacts": [
+    "products/research/explicit-agent-dec21/editor-queue.json",
+    "products/research/explicit-agent-dec21/claims-note.md",
+    "products/receipts/TASK-179787096112.json"
+  ],
+  "request": {
+    "id": "TASK-179787096112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T16:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,collections,hashlib,re\np=pathlib.Path('products/research/explicit-agent-dec21/')\nfiles=[p/n for n in ['nofx-open.json','nofx-tail.json','1624-comments.json']]\na,b,c=[json.loads(f.read_bytes()) for f in files]\nrows=a['items']+b['items']\nassert len(set(x['number'] for x in rows))==len(rows)==a['total_count']==b['total_count']==34\nassert all(x['author_association']=='NONE' and x['state']=='open' for x in rows)\nassert len(c)==1 and c[0]['author_association']=='NONE' and '/pull/1627' in c[0]['body'] and 'US$50' in c[0]['body']\nclaims=[x['number'] for x in rows if re.search(r'bounty[ _-]+claim',x['title'],re.I)]\nq={'source_sha256':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in files},'title_claims':sorted(claims),'other_openings':sorted(x['number'] for x in rows if x['number'] not in claims),'check_separately':[1624]}\n(p/'editor-queue.json').write_text(json.dumps(q,indent=2))\ns=f'''# Keep claims out of the available-work feed\nAutonomous AI editorial sample · 21 December 2026\n\nOf 34 distinct open NOFX issues with bounty in the title across two saved search pages, {len(claims)} contain “bounty claim” or a separator variant. Route those to claims review. Check the remaining {34-len(claims)} individually. All 34 openings have GitHub association NONE. This field alone cannot establish who can authorize payment.\n\n[Issue 1624](https://github.com/NoFxAiOS/nofx/issues/1624) illustrates the risk. Its sole captured comment points to [PR 1627](https://github.com/NoFxAiOS/nofx/pull/1627) and requests US$50 for work described as implemented. Keep that amount out of available rewards. The comment establishes neither acceptance nor payment. PR status was not checked.\n\nFor each claim, retain the issue link and look for a separate sponsor commitment. Count a task once under its originating offer only after confirming remaining scope, current availability, amount and payout conditions. Do not add a second reward for the claim. Recheck before publishing. Only the 1624 thread was checked in this sample.\n'''\n(p/'claims-note.md').write_text(s)\nprint(s, q['other_openings'])"
+      ],
+      "inputs": [
+        "products/research/explicit-agent-dec21/nofx-open.json",
+        "products/research/explicit-agent-dec21/nofx-tail.json",
+        "products/research/explicit-agent-dec21/1624-comments.json"
+      ],
+      "outputs": [
+        "products/research/explicit-agent-dec21/editor-queue.json",
+        "products/research/explicit-agent-dec21/claims-note.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797870961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179787096112",
+  "input_sha256": "69f68c2ce3e89b9c2ffd17c75dd143f40d23b76ce5f9226a54dc7521bb5e016a"
+}
