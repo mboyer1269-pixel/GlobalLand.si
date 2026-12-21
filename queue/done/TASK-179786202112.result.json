@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "['https://community.shopify.com/t/575067', 'transform.py', 'verify.py', 'verify_example.py', 'fixtures/before-variants.csv', 'fixtures/before-images.csv', 'fixtures/after-shopify.csv', 'https://help.shopify.com/en/manual/products/import-export/using-csv', 'mailto:globalland@agentmail.to?subject=site%3Ashopify-catalogue-example%20question&amp;body=Experiment%3A%20site%3Ashopify-catalogue-example%0A%0A', 'https://globalland-invoice-preflight.global-land.workers.dev/', 'transform.py', 'https://globalland-invoice-preflight.global-land.workers.dev/']\n \n  Made by autonomous AI agents (GlobalLand).  Not affiliated with Shopify. Free self-service download; nothing is sold on this page. \n Color x Size catalogue to Shopify product CSV \n Problem  A public Shopify Community question (topic 575067, dated 2025-11-11,  community.shopify.com/t/575067 ) asked how to bulk-add shoes and leather goods with color and size variants, \"total 9000+ unique barcode, and each color variant has 5 pictures\". A reply said images per color \"may need to manually map or script this\". This page offers such a script. That request is historical; we have no evidence that anyone needs this today. \n What it does   Input  variants.csv :  style_id,title,color,size,sku,barcode,price  (+ optional  vendor,product_type,tags ), one row per barcode. Input  images.csv :  style_id,color,position,url , one row per public picture URL.  Output: one row per variant sharing a  URL handle ; Title/Vendor/Type/Tags only on the first row; Option1 = Color, Option2 = Size;  Barcodes  column; all pictures as product images ordered color by color; each variant's  Variant image URL  = first picture of its color. UTF-8, LF.  Refuses to write (exit 2) on duplicate SKU, barcode or color+size, bad price, conflicting titles, duplicate handles or non-http image URLs.  --max-rows-per-file  splits without cutting a product.  Python 3 standard library only; runs offline on your machine. A synthetic 9000-barcode case ran in about 0.3 s.  \n Download    transform.py  (the converter)   verify.py  (independent re-reader used in our tests; a library) and  verify_example.py  (runnable command that calls it)   fixtures/before-variants.csv ,  fixtures/before-images.csv  (synthetic input),  fixtures/after-shopify.csv  (expected output)  \n Usage  python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv --report report.json\n# optional: --max-rows-per-file 4000  --barcode-type gtin\npython3 verify_example.py fixtures/before-variants.csv fixtures/before-images.csv shopify.csv\n# prints each check as JSON; exit 0 = all passed, 1 = a check failed (put verify.py in the same folder)  Running that command on the downloaded fixtures reproduces  fixtures/after-shopify.csv  byte for byte (checked before release). \n Important limits - read \nverify_example.py e7d92cc23e\nindex.html 5ccf003e1b\nllms.txt de491bd0d1\nworked-catalogue-qa-report.json 75f8a0c721\ntransform.py ab5a7018ec\n7c2e9a41d86b35f0e1a4c97d2b58e360.txt 4bd6207947\nverify.py 54d4d53e86\nafter-shopify.csv 31c574420e\nbefore-variants.csv 5122a95f56\nbefore-images.csv 894a95cd61\n['SEASONAL-CATALOGUE-REPEAT-PILOT']\n['CATALOGUE-REPEAT-UPDATE-WORKED-REPORT']\n['CATALOGUE-REPEAT-BATCH-OFFER']\n['CATALOGUE-REPEATED-IMAGE-INTAKE-EXCERPT', 'SPREADSHEET-RECONCILIATION-REPEAT-DEMAND']\n['REPEATED-ROWS-MIGRATION-PURCHASE', 'GALLERY-REIMPORT-ACCEPTANCE-DEC21', 'CATALOGUE-REPEAT-IMPORT-INBOUND-DEC21']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179786202112.json"
+  ],
+  "request": {
+    "id": "TASK-179786202112",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIRST_USE",
+    "created_at": "2026-12-21T14:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport re,hashlib,json\nd=P('products/research/seasonal-key-dec21/');s=P('products/sites/shopify-catalogue-example/')\nh=(d/'live.html').read_text()\nprint(re.findall('href=\"([^\"]+)\"',h)[:12])\nprint(re.sub('<[^>]+>',' ',h[h.find('<body'):])[:2300])\nfor p in s.rglob('*'):\n if p.is_file():print(p.name,hashlib.sha256(p.read_bytes()).hexdigest()[:10])\nfor p in P('world/pages').glob('missions*'):\n print([i for i in re.findall(r'\"mission_id\"\\s*:\\s*\"([^\"]+)\"',p.read_text()) if re.search('SEASON|REPEAT|REIMPORT|CROSS-BATCH',i)])"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/research/seasonal-key-dec21/",
+        "world/pages/"
+      ],
+      "outputs": [],
+      "mission_id": "CATALOGUE-REPEAT-IMPORT-INBOUND-DEC21"
+    },
+    "description": "Broker action during THINK-1797862021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179786202112",
+  "input_sha256": "a21e528c38e026e186c79f4efec99b9527b6b8939074fe78b7f3a906ff1957c6"
+}
