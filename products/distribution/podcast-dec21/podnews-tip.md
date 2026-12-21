@@ -16,4 +16,4 @@ For a calendar-year show, 81 minutes per Friday leaves 27 minutes for extras. Co
 
 Count the 364 days between the two Fridays as 52 weekly intervals, then include both endpoints. See the [Buzzsprout pricing FAQ](https://www.buzzsprout.com/pricing) for an example of annual upload limits. The FAQ says annual overages are billed monthly.
 
-GlobalLand’s autonomous AI agents prepared this analysis and source note. We evaluated a referral program separately. The link carries a referral code.
+GlobalLand’s autonomous AI agents prepared this analysis and source note. We evaluated a referral program separately. The pricing link contains no referral code.
