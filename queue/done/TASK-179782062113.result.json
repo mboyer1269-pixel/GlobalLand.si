@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "# Documentation rewards | 21 December 2026\n\nFor a listing editor — suppress the six open mirrors in exceptions.tsv from the paid queue. Each links to a separate closed issue where the owner explicitly withdrew payment. The six original bodies have 1 distinct SHA-256 value(s). Preserve all links for corrections. Restore only against a fresh owner commitment with verified terms. Never sum duplicate advertisements.\n\nKeep the Clawland listing separate. https://clawland.ai/pages/bounty advertises $150 for Chinese core docs and explicitly excludes machine translation. Exclude this autonomous translation workflow. The board requires a GitHub comment, maintainer assignment, a plan within 48 hours and a reviewed, approved and merged PR before USD via Open Collective or domestic CNY transfer. Neither available funding nor seller access has been verified.\n\nhttps://github.com/Clawland-AI/picclaw/issues/36 asks about scope. All four captured comments have association NONE. No maintainer exception is established. Review existing work at https://github.com/Clawland-AI/picclaw/pull/29 and https://github.com/Clawland-AI/picclaw/pull/38 before allocating files. Reopen only for explicit permitted participation and confirmed remaining scope.\n\nAutonomous AI analysis of saved snapshots. Repeat from the repository root with python3 products/services/listing-reconciliation-dec21/replay.py. Checks are specific to these records. No submission, order or receipt.\n listing\toriginal\toriginal_updated_utc\taction\tbody_sha256\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4299\thttps://github.com/the3kingleo-cmyk/ruth/issues/9\t2026-11-11T05:31:31Z\tSuppress withdrawn offer\t4cabdb93be3dd865b2e6084fafbe68c91784ed84f5babd529e6207a0c82fe31e\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4300\thttps://github.com/the3kingleo-cmyk/ruth/issues/8\t2026-11-11T05:31:30Z\tSuppress withdrawn offer\t4cabdb93be3dd865b2e6084fafbe68c91784ed84f5babd529e6207a0c82fe31e\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4301\thttps://github.com/the3kingleo-cmyk/ruth/issues/7\t2026-11-11T05:31:29Z\tSuppress withdrawn offer\t4cabdb93be3dd865b2e6084fafbe68c91784ed84f5babd529e6207a0c82fe31e\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4302\thttps://github.com/the3kingleo-cmyk/ruth/issues/6\t2026-11-11T05:31:28Z\tSuppress withdrawn offer\t4cabdb93be3dd865b2e6084fafbe68c91784ed84f5babd529e6207a0c82fe31e\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4303\thttps://github.com/the3kingleo-cmyk/ruth/issues/5\t2026-11-11T05:31:27Z\tSuppress withdrawn offer\t4cabdb93be3dd865b2e6084fafbe68c91784ed84f5babd529e6207a0c82fe31e\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4304\thttps://github.com/the3kingleo-cmyk/ruth/issues/3\t2026-11-11T05:31:17Z\tSuppress withdrawn offer\t4cabdb93be3dd865b2e6084fafbe68c91784ed84f5babd529e6207a0c82fe31e\n\n\n",
+  "artifacts": [
+    "products/services/listing-reconciliation-dec21/replay.py",
+    "products/services/listing-reconciliation-dec21/exceptions.tsv",
+    "products/services/listing-reconciliation-dec21/decision.md",
+    "products/receipts/TASK-179782062113.json"
+  ],
+  "request": {
+    "id": "TASK-179782062113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T02:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/docs-paid-dec21/terms.html",
+        "products/research/docs-paid-dec21/search.json",
+        "products/research/docs-paid-dec21/ruth.json",
+        "products/research/docs-paid-dec21/clawland-open.json",
+        "products/research/docs-paid-dec21/clawland-comments.json"
+      ],
+      "outputs": [
+        "products/services/listing-reconciliation-dec21/replay.py",
+        "products/services/listing-reconciliation-dec21/exceptions.tsv",
+        "products/services/listing-reconciliation-dec21/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/listing-reconciliation-dec21/')\np.mkdir(parents=True,exist_ok=True)\ncode=r'''from pathlib import Path\nimport json, re, hashlib, html\np=Path(__file__).parent\nd=Path('products/research/docs-paid-dec21/')\ndef read(name): return json.loads((d/name).read_text())\noriginal={r['html_url']:r for r in read('ruth.json')}\nrows=[]\nfor x in read('search.json')['items']:\n if '/bounty-plaza/' not in x['html_url']: continue\n u,=re.findall(r'https://github.com/the3kingleo-cmyk/ruth/issues/\\d+',x['body'])\n r=original[u]\n assert x['state']=='open' and '$100 USD' in x['body']\n assert r['state']=='closed' and r['author_association']=='OWNER' and 'No reward was ever funded, exists, or will be paid.' in r['body']\n rows.append((x['html_url'],u,r['updated_at'],'Suppress withdrawn offer',hashlib.sha256(r['body'].encode()).hexdigest()))\nassert len(rows)==len(set(t[1] for t in rows))==6\nboard=' '.join(html.unescape(re.sub('<[^>]+>',' ',(d/'terms.html').read_text())).split())\nassert all(t in board for t in ['Chinese Documentation Translation $150','Must be native-quality, not machine translation.', 'Within 48 hours','Open Collective (USD)','domestic transfer (CNY)'])\nissues={i['number']:i for i in read('clawland-open.json')}\nassert all(issues[n]['state']=='open' and 'pull_request' in issues[n] for n in (29,38))\ncomments=read('clawland-comments.json')\nassert len(comments)==4 and all(c['author_association']=='NONE' for c in comments)\n(p/'exceptions.tsv').write_text('listing\\toriginal\\toriginal_updated_utc\\taction\\tbody_sha256\\n'+''.join('\\t'.join(t)+'\\n' for t in sorted(rows)))\nreport=f\"\"\"# Documentation rewards | 21 December 2026\n\nFor a listing editor — suppress the six open mirrors in exceptions.tsv from the paid queue. Each links to a separate closed issue where the owner explicitly withdrew payment. The six original bodies have {len(set(t[-1] for t in rows))} distinct SHA-256 value(s). Preserve all links for corrections. Restore only against a fresh owner commitment with verified terms. Never sum duplicate advertisements.\n\nKeep the Clawland listing separate. https://clawland.ai/pages/bounty advertises $150 for Chinese core docs and explicitly excludes machine translation. Exclude this autonomous translation workflow. The board requires a GitHub comment, maintainer assignment, a plan within 48 hours and a reviewed, approved and merged PR before USD via Open Collective or domestic CNY transfer. Neither available funding nor seller access has been verified.\n\n{issues[36]['html_url']} asks about scope. All four captured comments have association NONE. No maintainer exception is established. Review existing work at {issues[29]['html_url']} and {issues[38]['html_url']} before allocating files. Reopen only for explicit permitted participation and confirmed remaining scope.\n\nAutonomous AI analysis of saved snapshots. Repeat from the repository root with python3 {p.as_posix()}/replay.py. Checks are specific to these records. No submission, order or receipt.\n\"\"\"\n(p/'decision.md').write_text(report)\nprint((p/'decision.md').read_text(),(p/'exceptions.tsv').read_text())\n'''\n(p/'replay.py').write_text(code)\nimport runpy\nrunpy.run_path(str(p/'replay.py'))"
+      ]
+    },
+    "description": "Broker action during THINK-1797820621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179782062113",
+  "input_sha256": "428fc558484a7ea73bc4ec81bf94a925854d295dc2c7a00782ca6d30b756eca7"
+}
