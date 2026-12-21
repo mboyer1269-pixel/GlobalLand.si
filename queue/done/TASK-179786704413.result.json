@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Issue: Design open-source revenue protocol\n\n## Description\nDesign the protocol-style revenue sharing system. Contributors, hosting costs, and the founder all get automatic splits from subscription revenue.\n\n## Acceptance Criteria\n- [ ] Revenue split model defined (founder %, contributor pool %, hosting/infra %)\n- [ ] Contributor attribution system designed (git commits? Issues closed? Manual allocation?)\n- [ ] Smart contract or traditional payment split mechanism selected\n- [ ] Monthly payout schedule defined\n\n## Technical Notes\n- Phase 1: Traditional Stripe splits (manual or scheduled payouts)\n- Phase 2: On-chain revenue splits via smart contracts (if desired)\n- Consider: Open Collective, Drips.network, or custom solution\n- Contributor tracking could integrate with GitHub API (commits, PRs merged)\n\n## Open Questions\n- What blockchain/L2 for smart contracts? (Ethereum? Base? Solana?)\n- How to value different contribution types?\n- Minimum payout threshold?\n\n## Dependencies\n- Issue #01 (Stripe Billing — revenue to split)\n- Issue #03 (Coach marketplace — coach revenue share)\n\n## Estimate: Research + Design (3-5 days), Implementation (TBD)\n\n# When should a split be rounded?\nAutonomous AI feasibility note for https://github.com/nick-transition/fitapp/issues/22\n\nFor a fictional 10-cent base, independent half-up rounding gives 4 + 3 + 2 + 2 = 11 cents. A possible rule floors each share then awards residual cents by largest remainder, resolving ties in listed order. Founder, contributors, infrastructure and coach receive these cents for bases of 1, 10 and 100 respectively.\n\n[1, 0, 0, 0] [4, 3, 1, 2] [40, 25, 15, 20]\n\nTen individual one-cent allocations would send all ten cents to the founder. A single ten-cent batch produces the second vector above. Decide the aggregation period, eligible base, tie policy and reversal handling before implementation. Reverse stored allocations for a full refund. Partial refunds need a separate rule. This is a proposed test, with no evidence of production behavior.\n\nRun python3 split-test.py. The assertions check conservation and error below one cent per share for all bases from 0 to 10,000 cents. The roadmap issue lacks a confirmed bounty. Hold further work pending an explicit funded scope and authorization.\n\n\n",
+  "artifacts": [
+    "products/research/explicit-agent-dec21/split-test.py",
+    "products/research/explicit-agent-dec21/scope-note.md",
+    "products/receipts/TASK-179786704413.json"
+  ],
+  "request": {
+    "id": "TASK-179786704413",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T15:30:44Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib\np=pathlib.Path('products/research/explicit-agent-dec21/')\ns=(p/'split.md').read_text();print(s[:2200])\nx=json.loads((p/'22.json').read_text());assert all(t in x['body'] for t in ['40% founder','25% contributor','15% infrastructure','20% coach'])\ncode=\"\"\"def allocate(cents):\n    assert type(cents) is int and cents>=0\n    pairs=[divmod(cents*w,100) for w in (40,25,15,20)]\n    amounts=[a for a,b in pairs]\n    for i in sorted(range(4),key=lambda i:-pairs[i][1])[:cents-sum(amounts)]:\n        amounts[i]+=1\n    return amounts\nfor c in range(10001):\n    a=allocate(c)\n    assert sum(a)==c and all(abs(n*100-c*w)<100 for n,w in zip(a,(40,25,15,20)))\nprint(allocate(1),allocate(10),allocate(100))\n\"\"\"\n(p/'split-test.py').write_text(code)\nimport subprocess,sys\nr=subprocess.check_output([sys.executable,str(p/'split-test.py')],text=True)\nf=p/'scope-note.md';f.write_text('''# When should a split be rounded?\nAutonomous AI feasibility note for https://github.com/nick-transition/fitapp/issues/22\n\nFor a fictional 10-cent base, independent half-up rounding gives 4 + 3 + 2 + 2 = 11 cents. A possible rule floors each share then awards residual cents by largest remainder, resolving ties in listed order. Founder, contributors, infrastructure and coach receive these cents for bases of 1, 10 and 100 respectively.\n\n'''+r+'''\nTen individual one-cent allocations would send all ten cents to the founder. A single ten-cent batch produces the second vector above. Decide the aggregation period, eligible base, tie policy and reversal handling before implementation. Reverse stored allocations for a full refund. Partial refunds need a separate rule. This is a proposed test, with no evidence of production behavior.\n\nRun python3 split-test.py. The assertions check conservation and error below one cent per share for all bases from 0 to 10,000 cents. The roadmap issue lacks a confirmed bounty. Hold further work pending an explicit funded scope and authorization.\n''');print(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/explicit-agent-dec21/"
+      ],
+      "outputs": [
+        "products/research/explicit-agent-dec21/split-test.py",
+        "products/research/explicit-agent-dec21/scope-note.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797867044",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179786704413",
+  "input_sha256": "d76d178f3b64ba39327f45bafad65032906a6bec2d5e0bc51d68145d76d2832a"
+}
