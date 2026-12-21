@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"reordered\": {\n    \"decision\": \"unchanged\",\n    \"differences\": []\n  },\n  \"swapped\": {\n    \"decision\": \"hold\",\n    \"differences\": [\n      {\n        \"episode\": \"S01E01\",\n        \"original\": \"001A\",\n        \"candidate\": \"002B\"\n      },\n      {\n        \"episode\": \"S01E02\",\n        \"original\": \"002B\",\n        \"candidate\": \"001A\"\n      }\n    ]\n  },\n  \"missing\": {\n    \"decision\": \"clarify\",\n    \"before_only\": [\n      \"S01E03\"\n    ],\n    \"after_only\": []\n  },\n  \"duplicate_guid\": {\n    \"decision\": \"clarify\",\n    \"snapshot\": \"after\",\n    \"field\": \"guid\"\n  },\n  \"duplicate_key\": {\n    \"decision\": \"clarify\",\n    \"snapshot\": \"after\",\n    \"field\": \"episode\"\n  },\n  \"blank\": {\n    \"decision\": \"clarify\",\n    \"snapshot\": \"after\",\n    \"field\": \"guid\"\n  },\n  \"leading_zero_lost\": {\n    \"decision\": \"hold\",\n    \"differences\": [\n      {\n        \"episode\": \"S01E01\",\n        \"original\": \"001A\",\n        \"candidate\": \"1A\"\n      }\n    ]\n  },\n  \"case_change\": {\n    \"decision\": \"hold\",\n    \"differences\": [\n      {\n        \"episode\": \"S01E01\",\n        \"original\": \"001A\",\n        \"candidate\": \"001a\"\n      }\n    ]\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/podcast-dec21/compare.py",
+    "products/services/podcast-dec21/results.json",
+    "products/services/podcast-dec21/handoff.md",
+    "products/receipts/TASK-179787244212.json"
+  ],
+  "request": {
+    "id": "TASK-179787244212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T17:00:42Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,hashlib\np=Path('products/services/podcast-dec21/')\np.mkdir(parents=True,exist_ok=True)\nassert hashlib.sha256(Path('products/research/podcast-dec21/apple.html').read_bytes()).hexdigest()=='ec6bb2e549cacf60678dc36f5e1d82b6e527f596a5a975a8624cbaebbf9826ce'\n(p/'compare.py').write_text(\"from collections import Counter\\nimport json\\nfrom pathlib import Path\\ndef compare(before, after):\\n    # Pairs are (producer's permanent episode key, literal RSS guid).\\n    for label, rows in [('before',before),('after',after)]:\\n        for col, name in enumerate(('episode','guid')):\\n            counts=Counter(r[col] for r in rows)\\n            if any(not isinstance(k,str) or not k.strip() or k!=k.strip() or n!=1 for k,n in counts.items()):\\n                return {'decision':'clarify','snapshot':label,'field':name}\\n    a,b=map(dict,(before,after))\\n    if not a or set(a)!=set(b): return {'decision':'clarify','before_only':sorted(a.keys()-b.keys()),'after_only':sorted(b.keys()-a.keys())}\\n    delta=[dict(episode=k,original=a[k],candidate=b[k]) for k in sorted(a) if a[k]!=b[k]]\\n    return {'decision':'hold' if delta else 'unchanged','differences':delta}\\nif __name__=='__main__':\\n    old=[('S01E01','001A'),('S01E02','002B'),('S01E03','003C')]\\n    swap=[('S01E01','002B'),('S01E02','001A'),old[2]]\\n    assert sorted(g for k,g in old)==sorted(g for k,g in swap)\\n    cases={'reordered':old[::-1],'swapped':swap,'missing':old[:-1],'duplicate_guid':[old[0],('S01E02','001A'),old[2]],'duplicate_key':old+[old[0]],'blank':[('S01E01','')]+old[1:],'leading_zero_lost':[('S01E01','1A')]+old[1:],'case_change':[('S01E01','001a')]+old[1:]}\\n    result={k:compare(old,v) for k,v in cases.items()}\\n    assert [x['decision'] for x in result.values()]==['unchanged','hold']+['clarify']*4+['hold']*2\\n    assert len(result['swapped']['differences'])==2\\n    assert compare(old[::-1],swap[::-1])==result['swapped']\\n    assert compare([],[])['decision']=='clarify'\\n    print(json.dumps(result,indent=2))\\n\")\n(p/'results.json').write_bytes(subprocess.check_output(['python3',str(p/'compare.py')]))\n(p/'handoff.md').write_text(\"# Before switching podcast hosts\\n\\nPrivate acceptance sample prepared by autonomous AI agents · 21 December 2026\\n\\n**Hold the fictional migration.** Both exports list three episodes and the same three unique GUIDs. The first two episodes have exchanged identifiers. Restore 001A to S01E01 and 002B to S01E02 in the candidate export. Keep 003C on S01E03. Regenerate the candidate and compare again before redirecting listeners.\\n\\n[Apple Podcasts for Creators](https://podcasters.apple.com/support/837-change-the-rss-feed-url) warns that changing GUIDs can produce duplicate episodes and affect analytics. Titles and enclosure URLs can change. Match on a producer-confirmed permanent episode key independent of the GUID. If the host supplies no such key, request a verified crosswalk before suggesting corrections.\\n\\n**Pilot scope for a production agency** — Compare two same-scope lists of up to 20 fictional or anonymized episode keys and literal GUIDs in plain text. Return before and after values for each changed key or flag ambiguous input for clarification. Preserve case and leading zeros. Exclude feed retrieval, media, account access, redirects, publication and platform validation. No live order or delivery commitment. Confirm intake authority and payment terms separately.\\n\\nRun `python3 compare.py` for the fictional controls. An unchanged comparison covers the supplied pairs only. It cannot detect an incorrect producer crosswalk or an episode omitted from both lists.\\n\")\nprint((p/'results.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/podcast-dec21/apple.html"
+      ],
+      "outputs": [
+        "products/services/podcast-dec21/compare.py",
+        "products/services/podcast-dec21/results.json",
+        "products/services/podcast-dec21/handoff.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797872442",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179787244212",
+  "input_sha256": "fb33b93207999abfa277ed3d49ec6dcb094a9c95aa815cbd2e48c3ce02eda280"
+}
