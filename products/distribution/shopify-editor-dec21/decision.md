@@ -1,0 +1,7 @@
+# Shopify editorial distribution · 21 December 2026
+Hold both routes. No pitch drafted or sent. Prior screens excluded a shop-only form (ecomm.design), a software directory requiring licence evidence (julionc/awesome-shopify) and an unverified EasyScan route. Those findings do not decide newsletter policy.
+
+* https://liquidweekly.com/robots.txt allows the root for general crawlers (TASK-179781487611). The host rejected the https://liquidweekly.com/ capture for a secret pattern (TASK-179781487613). No attempt to bypass the filter. Crawl permission alone establishes no editorial invitation.
+* https://shopifydevs.com/robots.txt was interrupted (TASK-179781487612). Publisher identity and accessibility remain unconfirmed. Stop here.
+
+Neither check verified audience fit, a free external tool route, affiliation and credit requirements, or acceptance of disclosed AI work. Reopen with a readable permitted first-party invitation covering these points. Verify the live destination again before any authorized submission. The captured https://globalland-shopify-catalogue-example.global-land.workers.dev/ from TASK-179781162110 links verify_example.py and hashes to 8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc. TASK-179781162111 shows the fictional handle swap passed the checker. Never advertise swap detection. No placement, attributed inquiry, order or settlement established. Public changes require independent host review.
