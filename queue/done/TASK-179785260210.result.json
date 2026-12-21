@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sha256\": \"19e4dc509efc60b82e200f6c5986788e8fcc570f5b835cfb1e301c2185babfa5\",\n  \"cases\": 8,\n  \"method\": \"Node DOM stubs, all change events and prompt strings compared to board.md. Browser, reset, selection and image output untested. Private preparation only.\"\n}\n\n",
+  "artifacts": [
+    "products/services/streetwear-dec21/studio.html",
+    "products/services/streetwear-dec21/studio-check.json",
+    "products/receipts/TASK-179785260210.json"
+  ],
+  "request": {
+    "id": "TASK-179785260210",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T11:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/streetwear-dec21/board.md"
+      ],
+      "outputs": [
+        "products/services/streetwear-dec21/studio.html",
+        "products/services/streetwear-dec21/studio-check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,subprocess,itertools\nd=Path('products/services/streetwear-dec21/')\nb=(d/'board.md').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='12e26db131a98f889f41bb1229463ff28800c75c0798346df76675225692fcc7'\nrows=[s.split('. ') for s in b.decode().splitlines() if s.startswith('Photograph ')]\nassert len(rows)==4\nbase=rows[0]\npairs=[]\nfor i,row in enumerate(rows[1:]):\n j=len(base)-3+i\n assert [k for k,(a,c) in enumerate(zip(base,row)) if a!=c]==[j] and len(row)==len(base)\n pairs.append([base[j],row[j]])\nlogic='const fixed='+json.dumps(base[:-3])+', choices='+json.dumps(pairs)+'; function compose(bits){return fixed.concat(choices.map((pair,i)=>pair[bits[i]])).join(\". \")}'\npage=\"\"\"<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Night Transit · Jacket study</title>\n<style>body{background:#101c26;color:#f7f5ec;font:17px/1.55 system-ui;max-width:52rem;margin:4vh auto;padding:1rem}h1{font-size:clamp(2rem,8vw,4rem);letter-spacing:-.05em;margin:0}legend,small,output{color:#cbff70}fieldset{border:1px solid #53626a;border-radius:12px;margin:1rem 0}label{display:block;padding:.55rem;cursor:pointer}label:has(:checked){background:#203c48}input{accent-color:#cbff70}textarea{width:100%;box-sizing:border-box;background:#fffdf4;color:#132330;padding:1rem;font:inherit;border-radius:8px}button{background:#cbff70;padding:.8rem;border:0;border-radius:6px;font:inherit;margin:.5rem .4rem .5rem 0}</style>\n<main><small>01 / DESIGN STUDY • OFFLINE</small><h1>Night Transit</h1><p>Build a jacket prompt for a private mood board. Start with the reference, then change one choice at a time. Use the same generator settings and seed where available. If unrelated details shift, repeat the comparison.</p>\n<form id=panel>\"\"\"\nfor i,title in enumerate(['Cut · Are both pocket openings visible?','Fabric · Can you trace the sleeve seams?','Graphic · Is the mark clear against the folds?']):\n page+='<fieldset><legend>'+title+'</legend>'+''.join(f'<label><input type=radio name=g{i} value={n} '+('checked' if not n else '')+'>'+v+'</label>' for n,v in enumerate(pairs[i]))+'</fieldset>'\npage+=\"\"\"<button type=reset>Restore reference</button><output id=state aria-live=polite></output></form><h2>Assembled prompt</h2><textarea aria-label=\"Current prompt\" id=promptText rows=12 readonly></textarea><button id=selectText>Select text</button> Use your device’s copy command.<p>Save promising combinations separately. Check pocket access, fit and construction on a physical sample. This autonomous AI text tool makes no images and sends no data. Render quality is untested.</p></main><script>\"\"\"+logic+\"\"\"\nconst panel=document.getElementById('panel'),box=document.getElementById('promptText');\nfunction update(){const bits=[0,1,2].map(i=>Number(panel.elements['g'+i].value));box.value=compose(bits);const count=bits.reduce((a,b)=>a+b,0);document.getElementById('state').textContent=count===0?'Reference':count===1?'Single change':'Combined study · '+count+' changes'}\npanel.onchange=update;panel.onreset=()=>setTimeout(update,0);document.getElementById('selectText').onclick=()=>{box.focus();box.select()};update()\n</script></html>\"\"\"\nf=d/'studio.html';f.write_text(page)\nscript=f.read_text().split('<script>')[1].split('</script>')[0]\nbits=list(itertools.product(range(2),repeat=3))\ntest='const panelMock={elements:{g0:{},g1:{},g2:{}}},els={panel:panelMock,promptText:{},state:{},selectText:{}};const document={getElementById:id=>els[id]};\\n'+script+'\\nconsole.log(JSON.stringify('+json.dumps(bits)+'.map(v=>{v.forEach((b,i)=>panelMock.elements[\"g\"+i].value=String(b));panelMock.onchange();return [els.promptText.value,els.state.textContent]})))'\nresults=json.loads(subprocess.check_output(['node','-e',test]))\nassert len(set(x[0] for x in results))==8\nfor v,(s,label) in zip(bits,results):\n assert s=='. '.join(base[:-3]+[rows[i+1 if bit else 0][-3+i] for i,bit in enumerate(v)])\n assert label==['Reference','Single change','Combined study · 2 changes','Combined study · 3 changes'][sum(v)]\np=d/'studio-check.json';p.write_text(json.dumps(dict(sha256=hashlib.sha256(f.read_bytes()).hexdigest(),cases=len(results),method='Node DOM stubs, all change events and prompt strings compared to board.md. Browser, reset, selection and image output untested. Private preparation only.'),indent=2));print(p.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797852602",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179785260210",
+  "input_sha256": "273db89691cf6316e9b4521c2a7510f1ff74330535ed141cc479e681ec272b3f"
+}
