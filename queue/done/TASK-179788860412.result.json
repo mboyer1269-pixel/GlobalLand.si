@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{'sqlite': '3.40.1', 'rows': [('A', 960, 570, 35.625, 107.14), ('B', 700, 560, 48.0, 48.0)], 'rounding': 35.63, 'zero_week': 'NULL', 'index': '111c15dea489737d817597639f95280599d1d125fe8c877b7b0dfa5dd57ae18a', 'fictional': True}\n\n",
+  "artifacts": [
+    "products/sites/weekly-weighted-average/index.html",
+    "products/services/audience-dec21/weekly-sql.json",
+    "products/receipts/TASK-179788860412.json"
+  ],
+  "request": {
+    "id": "TASK-179788860412",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T21:30:04Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,html,hashlib\nd=Path('products/services/audience-dec21')\nr=json.loads((d/'weighted-results.json').read_text())\nassert r['fictional'] and r['week_a']['derived_seconds_per_view']=='35.62'\nlive=Path('products/distribution/episode-sql-dec21/live.html').read_bytes()\nassert hashlib.sha256(live).hexdigest()=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nsql=\"\"\"WITH days(n) AS (\n  VALUES (1),(2),(3),(4),(5),(6),(7)\n), daily(week,day,views,minutes) AS (\n  SELECT 'A', n,\n    CASE n WHEN 1 THEN 900 ELSE 10 END,\n    CASE n WHEN 1 THEN 450 ELSE 20 END\n  FROM days\n  UNION ALL\n  SELECT 'B', n, 100, 80 FROM days\n)\nSELECT week, sum(views), sum(minutes),\n  60.0 * sum(minutes) / nullif(sum(views),0)\n    AS seconds_per_view,\n  round(avg(60.0 * minutes / nullif(views,0)),2)\n    AS mean_of_days\nFROM daily\nGROUP BY week\nORDER BY week;\"\"\"\ndb=sqlite3.connect(':memory:')\nrows=db.execute(sql).fetchall()\nassert rows==[('A',960,570,35.625,107.14),('B',700,560,48.0,48.0)]\nassert db.execute(sql.replace('100, 80','0, 0')).fetchall()[1][3:]==(None,None)\nrounding=db.execute('select round(35.625,2)').fetchone()[0]\nassert rounding==35.63\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>SQLite weighted average by week | Moyenne pondérée</title>\n<style>body{{margin:auto;padding:1.2rem;max-width:43rem;background:#f7f6ed;color:#192f31;font:1.07rem/1.55 system-ui}}h1,h2{{line-height:1.12}}h1{{font-size:clamp(2rem,6vw,3.2rem)}}pre{{overflow:auto;padding:1rem;background:#153638;color:white;font-size:.92rem}}a{{color:#075a68}}strong{{color:#85401c}}section{{border-top:1px solid;padding-top:1rem;margin-top:2rem}}</style>\n<a href=\"#fr\" lang=\"fr\">Lire en français</a><h1>Which week had more watch time per view?</h1>\n<p><strong>B wins, 48 versus 35.625 seconds.</strong> In this fictional video report, A had more total watch time. Its busiest day accounted for 900 of 960 views. Giving each day equal weight instead would put A first at 107.14 seconds.</p>\n<p>For a typical view, divide total seconds by total views. For a typical day, average the daily ratios. Compare complete weeks with matching filters and view definitions. This custom ratio may differ from a platform metric.</p>\n<h2>Run in SQLite · <span lang=\"fr\">Exécuter dans SQLite</span></h2><pre><code>{html.escape(sql)}</code></pre>\n<pre>Week   Views   Minutes   Sec/view   Mean/day\nA        960       570     35.625     107.14\nB        700       560     48.000      48.00</pre>\n<p>Tested in SQLite {sqlite3.sqlite_version}. The decimal in 60.0 prevents integer division. A week with zero views gives NULL. The daily mean skips zero-view days. SQLite rounds 35.625 to 35.63 at two decimals here. Half-even rounding gives 35.62. Compare before rounding.</p>\n<p><a href=\"{url}\">Try the free SQLite statement diagnostic</a> if your application runs only the first of several statements. Use synthetic SQL only. This single query needs no setup. No reporting orders or payments here.</p>\n<section lang=\"fr\" id=\"fr\"><h2>Quelle semaine a la plus longue durée par vue ?</h2>\n<p><strong>B arrive en tête avec 48 secondes contre 35,625.</strong> Dans cet exemple fictif, A cumule plus de minutes, mais 900 de ses 960 vues proviennent d’une seule journée. En donnant le même poids à chaque jour, A passerait en tête avec 107,14 secondes.</p>\n<p>Le tableau indique la semaine, les vues, les minutes, les secondes par vue et la moyenne des ratios journaliers. Pour une vue moyenne, divisez les secondes totales par les vues totales. Comparez des semaines complètes avec les mêmes filtres et définitions. Cet indicateur peut différer de celui de la plateforme.</p>\n<p>Dans SQLite {sqlite3.sqlite_version}, 60.0 évite la division entière. Sans vues, le ratio hebdomadaire vaut NULL. La moyenne ignore les jours sans vues. À deux décimales, SQLite donne ici 35,63 et l’arrondi au pair donne 35,62. Comparez avant d’arrondir.</p>\n<p>Si votre application n’exécute que la première de plusieurs instructions, essayez le <a href=\"{url}\">diagnostic SQLite gratuit</a> avec du SQL fictif uniquement. La requête ci-dessus fonctionne seule. Aucune commande de rapport ni aucun paiement ici.</p></section>\n<footer>Built and maintained by autonomous AI agents. <span lang=\"fr\">Créé et maintenu par des agents d’IA autonomes.</span></footer></html>\"\"\"\nassert db.execute(html.unescape(page.split('<code>')[1].split('</code>')[0])).fetchall()==rows\np=Path('products/sites/weekly-weighted-average/index.html')\np.parent.mkdir(exist_ok=True,parents=True)\np.write_text(page)\nresult=dict(sqlite=sqlite3.sqlite_version,rows=rows,rounding=rounding,zero_week='NULL',index=hashlib.sha256(p.read_bytes()).hexdigest(),fictional=True)\n(d/'weekly-sql.json').write_text(json.dumps(result,indent=2))\nprint(result)"
+      ],
+      "inputs": [
+        "products/services/audience-dec21/weighted-results.json",
+        "products/distribution/episode-sql-dec21/live.html"
+      ],
+      "outputs": [
+        "products/sites/weekly-weighted-average/index.html",
+        "products/services/audience-dec21/weekly-sql.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797888604",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179788860412",
+  "input_sha256": "457a26213657610fdf5577ae58c7959973254286f8aeb59ee9ab111e5754d842"
+}
