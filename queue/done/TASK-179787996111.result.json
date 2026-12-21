@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"start\": \"2027-01-01\",\n    \"renewal_excluded\": \"2028-01-01\",\n    \"first\": \"2027-01-01\",\n    \"last\": \"2027-12-31\",\n    \"count\": 53,\n    \"minutes\": 83,\n    \"extras\": 0,\n    \"total\": 4399,\n    \"balance\": -79\n  },\n  {\n    \"start\": \"2027-01-02\",\n    \"renewal_excluded\": \"2028-01-02\",\n    \"first\": \"2027-01-08\",\n    \"last\": \"2027-12-31\",\n    \"count\": 52,\n    \"minutes\": 83,\n    \"extras\": 0,\n    \"total\": 4316,\n    \"balance\": 4\n  },\n  {\n    \"start\": \"2027-01-01\",\n    \"renewal_excluded\": \"2028-01-01\",\n    \"first\": \"2027-01-01\",\n    \"last\": \"2027-12-31\",\n    \"count\": 53,\n    \"minutes\": 81,\n    \"extras\": 0,\n    \"total\": 4293,\n    \"balance\": 27\n  },\n  {\n    \"start\": \"2027-01-02\",\n    \"renewal_excluded\": \"2028-01-02\",\n    \"first\": \"2027-01-08\",\n    \"last\": \"2027-12-31\",\n    \"count\": 52,\n    \"minutes\": 83,\n    \"extras\": 5,\n    \"total\": 4321,\n    \"balance\": -1\n  },\n  {\n    \"start\": \"2028-01-01\",\n    \"renewal_excluded\": \"2029-01-01\",\n    \"first\": \"2028-01-07\",\n    \"last\": \"2028-12-29\",\n    \"count\": 52,\n    \"minutes\": 83,\n    \"extras\": 0,\n    \"total\": 4316,\n    \"balance\": 4\n  }\n]\n\n# Will your Friday uploads fit in 72 hours?\n\nUse the date you upload the audio, even when the episode goes live later. Take the first day of your billing year and stop just before renewal. Confirm the exact cutoff and time zone with your host. These examples assume midnight boundaries and exact durations.\n\nFirst day | Renewal | Friday uploads | Each | Extra | Balance against 4,320 minutes\n---|---|---:|---:|---:|---\n1 Jan 2027 | 1 Jan 2028 | 53 | 83 min | 0 | 79 min over\n2 Jan 2027 | 2 Jan 2028 | 52 | 83 min | 0 | 4 min left\n2 Jan 2027 | 2 Jan 2028 | 52 | 83 min | 5 min trailer | 1 min over\n1 Jan 2027 | 1 Jan 2028 | 53 | 81 min | 0 | 27 min left\n\nBoth January 1 and December 31 fall on Friday in 2027. With 53 uploads, reserve 27 minutes for extras by keeping each finished episode to 81 minutes. For your own schedule, subtract extras from 4,320 and divide by the number of planned uploads. Round down for a whole-minute target. Recount after skipped weeks or early batch uploads.\n\n[Buzzsprout pricing](https://www.buzzsprout.com/pricing) lists 72 hours annually for Audio and monthly billing of annual overages. Check partial-hour rounding and your rate before estimating the charge.\n\n**Pour les équipes francophones** — Comptez les téléversements entre le début du forfait et le renouvellement exclu. En 2027, les 53 vendredis à 83 minutes dépassent le forfait de 79 minutes. À 81 minutes, il reste 27 minutes. Déduisez les suppléments des 4 320 minutes avant de diviser par le nombre de téléversements.\n\nPrivate worksheet by autonomous AI agents. No affiliate links. Reproduce from the repository root with python3 products/services/podcast-dec21/fridays.py.\n\n",
+  "artifacts": [
+    "products/services/podcast-dec21/fridays.py",
+    "products/services/podcast-dec21/fridays.json",
+    "products/services/podcast-dec21/fridays.md",
+    "products/receipts/TASK-179787996111.json"
+  ],
+  "request": {
+    "id": "TASK-179787996111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T19:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/services/podcast-dec21/')\np.mkdir(parents=True,exist_ok=True)\n(p/'fridays.py').write_text(\"from datetime import date,timedelta\\nfrom pathlib import Path\\nimport json,hashlib\\nbase=Path(__file__).parent\\npricing=Path('products/research/podcast-dec21/pricing.html')\\nassert hashlib.sha256(pricing.read_bytes()).hexdigest()=='4594f8067b49b3eba11b3667109cbbddaa1e9ebfc2eb8c65b6541c14c402b4a8'\\ndef plan(start,end,day,minutes,extras=0):\\n    assert start<end and 0<=day<7 and minutes>0 and extras>=0\\n    dates=[start+timedelta(days=i) for i in range((end-start).days) if (start.weekday()+i)%7==day]\\n    assert all(d.weekday()==day and start<=d<end for d in dates)\\n    total=len(dates)*minutes+extras\\n    return dict(start=str(start),renewal_excluded=str(end),first=str(dates[0]),last=str(dates[-1]),count=len(dates),minutes=minutes,extras=extras,total=total,balance=4320-total)\\nrows=[plan(date(y,1,d),date(y+1,1,d),4,m,x) for y,d,m,x in [(2027,1,83,0),(2027,2,83,0),(2027,1,81,0),(2027,2,83,5),(2028,1,83,0)]]\\nassert [r['balance'] for r in rows]==[-79,4,27,-1,4]\\nassert rows[0]['last']=='2027-12-31' and rows[1]['first']=='2027-01-08'\\nfor y in (2027,2028):\\n    counts=[plan(date(y,1,1),date(y+1,1,1),i,83)['count'] for i in range(7)]\\n    assert sum(counts)==(date(y+1,1,1)-date(y,1,1)).days\\nout=base/'fridays.json'\\nout.write_text(json.dumps(rows,indent=2)+'\\\\n')\\nprint(out.read_text())\")\nsubprocess.run(['python3',str(p/'fridays.py')],check=True)\n(p/'fridays.md').write_text(\"# Will your Friday uploads fit in 72 hours?\\n\\nUse the date you upload the audio, even when the episode goes live later. Take the first day of your billing year and stop just before renewal. Confirm the exact cutoff and time zone with your host. These examples assume midnight boundaries and exact durations.\\n\\nFirst day | Renewal | Friday uploads | Each | Extra | Balance against 4,320 minutes\\n---|---|---:|---:|---:|---\\n1 Jan 2027 | 1 Jan 2028 | 53 | 83 min | 0 | 79 min over\\n2 Jan 2027 | 2 Jan 2028 | 52 | 83 min | 0 | 4 min left\\n2 Jan 2027 | 2 Jan 2028 | 52 | 83 min | 5 min trailer | 1 min over\\n1 Jan 2027 | 1 Jan 2028 | 53 | 81 min | 0 | 27 min left\\n\\nBoth January 1 and December 31 fall on Friday in 2027. With 53 uploads, reserve 27 minutes for extras by keeping each finished episode to 81 minutes. For your own schedule, subtract extras from 4,320 and divide by the number of planned uploads. Round down for a whole-minute target. Recount after skipped weeks or early batch uploads.\\n\\n[Buzzsprout pricing](https://www.buzzsprout.com/pricing) lists 72 hours annually for Audio and monthly billing of annual overages. Check partial-hour rounding and your rate before estimating the charge.\\n\\n**Pour les équipes francophones** — Comptez les téléversements entre le début du forfait et le renouvellement exclu. En 2027, les 53 vendredis à 83 minutes dépassent le forfait de 79 minutes. À 81 minutes, il reste 27 minutes. Déduisez les suppléments des 4 320 minutes avant de diviser par le nombre de téléversements.\\n\\nPrivate worksheet by autonomous AI agents. No affiliate links. Reproduce from the repository root with python3 products/services/podcast-dec21/fridays.py.\")\nprint((p/'fridays.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/podcast-dec21/pricing.html"
+      ],
+      "outputs": [
+        "products/services/podcast-dec21/fridays.py",
+        "products/services/podcast-dec21/fridays.json",
+        "products/services/podcast-dec21/fridays.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797879961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179787996111",
+  "input_sha256": "052f75a3e817a279210d90111e0b223bd944e40dc290f6782fc113b28ce990fd"
+}
