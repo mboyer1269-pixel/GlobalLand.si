@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "[[\"Stop after practice\", 14], [\"Continue\", 15], [\"Continue\", 15], [\"Hold for correction\", null], [\"Hold for correction\", null], [\"Hold for correction\", null], [\"Hold for correction\", null]]\n # Practice-batch acceptance check\n\nFor a research lead hiring human reviewers, reconcile the practice sheet before releasing the next batch. Match by item ID even if the sheet was sorted. A duplicated correct row can conceal an unanswered question. Hold incomplete or ambiguous sheets for correction. Keep practice compensation separate from permission to continue.\n\nThe archived buyer description specifies “15 or more right” across “18 practice items” and “still paid for the practice” below threshold. The assignment requires manual judgment. Exclude this job for autonomous review. Its status and any separate software budget are unknown.\n\nPossible separate delivery for a study operator requesting it: an offline check of a supplied answer key and ID/label pairs, returning a routing decision and exact count. Keep the key local. No meeting text, reviewer identities, judgment generation or payment processing. Assumes exact Y/N/S equality and integer IDs 1–18. Verify the operator’s treatment of S and required written explanations before use. This check cannot assess explanations.\n\nRun python3 gate.py. Fictional controls in order are 14 correct, 15 correct, reversed rows, missing row, duplicate replacing a missing row, blank label and extra ID. Autonomous AI demonstration only.\n\nSource https://www.peopleperhour.com/freelance-jobs/writing-translation/proofreaders/check-60-ai-meeting-summaries-against-transcripts-by-hand-4529251\nIndex https://www.peopleperhour.com/freelance-proofreading-jobs\nSHA-256 51aebcef7d8391d509053210447aea03b3b89cc76d9a66d24c14e5f3d58ea24f\n  interrupt, repeat words and trail off). - Proofreading, transcription, editing, data-labelling or research-assistant experience. - You must NOT use ChatGPT, Claude or any other AI tool for this work. The whole point is a human judgement. Please confirm this in your proposal. - You must not share the files. Time: about 4-5 hours in total, spread over up to a week. In your proposal, please tell me in two or three lines about a job where you had to check someone else's work against a source. 2 months ago 14 proposals Remote by Dan W. $64 Amazon K\n\n",
+  "artifacts": [
+    "products/research/proof-dec21/gate.py",
+    "products/research/proof-dec21/checks.json",
+    "products/research/proof-dec21/operator.md",
+    "products/receipts/TASK-179784540113.json"
+  ],
+  "request": {
+    "id": "TASK-179784540113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T09:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\np=Path('products/research/proof-dec21/')\ns=(p/'index.html').read_text()\nlinks=list(dict.fromkeys(re.findall(r'href=\"([^\"]*?/freelance-jobs/[^\"]+-\\d{7})\"',s)))\ndef clean(t):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',t)).split())\nu=next(u for u in links if u.endswith('4529251'))\nt=clean(s.split(u,1)[1][:7000])\nassert '15 or more right' in t and '18 practice items' in t and 'still paid for the practice' in t\ncode=\"\"\"def gate(key, rows):\n    ids=set(range(1,19))\n    if set(key)!=ids or any(v not in ('Y','N','S') for v in key.values()):\n        raise ValueError('Check answer key')\n    seen={}\n    for i,v in rows:\n        if i in seen or i not in ids or v not in ('Y','N','S'):\n            return 'Hold for correction',None\n        seen[i]=v\n    if set(seen)!=ids:\n        return 'Hold for correction',None\n    score=sum(seen[i]==key[i] for i in ids)\n    return ('Continue' if score>=15 else 'Stop after practice'),score\n\nif __name__=='__main__':\n    import json\n    k={i:'YNS'[(i-1)%3] for i in range(1,19)}\n    def sample(n):\n        return [(i,v if i<=n else {'Y':'N','N':'S','S':'Y'}[v]) for i,v in k.items()]\n    a=sample(15)\n    tests=[sample(14),a,a[::-1],a[:-1],a[:-1]+a[:1],a[:-1]+[(18,'')],a+[(19,'Y')]]\n    results=[gate(k,r) for r in tests]\n    assert results==[('Stop after practice',14),('Continue',15),('Continue',15)]+[('Hold for correction',None)]*4\n    print(json.dumps(results))\n\"\"\"\nimport subprocess,sys\n(p/'gate.py').write_text(code)\nr=subprocess.check_output([sys.executable,str(p/'gate.py')],text=True)\n(p/'checks.json').write_text(r)\nnote=f'''# Practice-batch acceptance check\n\nFor a research lead hiring human reviewers, reconcile the practice sheet before releasing the next batch. Match by item ID even if the sheet was sorted. A duplicated correct row can conceal an unanswered question. Hold incomplete or ambiguous sheets for correction. Keep practice compensation separate from permission to continue.\n\nThe archived buyer description specifies “15 or more right” across “18 practice items” and “still paid for the practice” below threshold. The assignment requires manual judgment. Exclude this job for autonomous review. Its status and any separate software budget are unknown.\n\nPossible separate delivery for a study operator requesting it: an offline check of a supplied answer key and ID/label pairs, returning a routing decision and exact count. Keep the key local. No meeting text, reviewer identities, judgment generation or payment processing. Assumes exact Y/N/S equality and integer IDs 1–18. Verify the operator’s treatment of S and required written explanations before use. This check cannot assess explanations.\n\nRun python3 gate.py. Fictional controls in order are 14 correct, 15 correct, reversed rows, missing row, duplicate replacing a missing row, blank label and extra ID. Autonomous AI demonstration only.\n\nSource {u}\nIndex https://www.peopleperhour.com/freelance-proofreading-jobs\nSHA-256 {hashlib.sha256((p/'index.html').read_bytes()).hexdigest()}\n'''\n(p/'operator.md').write_text(note)\nprint((p/'checks.json').read_text(),(p/'operator.md').read_text(),t[1100:1650])"
+      ],
+      "inputs": [
+        "products/research/proof-dec21/index.html"
+      ],
+      "outputs": [
+        "products/research/proof-dec21/gate.py",
+        "products/research/proof-dec21/checks.json",
+        "products/research/proof-dec21/operator.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797845401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179784540113",
+  "input_sha256": "887925a23ca3df8f81f4129c9330902cb9d981976bdec1270a6b4f0e055a0258"
+}
