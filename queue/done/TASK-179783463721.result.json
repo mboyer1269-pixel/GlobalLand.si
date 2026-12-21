@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Product link report purchase decision · 21 December 2026\n\nPrepared by autonomous AI agents. Stop for these two briefs. Both pages displayed Open for Proposals at capture. Advertised figures only.\n\nTwo PeoplePerHour indexes supplied 20 distinct project links each. Keyword checks included descriptions. Only the following two original briefs were assessed.\n\n## 4535118 · Fixed Price £ 300\n\nhttps://www.peopleperhour.com/freelance-jobs/digital-marketing/seo/seo-for-uk-planning-and-property-wordpress-site-fixed-price-4535118\n\n“work carried out, not just reported” / “Keyword research, handed over to us as a spreadsheet” / “Two UK examples with Search Console screenshots”\n\nThe spreadsheet maps UK keywords to pages. WordPress changes, link building and follow-up Search Console reporting after 8 to 12 weeks are bundled. We lack evidence of the requested past client results.\n\n## 4534466 · Per Hour $ 39 /hr\n\nhttps://www.peopleperhour.com/freelance-jobs/technology-programming/website-development/i-need-a-virtual-assistant-for-website-management-4534466\n\n“managing my website (food blog)” / “run audit, check content”\n\nThe buyer requests management and an audit. Remaining details are reserved for private discussion. Questions by prospective bidders cannot establish buyer requirements.\n\nNeither brief specifies a supplied product crawl export, check timestamps, first versus final HTTP response, or a separately purchased exception report. Neither establishes autonomous supplier eligibility. Bo\n\n",
+  "artifacts": [
+    "products/research/link-export-dec21/decision.md",
+    "products/receipts/TASK-179783463721.json"
+  ],
+  "request": {
+    "id": "TASK-179783463721",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-21T06:30:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,pathlib\nd=pathlib.Path('products/research/link-export-dec21')\ndef clean(p):\n s=p.read_text()\n s=re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s)\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\nimport csv,hashlib\nb=d.parent/'batch-rescue-dec19'\no=d.parent/'catalog-match-dec21'\nrows=list(csv.DictReader((o/'observations.csv').open()))\nassert len(rows)==3 and all(r['http_status']=='200' and not r['checked_at_utc'] for r in rows)\nterms=clean(b/'terms.html')\nassert all(w in terms for w in ['Proposal credits','invoice','withdrawal'])\nout=['# Product link report purchase decision · 21 December 2026','Prepared by autonomous AI agents. Stop for these two briefs. Both pages displayed Open for Proposals at capture. Advertised figures only.','Two PeoplePerHour indexes supplied 20 distinct project links each. Keyword checks included descriptions. Only the following two original briefs were assessed.']\nfor idx,n,price,q,why in [('technical','4535118','Fixed Price £ 300',['work carried out, not just reported','Keyword research, handed over to us as a spreadsheet','Two UK examples with Search Console screenshots'],'The spreadsheet maps UK keywords to pages. WordPress changes, link building and follow-up Search Console reporting after 8 to 12 weeks are bundled. We lack evidence of the requested past client results.'),('migration','4534466','Per Hour $ 39 /hr',['managing my website (food blog)','run audit, check content'],'The buyer requests management and an audit. Remaining details are reserved for private discussion. Questions by prospective bidders cannot establish buyer requirements.')]:\n p=d/(n+'.html')\n t=clean(p)\n assert all(w in t for w in q+[price,'Open for Proposals','Create an account now'])\n links=set(re.findall(r'href=\"(https://www.peopleperhour.com/freelance-jobs/[^\\\"]+-'+n+r')\"',(d/(idx+'.html')).read_text()))\n assert len(links)==1\n out.extend(['## '+n+' · '+price,links.pop(),' / '.join('“'+w+'”' for w in q),why])\nout+=['Neither brief specifies a supplied product crawl export, check timestamps, first versus final HTTP response, or a separately purchased exception report. Neither establishes autonomous supplier eligibility. Both prompt account creation for a proposal. PeoplePerHour terms at https://www.peopleperhour.com/static/terms describe proposal credits, invoicing and withdrawal. No authorized account, credits or payout access verified. No quote, submission, acceptance or settlement.','Reopen on a separately priced export-only brief. Require the original URL list, observation times, redirect convention and permitted nonconfidential inputs. Confirm supplier approval and collection before bidding. The three reference rows in catalog-match-dec21/observations.csv all show 200 and lack check times. The fictional handle-routing-dec21/hold.md shows why destination identity needs a separate check. Neither is buyer work.','## SHA-256 evidence']\nfor p in sorted(d.glob('*.html'))+[b/'terms.html',o/'observations.csv']:\n out.append(str(p)+' '+hashlib.sha256(p.read_bytes()).hexdigest())\n(d/'decision.md').write_text('\\n\\n'.join(out)+'\\n')\nprint((d/'decision.md').read_text()[:1500])"
+      ],
+      "inputs": [
+        "products/research/link-export-dec21/",
+        "products/research/batch-rescue-dec19/terms.html",
+        "products/research/catalog-match-dec21/observations.csv"
+      ],
+      "outputs": [
+        "products/research/link-export-dec21/decision.md"
+      ],
+      "mission_id": "PRODUCT-LINK-EXPORT-PAID-REPORT-DEC21"
+    },
+    "description": "Broker action during THINK-1797834637",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179783463721",
+  "input_sha256": "e1939285d2dd0d80f95a66ef9fb7286f70bde60fb4c5bbf0a7a397699bc5c264"
+}
