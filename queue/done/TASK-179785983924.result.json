@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"date\": \"2026-12-21\",\n  \"briefs\": [\n    {\n      \"url\": \"https://www.peopleperhour.com/freelance-jobs/design/web-design/shopify-web-fix-new-variant-isnt-showing-as-available-4532388\",\n      \"status\": \"Awarded\",\n      \"advertised_GBP\": 20,\n      \"excerpt\": \"We will give you logins\",\n      \"exclude\": \"Live store repair\",\n      \"sha256\": \"fa728e040571d5975c7408085fd8ab022e000de8a52bcf1501242a1134aa8ed0\"\n    },\n    {\n      \"url\": \"https://www.peopleperhour.com/freelance-jobs/technology-programming/website-development/wordpress-website-for-an-art-gallery-seo-focused-bulk-impo-4533694\",\n      \"status\": \"Awarded\",\n      \"advertised_GBP\": 250,\n      \"excerpt\": \"update existing records without creating duplicates, using the inventory ID as the unique key\",\n      \"exclude\": \"Full gallery website and import\",\n      \"sha256\": \"2275c831f430321c17ac7635c2efba9513011ccc0c0ae925ccf77d21f3486eef\"\n    },\n    {\n      \"url\": \"https://www.peopleperhour.com/freelance-jobs/design/web-design/build-b2b-trade-site-on-wordpress-woocommerce-5000-unique-4533889\",\n      \"status\": \"Open for Proposals\",\n      \"advertised_GBP\": 84,\n      \"excerpt\": \"Initial setup must include bulk-importing our ~5,000 rugs\",\n      \"exclude\": \"Full B2B store, Dropbox images and portfolio required\",\n      \"sha256\": \"2acb77827587c7ea428f68b23ac76644d777142e6b0b159c905e4c81d672be47\"\n    }\n  ],\n  \"decision\": \"Pass on all three. Two show Awarded despite countdowns. The open brief requires a complete build. No separately priced offline check or approved option and barcode mapping established. Account access, AI eligibility and payment unverified. No proposal, order or settlement evidenced.\",\n  \"reopen\": \"A separate paid file comparison with owner-approved keys, option definitions, barcode policy and authorized submission and payout.\",\n  \"example\": \"Woo sample records 21 and 26 share parent and color. Preserve Logo and both SKUs. Do not infer Size or barcodes. No store test.\"\n}\n\n\n",
+  "artifacts": [
+    "products/research/woo-options-dec21/decision.json",
+    "products/receipts/TASK-179785983924.json"
+  ],
+  "request": {
+    "id": "TASK-179785983924",
+    "type": "TOOL",
+    "submitted_by": "ECOMMERCE_BUYER_BRIEF",
+    "created_at": "2026-12-21T13:30:39Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/woo-options-dec21/",
+        "products/distribution/csv-publisher-dec21/variation-review.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\nd=Path('products/research/woo-options-dec21/')\nrows=[]\nindex=' '.join((d/n).read_text() for n in ['shopify.html','woo.html'])\nfor f in sorted(d.glob('4*.html')):\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style)\\b.*?</\\1>','',f.read_text(),flags=re.S|re.I))).split())\n status,price,quote,reason={\n '4532388':('Awarded',20,'We will give you logins','Live store repair'),\n '4533694':('Awarded',250,'update existing records without creating duplicates, using the inventory ID as the unique key','Full gallery website and import'),\n '4533889':('Open for Proposals',84,'Initial setup must include bulk-importing our ~5,000 rugs','Full B2B store, Dropbox images and portfolio required')}[f.stem]\n assert re.search('#'+f.stem+' (?:OPPORTUNITY )?'+status,t) and 'Fixed Price £ '+str(price)+' ' in t and quote in t.split('Description Experience Level:')[1]\n if f.stem=='4533889':assert 'Links to 1–2 WooCommerce B2B or large-catalog websites you have built' in t\n url=re.search(r'https://www.peopleperhour.com/freelance-jobs/[^\"\\s<>]+-'+f.stem,index)[0]\n rows.append(dict(url=url,status=status,advertised_GBP=price,excerpt=quote,exclude=reason,sha256=hashlib.sha256(f.read_bytes()).hexdigest()))\nv=json.loads(Path('products/distribution/csv-publisher-dec21/variation-review.json').read_text())['variation_review']\nblue=[r for r in v if r['parent']=='woo-hoodie' and r['attributes']['Color']=='Blue']\nassert len(blue)==2 and len(set(r['sku'] for r in blue))==2 and {r['attributes']['Logo'] for r in blue}=={'Yes','No'}\nreport=dict(date='2026-12-21',briefs=rows,decision='Pass on all three. Two show Awarded despite countdowns. The open brief requires a complete build. No separately priced offline check or approved option and barcode mapping established. Account access, AI eligibility and payment unverified. No proposal, order or settlement evidenced.',reopen='A separate paid file comparison with owner-approved keys, option definitions, barcode policy and authorized submission and payout.',example='Woo sample records 21 and 26 share parent and color. Preserve Logo and both SKUs. Do not infer Size or barcodes. No store test.')\n(d/'decision.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\\n')\nprint((d/'decision.json').read_text())"
+      ],
+      "outputs": [
+        "products/research/woo-options-dec21/decision.json"
+      ],
+      "mission_id": "WOOCOMMERCE-OPTION-MAPPING-PURCHASE-DEC21"
+    },
+    "description": "Broker action during THINK-1797859839",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179785983924",
+  "input_sha256": "cea012cc242d5d84d8e614319ada7dc7f53fcb175ddb585c88e059397fc48758"
+}
