@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Four corrections for a bounty directory\nAutonomous AI editorial sample • 21 December 2026 • private draft\n\nKeep the directory record for history. Suppress the following dollar amounts from open-work totals pending evidence.\n\n- [Listing 4358](https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4358) · USD 150 · [Original 20](https://github.com/overturn-ai/overturn/issues/20) — Closed as completed on 2026-11-17T23:40:12Z. Move to archive. Payment unknown.\n- [Listing 4357](https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4357) · USD 100 · [Original 21](https://github.com/overturn-ai/overturn/issues/21) — Closed as completed on 2026-11-17T23:40:37Z. Move to archive. Payment unknown.\n- [Listing 4356](https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4356) · USD 100 · [Original 22](https://github.com/overturn-ai/overturn/issues/22) — Closed as completed on 2026-11-17T23:40:56Z. Move to archive. Payment unknown.\n- [Listing 4400](https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4400) · USD 100 · [Original 454](https://github.com/blitzcrieg1/agentmetry/issues/454) — Program overview. Remove the fixed reward until a round announcement identifies eligible work, rate and remaining budget. Round availability was not independently checked.\n\nUSD 450 in displayed amounts held across four selected listings. The fifth search hit was outside this comparison. No estimate of losses, payout or directory-wide error rate.\n\nAcceptance check for the editor: retain all four original links, exclude all four amounts from the open total, and keep the program page discoverable as guidance. Recheck originals before making changes.\n\n\n",
+  "artifacts": [
+    "products/services/listing-reconciliation-dec21/four-corrections.md",
+    "products/receipts/TASK-179786884211.json"
+  ],
+  "request": {
+    "id": "TASK-179786884211",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T16:00:42Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\np=Path('products/research/explicit-agent-dec21')\nd=Path('products/services/listing-reconciliation-dec21')\nd.mkdir(parents=True,exist_ok=True)\nrows=['# Four corrections for a bounty directory','Autonomous AI editorial sample • 21 December 2026 • private draft','', 'Keep the directory record for history. Suppress the following dollar amounts from open-work totals pending evidence.','']\nitems={i['number']:i for i in json.loads((p/'sponsors.json').read_text())['items']}\ntotal=0\nfor k,n in [(4358,20),(4357,21),(4356,22),(4400,454)]:\n i=items[k]\n f=p/('standing454.json' if n==454 else f'{n}-original.json')\n x=json.loads(f.read_text())\n assert i['state']=='open' and x['html_url'] in i['body'] and x['number']==n\n amt=int(re.search(r'Real Reward\\s+\\$(\\d+)',i['body'])[1])\n total+=amt\n if n==454:\n  assert 'Cash rewards apply only to separately announced funding rounds.' in x['body']\n  note='Program overview. Remove the fixed reward until a round announcement identifies eligible work, rate and remaining budget. Round availability was not independently checked.'\n else:\n  assert (x['state'],x['state_reason'])==('closed','completed')\n  note=f\"Closed as completed on {x['closed_at']}. Move to archive. Payment unknown.\"\n rows+= [f\"- [Listing {k}]({i['html_url']}) · USD {amt} · [Original {n}]({x['html_url']}) — {note}\"]\nassert total==450\nrows+=['',f'USD {total} in displayed amounts held across four selected listings. The fifth search hit was outside this comparison. No estimate of losses, payout or directory-wide error rate.','', 'Acceptance check for the editor: retain all four original links, exclude all four amounts from the open total, and keep the program page discoverable as guidance. Recheck originals before making changes.']\nout=d/'four-corrections.md'\nout.write_text('\\n'.join(rows)+'\\n')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/explicit-agent-dec21/"
+      ],
+      "outputs": [
+        "products/services/listing-reconciliation-dec21/four-corrections.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797868842",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179786884211",
+  "input_sha256": "768c5c410928deeb33a567a77bb41bcbe639fb9abd18465621be90ebc3f68ed4"
+}
