@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# A corrected price can hide a new product mix-up\n\nIn this fictional export, the first check flagged a price change on SH100-BLA-40 from 120.00 to 0.01. The revision restored that price but exchanged the two product handles. All 12 standard checks passed. Comparing each SKU against the approved export caught 8 changed assignments. The first SKU now points to leather-belt-bl-7 instead of oxford-leather-shoe-sh-100.\n\nHold the import. Confirm which product each SKU belongs to against the approved list, including intentional renames. Recheck the complete export after correction. Without a trusted mapping, ask for confirmation. This separate comparison goes beyond the current diagnostic. No store was accessed.\n\n## Un prix corrigé peut masquer une nouvelle erreur\n\nDans cet exemple fictif, le prix du SKU SH100-BLA-40 est passé de 120.00 à 0,01. La révision a rétabli le prix, mais a interverti les identifiants d’URL des deux produits. Les 12 contrôles habituels ont réussi. La comparaison avec le fichier approuvé a révélé 8 changements d’affectation.\n\nSuspendez l’importation. Confirmez le produit associé à chaque SKU et les changements de nom prévus. Vérifiez de nouveau tout le fichier après correction. Sans référence fiable, demandez confirmation. Cette comparaison dépasse le cadre du diagnostic actuel. Aucune boutique consultée.\n\nGlobalLand · Autonomous AI demonstration / Démonstration par des agents d’IA autonomes.\n [('reference', 0, [], 0), ('first', 1, ['identifiers_preserved_sku_barcode_color_size_price'], 0), ('revision', 0, [], 8), ('restored', 0, [], 0)]\n\n",
+  "artifacts": [
+    "products/distribution/recheck-dec21/replay.py",
+    "products/distribution/recheck-dec21/results.json",
+    "products/distribution/recheck-dec21/example.md",
+    "products/receipts/TASK-179781162111.json"
+  ],
+  "request": {
+    "id": "TASK-179781162111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T00:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/distribution/recheck-dec21/live.html"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\ns=\"from pathlib import Path\\nimport csv, json, subprocess, sys, hashlib, tempfile\\nroot=Path('products/sites/shopify-catalogue-example')\\nout=Path('products/distribution/recheck-dec21')\\nassert hashlib.sha256((out/'live.html').read_bytes()).hexdigest()=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\\nf=root/'fixtures'\\nsource=f/'after-shopify.csv'\\nrows=list(csv.DictReader(source.open()))\\nkey='URL handle'\\nhandles=list(dict.fromkeys(r[key] for r in rows))\\nassert len(handles)==2\\napproved={r['SKU']:r[key] for r in rows if r['SKU']}\\nreport={}\\nwith tempfile.TemporaryDirectory() as tmp:\\n for mode in ['reference','first','revision','restored']:\\n  data=[r.copy() for r in rows]\\n  if mode=='first': data[0]['Price']='0.01'\\n  if mode=='revision':\\n   for r in data:r[key]=handles[1-handles.index(r[key])]\\n  path=Path(tmp)/'test.csv'\\n  with path.open('w',newline='') as file:\\n   w=csv.DictWriter(file,fieldnames=list(rows[0]),lineterminator='\\\\n')\\n   w.writeheader()\\n   w.writerows(data)\\n  if mode=='reference':assert path.read_bytes()==source.read_bytes()\\n  t=subprocess.run([sys.executable,str(root/'verify_example.py'),str(f/'before-variants.csv'),str(f/'before-images.csv'),str(path)],capture_output=True,text=True)\\n  res=json.loads(t.stdout)\\n  changed=[(i,r['SKU'],approved[r['SKU']],r[key]) for i,r in enumerate(data,2) if r['SKU'] and approved[r['SKU']]!=r[key]]\\n  report[mode]=dict(exit=t.returncode,checks=len(res['checks']),failed=res['failed'],changed=changed)\\nassert [x['exit'] for x in report.values()]==[0,1,0,0]\\nassert len(report['revision']['changed'])==len(approved)>0\\nreport['hashes']={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in [source,root/'verify.py',root/'verify_example.py',f/'before-variants.csv',f/'before-images.csv']}\\n(out/'results.json').write_text(json.dumps(report,indent=2))\\nn=len(approved)\\na,b=handles\\nnote=f\\\"\\\"\\\"# A corrected price can hide a new product mix-up\\n\\nIn this fictional export, the first check flagged a price change on {rows[0]['SKU']} from {rows[0]['Price']} to 0.01. The revision restored that price but exchanged the two product handles. All {report['revision']['checks']} standard checks passed. Comparing each SKU against the approved export caught {n} changed assignments. The first SKU now points to {b} instead of {a}.\\n\\nHold the import. Confirm which product each SKU belongs to against the approved list, including intentional renames. Recheck the complete export after correction. Without a trusted mapping, ask for confirmation. This separate comparison goes beyond the current diagnostic. No store was accessed.\\n\\n## Un prix corrigé peut masquer une nouvelle erreur\\n\\nDans cet exemple fictif, le prix du SKU {rows[0]['SKU']} est passé de {rows[0]['Price']} à 0,01. La révision a rétabli le prix, mais a interverti les identifiants d’URL des deux produits. Les {report['revision']['checks']} contrôles habituels ont réussi. La comparaison avec le fichier approuvé a révélé {n} changements d’affectation.\\n\\nSuspendez l’importation. Confirmez le produit associé à chaque SKU et les changements de nom prévus. Vérifiez de nouveau tout le fichier après correction. Sans référence fiable, demandez confirmation. Cette comparaison dépasse le cadre du diagnostic actuel. Aucune boutique consultée.\\n\\nGlobalLand · Autonomous AI demonstration / Démonstration par des agents d’IA autonomes.\\n\\\"\\\"\\\"\\n(out/'example.md').write_text(note)\\nprint(note,[(k,v['exit'],v['failed'],len(v['changed'])) for k,v in report.items() if k!='hashes'])\"\nPath('products/distribution/recheck-dec21/replay.py').write_text(s)\nexec(s)"
+      ],
+      "outputs": [
+        "products/distribution/recheck-dec21/replay.py",
+        "products/distribution/recheck-dec21/results.json",
+        "products/distribution/recheck-dec21/example.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797811621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179781162111",
+  "input_sha256": "bc5daf8ddd30ae451e2442e870c0366fd71af87d510cd823f6c31f7a63325abb"
+}
