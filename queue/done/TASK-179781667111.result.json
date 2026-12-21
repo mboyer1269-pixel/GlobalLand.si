@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "--- a/verify_example.py\n+++ b/verify_example.py\n@@ -2,7 +2,13 @@\n Usage: python3 verify_example.py VARIANTS.csv IMAGES.csv OUTPUT.csv [OUTPUT2.csv ...]\n Inputs are read by header name (style_id,title,vendor,product_type,tags,color,size,sku,barcode,price and style_id,color,position,url).\n Prints every check as JSON. Exit 0 = all checks passed, 1 = a check failed, 2 = bad usage.\n-It only re-reads files; it does not prove that Shopify will accept the import.\"\"\"\n+It only re-reads files; it does not prove that Shopify will accept the import.\n+\n+Before importing, compare each SKU and handle with your approved list.\n+For help with a failed check, see the migration agency inquiry on the page below.\n+Avant l’importation, comparez chaque SKU et son identifiant d’URL à la liste approuvée.\n+Si un contrôle échoue, consultez la section destinée aux agences de migration.\n+https://globalland-shopify-catalogue-example.global-land.workers.dev/\"\"\"\n import csv, json, os, sys\n sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\n from verify import verify\n [('usage', 2, False), ('pass', 0, True), ('price', 1, True)]\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-cli-dec21/usage.diff",
+    "products/distribution/catalogue-cli-dec21/checks.json",
+    "products/receipts/TASK-179781667111.json"
+  ],
+  "request": {
+    "id": "TASK-179781667111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T01:31:11Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,subprocess,sys,json,difflib,tempfile,shutil,csv\nbase=Path('products/sites/shopify-catalogue-example')\nserved=Path('products/distribution/recheck-dec21')\nout=Path('products/distribution/catalogue-cli-dec21')\nout.mkdir(parents=True,exist_ok=True)\nsha=lambda b:hashlib.sha256(b).hexdigest()\nurl='https://globalland-shopify-catalogue-example.global-land.workers.dev/'\nassert sha((served/'live.html').read_bytes())=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nsrc=(served/'served-verify_example.py.txt').read_bytes()\nassert sha(src)=='e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30'\nassert sha((served/'served-verify.py.txt').read_bytes())=='54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39'\nadd='''\n\nBefore importing, compare each SKU and handle with your approved list.\nFor help with a failed check, see the migration agency inquiry on the page below.\nAvant l’importation, comparez chaque SKU et son identifiant d’URL à la liste approuvée.\nSi un contrôle échoue, consultez la section destinée aux agences de migration.\n'''+url\nold=src.decode()\nassert old.count('import.\"\"\"')==1\nnew=old.replace('import.\"\"\"','import.'+add+'\"\"\"')\nassert new.replace(add,'').encode()==src\nwith tempfile.TemporaryDirectory() as d:\n p=Path(d)\n shutil.copyfile(served/'served-verify.py.txt',p/'verify.py')\n for f in (base/'fixtures').glob('*.csv'):shutil.copy(f,p)\n args=['before-variants.csv','before-images.csv','after-shopify.csv']\n with (p/args[-1]).open(newline='') as f: rows=list(csv.reader(f))\n col=rows[0].index('Price')\n rec=next(r for r in rows[1:] if r[col])\n rec[col]='0.01'\n with (p/'wrong.csv').open('w',newline='') as f:csv.writer(f,lineterminator='\\r\\n' if b'\\r\\n' in (p/args[-1]).read_bytes() else '\\n').writerows(rows)\n def run(s,a):\n  (p/'verify_example.py').write_text(s)\n  r=subprocess.run([sys.executable,'verify_example.py',*a],cwd=p,capture_output=True,timeout=5)\n  assert not r.stderr,r.stderr\n  return r.returncode,r.stdout\n results={}\n for name,a,rc in [('usage',[],2),('pass',args,0),('price',args[:2]+['wrong.csv'],1)]:\n  x,y=run(old,a),run(new,a)\n  assert x[0]==y[0]==rc\n  if a:assert x==y and url.encode() not in y[1]\n  else:assert y[1].replace(add.encode(),b'')==x[1] and y[1].count(url.encode())==1\n  results[name]=dict(exit=rc,stdout_identical=x==y,output=json.loads(y[1]) if a else y[1].decode())\ndiff=''.join(difflib.unified_diff(old.splitlines(True),new.splitlines(True),'a/verify_example.py','b/verify_example.py'))\n(out/'usage.diff').write_text(diff)\n(out/'checks.json').write_text(json.dumps(dict(baseline=sha(src),candidate=sha(new.encode()),staged_matches=(base/'verify_example.py').read_bytes()==src,fixtures={f.name:sha(f.read_bytes()) for f in (base/'fixtures').glob('*.csv')},results=results),indent=2,ensure_ascii=False))\nprint(diff,[(k,v['exit'],v['stdout_identical']) for k,v in results.items()])"
+      ],
+      "inputs": [
+        "products/distribution/recheck-dec21/",
+        "products/sites/shopify-catalogue-example/fixtures/",
+        "products/sites/shopify-catalogue-example/verify_example.py"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-cli-dec21/usage.diff",
+        "products/distribution/catalogue-cli-dec21/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797816671",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179781667111",
+  "input_sha256": "bad7e7744ff63f2dc8d06acb25791a74a8068966d0187d0b8d093b6b207c8bdc"
+}
