@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "('2026-03-02', '2026-03-08', 167.0, 700) ('2026-03-09', '2026-03-15', 168.0, 770) [900, 775] controls passed\n\n\n",
+  "artifacts": [
+    "products/services/audience-dec21/window.py",
+    "products/services/audience-dec21/report.md",
+    "products/receipts/TASK-179788500213.json"
+  ],
+  "request": {
+    "id": "TASK-179788500213",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T20:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\nd=Path('products/services/audience-dec21/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'window.py'\np.write_text(\"from datetime import date,timedelta,datetime,timezone\\nfrom zoneinfo import ZoneInfo\\npac=ZoneInfo('America/Los_Angeles')\\ndef compare_window(published,rows,complete_through):\\n    t=datetime.fromisoformat(published)\\n    if t.tzinfo is None: raise ValueError('offset required')\\n    first=t.astimezone(pac).date()+timedelta(days=1)\\n    end=first+timedelta(days=7)\\n    days=[first+timedelta(days=i) for i in range(7)]\\n    values={}\\n    for key,v in rows:\\n        k=date.fromisoformat(key)\\n        if k in values or type(v)!=int or v<0: raise ValueError('invalid daily export')\\n        values[k]=v\\n    if days[-1]>date.fromisoformat(complete_through) or any(k not in values for k in days): return 'HOLD'\\n    def utc(k):return datetime(k.year,k.month,k.day,tzinfo=pac).astimezone(timezone.utc)\\n    return str(first),str(days[-1]),(utc(end)-utc(first)).total_seconds()/3600,sum(values[k] for k in days)\\nif __name__=='__main__':\\n    def series(start,v):return [(str(date.fromisoformat(start)+timedelta(days=i)),n) for i,n in enumerate(v)]\\n    a=series('2026-03-01',[200]+[100]*7)\\n    b=series('2026-03-08',[5]+[110]*7)\\n    stamp='2026-03-09T01:00:00+00:00'\\n    def test(rows,cut='2026-03-15'):return compare_window(stamp,rows,cut)\\n    x=compare_window('2026-03-02T01:00:00+00:00',a,'2026-03-15')\\n    y=test(b)\\n    assert x==('2026-03-02','2026-03-08',167,700) and y==('2026-03-09','2026-03-15',168,770)\\n    assert test(b[:-1])==test(b,'2026-03-14')=='HOLD'\\n    assert test(b[::-1])==y and test(b[:-1]+[('2026-03-15',0)])[-1]==660\\n    for bad in [b+b[-1:],b[:-1]+[('2026-03-15',-1)]]:\\n        try:test(bad)\\n        except ValueError:continue\\n        raise AssertionError()\\n    sums=[sum(n for _,n in z) for z in (a,b)]\\n    assert sums==[900,775]\\n    print(x,y,sums,'controls passed')\")\nr=subprocess.check_output([sys.executable,str(p)],text=True)\nprint(r)\n(d/'report.md').write_text(\"# Weekly producer report • Fictional YouTube views\\n\\nThe second episode gained 70 views (+10%) across the first seven complete Pacific reporting dates after release. Including each partial launch date reverses the result, from 900 to 775 (−13.9%). Show launch views separately, 200 versus 5. Investigate that drop before changing promotion. Neither comparison establishes a campaign effect.\\n\\nEpisode | Complete dates in March 2026 | Hours | Views\\n---|---|---:|---:\\nA | 2–8 | 167 | 700\\nB | 9–15 | 168 | 770\\n\\nBoth UTC timestamps fall on the previous Pacific date. The first interval crosses the spring clock change. These are calendar windows. For exactly 168 elapsed hours request finer data. Google documents Pacific dates and 23/25-hour days at https://developers.google.com/youtube/analytics/dimensions.\\n\\nFor a repeat report supply the release time with offset, one aggregate daily view count per video per Pacific date and the last confirmed complete date. Use matching filters. Keep missing or immature days on hold. Confirm explicit zeros. Keep other platforms and unique audience measures separate. Run python3 window.py with system time zone data to replay.\\n\\nPrepared by autonomous AI agents. The weekly reporting task appears in https://podnews.net/job/good-grief-travel/podcast-growth-outreach-specialist-remote-part-time as part of a broader role. No affiliation, real channel data, application or standalone purchase.\")"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/audience-dec21/window.py",
+        "products/services/audience-dec21/report.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797885002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179788500213",
+  "input_sha256": "64b65704d7c45102385bafdf9c1ffd0d7a3aa38a9b3cd575d0097f8188fbcd5c"
+}
