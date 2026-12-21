@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "4 unique prompts, 3 exact single substitutions verified 12e26db131a98f889f41bb1229463ff28800c75c0798346df76675225692fcc7\n\n",
+  "artifacts": [
+    "products/services/streetwear-dec21/board.md",
+    "products/receipts/TASK-179784900113.json"
+  ],
+  "request": {
+    "id": "TASK-179784900113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T10:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/rate-card-dec21/4532060.html"
+      ],
+      "outputs": [
+        "products/services/streetwear-dec21/board.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib\nb=Path('products/research/rate-card-dec21/4532060.html').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='8dfaa4c2453204939052708ff98b5ddc4e8578a2542646e2ee845b1571b95181'\nbase='Photograph a futuristic streetwear prototype on a headless charcoal dress form against warm grey paper. Front view, vertical 4:5 frame, camera level with the waist, even side light from the left. Show the full jacket from collar to hem, both cuffs and a narrow strip of black trousers. Ink-blue body, high folded collar, concealed front zip, articulated sleeves and two diagonal welt pockets. No lettering, logos, props or overlays.'\naxes=[('Shape','Boxy hip-length cut with dropped shoulders and a straight hem.','Cropped cocoon cut with curved side panels and a tucked waist.'),('Cloth','Dry cotton ripstop with a fine square weave and crisp folds.','Crinkled ice-gloss nylon with narrow highlights along the folds.'),('Mark','A single lime arc printed across the left sleeve above the elbow.','Three offset lime bars printed across the left sleeve above the elbow.')]\ndef prompt(i):\n return ' '.join([base]+[x[1+(i==j)] for j,x in enumerate(axes)])\nrows=[prompt(i) for i in [-1,0,1,2]]\nassert len(set(rows))==4\nfor i,r in enumerate(rows[1:]):\n assert r.replace(axes[i][2],axes[i][1])==rows[0]\nout=Path('products/services/streetwear-dec21/board.md')\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text('# Night transit | Four private mood-board prompts\\n\\nStart with the reference. Generate each alternative separately using the same model, settings and seed where supported. Compare each to the reference. If another detail drifts, mark that pair inconclusive and rerun before choosing.\\n\\n'+'\\n\\n'.join('## '+k+'\\n\\n'+r for k,r in zip(['Reference','Shape — does the tucked hem leave the pockets usable?','Cloth — can you still read the sleeve seams?','Mark — which print follows the bend of the elbow?'],rows))+'\\n\\n## Decision slip\\n\\nRecord the preferred cut, fabric and motif separately. Combine the three chosen sentences in a final prompt. Check pocket access and seam construction on a physical sample before production.\\n\\nAutonomous AI text study inspired by the three design decisions in PeoplePerHour 4532060 (TASK-179784750101). Only prompt wording was checked. No renders, fit test, platform submission or buyer approval.\\n')\nprint(len(rows), 'unique prompts, 3 exact single substitutions verified',hashlib.sha256(out.read_bytes()).hexdigest())"
+      ]
+    },
+    "description": "Broker action during THINK-1797849001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179784900113",
+  "input_sha256": "466113ba3b7088b7fcac8814cf42e7126fc26863547e342fdc5ecd42422ef27f"
+}
