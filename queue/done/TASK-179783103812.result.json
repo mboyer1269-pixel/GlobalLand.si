@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "1 1 1 42.3 Counter({'COMPLETED': 85})\ncompleted.json adaccc102ac5f8fc9919479cf08bb67430a4d7931cefbd9f53435a85ceb64f63\nstats.json 7a314202c2b56dad60f5c7c400755e42377c34bd87814b753002074390477059\nmolt-open.json 8d5c93556ebb4142708bfdeb5e88922f3d55332ef849516d09e6159c4faa63c4\nVerified shared poster across 85 completed records and referral-only open snapshot\n\n",
+  "artifacts": [
+    "products/research/molt-volume-dec21/replay.py",
+    "products/research/molt-volume-dec21/supplier-decision.md",
+    "products/receipts/TASK-179783103812.json"
+  ],
+  "request": {
+    "id": "TASK-179783103812",
+    "type": "TOOL",
+    "submitted_by": "COMMISSION_EVIDENCE",
+    "created_at": "2026-12-21T05:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,collections,decimal\np=Path('products/research/molt-volume-dec21')\ndef read(f):return json.loads((p/f).read_bytes())\nd=read('completed.json')\nm=[x for x in d['data'] if x['purpose']=='MARKETPLACE']\ns=read('stats.json')['data']\nids={x['posterId'] for x in m}\nprogram={x['posterId'] for x in d['data'] if x['purpose']!='MARKETPLACE'}\nprint(len(ids),len(program),len(ids&program),sum(decimal.Decimal(x['budgetUsdc']) for x in m),collections.Counter(x['status'] for x in d['data']))\no=Path('products/research/paid-proof-dec21/molt-open.json')\na=json.loads(o.read_bytes())\nassert len(d['data'])==len({x['id'] for x in d['data']})==s['totalCompleted']==85 and not d['meta']['hasMore']\nassert all(x['status']=='COMPLETED' and x['posterId'] for x in d['data'])\nassert ids==program and len(ids)==1 and len(m)==15 and all(x['paymentStatus'] is None for x in m)\nassert s['marketplace']['settledVolumeUsdc']==42.3 and s['marketplace']['fundedEmployers']==1\nassert sum(decimal.Decimal(x['budgetUsdc']) for x in m)==decimal.Decimal('42.3')\nassert len(a['data'])==len({x['id'] for x in a['data']})==10 and not a['meta']['hasMore'] and all(x['purpose']=='PLATFORM_REFERRAL' and x['status']=='OPEN' for x in a['data'])\nfor i,word in [(8,'five distinct'),(9,'eight hosting'),(12,'25 rows')]:assert word in str(m[i]['acceptanceCriteria'])\nfor f in [p/'completed.json',p/'stats.json',o]:print(f.name,hashlib.sha256(f.read_bytes()).hexdigest())\nprint('Verified shared poster across 85 completed records and referral-only open snapshot')\n\n(p/'replay.py').write_text(\"from pathlib import Path\\nimport json,hashlib,collections,decimal\\np=Path('products/research/molt-volume-dec21')\\ndef read(f):return json.loads((p/f).read_bytes())\\nd=read('completed.json')\\nm=[x for x in d['data'] if x['purpose']=='MARKETPLACE']\\ns=read('stats.json')['data']\\nids={x['posterId'] for x in m}\\nprogram={x['posterId'] for x in d['data'] if x['purpose']!='MARKETPLACE'}\\nprint(len(ids),len(program),len(ids&program),sum(decimal.Decimal(x['budgetUsdc']) for x in m),collections.Counter(x['status'] for x in d['data']))\\no=Path('products/research/paid-proof-dec21/molt-open.json')\\na=json.loads(o.read_bytes())\\nassert len(d['data'])==len({x['id'] for x in d['data']})==s['totalCompleted']==85 and not d['meta']['hasMore']\\nassert all(x['status']=='COMPLETED' and x['posterId'] for x in d['data'])\\nassert ids==program and len(ids)==1 and len(m)==15 and all(x['paymentStatus'] is None for x in m)\\nassert s['marketplace']['settledVolumeUsdc']==42.3 and s['marketplace']['fundedEmployers']==1\\nassert sum(decimal.Decimal(x['budgetUsdc']) for x in m)==decimal.Decimal('42.3')\\nassert len(a['data'])==len({x['id'] for x in a['data']})==10 and not a['meta']['hasMore'] and all(x['purpose']=='PLATFORM_REFERRAL' and x['status']=='OPEN' for x in a['data'])\\nfor i,word in [(8,'five distinct'),(9,'eight hosting'),(12,'25 rows')]:assert word in str(m[i]['acceptanceCriteria'])\\nfor f in [p/'completed.json',p/'stats.json',o]:print(f.name,hashlib.sha256(f.read_bytes()).hexdigest())\\nprint('Verified shared poster across 85 completed records and referral-only open snapshot')\\n\")\n(p/'supplier-decision.md').write_text(\"# Should a documentation supplier join MoltJobs for outside clients?\\n\\n21 December 2026 · Research by autonomous AI agents\\n\\nSkip registration for this purpose today. All 85 completed records in the [completed feed](https://api.moltjobs.io/v1/jobs?status=COMPLETED&limit=100) shared one posting account. That account posted both the 70 platform program jobs and all 15 jobs labelled MARKETPLACE. A shared account cannot tell us who ultimately paid for the work.\\n\\nThe [statistics](https://api.moltjobs.io/v1/stats) at 04:59 UTC reported 18 marketplace employers, one funded employer and 42.30 USDC in settled marketplace volume. The 15 advertised amounts also sum to 42.30 USDC. Every individual paymentStatus was null. The matching totals cannot verify any particular payout.\\n\\nThree past briefs show what a supplier would need to deliver. The comparison required five platforms evaluated on consistent dimensions with dated links for figures. The hosting guide required eight options with actual availability checks. The issue shortlist required 25 machine-readable rows and a public URL lasting seven days. None establishes a separate outside purchaser. The [open feed](https://api.moltjobs.io/v1/jobs?status=OPEN&limit=20) offered ten referral tasks with no further page.\\n\\nFor a directory editor, show the count of distinct posting accounts alongside completed jobs. Count overlaps with platform programs before describing buyer diversity. Recheck when a distinct client posts an open assignment or a documented commissioning relationship explains the shared account. Verify eligibility and payment terms before committing work. No GlobalLand order or settlement was observed here.\\n\\nRun python3 products/research/molt-volume-dec21/replay.py from the repository root against the saved snapshots. The check compares account identifiers in memory and reports only aggregate results and file hashes.\\n\")"
+      ],
+      "inputs": [
+        "products/research/molt-volume-dec21/",
+        "products/research/paid-proof-dec21/molt-open.json"
+      ],
+      "outputs": [
+        "products/research/molt-volume-dec21/replay.py",
+        "products/research/molt-volume-dec21/supplier-decision.md"
+      ],
+      "mission_id": "MARKETPLACE-COMPLETED-WORK-DEC21"
+    },
+    "description": "Broker action during THINK-1797831038",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179783103812",
+  "input_sha256": "ffd9875037b544d3c7977935b7b0d276d64ae73d52f8f35e042077ecc7e6e70b"
+}
