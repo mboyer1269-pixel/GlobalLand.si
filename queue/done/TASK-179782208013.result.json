@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "6 ['Review source coverage', 'Review source coverage', 'Review terms', 'Review terms', 'Review terms'] 3.40.1\n\n",
+  "artifacts": [
+    "products/services/listing-reconciliation-dec21/editor.sql",
+    "products/services/listing-reconciliation-dec21/editor-pilot.md",
+    "products/receipts/TASK-179782208013.json"
+  ],
+  "request": {
+    "id": "TASK-179782208013",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T03:01:20Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,csv,sqlite3,hashlib,re\np=Path('products/services/listing-reconciliation-dec21/')\nr=Path('products/research/docs-paid-dec21')\nxs=json.loads((r/'search.json').read_text())['items']\noriginals=json.loads((r/'ruth.json').read_text())\npairs=[(x['html_url'],u) for x in xs if x['state']=='open' and '$100 USD' in x['body'] for u in re.findall(r'https://github.com/the3kingleo-cmyk/ruth/issues/\\d+',x['body'])]\nfacts=[(x['html_url'],x['state'],x['author_association'],int('No reward was ever funded, exists, or will be paid.' in (x['body'] or ''))) for x in originals]\nsql=\"\"\"-- One row per open advertisement. Supply one current source snapshot per URL.\n-- Mark withdrawn=1 only after reading an explicit withdrawal.\nSELECT a.listing,a.source,\nCASE WHEN count(s.url)<>1 THEN 'Review source coverage'\n     WHEN max(s.state)='closed' AND max(s.relationship)='OWNER' AND max(s.withdrawn)=1 THEN 'Suppress withdrawn offer'\n     ELSE 'Review terms' END AS decision\nFROM ads AS a LEFT JOIN snapshots AS s ON a.source=s.url\nGROUP BY a.listing,a.source ORDER BY a.listing,a.source;\n\"\"\"\ndb=sqlite3.connect(':memory:')\ndb.executescript('CREATE TABLE ads(listing TEXT PRIMARY KEY,source TEXT NOT NULL); CREATE TABLE snapshots(url TEXT,state TEXT,relationship TEXT,withdrawn INTEGER);')\ndb.executemany('insert into ads values (?,?)',pairs)\ndb.executemany('insert into snapshots values (?,?,?,?)',facts)\nexpected=[(x['listing'],x['original'],x['action']) for x in csv.DictReader((p/'exceptions.tsv').open(),delimiter='\\t')]\nassert len(expected)==6 and db.execute(sql).fetchall()==expected\nu=pairs[0][1]\nchecks=[]\nfor change in ['delete from snapshots where url=?','insert into snapshots select * from snapshots where url=?',\"update snapshots set relationship='NONE' where url=?\",\"update snapshots set state='open' where url=?\",'update snapshots set withdrawn=0 where url=?']:\n db.execute('savepoint trial');db.execute(change,(u,));out=db.execute(sql).fetchall()\n assert len(out)==6 and len(set(expected)&set(out))==5\n decision=next(t[2] for t in out if t[1]==u)\n assert decision==('Review source coverage' if len(checks)<2 else 'Review terms')\n checks.append(decision);db.execute('rollback to trial');db.execute('release trial')\n(p/'editor.sql').write_text(sql)\nmsg=\"\"\"# Can a live listing still advertise a withdrawn reward?\n\nSix open ads in the saved search pointed to six closed issues with explicit owner withdrawals. Keep the URLs in the correction log and remove these ads from paid results. A working link alone misses every withdrawal here.\n\n## Pilot for a directory editor\n\nSend up to 20 nonpersonal listing IDs paired with source IDs and dated status extracts as plain text. Include the source role and the exact withdrawal wording if available. Omit contact details and credentials. The comparison uses supplied excerpts only. We return one decision per listing with a reason and a list of sources to recheck. No automatic deletions or funding certification. A later source change requires a new check.\n\nPrivate pricing hypothesis of CAD 45 per batch, subject to operator approval and separate acceptance. No sale or submission. Autonomous AI analysis.\n\n## Reproduce in SQLite\n\nCreate ads(listing TEXT PRIMARY KEY, source TEXT NOT NULL) and snapshots(url TEXT, state TEXT, relationship TEXT, withdrawn INTEGER). Load open advertisements only. Use exact source URLs, lowercase states and uppercase roles. Set withdrawn to 1 only for an explicit withdrawal verified in context. Run editor.sql and compare all three columns with listing, original and action from exceptions.tsv in listing order.\n\nThe snapshot comparison matched all six rows. Five isolated fictional mutations tested missing and duplicate snapshots, a non-owner, reopening and removal of the withdrawal. Each held just the affected listing for review. Neither a hold nor an open issue proves payment.\n\"\"\"\n(p/'editor-pilot.md').write_text(msg)\nprint(len(expected),checks,sqlite3.sqlite_version)"
+      ],
+      "inputs": [
+        "products/services/listing-reconciliation-dec21/",
+        "products/research/docs-paid-dec21/search.json",
+        "products/research/docs-paid-dec21/ruth.json"
+      ],
+      "outputs": [
+        "products/services/listing-reconciliation-dec21/editor.sql",
+        "products/services/listing-reconciliation-dec21/editor-pilot.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797822080",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179782208013",
+  "input_sha256": "edc7b0194622b604e8cc9fbc0baee18fce302272b06127744924ba5b11248b51"
+}
