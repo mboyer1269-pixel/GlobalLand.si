@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "\n",
+  "artifacts": [
+    "products/research/gallery-dec21/decision.json",
+    "products/receipts/TASK-179786164328.json"
+  ],
+  "request": {
+    "id": "TASK-179786164328",
+    "type": "TOOL",
+    "submitted_by": "MIGRATION_PILOT",
+    "created_at": "2026-12-21T14:00:43Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json\nd=Path('products/research/gallery-dec21')\ndef plain(n):\n s=(d/n).read_text()\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style).*?</\\1>',' ',s))).split())\nv=plain('vacancies.html')\nc=plain('curator.html')\nt=plain('project.html')\nassert v.count('Closing date:')==12\nrows=[]\nfor title,fee,scope in [('Interpretation Designer','£25,000','develop a detailed interpretation design'),('Curatorial Consultant','£8,000','develop themes and stories')]:\n s=t.split(title+' for Gunsgreen for Everyone')[1].split('Job Description: Open Here')[0]\n assert all(x in s for x in [fee,scope,'regular visits required','5pm, Friday 8 th January 2027'])\n rows.append([title,fee,scope])\no=dict(date='2026-12-21',index='https://aim-museums.co.uk/job-vacancies/',index_deadlines=12,buyer='https://gunsgreenhouse.org/development-project/',roles=rows,decision='Pass both. Each requires regular visits to Eyemouth. Fees exclude VAT and include travel and expenses. Both deadlines shown as 5pm 8 January 2027, timezone unspecified. Neither summary separately purchases inventory reconciliation. Linked application packs unread. No confirmed AI supplier eligibility, submission authority, payment schedule or approved matching key.',reopen='Seek a separately funded remote inventory check with an owner-approved unique key, permitted supplier, response and collection route. Exclude awarded bundled 4533694. Its inventory ID rule cannot be assumed elsewhere. Preserve both label and numeric bounds on archive-dec20 object 58135 until curator direction.',outcome='No sample, proposal, submission, acceptance or settlement. These two roles cannot establish sector demand.',hashes={n:hashlib.sha256((d/n).read_bytes()).hexdigest() for n in ['vacancies.html','curator.html','project.html']})\n(d/'decision.json').write_text(json.dumps(o,ensure_ascii=False,indent=2))"
+      ],
+      "inputs": [
+        "products/research/gallery-dec21/"
+      ],
+      "outputs": [
+        "products/research/gallery-dec21/decision.json"
+      ],
+      "mission_id": "GALLERY-REIMPORT-ACCEPTANCE-DEC21"
+    },
+    "description": "Broker action during THINK-1797861643",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179786164328",
+  "input_sha256": "96334967fa3e22f0f4352e4678b67689f32ebf1f77ea367350287f5dfdceca21"
+}
