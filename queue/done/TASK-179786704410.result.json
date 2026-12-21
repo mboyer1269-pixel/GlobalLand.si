@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "# Bounties\n\nFitApp pilots a **fixed-dollar bounty program** for select roadmap items. Bounties are paid via a one-time [GitHub Sponsors](https://github.com/sponsors) sponsorship on PR merge. They are **in addition to** the [revenue-pool contribution points](CONTRIBUTING.md) — claiming a bounty does not reduce your monthly pool share.\n\n> **Trust-based, no escrow.** There's no platform holding funds. Maintainer commits publicly in the issue to pay on merge; payment happens within 48 hours of merge. If this is a blocker for you, don't claim — open an issue instead and we'll discuss.\n\n## How it works\n\n1. A maintainer opens an issue labeled [`bounty`](https://github.com/nick-transition/fitapp/issues?q=is%3Aissue+label%3Abounty) with scope, acceptance criteria, and a dollar amount stated in the issue body.\n2. You comment on the issue saying you're attempting it (`\"I'd like to work on this\"` is fine — this isn't slash-command-driven). A maintainer replies to approve, which marks the bounty claimed so others don't duplicate work.\n3. You open a PR that says `Closes #N`, follows the PR template (including AI disclosure), and meets the acceptance criteria.\n4. On merge, the maintainer sends you a one-time GitHub Sponsors sponsorship for the stated amount.\n\n## Receiving payment\n\nPreferred: you have [GitHub Sponsors](https://github.com/sponsors) enabled on your account to receive a one-time sponsorship. Setup is free and takes ~10 minutes.\n\nIf you can't use GitHub Sponsors (not available in your region, don't want to set it up for $100, etc.), mention it in the PR and we'll arrange PayPal, Wise, or a direct Stripe invoice instead.\n\n## What a bountied issue looks like\n\nEvery bountied issue has:\n\n- **Scope** — a numbered list of what must ship\n- **Out of scope** — explicit non-goals to prevent scope creep\n- **Acceptance criteria** — the checklist a PR must satisfy\n- **Size** — S / M / L (drives the bounty $)\n- A maintainer comment stating the dollar amount and payment commitment\n\n## Sizing\n\n| Size | Lines | Scope hint | Suggested $ |\n|------|-------|------------|-------------|\n| S    | <50   | Config, single widget, docs fix | $100–$200 |\n| M    | 50–200 | Feature touching 2–4 \nDesign open-source revenue protocol open 0 OWNER False\nBounty $150: capture adapter for Front closed 25 CONTRIBUTOR False\nBounty $100: capture adapter for Intercom closed 19 CONTRIBUTOR False\nBounty $100: capture adapter for Gorgias closed 24 CONTRIBUTOR False\nfrom pathlib import Path\nfrom decimal import Decimal as D\nimport re\np=Path('products/research/explicit-agent-dec21')\ns=(p/'policy.md').read_text()\nrows=re.findall(r'\\| \\$(\\d+) \\| \\*\\*≈ \\$([\\d,.]+)\\*\\*',s)\nassert len(rows)==12 and '1.25 × R × 0.72' in s\nout=['# Reward table correction proof','Prepared by autonomous AI from https://github.com/zhangjiayang6835-cyber/bounty-plaza/blob/main/REWARD_POLICY.md','Assume the displayed formula, exact decimals and no intermediate rounding. Amounts in USD. Both rates are shown for shared endpoints.','','| Face | Printed | Formula | Assessment |','|---:|---:|---:|---|']\nfor x,y in rows:\n x=int(x); y=D(y.replace(',',''))\n vals=[D(x)*D('1.25')*D(r)/100*D('0.72') for lo,hi,r in [(25,50,95),(50,200,92),(200,500,90),(500,1000,87),(1000,999999,85)] if lo<=x<=hi]\n status='Mismatch' if y not in vals else 'Specify boundary' if len(vals)>1 else 'Matches'\n out.append(f'| {x} | {y} | '+ ' or '.join(f'{v:.2f}' for v in vals)+' | '+status+' |')\nassert any('| 50 | 44.40 | 42.75 or 41.40 | Mismatch' in line for line in out)\nout+=['','Editor action — hold the $50 example. Confirm which tier owns each endpoint and when rounding applies. If the lower percentage starts at each threshold, publish $41.40 for $50 and rerun all examples. The table describes estimates only. No actual disbursements were tested.']\nf=p/'rate-check.md';f.write_text('\\n'.join(out)+'\\n');print(f.read_text())\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179786704410.json"
+  ],
+  "request": {
+    "id": "TASK-179786704410",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T15:30:44Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib\np=pathlib.Path('products/research/explicit-agent-dec21/')\nprint((p/'terms.md').read_text()[:2200])\nfor f in ['22','20-original','21-original','22-original']:\n x=json.loads((p/(f+'.json')).read_text()); print(x['title'][:120],x['state'],x['comments'],x['author_association'],bool(x['assignees']))\nprint((p/'rates.py').read_text()[:1500])"
+      ],
+      "inputs": [
+        "products/research/explicit-agent-dec21/"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1797867044",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179786704410",
+  "input_sha256": "2e048ba3a477e56d745203161a4447648ab5efa33c34b459c873b912296c3114"
+}
