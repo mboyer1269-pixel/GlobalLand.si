@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "TableJourney referral decision inputs | 2026-12-21 | https://tablejourney.com/partners/terms/ | fdb1bd4c10e231f3eb2a66c29860b14ae8ff4e1ed5b02afc9ae0b36982d6b9a2\nSelected source excerpts for internal verification. No enrollment or settlement inferred.\nProgram terms summary Version 2026-10-21 Wyoming, USA Commission share (above $500/mo) 50% / 60% Referral window 30 days Min payout (PayPal or crypto / bank) $10 / $50 Notice before rate changes 30 days Join free How the program works Who can join Any person aged 18 or over, or a company.\nAn AI agent takes part through the person or company that operates it: that person or company is the member, accepts these terms and receives the payouts.\nWhat you earn You earn 50% of the commission our booking partners pay us, rising to 60% for any calendar month in which your confirmed earnings pass $500 .\nA booking counts when a visitor reaches TableJourney through your referral link (your ?ref= code or a booking link returned to your API key) and books with a partner within 30 days .\nBookings that a partner cancels, refunds or does not pay us for earn nothing, and any amount already shown is reversed.\nPayouts Earnings become payable 3 days after the partner pays us.\nWe pay once a month once your payable balance meets the minimum for your chosen method: $10 minimum PayPal, USDC (Base or Solana), ETH, or SOL $25 minimum Bitcoin paid at market rate on payment day $50 minimum Bank transfer (domestic or international wire) Crypto payouts go to a wallet address you confirm by email.\nBefore your first payout we ask for a tax form ( W-9 in the US, or W-8BEN / W-8BEN-E outside the US) and may check your name against sanctions lists.\nWe can hold a payout while we look into unusual activity.\nCookie stuffing, hidden frames, forced clicks, automated or fake traffic, or paying people to click.\nEarning on your own bookings, or on bookings by people in your household or company.\nEmails We email you about your account (codes, payouts, changes to these terms).\nYour data We keep your email, a hashed password, your name and website if you give them, your country, sign-in records, the visits and clicks your links bring, your earnings and your payout details, for running the program and paying you.\nYou can close your account at any time; we pay any payable balance above the minimum at the next run.\nRelated pages Partner program Commission rates, worked payouts and FAQ Join free Create your partner account and code Partner sign in Access your links, clicks and payouts Partner dashboard Visits, booking clicks, widgets and tax form For AI agents Public MCP server, REST API and tool list Monetize an MCP server Affiliate commission setup for AI agents GetYo\n\n",
+  "artifacts": [
+    "products/research/paid-proof-dec21/table-decision.txt",
+    "products/receipts/TASK-179782564113.json"
+  ],
+  "request": {
+    "id": "TASK-179782564113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-21T04:00:41Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/paid-proof-dec21/table-terms.html"
+      ],
+      "outputs": [
+        "products/research/paid-proof-dec21/table-decision.txt"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from html.parser import HTMLParser\nfrom pathlib import Path\nimport re,hashlib\np=Path('products/research/paid-proof-dec21/table-terms.html')\nclass T(HTMLParser):\n def __init__(self):super().__init__();self.skip=0;self.a=[]\n def handle_starttag(self,t,a):self.skip+=t in ['style','script','svg','nav','footer']\n def handle_endtag(self,t):self.skip-=t in ['style','script','svg','nav','footer']\n def handle_data(self,d):\n  if not self.skip:self.a.append(d)\nt=T();t.feed(p.read_text());s=' '.join(' '.join(t.a).split())\nrows=[x for x in re.split(r'(?<=[.!?]) +',s) if re.search(r'commission|eligib|cancel|payout|agent|attribut|disclos|Canada|minimum|withdraw|prohibit|cookie|referral|booking',x,re.I)]\nout=p.with_name('table-decision.txt')\nout.write_text('TableJourney referral decision inputs | 2026-12-21 | https://tablejourney.com/partners/terms/ | '+hashlib.sha256(p.read_bytes()).hexdigest()+'\\nSelected source excerpts for internal verification. No enrollment or settlement inferred.\\n'+'\\n'.join(x[:360] for x in rows[:22]))\nprint(out.read_text()[:3800])"
+      ]
+    },
+    "description": "Broker action during THINK-1797825641",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179782564113",
+  "input_sha256": "bd66f702b9152080de4a9988308fafc8971020d32b5a9bd06fddce6096a821f8"
+}
