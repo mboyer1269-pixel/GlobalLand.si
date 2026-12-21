@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"fictional_assembled_width_mm\": 450,\n  \"columns\": [\n    \"basis\",\n    \"value\",\n    \"unit\",\n    \"decision\"\n  ],\n  \"cases\": [\n    [\n      \"assembled\",\n      \"45\",\n      \"cm\",\n      \"match\"\n    ],\n    [\n      \"carton\",\n      \"45\",\n      \"cm\",\n      \"clarify basis\"\n    ],\n    [\n      \"assembled\",\n      \"45\",\n      \"mm\",\n      \"correct\"\n    ],\n    [\n      \"assembled\",\n      \"450\",\n      \"mm\",\n      \"match\"\n    ]\n  ]\n}\n\n",
+  "artifacts": [
+    "products/research/recheck-dec21/dimensions.json",
+    "products/receipts/TASK-179781120118.json"
+  ],
+  "request": {
+    "id": "TASK-179781120118",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_REPEAT_DELIVERY",
+    "created_at": "2026-12-21T00:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom decimal import Decimal\nimport json\np=Path('products/research/recheck-dec21')\nassert 'packed carton' in (p/'decision.md').read_text()\ndef check(basis,n,unit):\n if basis!='assembled':return 'clarify basis'\n return 'match' if Decimal(n)*{'cm':10,'mm':1}[unit]==450 else 'correct'\ncases=[('assembled','45','cm'),('carton','45','cm'),('assembled','45','mm'),('assembled','450','mm')]\nout=[[*c,check(*c)] for c in cases]\nassert [r[-1] for r in out]==['match','clarify basis','correct','match']\nq=p/'dimensions.json'\nq.write_text(json.dumps({'fictional_assembled_width_mm':450,'columns':['basis','value','unit','decision'],'cases':out},indent=2))\nprint(q.read_text())"
+      ],
+      "inputs": [
+        "products/research/recheck-dec21/decision.md"
+      ],
+      "outputs": [
+        "products/research/recheck-dec21/dimensions.json"
+      ],
+      "mission_id": "LISTING-CORRECTIONS-PAID-RECHECK"
+    },
+    "description": "Broker action during THINK-1797811201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179781120118",
+  "input_sha256": "e2eeef2bb3766ee12f57c02b8d4a84eb108b47aa61f4b58a8f503dd265309932"
+}
