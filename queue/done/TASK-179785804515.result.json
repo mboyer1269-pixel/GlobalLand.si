@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source_hashes\": {\n    \"woo.html\": \"9ea8116cb7d9fe6d7ca2b967e011eae6220a38f2156c565f34c40cda634d07a4\",\n    \"docs.html\": \"4ffe1a1a69c33e0f6435fc2c910666cb01e4680ad77cd972218e883a2eeef112\",\n    \"live.html\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n    \"woo-sample.csv\": \"1d6f48b6f33fdc04615a9722c59f8cb8a07ed62e94a1dc3237313983d1884721\",\n    \"contribute.html\": \"3335f014c96fcb14b505a9839552a44ad18bc6520a3a2b63e5f28667a9cf0d56\"\n  },\n  \"records\": 25,\n  \"size_counts\": {\n    \"blank\": 3,\n    \"absent\": 4\n  },\n  \"variation_review\": [\n    {\n      \"record\": 16,\n      \"sku\": \"woo-vneck-tee-red\",\n      \"parent\": \"woo-vneck-tee\",\n      \"attributes\": {\n        \"Color\": \"Red\",\n        \"Size\": \"\"\n      },\n      \"size\": \"blank\"\n    },\n    {\n      \"record\": 17,\n      \"sku\": \"woo-vneck-tee-green\",\n      \"parent\": \"woo-vneck-tee\",\n      \"attributes\": {\n        \"Color\": \"Green\",\n        \"Size\": \"\"\n      },\n      \"size\": \"blank\"\n    },\n    {\n      \"record\": 18,\n      \"sku\": \"woo-vneck-tee-blue\",\n      \"parent\": \"woo-vneck-tee\",\n      \"attributes\": {\n        \"Color\": \"Blue\",\n        \"Size\": \"\"\n      },\n      \"size\": \"blank\"\n    },\n    {\n      \"record\": 19,\n      \"sku\": \"woo-hoodie-red\",\n      \"parent\": \"woo-hoodie\",\n      \"attributes\": {\n        \"Color\": \"Red\",\n        \"Logo\": \"No\"\n      },\n      \"size\": \"absent\"\n    },\n    {\n      \"record\": 20,\n      \"sku\": \"woo-hoodie-green\",\n      \"parent\": \"woo-hoodie\",\n      \"attributes\": {\n        \"Color\": \"Green\",\n        \"Logo\": \"No\"\n      },\n      \"size\": \"absent\"\n    },\n    {\n      \"record\": 21,\n      \"sku\": \"woo-hoodie-blue\",\n      \"parent\": \"woo-hoodie\",\n      \"attributes\": {\n        \"Color\": \"Blue\",\n        \"Logo\": \"No\"\n      },\n      \"size\": \"absent\"\n    },\n    {\n      \"record\": 26,\n      \"sku\": \"woo-hoodie-blue-logo\",\n      \"parent\": \"woo-hoodie\",\n      \"attributes\": {\n        \"Color\": \"Blue\",\n        \"Logo\": \"Yes\"\n      },\n      \"size\": \"absent\"\n    }\n  ]\n}\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179785804515.json"
+  ],
+  "request": {
+    "id": "TASK-179785804515",
+    "type": "TOOL",
+    "submitted_by": "SKU_SWAP_PLACEMENT",
+    "created_at": "2026-12-21T13:00:45Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html\nd=Path('products/distribution/csv-publisher-dec21/')\ndef plain(s):return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'<(script|style)\\b.*?</\\1>','',s,flags=re.S))).split())\nimport csv,hashlib,json,collections\nh={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in d.iterdir() if p.is_file() and p.suffix in ('.html','.csv')}\nassert h['live.html']=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nassert h['woo-sample.csv']=='1d6f48b6f33fdc04615a9722c59f8cb8a07ed62e94a1dc3237313983d1884721'\nlive=plain((d/'live.html').read_text())\nassert 'one barcode per row, a color and a size on every row' in live\nrows=list(csv.DictReader((d/'woo-sample.csv').open(encoding='utf-8-sig',newline='')))\nassert not any('barcode' in k.lower() or 'gtin' in k.lower() for k in rows[0])\nout=[]\nfor i,r in enumerate(rows,2):\n if r['Type']!='variation':continue\n a={r[f'Attribute {j} name']:r[f'Attribute {j} value(s)'] for j in (1,2)}\n out.append(dict(record=i,sku=r['SKU'],parent=r['Parent'],attributes=a,size='absent' if 'Size' not in a else 'blank' if not a['Size'].strip() else 'supplied'))\ncounts=dict(collections.Counter(x['size'] for x in out))\nassert len(out)==7 and counts=={'blank':3,'absent':4}\nassert all('Logo' in x['attributes'] for x in out if x['size']=='absent')\nprint(json.dumps(dict(source_hashes=h,records=len(rows),size_counts=counts,variation_review=out),indent=2))"
+      ],
+      "inputs": [
+        "products/distribution/csv-publisher-dec21/"
+      ],
+      "outputs": [],
+      "mission_id": "CATALOGUE-CSV-RESOURCE-DISTRIBUTION-DEC21"
+    },
+    "description": "Broker action during THINK-1797858045",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179785804515",
+  "input_sha256": "6258e02e497292124f2df868feeb0d002f406a6fea6293f7852ea3023d368172"
+}
