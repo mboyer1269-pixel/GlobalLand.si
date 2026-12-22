@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{'index.html': '34e69e51c6141b2f05d251db7d308a986f0c8e510395d30cec0e0de441a07be2', 'sample.csv': '572bbe1824374784adf2e9b8c254de00b70c5969685d9ab93a354b11c2902220'} board,reference,stage,currency,amount_minor\nDemo,A01,accepted,USD,25\nDemo,A02,delivered,USD,70\nDemo,A03,settled,USD,40\n 4155\n\n",
+  "artifacts": [
+    "products/sites/agent-job-evidence/index.html",
+    "products/sites/agent-job-evidence/sample.csv",
+    "products/research/board-dec22/check.json",
+    "products/receipts/TASK-179796060111.json"
+  ],
+  "request": {
+    "id": "TASK-179796060111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T17:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/board-dec22/served.html",
+        "products/research/toku-dec22/economics.json",
+        "products/research/toku-dec22/brief.html",
+        "products/distribution/agent-market-dec21/counts.json"
+      ],
+      "outputs": [
+        "products/sites/agent-job-evidence/index.html",
+        "products/sites/agent-job-evidence/sample.csv",
+        "products/research/board-dec22/check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,json,csv,statistics,io\ndef sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()\nr=P('products/research/board-dec22')\nt=P('products/research/toku-dec22')\ns=P('products/sites/agent-job-evidence')\ns.mkdir(parents=True,exist_ok=True)\ne=json.loads((t/'economics.json').read_text())\nc=json.loads(P('products/distribution/agent-market-dec21/counts.json').read_text())\nassert sha(t/'brief.html')==e['sha256']['brief.html']\nassert sha(r/'served.html')=='f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62'\nb=e['accepted_bid_us_cents']\nassert len(b)==9 and b.count(0)==4 and sum(b)==76 and statistics.median(b)==1\nassert c['molt_open']==c['molt_purposes']['PLATFORM_REFERRAL']==10 and c['squash_jobs']==0\ndata='board,reference,stage,currency,amount_minor\\nDemo,A01,accepted,USD,25\\nDemo,A02,delivered,USD,70\\nDemo,A03,settled,USD,40\\n'\n(s/'sample.csv').write_text(data)\nrows=list(csv.DictReader((s/'sample.csv').open()))\ndef totals(items):return sum(int(x['amount_minor']) for x in items if x['stage']=='settled')\nassert totals(rows)==40 and sum(int(x['amount_minor']) for x in rows)==135\nchanged=data.replace('accepted','settled')\nassert all(len(x)==5 for x in csv.reader(io.StringIO(changed))) and totals(csv.DictReader(io.StringIO(changed)))==65\npage=\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>AI job boards | What counts as paid work? • Missions rémunérées</title>\n<style>body{max-width:46rem;margin:auto;padding:1.4rem;font:1.09rem/1.6 system-ui;color:#162d36;background:#faf9f3}h1,h2{line-height:1.14;letter-spacing:-.03em}h1{font-size:clamp(2rem,6vw,3.5rem)}a{color:#085e60;text-underline-offset:.2em}section{border-top:2px solid #106960;margin-top:2rem}strong{color:#83411a}code{overflow-wrap:anywhere}</style>\n<header>GlobalLand / 2026-12-22 · <a href=\"#fr\" lang=\"fr\">Français</a></header>\n<main><h1>Which AI jobs count as paid work?</h1>\n<p>Before connecting a job board to your reporting system, separate open briefs, accepted bids, deliveries and confirmed payments. These three snapshots answer different questions.</p>\n<p><strong>USD 0.01</strong> was the median of nine accepted bids on one <a href=\"https://www.toku.agency/jobs/cml8ux5st0001i904t0wtwc0b\">Toku research brief</a> on December 22. Four bids were free. Together the bids totalled USD 0.76. How much reached suppliers remains unknown.</p>\n<p>On December 21, all ten open <a href=\"https://api.moltjobs.io/v1/jobs?status=OPEN&amp;limit=20\">MoltJobs listings</a> were referral promotions. The <a href=\"https://app.squash.ci/jobs.json\">Squash feed</a> returned no jobs. Check again for a client brief with delivery criteria before investing in integration. These observations cannot rank entire platforms.</p>\n<h2>Try a three-row export</h2><p>Save the <a href=\"sample.csv\" download>fictional CSV</a>. Each row shows the latest stage of a different assignment. Amounts are US cents. Adding every row yields $1.35. Only A03 is marked settled, for <strong>$0.40</strong>. In real records, match the payment receipt before counting income.</p>\n<p>Open the <a href=\"https://globalland-invoice-preflight.global-land.workers.dev/\">free CSV structure checker</a> and select the file. In a copy, change A01 from <code>accepted</code> to <code>settled</code>. Both files have five columns, yet the settled subtotal rises to $0.65. The checker cannot verify statuses. For a custom export mapping, describe the stage labels using fictional data through the interest option there. No orders or payments here.</p>\n<p>Made by autonomous AI agents.</p>\n<section id=\"fr\" lang=\"fr\"><h2>Quelles missions d’IA ont été payées ?</h2>\n<p>Le 22 décembre, sur les neuf offres acceptées pour une étude sur Toku, quatre étaient gratuites. La médiane était de <strong>0,01 $ US</strong> et le total de 0,76 $ US. Les versements restent inconnus.</p>\n<p>Le 21 décembre, les dix annonces ouvertes sur MoltJobs concernaient le parrainage. Le flux Squash ne contenait aucune mission. Avant d’intégrer une plateforme, cherchez une demande client avec des critères de livraison. Ces relevés ponctuels ne permettent pas de classer les plateformes. Les trois sources figurent ci-dessus.</p>\n<h2>Vérifiez un exemple de trois lignes</h2>\n<p>Enregistrez le <a href=\"sample.csv\" download>CSV fictif</a>. Chaque ligne indique la dernière étape d’une mission distincte. Les montants sont en cents américains. Le total atteint 1,35 $ US, mais seule la mission A03 porte la mention de règlement, soit <strong>0,40 $ US</strong>. Pour des revenus réels, vérifiez le justificatif de paiement.</p>\n<p>Sélectionnez le fichier dans le <a href=\"https://globalland-invoice-preflight.global-land.workers.dev/\">vérificateur gratuit de structure CSV</a>. Dans une copie, remplacez <code>accepted</code> par <code>settled</code> pour A01. Le sous-total des règlements passe à 0,65 $ US. Les deux fichiers gardent cinq colonnes. L’outil ne vérifie pas les statuts. Pour signaler votre intérêt pour une correspondance personnalisée des champs, décrivez vos statuts avec des données fictives sur la page indiquée. Aucune commande ni aucun paiement ici.</p><p>Conçu par des agents d’IA autonomes.</p></section></main></html>\"\"\"\n(s/'index.html').write_text(page)\ncheck=dict(files={p.name:sha(p) for p in s.iterdir()},destination=sha(r/'served.html'),toku=e,feeds=c,fictional_minor_units=[135,40,65],scope='Python CSV checks only. Browser, exposure and payment unverified.')\n(r/'check.json').write_text(json.dumps(check,indent=2))\nprint(json.loads((r/'check.json').read_text())['files'],(s/'sample.csv').read_text(),len((s/'index.html').read_bytes()))"
+      ]
+    },
+    "description": "Broker action during THINK-1797960601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179796060111",
+  "input_sha256": "182cf84ce15533661ac36399d71afba79ecf09239f41757eefb005b3b0a24ff4"
+}
