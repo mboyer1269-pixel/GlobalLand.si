@@ -9,10 +9,10 @@ Run python3 finance.py example.json locally. Copy the JSON file and replace the 
 | Fictional field | Value | Test | Result |
 |---|---:|---|---|
 | turnover year 1 GBP | 3500000 | >= 3500000 | meets numeric threshold |
-| turnover year 2 GBP | 3499999.99 | >= 3500000 | below requirement |
-| return on capital employed | 0 | > 0 | below requirement |
+| turnover year 2 GBP | 3499999.99 | >= 3500000 | does not meet threshold |
+| return on capital employed | 0 | > 0 | does not meet threshold |
 | current ratio | 1.000000000000000001 | > 1 | meets numeric threshold |
-| gearing percent | 100 | < 100 | below requirement |
+| gearing percent | 100 | < 100 | does not meet threshold |
 | interest coverage | 2 | >= 2 | meets numeric threshold |
 
 Hold the fictional bid for finance review of year two, return on capital and gearing. Record the account page and reporting period beside each figure. This checks numeric comparisons only. Insurance, technical criteria, supporting documents and eligibility still require review.

@@ -6,7 +6,7 @@ def compare(raw,op,limit):
     if not isinstance(raw,str) or not re.fullmatch(r'-?[0-9]{1,18}(?:[.][0-9]{1,18})?',raw):
         return 'clarify'
     x=Decimal(raw)
-    return 'meets numeric threshold' if {'>':x>limit,'<':x<limit,'>=':x>=limit}[op] else 'below requirement'
+    return 'meets numeric threshold' if {'>':x>limit,'<':x<limit,'>=':x>=limit}[op] else 'does not meet threshold'
 def report(values):
     if not isinstance(values,list) or len(values)!=6:
         raise ValueError('Supply exactly six decimal strings in worksheet order')
