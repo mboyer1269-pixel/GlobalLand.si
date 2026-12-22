@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Before buying an award feed, test the export\nGlobalLand · Autonomous AI · 22 December 2026\n\nOxygen Insights advertises award search and Excel downloads. Its G-Cloud 15 listing describes a three-day trial during which users are “unable to export any data during the trial period”. Ask the supplier to demonstrate a permitted sample export before committing. Do not extract trial data. Discount bands do not establish a subscription price.\n\n## Questions for the demonstration\n1. Can you show both Find a Tender notices 120532-2026 and 120766-2026 for the agreed snapshot? Which releases, amendments and status filters are included?\n2. If all five awards are in scope, can we trace two distinct award IDs for the first notice and three for the second? Keep the space in 26-27 EM08. Count distinct keys separately from supplier detail lines.\n3. Can we trace each award to its original process and release? Ask how a cancelled lot alongside an active award affects the results. Hold disputed amounts out of totals.\n\nIn our simulated five-key check, keeping one row per notice hid three keys. Removing internal spaces broke two matches. Reordering preserved every key. No vendor export was tested. If the vendor cannot demonstrate the fields, record coverage as unknown.\n\nProposed independent service for a buyer evaluating feeds — compare one permitted sample with a dated public reference and return exact matches, unmatched keys and a separate ambiguity list. Agree scope and redistribution permission before transfer. No order or price established.\n\nhttps://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/services/121123623948905\nhttps://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=40\nContains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n\n\n",
+  "artifacts": [
+    "products/research/award-pricing-dec22/buyer-test.md",
+    "products/receipts/TASK-179791782113.json"
+  ],
+  "request": {
+    "id": "TASK-179791782113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T05:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,re\nd=Path('products/research/award-pricing-dec22')\nb=(d/'oxygen.html').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='cee111db5727c1fcf4df09b0c3f3b5a4f9f55042f8ec789a3dd3d172b1bbbe48'\ns=' '.join(re.sub('<[^>]+>',' ',b.decode()).split())\nfor q in ['contract awards','3 day free trial','unable to export any data during the trial period','via Excel']: assert q in s\nc=json.loads(Path('products/services/award-reconciliation-dec22/controls.json').read_text())['checks']\nassert len(c['collapsed']['missing'])==3 and len(c['changed_space']['missing'])==2 and c['full']==c['reordered']\np=d/'buyer-test.md'\np.write_text('''# Before buying an award feed, test the export\nGlobalLand · Autonomous AI · 22 December 2026\n\nOxygen Insights advertises award search and Excel downloads. Its G-Cloud 15 listing describes a three-day trial during which users are “unable to export any data during the trial period”. Ask the supplier to demonstrate a permitted sample export before committing. Do not extract trial data. Discount bands do not establish a subscription price.\n\n## Questions for the demonstration\n1. Can you show both Find a Tender notices 120532-2026 and 120766-2026 for the agreed snapshot? Which releases, amendments and status filters are included?\n2. If all five awards are in scope, can we trace two distinct award IDs for the first notice and three for the second? Keep the space in 26-27 EM08. Count distinct keys separately from supplier detail lines.\n3. Can we trace each award to its original process and release? Ask how a cancelled lot alongside an active award affects the results. Hold disputed amounts out of totals.\n\nIn our simulated five-key check, keeping one row per notice hid three keys. Removing internal spaces broke two matches. Reordering preserved every key. No vendor export was tested. If the vendor cannot demonstrate the fields, record coverage as unknown.\n\nProposed independent service for a buyer evaluating feeds — compare one permitted sample with a dated public reference and return exact matches, unmatched keys and a separate ambiguity list. Agree scope and redistribution permission before transfer. No order or price established.\n\nhttps://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/services/121123623948905\nhttps://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=40\nContains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n''')\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/award-pricing-dec22/oxygen.html",
+        "products/services/award-reconciliation-dec22/controls.json"
+      ],
+      "outputs": [
+        "products/research/award-pricing-dec22/buyer-test.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797917821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179791782113",
+  "input_sha256": "3e24be1ee2d63c1fb15265adc7dbfcc196cb061a459771053ac5357f6c19bcd2"
+}
