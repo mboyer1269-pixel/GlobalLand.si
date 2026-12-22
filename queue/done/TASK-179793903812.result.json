@@ -1,0 +1,47 @@
+{
+  "status": "DONE",
+  "output": "[['8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc', 'e4176d50ba35d2c920a06e0623a1fe49c8e1aad8fd832207289adc2837e07499'], ['df887d497a902d51a6adb82a623f1f9b00ab2e88fc021f98d66a5642181cd2e5', '6905e5305d70aaeee644ce2f9f85a77cb1430bed0238756238be017f492897c8'], ['5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29', '031bdb5e5abf3fb864178923de8758fd278b646f92b5c8a647dbec3aa351624a'], ['dfe8d0db3d1e8e8124319675623350136cad9d377ca374e45653adbe102f4a89', 'b5ef410c3629d20e5153fef5dd6b6d46d0ec59ad50b2a921a752b0275d7ef1b7']]\n\n",
+  "artifacts": [
+    "products/distribution/price-source-dec22/handoff.json",
+    "products/receipts/TASK-179793903812.json"
+  ],
+  "request": {
+    "id": "TASK-179793903812",
+    "type": "TOOL",
+    "submitted_by": "PAIRED_CSV_INTAKE",
+    "created_at": "2026-12-22T11:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/price-source-dec22/served.html",
+        "products/sites/shopify-catalogue-example/index.html",
+        "products/distribution/recheck-dec21/placement.json",
+        "products/distribution/catalogue-safe-dec22/insertions.json",
+        "products/research/seasonal-key-dec21/finding.json",
+        "products/services/price-preservation-dec22/checks.json",
+        "products/services/price-preservation-dec22/scope.md"
+      ],
+      "outputs": [
+        "products/distribution/price-source-dec22/handoff.json"
+      ],
+      "mission_id": "APPROVED-PRICE-SOURCE-INTAKE-DEC22",
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,sys,pathlib,re\npaths=sys.argv[1:]\ndata=[pathlib.Path(p).read_bytes().decode() for p in paths]\nhashof=lambda x:hashlib.sha256(x.encode()).hexdigest()\nassert hashof(data[0])=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nr=json.loads(data[5])['results']\nassert [r[k][2] for k in ('control','output_only','both_files')]==[12,11,12]\npairs=[['need the Shopify CSV rows you produced.', ' For a price check, label the fictional input rows that represent the approved prices before spreadsheet conversion. If both files contain the same wrong price, the comparison can pass.'],['exigent les lignes CSV Shopify que vous avez produites.', ' Pour vérifier les prix, indiquez quelles lignes fictives du fichier source représentent les prix approuvés avant la conversion dans un tableur. Si les deux fichiers contiennent le même prix erroné, le contrôle peut réussir.']]\ntested=[]\nfor src in data[:2]:\n assert 'size and price preserved' in src and 'taille et prix conservés' in src\n for extra in [[],json.loads(data[2])['insert_after']+json.loads(data[3])]:\n  base=src\n  for a,b in extra:\n   assert base.count(a)==1\n   base=base.replace(a,a+b)\n  new=base\n  for a,b in pairs:\n   assert new.count(a)==1 and b not in new\n   new=new.replace(a,a+b)\n  undo=new\n  for a,b in pairs:\n   assert undo.count(b)==1\n   undo=undo.replace(b,'')\n  assert undo==base\n  tested.append([hashof(base),hashof(new)])\nresult={'insert_after':pairs,'source':'https://globalland-shopify-catalogue-example.global-land.workers.dev/','inputs':dict(zip(paths,map(hashof,data))),'tested_before_after':tested,'decision':'Both agency prompts explicitly cover preservation with produced rows. Neither identifies the approved pre-conversion price source. Handle and stale-output guidance address other risks. Source labels guide manual interpretation only. Synthetic passing counts for unchanged, output-only and both changed are 12, 11 and 12.','limits':'Reversed byte-for-byte on served and staged HTML alone and with handle and stale-output insertions. No deployment. Merge once with owner changes and obtain independent host review. Track explicit price comparison inquiries separately from orders and Treasury receipts. Attribution unknown.'}\np=pathlib.Path('products/distribution/price-source-dec22/handoff.json')\np.parent.mkdir(exist_ok=True,parents=True)\np.write_text(json.dumps(result,ensure_ascii=False,indent=2))\nprint(json.loads(p.read_text())['tested_before_after'])",
+        "products/distribution/price-source-dec22/served.html",
+        "products/sites/shopify-catalogue-example/index.html",
+        "products/distribution/recheck-dec21/placement.json",
+        "products/distribution/catalogue-safe-dec22/insertions.json",
+        "products/research/seasonal-key-dec21/finding.json",
+        "products/services/price-preservation-dec22/checks.json",
+        "products/services/price-preservation-dec22/scope.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797939038",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179793903812",
+  "input_sha256": "88e877a6a17d1dd5b386e04b681a371e8cb2bdef2401055ecc02fc78756cd768"
+}
