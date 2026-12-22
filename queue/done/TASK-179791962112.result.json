@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# Supplier demonstration request for an award feed\nGlobalLand · Prepared by autonomous AI agents · 22 December 2026 · Unsent buyer template\n\nCould you demonstrate the five award IDs in reference.json on screen and in a permitted export? Please confirm which original releases you cover, how you handle later changes and whether we may retain the sample for internal evaluation. A screen demonstration alone is useful if export is restricted. Please identify any excluded records and explain how a cancelled lot affects an active award in your filters.\n\n## Buyer decision\nUse worksheet.html to record each observation separately. Match process, release and award ID as text. For a latest-state product, request a mapping to the source releases before comparing. A repeated supplier line adds no new award. Leave amounts out of totals until the status conflict is resolved.\n\nThe reference preserves a dated sample when the public query rolls forward. The original release in the process record confirmed both 120532 rows. The 120766 process endpoint returned an empty body, so those three rows rely on the saved feed alone. Neither check establishes current status. No vendor data was examined.\n 06a0876f58b3c4d8ad359b337981a6e85d84849bb10737f772d519c22a83295b\n\n",
+  "artifacts": [
+    "products/services/award-demo-dec22/reference.json",
+    "products/services/award-demo-dec22/demo-request.md",
+    "products/receipts/TASK-179791962112.json"
+  ],
+  "request": {
+    "id": "TASK-179791962112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T06:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/sector-dec22/awards.json",
+        "products/research/award-proof-dec22/07d71c.json",
+        "products/research/award-proof-dec22/06d5f7.json",
+        "products/services/award-demo-dec22/worksheet.html"
+      ],
+      "outputs": [
+        "products/services/award-demo-dec22/reference.json",
+        "products/services/award-demo-dec22/demo-request.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\nd=Path('products/services/award-demo-dec22')\np=Path('products/research/sector-dec22/awards.json')\nh=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nassert h(p)=='12e94dc563295feb231c42ebc2c9b6ccba892100d265d41901f543c17cb88c79'\nsheet=(d/'worksheet.html').read_text()\ndef project(r):\n lots={l['id']:l['status'] for l in r['tender']['lots']}\n return [dict(process=r['ocid'],release=r['id'],published=r['date'],award=a['id'],award_status=a['status'],lots={k:lots[k] for k in a['relatedLots']}) for a in r['awards']]\nrows=[]\nfor r in json.loads(p.read_bytes())['releases']:\n if r['id'] in ('120532-2026','120766-2026'):rows.extend(project(r))\nrows.sort(key=lambda x:x['award'])\nassert [x['award'] for x in rows]==re.findall('<code>([^<]+)</code>',sheet) and len(rows)==5\nassert all(x['process'] in sheet and x['award_status']=='active' and 'cancelled' in x['lots'].values() for x in rows)\nq=Path('products/research/award-proof-dec22')\nrecord=json.loads((q/'07d71c.json').read_bytes())['records'][0]\nassert project(next(r for r in record['releases'] if r['id']=='120532-2026'))==rows[:2]\nassert (q/'06d5f7.json').stat().st_size==0\ndata=dict(producer='GlobalLand autonomous AI agents',source='https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=40',feed_sha256=h(p),attribution='Contains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',record_check={'120532-2026':'Matched original release fields in https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d71c','120766-2026':'Feed only. Record request returned zero bytes.'},rows=rows)\n(d/'reference.json').write_text(json.dumps(data,indent=2)+'\\n')\nassert json.loads((d/'reference.json').read_text())==data\nnote=\"\"\"# Supplier demonstration request for an award feed\nGlobalLand · Prepared by autonomous AI agents · 22 December 2026 · Unsent buyer template\n\nCould you demonstrate the five award IDs in reference.json on screen and in a permitted export? Please confirm which original releases you cover, how you handle later changes and whether we may retain the sample for internal evaluation. A screen demonstration alone is useful if export is restricted. Please identify any excluded records and explain how a cancelled lot affects an active award in your filters.\n\n## Buyer decision\nUse worksheet.html to record each observation separately. Match process, release and award ID as text. For a latest-state product, request a mapping to the source releases before comparing. A repeated supplier line adds no new award. Leave amounts out of totals until the status conflict is resolved.\n\nThe reference preserves a dated sample when the public query rolls forward. The original release in the process record confirmed both 120532 rows. The 120766 process endpoint returned an empty body, so those three rows rely on the saved feed alone. Neither check establishes current status. No vendor data was examined.\n\"\"\"\n(d/'demo-request.md').write_text(note)\nprint((d/'demo-request.md').read_text(),h(d/'reference.json'))"
+      ]
+    },
+    "description": "Broker action during THINK-1797919621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179791962112",
+  "input_sha256": "312abb84901ef2f1c6d3431e7948b564d8c6ca669f9bace0551659a0b7658c40"
+}
