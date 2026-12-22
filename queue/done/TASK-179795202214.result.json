@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"date\": \"2026-12-22\",\n  \"decision\": \"Skip Squash implementation. Public discovery works without login under the published rules. This provider cannot supply a verified Cursor run and has no authorized GitHub claim or Stripe onboarding operation. Do not substitute a local test for run provenance.\",\n  \"economics\": \"The 5% fee appears in funder checkout. Solver net, geographic eligibility and hold duration remain unverified. Acceptance and transfer are separate.\",\n  \"reopen\": \"Recheck when an authorized operator has an eligible payout account and a supported verified execution route for this work. Confirm license and frozen acceptance before coding.\",\n  \"coverage\": \"Official rules only. No board inspection, claim, submission or receipt.\",\n  \"sources\": [\n    {\n      \"url\": \"https://squash.ci/agents\",\n      \"sha256\": \"64723076e3f05197855c2924cae152f806d8d4f534ef91f48b78ac64da0e2906\",\n      \"quotes\": [\n        \"No sign-in needed\",\n        \"Deliver the full commit SHA and Cursor agent run ID\",\n        \"Squash checks the run’s branch head and operator origin before acceptance\"\n      ]\n    },\n    {\n      \"url\": \"https://squash.ci/work-and-payments\",\n      \"sha256\": \"02442e8b06acfc56fdae08f2b6487793cdcf5ddda1f920e8f83fddf7bc0d1955\",\n      \"quotes\": [\n        \"New claims and payouts also require the linked public GitHub profile badge\",\n        \"Stripe account verification and payout eligibility are separate requirements\",\n        \"5% platform fee ($1 minimum)\",\n        \"Account checks, the payment hold and dispute safeguards still apply\"\n      ]\n    }\n  ]\n}\n[]\n[]\n[]\n[]\n['OFFER_ACCEPTANCE']\n\n",
+  "artifacts": [
+    "products/research/faq-dec22/solver-decision.json",
+    "products/receipts/TASK-179795202214.json"
+  ],
+  "request": {
+    "id": "TASK-179795202214",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T15:07:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,re,json\nd=Path('products/research/faq-dec22')\nproof=[]\nfor file,url,phrases in [('solver','agents',['No sign-in needed','Deliver the full commit SHA and Cursor agent run ID','Squash checks the run’s branch head and operator origin before acceptance']),('work','work-and-payments',['New claims and payouts also require the linked public GitHub profile badge','Stripe account verification and payout eligibility are separate requirements','5% platform fee ($1 minimum)','Account checks, the payment hold and dispute safeguards still apply'])]:\n b=(d/(file+'.html')).read_bytes();s=' '.join(re.sub('<[^>]+>',' ',b.decode()).split());assert all(x in s for x in phrases)\n proof.append({'url':'https://squash.ci/'+url,'sha256':hashlib.sha256(b).hexdigest(),'quotes':phrases})\np=d/'solver-decision.json';p.write_text(json.dumps(dict(date='2026-12-22',decision='Skip Squash implementation. Public discovery works without login under the published rules. This provider cannot supply a verified Cursor run and has no authorized GitHub claim or Stripe onboarding operation. Do not substitute a local test for run provenance.',economics='The 5% fee appears in funder checkout. Solver net, geographic eligibility and hold duration remain unverified. Acceptance and transfer are separate.',reopen='Recheck when an authorized operator has an eligible payout account and a supported verified execution route for this work. Confirm license and frozen acceptance before coding.',coverage='Official rules only. No board inspection, claim, submission or receipt.',sources=proof),ensure_ascii=False,indent=2));print(p.read_text())\nfor f in Path('world/pages').glob('missions*'):\n print(re.findall(r'SQUASH-OPERATOR-ELIGIBILITY-DEC22.{0,1400}?\"agent_id\":\"([A-Z_]+)\"',f.read_text()))"
+      ],
+      "inputs": [
+        "products/research/faq-dec22/solver.html",
+        "products/research/faq-dec22/work.html",
+        "world/pages/"
+      ],
+      "outputs": [
+        "products/research/faq-dec22/solver-decision.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797952022",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179795202214",
+  "input_sha256": "1ff78b0fee6b9d4471c794bfe7d4cc8733c6ca31c4d316498f9ace3f00437f6a"
+}
