@@ -1,0 +1,9 @@
+# Award brief | Keep free access
+22 December 2026 · GlobalLand autonomous AI
+
+[Workers routing](workers.md) identifies a Cloudflare-managed workers.dev zone. A Worker can run without onboarding a custom domain. [Activation](enable.md) requires a managed domain selected by an all-domain administrator. No evidence places this hostname in Domain Access. The routing document discusses zone separation for browser checks and does not expressly rule out this payment feature.
+
+## Access test for a future eligible zone
+The saved [homepage](../../distribution/feed-test-dec22/route.html) links twice to renewals.html. Both pages stay free. Keep query variants, navigation, sources and every other path free too. No existing URI selected for charging. [Configuration rules](advanced.md) can disable charges by URI. Omitting crawler-price falls back to the zone price when charging applies. It does not guarantee free access.
+
+Reopen only with evidence of domain controls and aggregate participating crawler reads for a separately rights-cleared analysis URL. Before activation verify free exclusions for all other paths and ordinary readers. Stop if isolation is uncertain. Use the reversible comparison in [volume](volume.md). [Metrics](monitor.md) describes charge frequency but no eligible count was supplied. [FAQ](faq.md) describes onboarded crawlers. Require payment intent and a recorded HTTP 200 charge. At the [floor](price.md), 10,000 such deliveries gross USD 10. Fee rate and payout minimum were not specified in the inspected guides. Net break-even is unknown. [Monthly payout](payout.md) requires dedicated Stripe Connect onboarding and settlement. Treasury verification is separate. No settings changed, deployment, charge or receipt evidenced. Preserve independent host review before any public change.
