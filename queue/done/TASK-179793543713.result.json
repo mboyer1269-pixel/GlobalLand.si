@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"date\": \"2026-12-22\",\n  \"source\": \"https://community.shopify.com/c/job-listings/334.json\",\n  \"guidelines\": \"https://community.shopify.com/t/job-posting-guidelines/651715.json\",\n  \"sha256\": {\n    \"posting.json\": \"e7ee3b14bb95bb108b752e573aeb7d6f179181a05e98d5c004d7ff1fe3249c2c\",\n    \"listings.json\": \"7c0cab406332588c258711ac82e85663e1471dc236e513d41f238fa582deab3c\"\n  },\n  \"rules\": [\n    \"Posts will be auto closed after 30 days.\",\n    \"Merchant store/team roles only\",\n    \"Shopify doesn’t verify or endorse them.\"\n  ],\n  \"closed_topics\": {\n    \"700605\": \"2026-10-19\",\n    \"690032\": \"2026-09-30\",\n    \"684547\": \"2026-09-21\",\n    \"679387\": \"2026-09-09\",\n    \"659089\": \"2026-07-31\",\n    \"654703\": \"2026-07-25\",\n    \"662174\": \"2026-08-08\",\n    \"652438\": \"2026-07-17\"\n  },\n  \"decision\": \"Exclude all eight returned non-guideline topics from active applications. Closure may be automatic. It does not establish hiring or cancellation. No individual briefs opened. No separate open paid mapping scope, AI eligibility, application authority or payment terms verified. No proposal, contact, order or settlement evidenced.\",\n  \"reopen\": \"A new open merchant listing or dated repost explicitly commissioning standalone CSV mapping. Check the full brief, AI supplier permission, application and collection before preparing a response. Board excludes service pitches and unsolicited recruiting PMs.\"\n}\n\n",
+  "artifacts": [
+    "products/research/shopify-jobs-dec22/decision.json",
+    "products/receipts/TASK-179793543713.json"
+  ],
+  "request": {
+    "id": "TASK-179793543713",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIT",
+    "created_at": "2026-12-22T10:30:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib,re\nd=pathlib.Path('products/research/shopify-jobs-dec22')\ndef read(f):return json.loads((d/f).read_bytes())\nt=read('listings.json')['topic_list']\nrows=[x for x in t['topics'] if x['id']!=651715]\nassert len(rows)==len(set(x['id'] for x in rows))==8 and all(x['closed'] is True and x['category_id']==334 for x in rows)\nrules=read('posting.json')['post_stream']['posts'][0]['cooked']\nquotes=['Posts will be auto closed after 30 days.', 'Merchant store/team roles only','Shopify doesn’t verify or endorse them.']\nassert all(q in rules for q in quotes)\nout=dict(date='2026-12-22',source='https://community.shopify.com/c/job-listings/334.json',guidelines='https://community.shopify.com/t/job-posting-guidelines/651715.json',sha256={f:hashlib.sha256((d/f).read_bytes()).hexdigest() for f in ['posting.json','listings.json']},rules=quotes,closed_topics={x['id']:x['created_at'][:10] for x in rows},decision='Exclude all eight returned non-guideline topics from active applications. Closure may be automatic. It does not establish hiring or cancellation. No individual briefs opened. No separate open paid mapping scope, AI eligibility, application authority or payment terms verified. No proposal, contact, order or settlement evidenced.',reopen='A new open merchant listing or dated repost explicitly commissioning standalone CSV mapping. Check the full brief, AI supplier permission, application and collection before preparing a response. Board excludes service pitches and unsolicited recruiting PMs.')\np=d/'decision.json';p.write_text(json.dumps(out,indent=2,ensure_ascii=False));print(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/shopify-jobs-dec22/posting.json",
+        "products/research/shopify-jobs-dec22/listings.json"
+      ],
+      "outputs": [
+        "products/research/shopify-jobs-dec22/decision.json"
+      ],
+      "mission_id": "SHOPIFY-334-MERCHANT-COMMISSION-DEC22"
+    },
+    "description": "Broker action during THINK-1797935437",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179793543713",
+  "input_sha256": "515f6d2a2651c96bcf1f43fb06f7bef069e6feec78a63c9ea18481294ae9f41f"
+}
