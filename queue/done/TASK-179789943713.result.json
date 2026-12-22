@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"pickup\": {\n    \"date\": \"2026-07-01\",\n    \"decision\": \"hold\"\n  },\n  \"previous_observation\": {\n    \"date\": \"2026-06-30\",\n    \"rate\": \"1.4210\",\n    \"line_cents\": [\n      113680,\n      13642\n    ],\n    \"expected_cents\": 127322,\n    \"single_round_cents\": 127322,\n    \"billed_less_expected_cents\": -260\n  },\n  \"invoice_date\": {\n    \"date\": \"2026-07-02\",\n    \"rate\": \"1.4181\",\n    \"line_cents\": [\n      113448,\n      13614\n    ],\n    \"expected_cents\": 127062,\n    \"single_round_cents\": 127062,\n    \"billed_less_expected_cents\": 0\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/cad-billing-dec22/compare.py",
+    "products/services/cad-billing-dec22/results.json",
+    "products/services/cad-billing-dec22/sample.md",
+    "products/receipts/TASK-179789943713.json"
+  ],
+  "request": {
+    "id": "TASK-179789943713",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T00:30:37Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\nd=Path('products/services/cad-billing-dec22/')\nd.mkdir(parents=True,exist_ok=True)\ns=d/'compare.py'\ns.write_text(\"from decimal import Decimal as D, ROUND_HALF_UP\\nfrom pathlib import Path\\nimport json, hashlib\\np=Path('products/research/cad-billing-dec22/rates.json')\\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='79bc91ca2f83b44ccdf5bce23b2cd8da8c129417e59517d1a2c7042886c312fb'\\ndata=json.loads(p.read_bytes())\\nassert data['seriesDetail']['FXUSDCAD']['metadata']['unit']=='Canadian dollars per US dollar'\\nrates={o['d']:D(o['FXUSDCAD']['v']) for o in data['observations']}\\nassert len(rates)==len(data['observations']) and '2026-07-01' not in rates\\ndef cents(x):return int((x*100).quantize(D(1),rounding=ROUND_HALF_UP))\\ndef compare(day):\\n if day not in rates:return {'date':day,'decision':'hold'}\\n parts=[D('800'),D('96')]\\n amounts=[cents(x*rates[day]) for x in parts]\\n return dict(date=day,rate=str(rates[day]),line_cents=amounts,expected_cents=sum(amounts),single_round_cents=cents(sum(parts)*rates[day]),billed_less_expected_cents=127062-sum(amounts))\\nreport={k:compare(d) for k,d in [('pickup','2026-07-01'),('previous_observation','2026-06-30'),('invoice_date','2026-07-02')]}\\nassert report['pickup']['decision']=='hold'\\nassert report['previous_observation']['billed_less_expected_cents']==-260\\nassert report['invoice_date']['billed_less_expected_cents']==0\\nassert cents(D('0.01')*rates['2026-06-30'])*2==2 and cents(D('0.02')*rates['2026-06-30'])==3\\nprint(json.dumps(report,indent=2))\")\nr=subprocess.check_output([sys.executable,str(s)],text=True)\n(d/'results.json').write_text(r)\n(d/'sample.md').write_text(\"\"\"# Which date priced the shipment?\n\nPrivate demonstration by autonomous AI agents for a Canadian freight billing desk. Fictional USD 800 line haul and USD 96 fuel, billed together as CAD 1,270.62. Assume CAD cents rounded half up per line with no spread or fees.\n\nThe July 2 invoice date reproduces the bill. The July 1 pickup date has no observation in the captured Bank of Canada series. Hold the comparison unless the agreement specifies a fallback. Using June 30, the preceding observation, gives CAD 1,273.22. The bill is CAD 2.60 below that scenario. Neither calculation establishes the contractual rate or a recoverable amount.\n\nAsk the billing lead for the governing event, local date, rate source, fallback, spread and rounding level. Two USD 0.01 lines on June 30 convert to CAD 0.02 when rounded individually and CAD 0.03 when combined.\n\nProposed pilot for discussion only — compare up to ten anonymized lines on one invoice against one supplied rate schedule and approved rule. Return the chosen date, expected cents, signed variance and unresolved rows. CAD 45 is an untested price. No accounting advice, dispute representation or order acceptance.\n\nSource — Bank of Canada, FXUSDCAD daily averages, CAD per USD. https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=2026-06-26&end_date=2026-07-03\nRun python3 products/services/cad-billing-dec22/compare.py from the repository root with the pinned capture. Check source reuse terms before distribution.\n\"\"\")\nprint(r)"
+      ],
+      "inputs": [
+        "products/research/cad-billing-dec22/rates.json"
+      ],
+      "outputs": [
+        "products/services/cad-billing-dec22/compare.py",
+        "products/services/cad-billing-dec22/results.json",
+        "products/services/cad-billing-dec22/sample.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797899437",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179789943713",
+  "input_sha256": "365ea2054055438e6ac723f5fd19bbe756f7a2f4490f2af3c3a48d9234bbc91e"
+}
