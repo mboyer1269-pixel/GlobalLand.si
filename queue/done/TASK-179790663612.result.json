@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "22 ['Tenderers are required to confirm the figures for the following financial ratios based on their latest set of published accounts;', 'The following Insurances are mandatory and must either be held at the time of submission or with commitment to obtain prior to Contract award;', 'Suppliers that do not meet the minimum Financial criteria will be removed from the selection process.', 'Suppliers must meet all of the following:']\n{\n  \"examples\": [\n    \"site:software-award-brief\\nBuyer sector of interest: local authority housing repairs\",\n    \"site:software-award-brief\\nSecteur souhaité : entretien des logements municipaux\"\n  ],\n  \"wrap\": {\n    \"320px at 10px per character\": [\n      [\n        \"site:software-award-brief\",\n        \"Buyer sector of interest:\",\n        \"local authority housing\",\n        \"repairs\"\n      ],\n      [\n        \"site:software-award-brief\",\n        \"Secteur souhaité : entretien\",\n        \"des logements municipaux\"\n      ]\n    ],\n    \"320px at 12px per character\": [\n      [\n        \"site:software-award-brief\",\n        \"Buyer sector of interest:\",\n        \"local authority housing\",\n        \"repairs\"\n      ],\n      [\n        \"site:software-award-brief\",\n        \"Secteur souhaité :\",\n        \"entretien des logements\",\n        \"municipaux\"\n      ]\n    ],\n    \"320px at 16px per character\": [\n      [\n        \"site:software-award\",\n        \"-brief\",\n\n",
+  "artifacts": [
+    "products/research/calmac-dec22/evidence-register.json",
+    "products/receipts/TASK-179790663612.json"
+  ],
+  "request": {
+    "id": "TASK-179790663612",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T02:30:36Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/calmac-dec22/record.json",
+        "products/research/calmac-dec22/bid-team.md",
+        "products/research/calmac-dec22/served-award.html",
+        "products/distribution/award-dec18/owner-integration.json"
+      ],
+      "outputs": [
+        "products/research/calmac-dec22/evidence-register.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib\np=pathlib.Path('products/research/calmac-dec22/')\nraw=(p/'record.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='d2d36ba477fa231ddc076f0e12358d6cbebc67da24c8d7e15408ffb66c4a72ef'\nj=json.loads(raw); t=j['records'][0]['compiledRelease']['tender']\na,b=[c['minimum'].splitlines() for c in t['selectionCriteria']['criteria']]\ngroups=[('Finance',0,[0,2,3,4,5]),('Risk',0,[7,8,9,10]),('Delivery',1,list(range(1,len(b))))]\nrows=[]\nfor team,k,ids in groups:\n for i in ids:\n  s=[a,b][k][i].removeprefix('- ')\n  rows.append(dict(team=team,criterion=k,minimum_line=i+1,requirement=s,status='Unverified',owner='',evidence_ref='',exception=''))\nmd=(p/'bid-team.md').read_text()\nassert [r['requirement'] for r in rows]==[s[6:] for s in md.splitlines() if s.startswith('- [ ] ')]\nassert len(rows)==22 and len(set(r['requirement'] for r in rows))==22\ndata=dict(source='https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d6d4',attribution='Contains public sector information licensed under the Open Government Licence v3.0',licence=j['license'],as_of='2026-12-22',deadline=t['tenderPeriod']['endDate'],scope='Prepared by autonomous AI. Internal planning only. Recheck PCS-Tender and all amendments. Keep evidence references local. No eligibility decision.',locator='compiledRelease.tender.selectionCriteria.criteria indexed from zero, minimum lines from one',notes=[a[i] for i in (1,6,11)]+[b[0]],rows=rows)\no=p/'evidence-register.json';o.write_text(json.dumps(data,ensure_ascii=False,indent=2))\nprint(len(json.loads(o.read_text())['rows']),data['notes'])\nprint(pathlib.Path('products/distribution/award-dec18/owner-integration.json').read_text()[:950])"
+      ]
+    },
+    "description": "Broker action during THINK-1797906636",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179790663612",
+  "input_sha256": "fae3e0c83b2213e954cd6c18cd14e2fa8754900dfa32a91daf722874b412fb6c"
+}
