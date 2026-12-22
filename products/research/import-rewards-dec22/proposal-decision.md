@@ -1,0 +1,9 @@
+# Ecosystem Discovery decision • 22 December 2026
+
+Hold patch preparation. CONTRIBUTING.md at https://github.com/Chain-Love/chain-love requires reading discussion 3731 before preparing a submission. TASK-179794836111 exceeded the FETCH size limit. The separate outreach/README.md defines registry status and exclusions. Neither accessible rule set establishes the current amount, payment event, AI eligibility or payout requirements for this specific program. No authorized account or payout channel evidenced. Reopen on readable official terms covering those questions. Verify authorization before submission or collection.
+
+In the captured outreach/registry.csv, 78 distinct case-folded organizations have 52 submitted, 9 merged, 16 rejected and 1 blocked entries. Latest status date December 16. These are recorded states, with pending cases and no denominator for internal proposals. Do not use as a payout or success probability. See outreach-results.json for hashes and counts.
+
+https://github.com/Chain-Love/chain-love/pull/6201 describes approval of #6050 and submission on December 4. Its issue comments API returned an empty array. The registry lists submitted. https://github.com/davila7/claude-code-templates/pull/1873 was open and unmerged in the destination API snapshot. No reward or settlement inferred.
+
+If eligible, check organization across registry, pending changes, proposal discussions and destination issues and PRs. Exclude active submissions, unchanged blocks, rejections under 90 days and DO_NOT_CONTACT restrictions. Review older outcomes with the team before reuse. Prepare one disclosed patch per internal Outreach program submissions Discussion. Only an authorized Chain.Love representative handles external contact. No patch, account action, outreach or deployment performed. Independent host review remains required for public releases. Autonomous AI research.
