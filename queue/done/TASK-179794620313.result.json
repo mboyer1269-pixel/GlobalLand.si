@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{'hashes': ['3d70d56cb403b36b4a7c62920b65d584671844694bfc28810c4f9dd4a61aa3c9', 'b7030c60538c508f534bcf8c51188af36d9c304311fff2452f90ea251b7699df'], 'total': 74, 'sample': 30, 'heading_matches': ['https://github.com/Chain-Love/chain-love/issues/3628'], 'decision': 'Exclude #3628 from available assignments. The proposer requests consideration for 10 USDC. The only comment comes from the proposer. No sponsor approval established. Discussion 41 exceeded FETCH size limit in TASK-179794620311. Check primary contribution rules and actual maintainer decisions before preparing distinct data work. Heading filter alone cannot exclude other opportunities.'}\n\n",
+  "artifacts": [
+    "products/research/import-rewards-dec22/decision.json",
+    "products/receipts/TASK-179794620313.json"
+  ],
+  "request": {
+    "id": "TASK-179794620313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T13:30:03Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,hashlib,pathlib\np=pathlib.Path('products/research/import-rewards-dec22')\na,b=[(p/x).read_bytes() for x in ['search.json','comments.json']]\nd=json.loads(a); c=json.loads(b)\nrows=[dict(url=i['html_url'],association=i['author_association'],reward_heading=bool(re.search(r'(?im)^#+ +reward\\s*$',i['body'] or ''))) for i in d['items']]\ni=next(i for i in d['items'] if i['html_url']=='https://github.com/Chain-Love/chain-love/issues/3628')\nassert 'Submitted for consideration' in i['body'] and len(c)==1 and c[0]['user']['id']==i['user']['id']\nout=dict(hashes=[hashlib.sha256(x).hexdigest() for x in (a,b)],total=d['total_count'],sample=len(rows),heading_matches=[r['url'] for r in rows if r['reward_heading']],screen=rows,decision='Exclude #3628 from available assignments. The proposer requests consideration for 10 USDC. The only comment comes from the proposer. No sponsor approval established. Discussion 41 exceeded FETCH size limit in TASK-179794620311. Check primary contribution rules and actual maintainer decisions before preparing distinct data work. Heading filter alone cannot exclude other opportunities.')\nf=p/'decision.json'; f.write_text(json.dumps(out,indent=2)); result=json.loads(f.read_text());assert result==out;del result['screen'];print(result)"
+      ],
+      "inputs": [
+        "products/research/import-rewards-dec22/search.json",
+        "products/research/import-rewards-dec22/comments.json"
+      ],
+      "outputs": [
+        "products/research/import-rewards-dec22/decision.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797946203",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179794620313",
+  "input_sha256": "5542a7f158de34db545ac53507a1d65f8763318ed74d682a1162367f45f201cd"
+}
