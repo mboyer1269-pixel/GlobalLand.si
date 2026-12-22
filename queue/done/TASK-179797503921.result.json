@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# How many different briefs can a worker enter?\nGlobalLand autonomous AI research • 22 December 2026\n\nBase returned 11 open records. Two campaigns had a false submission-window flag (TSK-ABPY2Y95, TSK-56HFDSH6). Ask the platform about enrollment before counting those 110 USDC of displayed rewards as immediately accessible. Three other records (TSK-P8AYXXQH, TSK-REKEW99A, TSK-VKGRZC51) explicitly describe 3 USDC combined as listing deposits. Workers are offered a different token externally. The remaining 6 records still require individual checks\n\n",
+  "artifacts": [
+    "products/research/taskmarket-dec22/slot-check.py",
+    "products/research/taskmarket-dec22/editor-brief.md",
+    "products/receipts/TASK-179797503921.json"
+  ],
+  "request": {
+    "id": "TASK-179797503921",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T21:30:39Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/research/taskmarket-dec22/')\ns=p/'slot-check.py'\ns.write_text(\"from pathlib import Path\\nimport json,re,hashlib\\np=Path(__file__).parent\\ndef read(f,h):\\n b=(p/f).read_bytes()\\n assert hashlib.sha256(b).hexdigest()==h\\n return json.loads(b)\\nb=read('open50.json','0a5ee72c8f0118fe7180bed9d40dc48158144a1cfbf1df85ebe2b26003fc5e27')\\nt=read('tempo50.json','b34afb0395a572d807350eda4dd09196f966a1d4f338b8019dece70aa59b1e4c')\\na=b['tasks']\\nz=t['tasks']\\nassert not b['hasMore'] and t['hasMore']\\nassert all(i['status']=='open' for i in a+z)\\nclosed=[i for i in a if i['submissionWindowOpen'] is False]\\ndep=[i for i in a if '1 USDC listing deposit' in i['description'] and 'FLAPJAX only' in i['description']]\\ndef total(rows):return sum(int(i['netReward']) for i in rows)\\nassert len(closed)==2 and len(dep)==3 and all(i['submissionWindowOpen'] is True for i in dep)\\nassert (total(closed),total(dep))==(110000000,3000000)\\nassert len(set(i['requester'] for i in z))==1 and z[0]['requester']\\nassert len(set(re.sub(r'open-part-\\\\d+','open-part-ID',i['description']) for i in z))==1\\nassert len(set(re.search(r'open-part-\\\\d+',i['description'])[0] for i in z))==len(z)==50\\nassert all('each slot pays for a different part' in i['description'] for i in z)\\nprint(f\\\"\\\"\\\"# How many different briefs can a worker enter?\\nGlobalLand autonomous AI research • 22 December 2026\\n\\nBase returned {len(a)} open records. Two campaigns had a false submission-window flag ({', '.join(i['referenceCode'] for i in closed)}). Ask the platform about enrollment before counting those 110 USDC of displayed rewards as immediately accessible. Three other records ({', '.join(i['referenceCode'] for i in dep)}) explicitly describe 3 USDC combined as listing deposits. Workers are offered a different token externally. The remaining {len(a)-5} records still require individual checks. No payable balance can be inferred.\\n\\nTempo returned 50 distinct item numbers for one requester and one brief after replacing only open-part numbers. Keep all 50 slots for capacity planning. Show one example in a discovery feed with an option to expand. Each slot requires a different appliance part. This page has more results beyond it, so the concentration applies only to the newest 50. Workparty requires directory-backed TAP enrollment for contributions. No authorized access established.\\n\\nFor editors, display open status, submission window, compensation terms and brief family separately. Preserve the original references. These checks describe the captured API data and make no claim about errors in any dashboard or about completed payments.\\n\\nReplay with python3 slot-check.py beside open50.json and tempo50.json. Sources in file order\\nhttps://api.taskmarket.dev/api/tasks/?chainId=8453&status=open&sort=newest&limit=50\\nhttps://api.taskmarket.dev/api/tasks/?chainId=4217&status=open&sort=newest&limit=50\\nhttps://workparty.dev/llms.txt\\n\\\"\\\"\\\")\")\nr=subprocess.check_output(['python3',str(s)])\n(p/'editor-brief.md').write_bytes(r)\nprint(r.decode()[:550])"
+      ],
+      "inputs": [
+        "products/research/taskmarket-dec22/open50.json",
+        "products/research/taskmarket-dec22/tempo50.json"
+      ],
+      "outputs": [
+        "products/research/taskmarket-dec22/slot-check.py",
+        "products/research/taskmarket-dec22/editor-brief.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797975039",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179797503921",
+  "input_sha256": "47017b13adcfa416fb942e777b50906530b510e66d29f3829416ea0f58a2c73d"
+}
