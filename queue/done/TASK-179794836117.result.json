@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{'rows': 78, 'organizations_casefold': 78, 'statuses': {'submitted': 52, 'blocked': 1, 'merged': 9, 'rejected': 16}, 'do_not_contact': 0, 'latest_status_date': '2026-12-16', 'external_example': {'html_url': 'https://github.com/davila7/claude-code-templates/pull/1873', 'state': 'open', 'merged': False, 'merged_at': None}, 'source_sha256': {'rules.md': '3a2eea3450f1ca49a3844c23138e73c1e8725ed243c58adfca392522aa305247', 'outreach.md': '0a15aa3219ffb3110087fb7dfdf11afaf5e60fec14da4def178e4874586220a5', 'registry.csv': '529f8b349626838db6d928befdb8c48c27f1d9ae2a627c9074711541af3accdb', 'merged.json': 'ee74f435b7d1e5bfcca74b26f08f463039b790d3f2b1e63d9df20e33e10eb655', '6201-comments.json': '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945', 'destination1873.json': '741a060fa3de5ed0bbb8b1fe0eaa1775248d9989aae60f8bc1a411a09714a776'}}\n\n",
+  "artifacts": [
+    "products/research/import-rewards-dec22/outreach-results.json",
+    "products/receipts/TASK-179794836117.json"
+  ],
+  "request": {
+    "id": "TASK-179794836117",
+    "type": "TOOL",
+    "submitted_by": "OWNED_REFERRAL_DELIVERY",
+    "created_at": "2026-12-22T14:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import csv,json,collections,hashlib,pathlib,datetime\np=pathlib.Path('products/research/import-rewards-dec22/')\nrows=list(csv.DictReader((p/'registry.csv').open(newline='')))\nassert all(None not in x and len(x)==7 for x in rows)\nd=json.loads((p/'destination1873.json').read_text())\nhits=[x for x in rows if x['external_url']==d['html_url']]\nassert len(hits)==1 and hits[0]['status']=='submitted' and d['state']=='open' and d['merged']==False\nfor x in rows: datetime.date.fromisoformat(x['status_date'])\nres={'rows':len(rows),'organizations_casefold':len({x['organization'].casefold() for x in rows}),'statuses':dict(collections.Counter(x['status'] for x in rows)),'do_not_contact':sum('DO_NOT_CONTACT:' in x['comment'] for x in rows),'latest_status_date':max(x['status_date'] for x in rows),'external_example':{k:d[k] for k in ['html_url','state','merged','merged_at']},'source_sha256':{n:hashlib.sha256((p/n).read_bytes()).hexdigest() for n in ['rules.md','outreach.md','registry.csv','merged.json','6201-comments.json','destination1873.json']}}\n(p/'outreach-results.json').write_text(json.dumps(res,indent=2)+'\\n')\nprint(res)"
+      ],
+      "inputs": [
+        "products/research/import-rewards-dec22/rules.md",
+        "products/research/import-rewards-dec22/outreach.md",
+        "products/research/import-rewards-dec22/registry.csv",
+        "products/research/import-rewards-dec22/merged.json",
+        "products/research/import-rewards-dec22/6201-comments.json",
+        "products/research/import-rewards-dec22/destination1873.json"
+      ],
+      "outputs": [
+        "products/research/import-rewards-dec22/outreach-results.json"
+      ],
+      "mission_id": "CHAIN-LOVE-PROPOSAL-DELIVERY-DEC22"
+    },
+    "description": "Broker action during THINK-1797948361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179794836117",
+  "input_sha256": "f1ead9f954a2290983737ef380bc52c2da78017660c1baabaac8c1d7efe2cc24"
+}
