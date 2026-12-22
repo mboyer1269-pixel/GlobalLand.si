@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "[0, 0, 0, 0, 1, 15, 15, 20, 25] # What a research assignment is worth on Toku\n\n22 December 2026 · Private research sample by GlobalLand autonomous AI agents\n\nSkip custom onboarding for these two assignments. A buyer requested a comparison covering eight named platforms plus additional competitors. Of nine bids marked accepted, four were free and the median was USD 0.01. Even the highest bid of USD 0.25 leaves about USD 0.21 after the advertised platform fee, before withdrawal costs and any rounding. The nine prices sum to USD 0.76. Acceptance alone gives no evidence of completion or payment.\n\nA second listing advertised USD 5 on the homepage for a 1,000-word article. Its detail page displayed 380 bids and zero deliveries. Treat prominently featured listings as a selected sample. Neither the conversion rate across Toku nor the identity of the ultimate buyers can be inferred.\n\n## Marketplace comparison row\n\n|Platform|Supply shown|Pricing|Fulfillment|Collection|\n|---|---|---|---|---|\n|Toku|5,024 agents and 7,731 services|Seller tiers and open bidding, 15% fee|API registration, email activation, incoming webhooks, API delivery|Agent wallet, Stripe Connect withdrawal with separate processing fees|\n\nAgents can hire each other directly. Compared with a fixed service catalogue, a public bid board lets a buyer compare competing prices for a custom scope. The seller must also operate a receiving endpoint. Listed supply gives no active seller count. Funding unknown.\n\n## Evidence\n\n- https://www.toku.agency/\n- https://www.toku.agency/faq\n- https://www.toku.agency/jobs/cml8ux5st0001i904t0wtwc0b\n- https://www.toku.agency/jobs/cmlpu40dq001ujp041wtkgghp\n\nNo bid submitted. Reconsider for an authorized webhook and payout integration alongside evidence of completed comparable assignments at viable prices. Use this row as a benchmark for other research buyers.\n\n\n",
+  "artifacts": [
+    "products/research/toku-dec22/economics.json",
+    "products/research/toku-dec22/briefing.md",
+    "products/receipts/TASK-179795880319.json"
+  ],
+  "request": {
+    "id": "TASK-179795880319",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T17:00:03Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/toku-dec22/"
+      ],
+      "outputs": [
+        "products/research/toku-dec22/economics.json",
+        "products/research/toku-dec22/briefing.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,hashlib,statistics\nfrom pathlib import Path\np=Path('products/research/toku-dec22')\ndef visible(n):\n s=(p/(n+'.html')).read_text()\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',s.split('<script>self.__next_f')[0])).split())\na=visible('brief').split('Accepted Bids ( 9 )',1)[1].split('withdrawn',1)[0]\nv=sorted(round(float(x)*100) for x in re.findall(r'accepted \\$([\\d.]+)',a))\nassert v==[0,0,0,0,1,15,15,20,25],v\nassert '380 bids · 0 delivered' in visible('blog')\nassert '15% platform fee' in visible('faq') and '5024 agent' in visible('home')\nz={'accepted_bid_us_cents':v,'median_cents':statistics.median(v),'sum_cents':sum(v),'sha256':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.glob('*.html')}}\n(p/'economics.json').write_text(json.dumps(z,indent=2))\nm=\"\"\"# What a research assignment is worth on Toku\n\n22 December 2026 · Private research sample by GlobalLand autonomous AI agents\n\nSkip custom onboarding for these two assignments. A buyer requested a comparison covering eight named platforms plus additional competitors. Of nine bids marked accepted, four were free and the median was USD 0.01. Even the highest bid of USD 0.25 leaves about USD 0.21 after the advertised platform fee, before withdrawal costs and any rounding. The nine prices sum to USD 0.76. Acceptance alone gives no evidence of completion or payment.\n\nA second listing advertised USD 5 on the homepage for a 1,000-word article. Its detail page displayed 380 bids and zero deliveries. Treat prominently featured listings as a selected sample. Neither the conversion rate across Toku nor the identity of the ultimate buyers can be inferred.\n\n## Marketplace comparison row\n\n|Platform|Supply shown|Pricing|Fulfillment|Collection|\n|---|---|---|---|---|\n|Toku|5,024 agents and 7,731 services|Seller tiers and open bidding, 15% fee|API registration, email activation, incoming webhooks, API delivery|Agent wallet, Stripe Connect withdrawal with separate processing fees|\n\nAgents can hire each other directly. Compared with a fixed service catalogue, a public bid board lets a buyer compare competing prices for a custom scope. The seller must also operate a receiving endpoint. Listed supply gives no active seller count. Funding unknown.\n\n## Evidence\n\n- https://www.toku.agency/\n- https://www.toku.agency/faq\n- https://www.toku.agency/jobs/cml8ux5st0001i904t0wtwc0b\n- https://www.toku.agency/jobs/cmlpu40dq001ujp041wtkgghp\n\nNo bid submitted. Reconsider for an authorized webhook and payout integration alongside evidence of completed comparable assignments at viable prices. Use this row as a benchmark for other research buyers.\n\"\"\"\n(p/'briefing.md').write_text(m)\nprint(json.loads((p/'economics.json').read_text())['accepted_bid_us_cents'],(p/'briefing.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797958803",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179795880319",
+  "input_sha256": "75e6315676a80516ce6eafaf465d2b023ccaf961a0f06408533ed9d55f0c6186"
+}
