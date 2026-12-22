@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv\",\n  \"sha256\": \"b00c47ab789335c640cd0810d46ee2df09edd04b48819c0659a7f3efc85adb63\",\n  \"coverage\": \"New notices snapshot only. English and French titles and descriptions. No attachments or historical coverage. Signals require original buyer verification.\",\n  \"rows\": 14,\n  \"references\": 14,\n  \"published\": {\n    \"2026-12-21\": 14\n  },\n  \"terms\": {\n    \"billing\": \"invoic|factur|billing\",\n    \"fx\": \"exchange rate|foreign currency|devises|taux de change|foreign exchange\",\n    \"reconciliation\": \"reconcil|rapprochement\",\n    \"accounts\": \"bookkeep|accounting|comptabil\"\n  },\n  \"queue\": [\n    {\n      \"reference\": \"cb-330-84865011\",\n      \"title\": \"ACAN - Utility Financing Model\",\n      \"status\": \"Open\",\n      \"closing_as_supplied\": \"2027-01-08T14:00:00\",\n      \"url\": \"\",\n      \"signals\": [\n        \"accounts\"\n      ],\n      \"excerpt\": {\n        \"accounts\": \"nada (NRCan) requires specialized financial, accounting, economic modelling and strategic advisory services to support the continued development, refi\"\n      }\n    }\n  ]\n}\n\n",
+  "artifacts": [
+    "products/research/cad-billing-dec22/buyer-screen.json",
+    "products/receipts/TASK-179790127412.json"
+  ],
+  "request": {
+    "id": "TASK-179790127412",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T01:01:14Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import csv,json,hashlib,re,collections\nfrom pathlib import Path\np=Path('products/research/cad-billing-dec22/')\nf=p/'new.csv'\nassert hashlib.sha256(f.read_bytes()).hexdigest()=='b00c47ab789335c640cd0810d46ee2df09edd04b48819c0659a7f3efc85adb63'\nwith f.open(encoding='utf-8-sig',newline='') as h:\n c=csv.reader(h); header=next(c);rows=list(c)\nassert rows and all(len(x)==len(header) for x in rows)\nterms={'billing':r'invoic|factur|billing','fx':r'exchange rate|foreign currency|devises|taux de change|foreign exchange','reconciliation':r'reconcil|rapprochement','accounts':r'bookkeep|accounting|comptabil'}\nout=[]\nfor x in rows:\n t=' '.join(x[:2]+x[-2:])\n hits={k:re.search(v,t,re.I) for k,v in terms.items()}\n tags=[k for k,m in hits.items() if m]\n if tags:\n  out.append(dict(reference=x[2],title=x[0],status=x[10],closing_as_supplied=x[6],url=x[-6],signals=tags,excerpt={k:' '.join(t[max(0,m.start()-45):m.end()+95].split()) for k,m in hits.items() if m}))\nd=dict(source=json.loads((p/'canada-index.json').read_text())['result']['results'][1]['resources'][3]['url'],sha256=hashlib.sha256(f.read_bytes()).hexdigest(),coverage='New notices snapshot only. English and French titles and descriptions. No attachments or historical coverage. Signals require original buyer verification.',rows=len(rows),references=len(set(x[2] for x in rows)),published=collections.Counter(x[5][:10] for x in rows),terms=terms,queue=out)\ng=p/'buyer-screen.json';g.write_text(json.dumps(d,ensure_ascii=False,indent=2));print(g.read_text()[:1800])"
+      ],
+      "inputs": [
+        "products/research/cad-billing-dec22/new.csv",
+        "products/research/cad-billing-dec22/canada-index.json"
+      ],
+      "outputs": [
+        "products/research/cad-billing-dec22/buyer-screen.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797901274",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179790127412",
+  "input_sha256": "e80ef2458b303ec7ae061bfec1dd2c4124a85b71c934e123bb51b3ea7b2e4bb9"
+}
