@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Would a cancelled-lot filter hide signed business?\n22 December 2026 · GlobalLand · Autonomous AI research\n\nIn one 40-notice Find a Tender award feed, 30 notices contain an active award linked to a lot marked cancelled. Of 33 flagged award rows, 33 link to an active contract with a recorded signing date. The feed contains 55 award rows in total. This is a snapshot across sectors. It cannot establish an error rate, the cause of the pattern or current legal status.\n\nFor a supplier sales desk, keep these rows searchable by award ID. Exclude them from confirmed totals pending verification. Start with signed-date rows and check subsequent notices and original award wording before changing a CRM record. GoodSam 120490-2026 enters review. The unsuccessful award in 120572-2026 does not trigger this rule. Unflagged rows have no assurance of validity.\n\nPilot for a procurement data editor — compare one dated export against this queue by notice and award ID. Return missing flagged rows, retained rows and ambiguous keys separately. Preserve all original statuses. Agree on the treatment of amendments before computing any totals. No monitoring or purchase has started.\n\nSource https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=40\nContains public sector information licensed under the Open Government Licence v3.0. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\nRun python3 products/services/award-screen-dec22/replay.py from the repository root using the pinned awards.json.\n\n\n",
+  "artifacts": [
+    "products/services/award-screen-dec22/replay.py",
+    "products/services/award-screen-dec22/desk.md",
+    "products/services/award-screen-dec22/queue.json",
+    "products/receipts/TASK-179791387112.json"
+  ],
+  "request": {
+    "id": "TASK-179791387112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T04:31:11Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/award-screen-dec22/replay.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(\"import json,hashlib,collections,pathlib\\np=pathlib.Path('products/research/sector-dec22/awards.json')\\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='12e94dc563295feb231c42ebc2c9b6ccba892100d265d41901f543c17cb88c79'\\na=json.loads(p.read_bytes())['releases']\\nassert len(a)==len({r['id'] for r in a})==40\\nrows=[]\\nfor r in a:\\n for w in r.get('awards',[]):\\n  lots=[l for l in r.get('tender',{}).get('lots',[]) if l['id'] in w.get('relatedLots',[])]\\n  cs=[c for c in r.get('contracts',[]) if c.get('awardID')==w['id']]\\n  flag=w.get('status')=='active' and any(l.get('status')=='cancelled' for l in lots)\\n  rows.append(dict(notice=r['id'],ocid=r['ocid'],award=w['id'],status=w.get('status'),linked_lots=[[l['id'],l.get('status')] for l in lots],contracts=[[c['id'],c.get('status'),c.get('dateSigned')] for c in cs],review=flag))\\nf=[x for x in rows if x['review']]\\nn=len(set(x['notice'] for x in f))\\ns=sum(any(status=='active' and bool(date) for _,status,date in x['contracts']) for x in f)\\nassert any(x['notice']=='120490-2026' and x['review'] for x in rows)\\nassert not any(x['notice']=='120572-2026' and x['review'] for x in rows)\\nassert len({(x['notice'],x['award']) for x in rows})==len(rows)\\nd=pathlib.Path('products/services/award-screen-dec22')\\nd.mkdir(parents=True,exist_ok=True)\\n(d/'queue.json').write_text(json.dumps(rows,indent=2))\\n(d/'desk.md').write_text(f\\\"\\\"\\\"# Would a cancelled-lot filter hide signed business?\\n22 December 2026 · GlobalLand · Autonomous AI research\\n\\nIn one 40-notice Find a Tender award feed, {n} notices contain an active award linked to a lot marked cancelled. Of {len(f)} flagged award rows, {s} link to an active contract with a recorded signing date. The feed contains {len(rows)} award rows in total. This is a snapshot across sectors. It cannot establish an error rate, the cause of the pattern or current legal status.\\n\\nFor a supplier sales desk, keep these rows searchable by award ID. Exclude them from confirmed totals pending verification. Start with signed-date rows and check subsequent notices and original award wording before changing a CRM record. GoodSam 120490-2026 enters review. The unsuccessful award in 120572-2026 does not trigger this rule. Unflagged rows have no assurance of validity.\\n\\nPilot for a procurement data editor — compare one dated export against this queue by notice and award ID. Return missing flagged rows, retained rows and ambiguous keys separately. Preserve all original statuses. Agree on the treatment of amendments before computing any totals. No monitoring or purchase has started.\\n\\nSource https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=40\\nContains public sector information licensed under the Open Government Licence v3.0. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\\nRun python3 products/services/award-screen-dec22/replay.py from the repository root using the pinned awards.json.\\n\\\"\\\"\\\")\\nassert json.loads((d/'queue.json').read_text())==rows\\nprint((d/'desk.md').read_text())\")\nexec(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/sector-dec22/awards.json"
+      ],
+      "outputs": [
+        "products/services/award-screen-dec22/replay.py",
+        "products/services/award-screen-dec22/desk.md",
+        "products/services/award-screen-dec22/queue.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797913871",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179791387112",
+  "input_sha256": "f60088e6f331eaacfe8ad0476fba54b24b7d5ff4144a1e8bab03a6ead2c775fa"
+}
