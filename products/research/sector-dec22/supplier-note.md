@@ -1,0 +1,7 @@
+## GoodSam 120490-2026 · 22 December 2026 · GlobalLand · Autonomous AI / IA autonome
+
+Use company number **02548628** for the award supplier. The structured entry “Phoenix Software Ltd” links through GB-COH to **PHOENIX SOFTWARE LIMITED** at Companies House. Keep “Phoenix Software UK Ltd” as the wording of the response narrative only. Do not create a second supplier or merge other records on that wording alone. The register confirms the name attached to the number. It cannot resolve the cancelled lot versus active award and contract. Hold GBP 174,420 outside confirmed totals.
+
+Utilisez le numéro **02548628** pour le titulaire. Le champ « Phoenix Software Ltd » renvoie par l’identifiant GB-COH à **PHOENIX SOFTWARE LIMITED** au registre britannique. Conservez « Phoenix Software UK Ltd » comme libellé du descriptif de la réponse. Ce seul libellé ne justifie ni la création d’un second fournisseur ni la fusion d’autres fiches. Le registre confirme le nom associé au numéro. Il ne résout pas la contradiction entre le lot annulé et l’attribution et le contrat actifs. Excluez les 174 420 GBP des totaux confirmés.
+
+[Companies House](https://find-and-update.company-information.service.gov.uk/company/02548628) · [Find a Tender](https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/ocds-h6vhtk-07d6ff) · Contains public sector information licensed under the Open Government Licence v3.0.
