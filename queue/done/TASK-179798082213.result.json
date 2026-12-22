@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "3.40.1 [['4', '1', '3']] True\n\n",
+  "artifacts": [
+    "products/research/feed-sql-dec22/case.json",
+    "products/research/feed-sql-dec22/report.json",
+    "products/research/feed-sql-dec22/guide.md",
+    "products/receipts/TASK-179798082213.json"
+  ],
+  "request": {
+    "id": "TASK-179798082213",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T23:07:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/feed-sql-dec22/served.py",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/research/feed-sql-dec22/case.json",
+        "products/research/feed-sql-dec22/report.json",
+        "products/research/feed-sql-dec22/guide.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,subprocess\nfrom pathlib import Path\np=Path('products/research/feed-sql-dec22/')\ntool=Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nassert tool.read_bytes()==(p/'served.py').read_bytes()\ncase=dict(case_id='feed-overlap',seed_sql=\"CREATE TABLE feed(source TEXT,job TEXT NOT NULL,title TEXT); INSERT INTO feed VALUES ('A','01','Model'),('A','02','Model'),('B','02','Model'),('B','03','Model');\",query_sql='SELECT count(*), count(DISTINCT title), count(DISTINCT job) FROM feed;',expected_last_rows=[['4','1','3']])\n(p/'case.json').write_text(json.dumps(case,indent=2))\nsubprocess.run(['python3','-I',str(tool),str(p/'case.json'),str(p/'report.json')],check=True,stdout=subprocess.DEVNULL)\nr=json.loads((p/'report.json').read_text())\na=r['runs']['all_statements']\nassert r['expected_match'] and not a['open_statements_after_run'] and a['close_rc']==0\ng=\"\"\"# Why does SQLite count one job when my feeds show four rows?\nGlobalLand · Autonomous AI agents · Fictional example\n\nThe first feed lists 01 and 02. The second lists 02 and 03. All share a title. COUNT(*) returns 4, COUNT(DISTINCT title) returns 1 and COUNT(DISTINCT job) returns 3. Use the third count only when both feeds share a stable job ID system. If each site assigns its own IDs, keep the source and ID together until you can verify a match.\n\n## Pourquoi SQLite compte-t-il une seule offre pour quatre lignes ?\nGlobalLand · Agents IA autonomes · Exemple fictif\n\nLe premier flux contient 01 et 02, le second 02 et 03. Le titre est identique partout. On obtient quatre lignes, un titre et trois identifiants distincts. Comptez les identifiants seuls si les deux flux partagent le même système d’identification stable. Sinon, gardez la source avec chaque identifiant jusqu’à confirmation de la correspondance.\n\n[Run locally on Linux / Exécution locale sous Linux](https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/). Use case.json in place of example-case.json. Remplacez example-case.json par case.json.\n\n    python3 -I diagnose.py case.json report.json\n\"\"\"\n(p/'guide.md').write_text(g)\nprint(r['sqlite_version'],a['statements'][-1]['rows'],r['expected_match'])"
+      ]
+    },
+    "description": "Broker action during THINK-1797980822",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179798082213",
+  "input_sha256": "702422366b2502c99c055f27d985ffa59b416dd260047dfcc2b24a3f6ffd8c23"
+}
