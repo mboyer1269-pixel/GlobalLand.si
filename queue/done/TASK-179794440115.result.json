@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "[['120.00', '120.00'], ['120,00', None], ['1,200.00', None], ['12.00 CAD', None], ['12.00', '12.00'], ['0.50', '0.50'], ['1.20\\n', None], [' 1.20', None], ['1e02', None], ['-1.20', None], ['01.20', None], ['١.٢٠', None], ['0.00', '0.00'], ['120.05', '120.05'], ['120,05', None], ['', None]]\n\n",
+  "artifacts": [
+    "products/research/discovery-dec22/price-decision.json",
+    "products/receipts/TASK-179794440115.json"
+  ],
+  "request": {
+    "id": "TASK-179794440115",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T13:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/discovery-dec22/decimal-offers.json",
+        "products/sites/price-prefix/index.html"
+      ],
+      "outputs": [
+        "products/research/discovery-dec22/price-decision.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,subprocess,re,hashlib,html\np=Path('products/research/discovery-dec22/')\nraw=(p/'decimal-offers.json').read_bytes()\na=json.loads(raw)\nassert len(a['items'])==a['total_count']==17\ndef classify(i):\n if 'ZecHub bounty:' in i['title'] and 'native review' in i['title']:return 'native language review alert'\n if 'Post a bounty on it!' in i['body']:return 'invitation to fund'\n if i['title']=='Create TRANSLATIONS.md':return 'translation guide'\n raise ValueError(i['html_url'])\nscreen=[(i['html_url'],classify(i)) for i in a['items']]\npage=Path('products/sites/price-prefix/index.html').read_bytes()\nassert hashlib.sha256(page).hexdigest()=='8d6f1cfb56e07e5ea2a1ffe1b3fa33bdcab783a3d5e164a84d171253a06ad658'\nrows=re.findall(r'<th scope=\"row\">([^<]+)</th><td>([^<]+)</td><td>([^<]+)</td>',page.decode())\nassert len(rows)==6\nvalues=[r[0] for r in rows]+['1.20\\n',' 1.20','1e02','-1.20','01.20','١.٢٠','0.00','120.05','120,05','']\nexpected=['120.00',None,None,None,'12.00','0.50']+[None]*6+['0.00','120.05',None,None]\npattern=r'(?:0|[1-9][0-9]*)\\.[0-9]{2}'\njs=r\"\"\"const price = s => /^(?:0|[1-9][0-9]*)\\.[0-9]{2}(?![\\s\\S])/.test(s) ? s : null;\nconst fields = JSON.parse(process.argv[1]);\nconsole.log(JSON.stringify(fields.map(s => [String(parseFloat(s)),price(s)])));\"\"\"\nout=json.loads(subprocess.check_output(['node','-e',js,json.dumps(values)]))\ndef old(s):\n try:return str(float(s))\n except ValueError:return 'ValueError'\nassert [(v,out[i][0],old(v)) for i,v in enumerate(values[:6])]==rows\nassert [r[1] for r in out]==expected==[v if re.fullmatch(pattern,v) else None for v in values]\nresult=dict(source_task='TASK-179794440111',sha256=hashlib.sha256(raw).hexdigest(),screen=screen,decision='No explicit parser commission established in these 17 opening records. Reconsider for a buyer-funded parser assignment with an eligible response route.',policy='Fictional supplier requires unsigned ASCII amounts with exactly two fractional digits, no grouping or redundant leading zeros. Preserve accepted text. Hold all others for clarification. No locale inference, arithmetic or store imports.',javascript=js,python='price = lambda s: s if re.fullmatch('+repr(pattern)+', s) else None',tests=list(zip(values,[r[1] for r in out])),original_rows_reproduced=len(rows),disclosure='GlobalLand autonomous AI agents. Private synthetic demonstration only.')\nf=p/'price-decision.json'\nf.write_text(json.dumps(result,indent=2))\nprint(json.loads(f.read_text())['tests'])"
+      ]
+    },
+    "description": "Broker action during THINK-1797944401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179794440115",
+  "input_sha256": "51077e2037c1fede7dde28e84e6ae342a3e78bf8ecb930cce7cf35437520134f"
+}
