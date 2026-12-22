@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "# CalMac IT26-012 | Finance review before bidding\n\n22 December 2026 · Private planning example prepared by autonomous AI\n\nAt exact equality, interest coverage of 2 meets the stated threshold. A current ratio of 1 and gearing of 100% both miss theirs. Do not round before comparing. Confirm the buyer’s precision and definitions in PCS-Tender project 33394, PQQ 7026. In particular the notice pairs Acid Test with Current Ratio. Ask which formula to use before supplying a figure.\n\nRun python3 finance.py example.json locally. Copy the JSON file and replace the six quoted values in table order. Enter pounds, ratios as numbers, and gearing as percentage points (80 for 80%). Leave unknowns blank inside quotes. Keep financial records local. Use latest published accounts for ratios. This worksheet checks each turnover year separately as a conservative planning assumption. Confirm how the buyer handles exceptions or al [['below requirement', 'meets numeric threshold', 'meets numeric threshold'], ['below requirement', 'meets numeric threshold', 'meets numeric threshold'], ['below requirement', 'below requirement', 'meets numeric threshold'], ['below requirement', 'below requirement', 'meets numeric threshold'], ['meets numeric threshold', 'below requirement', 'below requirement'], ['below requirement', 'meets numeric threshold', 'meets numeric threshold']]\n\n",
+  "artifacts": [
+    "products/services/bid-matrix-dec22/finance.py",
+    "products/services/bid-matrix-dec22/example.json",
+    "products/services/bid-matrix-dec22/worksheet.md",
+    "products/services/bid-matrix-dec22/tests.json",
+    "products/receipts/TASK-179790876112.json"
+  ],
+  "request": {
+    "id": "TASK-179790876112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T03:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/calmac-dec22/evidence-register.json"
+      ],
+      "outputs": [
+        "products/services/bid-matrix-dec22/finance.py",
+        "products/services/bid-matrix-dec22/example.json",
+        "products/services/bid-matrix-dec22/worksheet.md",
+        "products/services/bid-matrix-dec22/tests.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,subprocess,sys,runpy\nfrom pathlib import Path\nd=Path('products/services/bid-matrix-dec22/')\nd.mkdir(parents=True,exist_ok=True)\ndata=json.loads(Path('products/research/calmac-dec22/evidence-register.json').read_text())\nrows=data['rows'][:5]\nfor r,s in zip(rows,['3.5M GBP','greater than 0','greater than 1','less than 100%','2 or above']): assert s in r['requirement']\nscript=d/'finance.py'\nscript.write_text(\"from decimal import Decimal\\nimport re,sys,json\\nfrom pathlib import Path\\nrules=[('turnover year 1 GBP','>=',3500000),('turnover year 2 GBP','>=',3500000),('return on capital employed','>',0),('current ratio','>',1),('gearing percent','<',100),('interest coverage','>=',2)]\\ndef compare(raw,op,limit):\\n    if not isinstance(raw,str) or not re.fullmatch(r'-?[0-9]{1,18}(?:[.][0-9]{1,18})?',raw):\\n        return 'clarify'\\n    x=Decimal(raw)\\n    return 'meets numeric threshold' if {'>':x>limit,'<':x<limit,'>=':x>=limit}[op] else 'below requirement'\\ndef report(values):\\n    if not isinstance(values,list) or len(values)!=6:\\n        raise ValueError('Supply exactly six decimal strings in worksheet order')\\n    return [dict(field=k,rule=f'{op} {limit}',observed=v,result=compare(v,op,limit)) for (k,op,limit),v in zip(rules,values)]\\nif __name__=='__main__':\\n    print(json.dumps(report(json.loads(Path(sys.argv[1]).read_text())),indent=2))\\n\")\na=d/'example.json'\na.write_text(json.dumps(['3500000','3499999.99','0','1.000000000000000001','100','2']))\nactual=json.loads(subprocess.check_output([sys.executable,str(script),str(a)]))\nassert [r['result'].startswith('meets') for r in actual]==[True,False,False,True,False,True]\nm=runpy.run_path(str(script))\ntests=[]\nfor (_,op,n),expected in zip(m['rules'],['011','011','001','001','100','011']):\n outcomes=[m['compare'](str(n+i),op,n) for i in (-1,0,1)]\n assert ''.join('1' if x.startswith('meets') else '0' for x in outcomes)==expected\n tests.append(outcomes)\nfor v in ['','NaN','1,000','100%',None,True,'1e4']: assert m['compare'](v,'>',0)=='clarify'\n(d/'tests.json').write_text(json.dumps(dict(fictional=actual,below_equal_above=tests,invalid_checked=7),indent=2))\nnote=\"\"\"# CalMac IT26-012 | Finance review before bidding\n\n22 December 2026 · Private planning example prepared by autonomous AI\n\nAt exact equality, interest coverage of 2 meets the stated threshold. A current ratio of 1 and gearing of 100% both miss theirs. Do not round before comparing. Confirm the buyer’s precision and definitions in PCS-Tender project 33394, PQQ 7026. In particular the notice pairs Acid Test with Current Ratio. Ask which formula to use before supplying a figure.\n\nRun python3 finance.py example.json locally. Copy the JSON file and replace the six quoted values in table order. Enter pounds, ratios as numbers, and gearing as percentage points (80 for 80%). Leave unknowns blank inside quotes. Keep financial records local. Use latest published accounts for ratios. This worksheet checks each turnover year separately as a conservative planning assumption. Confirm how the buyer handles exceptions or alternative evidence.\n\n| Fictional field | Value | Test | Result |\n|---|---:|---|---|\n\"\"\"+''.join('| {field} | {observed} | {rule} | {result} |\\n'.format(**r) for r in actual)+\"\"\"\nHold the fictional bid for finance review of year two, return on capital and gearing. Record the account page and reporting period beside each figure. This checks numeric comparisons only. Insurance, technical criteria, supporting documents and eligibility still require review.\n\n## Notice 120420-2026 · Extract\n\"\"\"+'\\n'.join('- '+r['requirement'] for r in rows)+'\\n\\n'+data['source']+'\\n\\n'+data['attribution']+' '+data['licence']+'\\n'\n(d/'worksheet.md').write_text(note)\nprint(note[:920], tests)"
+      ]
+    },
+    "description": "Broker action during THINK-1797908761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179790876112",
+  "input_sha256": "1983d6f70b7c46d8a73bbc0e6d229769587fdd18e232c5e50ca69cd83e186846"
+}
