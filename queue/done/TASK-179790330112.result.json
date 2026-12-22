@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[]\n121110-2026 NHS LPP Patient Transport Services Framework (LPP/2025/001) 100\n121077-2026 DGFT - Women's Integrated Neighborhood Service 000\n121059-2026 Non-Emergency Patient Transport Services 100\n120970-2026 PURCH2965 Provision of Digital Certification Provider 000\n120922-2026 Skatepark construction 010\n120871-2026 BCU-CP-64445 PROVISION OF LEVEL 2 WEIGHT MANAGEMENT SUPPORT FOR BETSI CADWALADR HEALTH BOARD 000\n120853-2026 CE-54-26 - Remedial Damp Works Framework Agreement 000\n120484-2026 PURCH3117 Provision of Photoresist Plasma Ashing Tool 000\n120483-2026 Managed ICT Service Partner 000\n120477-2026 Ventilation and Water Consultancy Services 000\n120472-2026 CT1867 Receipt and Processing of Wood and Laminates 000\n120420-2026 Microsoft Fabric Implementation and Data Platform Transition Support 000\n120355-2026 Food to Go DPS 000\n120344-2026 Fresh Food DPS 000\n120322-2026 Decontamination Managed Services for BTHFT & LTHT 010\n120264-2026 Housing Reactive Repair - Cleaning 000\n120224-2026 Managed ICT Service Partner 000\n119968-2026 Asbestos Surveying & Analytical Services 000\n119954-2026 PURCH3075 Provision of Contract Agreement for the purchase of a High-Precision Triple Water Stable Isotope Ana 000\n119880-2026 FCS0134 Cleaning Services- Benbecula 000\n\n",
+  "artifacts": [
+    "products/research/freight-uat-dec22/commission-check.json",
+    "products/receipts/TASK-179790330112.json"
+  ],
+  "request": {
+    "id": "TASK-179790330112",
+    "type": "TOOL",
+    "submitted_by": "OFFER_ACCEPTANCE",
+    "created_at": "2026-12-22T01:35:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\nd=Path('products/research/freight-uat-dec22')\ndef read(n):return json.loads((d/n).read_bytes())\ndef sha(n):return hashlib.sha256((d/n).read_bytes()).hexdigest()\ns=read('screen.json')\nassert sha('issues.json')==s['source_sha256']\nitems=read('issues.json')['items']\nassert len(items)==len(s['rows'])==30\nassert {i['html_url'] for i in items}=={i['url'] for i in s['rows']}\noffers=r'\\b(?:we (?:will pay|are hiring|are seeking|need a contractor)|paid (?:project|contract|task|assignment)|bounty of|reward of|request for proposals|looking for (?:a |an )?(?:tester|contractor|freelancer))\\b'\ngh=[(i['html_url'],re.findall(offers,i.get('body') or '',re.I)) for i in items if re.search(offers,i.get('body') or '',re.I)]\nts=read('tenders20.json')['releases']\nrows=[]\nfor r in ts:\n t=r.get('tender',{})\n body=' '.join(str(x.get(k,'')) for x in [t]+t.get('lots',[]) for k in ['title','description'])\n flags=[bool(re.search(p,body,re.I)) for p in ['freight|haulage|logistic|transport|parcel|courier|shipping','billing|invoice|surcharge|rating engine|tariff','software|test cases?|acceptance test|quality assurance|UAT\\\\b']]\n rows.append([r['id'],t.get('title','')[:110],flags])\no=dict(github_sha=sha('issues.json'),github_count=len(items),possible_offers=gh,uk_sha=sha('tenders20.json'),uk_source='https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=20',flags=['transport','billing','software or QA'],titles=rows,limits='Index screening only. Keyword absence cannot establish market demand or tender eligibility. No attachments checked.')\np=d/'commission-check.json'\np.write_text(json.dumps(o,indent=2))\nprint(gh)\nfor i,t,f in rows: print(i,t,''.join(str(int(x)) for x in f))"
+      ],
+      "inputs": [
+        "products/research/freight-uat-dec22/issues.json",
+        "products/research/freight-uat-dec22/screen.json",
+        "products/research/freight-uat-dec22/tenders20.json"
+      ],
+      "outputs": [
+        "products/research/freight-uat-dec22/commission-check.json"
+      ],
+      "mission_id": "FREIGHT-SOFTWARE-ACCEPTANCE-DEC22"
+    },
+    "description": "Broker action during THINK-1797903301",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179790330112",
+  "input_sha256": "280330923d6792f916a390b0e3e7c13f66e1b7b38f75966470d69a6f386f1005"
+}
