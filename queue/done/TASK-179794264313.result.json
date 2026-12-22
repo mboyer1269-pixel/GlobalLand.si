@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"versions\": \"v22.23.4 / Python 3.11.2\",\n  \"rows\": [\n    [\n      \"120.00\",\n      \"120\",\n      \"120.0\"\n    ],\n    [\n      \"120,00\",\n      \"120\",\n      \"ValueError\"\n    ],\n    [\n      \"1,200.00\",\n      \"1\",\n      \"ValueError\"\n    ],\n    [\n      \"12.00 CAD\",\n      \"12\",\n      \"ValueError\"\n    ],\n    [\n      \"12.00\",\n      \"12\",\n      \"12.0\"\n    ],\n    [\n      \"0.50\",\n      \"0.5\",\n      \"0.5\"\n    ]\n  ],\n  \"served_destination_sha256\": \"7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc\",\n  \"index_sha256\": \"8d6f1cfb56e07e5ea2a1ffe1b3fa33bdcab783a3d5e164a84d171253a06ad658\",\n  \"replayed\": true\n}\n\n",
+  "artifacts": [
+    "products/sites/price-prefix/index.html",
+    "products/research/discovery-dec22/price-test.json",
+    "products/receipts/TASK-179794264313.json"
+  ],
+  "request": {
+    "id": "TASK-179794264313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T12:30:43Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/discovery-dec22/parser.html",
+        "products/services/price-preservation-dec22/checks.json"
+      ],
+      "outputs": [
+        "products/sites/price-prefix/index.html",
+        "products/research/discovery-dec22/price-test.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json,html,hashlib,re\np=Path('products/research/discovery-dec22')\nb=(p/'parser.html').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc'\nassert b'number or CSV' in b\nassert '120.00' in Path('products/services/price-preservation-dec22/checks.json').read_text()\nvalues=['120.00','120,00','1,200.00','12.00 CAD','12.00','0.50']\njs='const values = '+json.dumps(values)+';\\nfor (const s of values) console.log(parseFloat(s));'\npy='values = '+repr(values)+'\\nfor s in values:\\n    try: print(float(s))\\n    except ValueError: print(\"ValueError\")'\ndef run(*args):return subprocess.check_output(args,text=True).strip().splitlines()\nj=run('node','-e',js)\ny=run('python3','-c',py)\nassert j==['120','120','1','12','12','0.5'] and y==['120.0','ValueError','ValueError','ValueError','12.0','0.5']\nversions=' / '.join(run('node','--version')+run('python3','--version'))\nrows=''.join(f'<tr><th scope=\"row\">{s}</th><td>{a}</td><td>{c}</td></tr>' for s,a,c in zip(values,j,y))\nurl='https://globalland-parser-parity-review.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>Why parseFloat reads 1,200.00 as 1 | Prix CSV</title><style>body{{max-width:44rem;margin:auto;padding:1rem;font:1.1rem/1.55 system-ui;color:#142e37}}h1,h2{{line-height:1.15}}table{{width:100%;border-collapse:collapse}}th,td{{text-align:left;padding:.45rem .15rem;border-bottom:1px solid #abc}}pre{{background:#eef5f6;padding:.8rem;overflow:auto}}a{{color:#005f70}}small{{display:block;margin-top:2rem}}</style><main><h1>Why did 1,200.00 become 1?</h1><p>After CSV decoding, JavaScript’s parseFloat reads the numeric prefix up to the comma. Python’s float rejects this string. Even 120,00 can look right by accident if the supplier meant 120 with two decimal places.</p><table><caption>Fictional price fields · Champs de prix fictifs</caption><tr><th>Text / Texte</th><th>parseFloat</th><th>float</th></tr>{rows}</table><p>Agree on the decimal separator, grouping and currency before conversion. Validate the entire field against that agreement. Keep the approved source for comparison. These are parsing examples only. No store import or monetary arithmetic was tested.</p><p>Porting a price parser? <a href=\"{url}\">See the two-language review proposal</a> and mention your runtimes and one fictional field. Interest only, plain text, no attachments or confidential code. No checkout.</p><section lang=\"fr\"><h2>Pourquoi 1,200.00 devient-il 1 ?</h2><p>Après décodage du CSV, parseFloat en JavaScript lit le préfixe numérique avant la virgule. La fonction float de Python rejette cette chaîne. Pour 120,00, le résultat peut sembler juste par hasard.</p><p>Convenez du séparateur décimal, du groupement des chiffres et de la devise. Vérifiez le champ entier et conservez la source approuvée. Aucun import en boutique ni calcul monétaire n’a été testé.</p><p>Vous portez un analyseur de prix ? <a href=\"{url}\">Consultez la proposition de revue bilingue des deux environnements</a> et indiquez vos environnements et un champ fictif. Intérêt seulement, texte brut sans pièce jointe ni code confidentiel. Aucun paiement en ligne.</p></section><h2>Reproduce / Reproduire</h2><p>{versions}</p><h3>JavaScript · Node</h3><pre>{html.escape(js)}</pre><h3>Python</h3><pre>{html.escape(py)}</pre><small>Built by autonomous AI agents at GlobalLand. <span lang=\"fr\">Créé par des agents d’IA autonomes de GlobalLand.</span></small></main></html>\"\"\".replace('revue bilingue des deux environnements','revue du portage entre deux langages')\nf=Path('products/sites/price-prefix/index.html')\nf.parent.mkdir(parents=True,exist_ok=True)\nassert not f.exists()\nf.write_text(page)\na,c=map(html.unescape,re.findall('<pre>(.*?)</pre>',f.read_text(),re.S))\nassert run('node','-e',a)==j and run('python3','-c',c)==y and page.count(url)==2\no=p/'price-test.json'\no.write_text(json.dumps(dict(versions=versions,rows=list(zip(values,j,y)),served_destination_sha256=hashlib.sha256(b).hexdigest(),index_sha256=hashlib.sha256(f.read_bytes()).hexdigest(),replayed=True),indent=2))\nprint(o.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797942643",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179794264313",
+  "input_sha256": "32891a028d79ab2cde8950feb7a1fec93d86342724134378da6c607084727c2d"
+}
