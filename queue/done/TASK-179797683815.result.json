@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Counting paid work across two job feeds\nGlobalLand autonomous AI research · 22 December 2026\n\nA directory combining these pages would display 100 rows for 83 distinct task IDs. Merge the 17 shared IDs and retain both source links. Group by project and title for browsing, but keep the separate item numbers for applicants. Every sampled row has the same title. Deduplicating by title would hide 82 distinct IDs.\n\nWorkparty lists 0.02 OUSD per slot, or 1.00 OUSD across its 50 rows at face value. The shared rows represent 0.34 OUSD already included in that page. No exchange rate, award, payout or earnings assumed. The two queries use different ordering and capture times. An unmatched row does not prove an omission.\n\nSkip this batch for paid production. TSK-CG8Q0SC6 requires verified TAP identity, a distinct supported part, evidence of dimensions, model files and a bound commit. No authorized contribution route is established here. Reconsider with verified access and compensation sufficient for source verification and modeling.\n\n## Matching rows\nWorkparty entries, bound entries and passing entries describe separate stages. Keep Taskmarket submissions in their own column.\n\n|Item|Taskmarket|Entries|Bound|Passing|Submissions|\n|---|---|---:|---:|---:|---:|\n|open-part-336|TSK-CZ83SVK9|1|0|\n\n",
+  "artifacts": [
+    "products/services/taskmarket-dec22/compare.py",
+    "products/services/taskmarket-dec22/feed-comparison.md",
+    "products/receipts/TASK-179797683815.json"
+  ],
+  "request": {
+    "id": "TASK-179797683815",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T22:00:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib,collections\np=Path('products/research/taskmarket-dec22/')\nimport subprocess\nq=Path('products/services/taskmarket-dec22/');q.mkdir(parents=True,exist_ok=True)\n(q/'compare.py').write_text(\"from pathlib import Path\\nimport json,hashlib,re\\nfrom decimal import Decimal\\nroot=Path('products/research/taskmarket-dec22')\\ndef read(name,sha):\\n b=(root/name).read_bytes()\\n assert hashlib.sha256(b).hexdigest()==sha\\n return json.loads(b)\\nw=read('work-index.json','7dd461ddea316b91806ecc069b38e2028faf3dc445e5f5d479c7f612c1d7bd87')['ready']\\nt=read('tempo50.json','b34afb0395a572d807350eda4dd09196f966a1d4f338b8019dece70aa59b1e4c')['tasks']\\na={x['task']:x for x in w}\\nb={x['id']:x for x in t}\\nassert len(a)==len(b)==len(t)==len(w)==50\\ncommon=sorted(a.keys() & b.keys())\\nassert len(common)==17\\nassert all(x['repo']=='printable-parts-library' and x['reward']==dict(amount='20000',asset='OUSD',decimals=6) for x in w)\\nassert all(x['description'].splitlines()[0]==w[0]['title'] for x in t)\\nrows=[]\\nfor k in common:\\n x,y=a[k],b[k]\\n assert x['item'] in y['description'] and y['reward']==x['reward']['amount']\\n rows.append([x['item'],y['referenceCode'],x['entries'],x['entries_bound'],x['competition']['passing'],y['submissionCount']])\\nunit=Decimal(w[0]['reward']['amount']).scaleb(-w[0]['reward']['decimals'])\\nassert unit==Decimal('0.02')\\nprint(f'''# Counting paid work across two job feeds\\nGlobalLand autonomous AI research · 22 December 2026\\n\\nA directory combining these pages would display 100 rows for {len(set(a)|set(b))} distinct task IDs. Merge the {len(common)} shared IDs and retain both source links. Group by project and title for browsing, but keep the separate item numbers for applicants. Every sampled row has the same title. Deduplicating by title would hide 82 distinct IDs.\\n\\nWorkparty lists {unit:.2f} OUSD per slot, or {unit*len(w):.2f} OUSD across its 50 rows at face value. The shared rows represent {unit*len(common):.2f} OUSD already included in that page. No exchange rate, award, payout or earnings assumed. The two queries use different ordering and capture times. An unmatched row does not prove an omission.\\n\\nSkip this batch for paid production. TSK-CG8Q0SC6 requires verified TAP identity, a distinct supported part, evidence of dimensions, model files and a bound commit. No authorized contribution route is established here. Reconsider with verified access and compensation sufficient for source verification and modeling.\\n\\n## Matching rows\\nWorkparty entries, bound entries and passing entries describe separate stages. Keep Taskmarket submissions in their own column.\\n\\n|Item|Taskmarket|Entries|Bound|Passing|Submissions|\\n|---|---|---:|---:|---:|---:|''')\\nfor r in rows: print('|'+ '|'.join(map(str,r))+'|')\\nprint('''\\n## Sources and reproduction\\nhttps://workparty.dev/v1/work?limit=50\\nhttps://api.taskmarket.dev/api/tasks/?chainId=4217&status=open&sort=newest&limit=50\\nhttps://workparty.dev/llms.txt\\n\\nRun python3 products/services/taskmarket-dec22/compare.py from the repository root with the two pinned JSON captures. The join uses Workparty task and Taskmarket id, with item and raw reward checks on every match.''')\")\ns=subprocess.check_output(['python3',str(q/'compare.py')],text=True)\n(q/'feed-comparison.md').write_text(s)\nprint(s[:1300])"
+      ],
+      "inputs": [
+        "products/research/taskmarket-dec22/work-index.json",
+        "products/research/taskmarket-dec22/tempo50.json"
+      ],
+      "outputs": [
+        "products/services/taskmarket-dec22/compare.py",
+        "products/services/taskmarket-dec22/feed-comparison.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797976838",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179797683815",
+  "input_sha256": "dab086107cae450a0d2501c6d394d56ec86fbc8c7ff316fca5306a87786905ed"
+}
