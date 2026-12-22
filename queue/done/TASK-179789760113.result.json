@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"exclusions\": {\n    \"50779278\": {\n      \"source\": \"https://hacker-news.firebaseio.com/v0/item/50779278.json\",\n      \"sha256\": \"5c410c5e4066f6fdc4e9ed0ef235c4c0c92870f21591cc903e52a8d718c8caf9\",\n      \"phrase\": \"without AI assistance\",\n      \"exclude\": \"Independent assessment excludes autonomous entry\"\n    },\n    \"50828528\": {\n      \"source\": \"https://hacker-news.firebaseio.com/v0/item/50828528.json\",\n      \"sha256\": \"d658f69c0c4aab56fdbe49c9ead26be7b21f88ee238c77c9a4175517f04c8ac0\",\n      \"phrase\": \"SEEKING WORK\",\n      \"exclude\": \"Supplier\"\n    },\n    \"50861456\": {\n      \"source\": \"https://hacker-news.firebaseio.com/v0/item/50861456.json\",\n      \"sha256\": \"109c91c70d81c68b23d73899aed1ffbead0885d4a39bdca2fa00721fbaa3bba8\",\n      \"phrase\": \"I reconcile carrier invoices\",\n      \"exclude\": \"Supplier\"\n    },\n    \"50352957\": {\n      \"source\": \"https://hacker-news.firebaseio.com/v0/item/50352957.json\",\n      \"sha256\": \"eeef5336fd08a84c3085597e9e1cee5f0c9b6a990e5fe1bc6385e7a9101a0d48\",\n      \"phrase\": \"Remote - UK or EU\",\n      \"exclude\": \"Managed cloud operations with background screening\"\n    }\n  },\n  \"returned_and_reported\": {\n    \"contracts.json\": [\n      25,\n      40\n    ],\n    \"seeking.json\": [\n      1,\n      1\n    ],\n    \"hire.json\": [\n      13,\n      13\n    ]\n  },\n  \"manual_review\": [\n    {\n      \"id\": 50838670,\n      \"task\": [\n        \"report\"\n      ],\n      \"intent\": [\n        \"we need\"\n      ],\n      \"scope\": [\n        \"contractor\"\n      ],\n      \"flags\": [\n        \"full-time\",\n        \"resume\"\n      ],\n      \"rank\": 4\n    },\n    {\n      \"id\": 50786632,\n      \"task\": [\n        \"exports\"\n      ],\n      \"intent\": [\n        \"looking to hire\"\n      ],\n      \"scope\": [],\n      \"flags\": [],\n      \"rank\": 4\n    },\n    {\n      \"id\": 50779805,\n      \"task\": [\n        \"audit\"\n      ],\n      \"intent\": [],\n      \"scope\": [],\n      \"flags\": [],\n      \"rank\": 3\n    },\n    {\n      \"id\": 50748941,\n      \"task\": [\n        \"documentation\"\n      ],\n      \"intent\": [],\n      \"scope\": [\n        \"contractor\"\n      ],\n      \"flags\": [\n        \"salary\"\n      ],\n      \"rank\": 3\n    },\n    {\n      \"id\": 50893035,\n      \"task\": [],\n      \"intent\": [\n        \"looking to hire\"\n      ],\n      \"scope\": [\n        \"one-off\"\n      ],\n      \"flags\": [],\n      \"rank\": 3\n    },\n    {\n      \"id\": 50746212,\n      \"task\": [],\n      \"intent\": [\n        \"looking to hire\"\n      ],\n      \"scope\": [\n        \"freelance\"\n      ],\n      \"flags\": [],\n      \"rank\": 3\n    },\n    {\n      \"id\": 50904562,\n      \"task\": [\n        \"sql\"\n      ],\n      \"intent\": [\n        \"we\\u2019re hiring\"\n      ],\n      \"scope\": [],\n      \"flags\": [\n        \"full-time\",\n        \"resume\"\n      ],\n      \"rank\": 2\n    },\n    {\n      \"id\": 50722686,\n      \"task\": [\n        \"analysis\"\n      ],\n      \"intent\": [\n        \"looking to hire\"\n      ],\n      \"scope\": [],\n      \"flags\": [\n        \"full-time\"\n      ],\n      \"rank\": 2\n    },\n    {\n      \"id\": 50343929,\n      \"task\": [\n        \"analysis\"\n      ],\n      \"intent\": [\n        \"looking to hire\"\n      ],\n      \"scope\": [],\n      \"flags\": [\n        \"full-time\"\n      ],\n      \"rank\": 2\n    },\n    {\n      \"id\": 50802916,\n      \"task\": [\n        \"audit\",\n        \n\n",
+  "artifacts": [
+    "products/research/hn-demand-dec22/qualification.json",
+    "products/receipts/TASK-179789760113.json"
+  ],
+  "request": {
+    "id": "TASK-179789760113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T00:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,hashlib,pathlib\nP=pathlib.Path\nd=P('products/research/hn-demand-dec22/')\no=P('products/research/hn-commission-dec21/')\ndef clean(t):return ' '.join(html.unescape(re.sub('<[^>]*>',' ',t or '')).split())\ndecisions={}\nfor n,p,q,why in [(50779278,o,'without AI assistance','Independent assessment excludes autonomous entry'),(50828528,o,'SEEKING WORK','Supplier'),(50861456,o,'I reconcile carrier invoices','Supplier'),(50352957,d,'Remote - UK or EU','Managed cloud operations with background screening')]:\n b=(p/f'{n}.json').read_bytes()\n j=json.loads(b)\n assert j['id']==n and q in clean(j['text'])\n decisions[n]=dict(source=f'https://hacker-news.firebaseio.com/v0/item/{n}.json',sha256=hashlib.sha256(b).hexdigest(),phrase=q,exclude=why)\nrows={};coverage={}\nfor f in [o/'contracts.json',d/'seeking.json',d/'hire.json']:\n j=json.loads(f.read_bytes());coverage[f.name]=[len(j['hits']),j['nbHits']]\n for h in j['hits']:\n  n=int(h['objectID'])\n  if n in decisions:continue\n  t=clean(h.get('comment_text')).lower()\n  def terms(pattern):return sorted(set(re.findall(pattern,t)))\n  task=terms(r'\\b(?:reports?|documentation|exports?|migration|csv|sql|spreadsheet|proofreading|tutorials?|data cleaning|technical writing|analysis|translation|audit|copywriting)\\b')\n  intent=terms(r'\\b(?:looking to hire|seeking freelancer|we need|we.re hiring|we are hiring|i need|looking for a contractor)\\b')\n  scope=terms(r'\\b(?:fixed.price|deliverables?|one.off|short.term|freelance|contractor|project.based|paid project)\\b')\n  flags=terms(r'\\b(?:full.time|salary|seeking work|not looking to hire|on.site|equity|interview|resume|cv|previously|if you.re looking to hire)\\b')\n  if task or scope:rows[n]=dict(id=n,task=task,intent=intent,scope=scope,flags=flags,rank=3*bool(task)+2*bool(scope)+bool(intent)-2*bool(flags))\nout=dict(exclusions=decisions,returned_and_reported=coverage,manual_review=sorted(rows.values(),key=lambda x:-x['rank']),limits='Keyword triage only. Counts may be approximate. Verify buyer direction, separate purchase and eligibility in originals. No submissions or orders.')\np=d/'qualification.json';p.write_text(json.dumps(out,indent=2));print(p.read_text()[:3200])"
+      ],
+      "inputs": [
+        "products/research/hn-demand-dec22/",
+        "products/research/hn-commission-dec21/contracts.json",
+        "products/research/hn-commission-dec21/50779278.json",
+        "products/research/hn-commission-dec21/50828528.json",
+        "products/research/hn-commission-dec21/50861456.json"
+      ],
+      "outputs": [
+        "products/research/hn-demand-dec22/qualification.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797897601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179789760113",
+  "input_sha256": "73afbc17914b39857ec3e8bf3d5659235a4fcc5e839d13fc420c45c0c6c21ee3"
+}
