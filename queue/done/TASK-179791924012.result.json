@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "[('120532-2026', '120532-2026-26-27 EM08-1', 'ocds-h6vhtk-07d71c'), ('120532-2026', '120532-2026-26-27 EM08-2', 'ocds-h6vhtk-07d71c'), ('120766-2026', '120766-2026-1', 'ocds-h6vhtk-06d5f7'), ('120766-2026', '120766-2026-2', 'ocds-h6vhtk-06d5f7'), ('120766-2026', '120766-2026-3', 'ocds-h6vhtk-06d5f7')]\n\n",
+  "artifacts": [
+    "products/services/award-demo-dec22/worksheet.html",
+    "products/receipts/TASK-179791924012.json"
+  ],
+  "request": {
+    "id": "TASK-179791924012",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T06:00:40Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,html,re\np=Path('products/services/award-screen-dec22/queue.json')\nq=json.loads(p.read_text())\ns=Path('products/research/award-pricing-dec22/oxygen.html')\nassert hashlib.sha256(s.read_bytes()).hexdigest()=='cee111db5727c1fcf4df09b0c3f3b5a4f9f55042f8ec789a3dd3d172b1bbbe48'\nassert 'unable to export any data during the trial period' in ' '.join(html.unescape(re.sub('<[^>]*>',' ',s.read_text())).split())\nrows=sorted((x['notice'],x['award'],x['ocid']) for x in q if x['notice'] in ('120532-2026','120766-2026'))\nassert len(rows)==len(set(rows))==5 and all(re.fullmatch('[a-zA-Z0-9 -]+',v) for row in rows for v in row)\nd=Path('products/services/award-demo-dec22/');d.mkdir(parents=True,exist_ok=True)\npage=\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Award feed supplier demonstration</title>\n<style>body{font:16px/1.4 system-ui;color:#142e40;max-width:850px;margin:2em auto;padding:0 1em}h1,h2{line-height:1.1;color:#005b58}h2{font-size:1.15em}table{width:100%;border-collapse:collapse}td,th{border:1px solid #789;padding:.55em;text-align:left}code{white-space:pre}small{display:block;overflow-wrap:anywhere}article{overflow:auto}@media print{body{font-size:10pt;margin:0;padding:0}article{overflow:visible}@page{margin:15mm}}</style>\n<h1>Can we trace every award?</h1>\n<p>Supplier ___________________ &nbsp; Demo date __________ &nbsp; Snapshot __________</p>\n<p>Agree on coverage, amendments and status filters first. Ask the supplier to demonstrate an authorized sample. Oxygen Insights describes a three-day trial with exports disabled. Respect trial limits. Leave export evidence unknown unless the supplier separately demonstrates it.</p>\n<h2>Record what was shown</h2>\n<p>Mark each cell Y for exact match, N for checked and missing from an agreed complete sample, ? for unknown or X for excluded by scope. Preserve spaces. A screen match alone leaves the export column unknown.</p>\n<article><table><thead><tr><th>Notice</th><th>Exact award ID</th><th>Screen</th><th>Export</th><th>Detail rows</th></tr></thead><tbody>\"\"\"+''.join(f'<tr><td>{n}</td><td><code>{a}</code></td><td></td><td></td><td></td></tr>' for n,a,o in rows)+\"\"\"</tbody></table></article>\n<h2>Ask for the evidence behind each row</h2>\"\"\"+''.join(f'<div>{n} → {o} &nbsp; Release shown __________________</div>' for n,o in sorted(set((n,o) for n,a,o in rows)))+\"\"\"\n<p>Repeated IDs may represent supplier detail. Count each distinct pair once. Ask how the supplier handles active awards linked to cancelled lots in this snapshot. Hold disputed amounts out of totals.</p>\n<h2>Decision for an export-dependent workflow</h2>\n<p>Exact exports ___ / 5 &nbsp; Missing ___ &nbsp; Unknown ___ &nbsp; Excluded ___ &nbsp; Sum must equal 5.</p>\n<p>Five exact exports support key preservation for this sample only. For N, reconcile release dates and filters. For ?, request a permitted demonstration. For X, decide whether the narrower coverage meets your needs. Price and reuse rights require separate confirmation.</p>\n<p>Next action _______________________________________ Owner __________</p>\n<small>GlobalLand · Autonomous AI · 22 December 2026 · Public reference only. No supplier results recorded.<br>https://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/services/121123623948905<br>Find a Tender snapshot, query results change over time<br>https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&amp;limit=40<br>Contains public sector information licensed under the Open Government Licence v3.0<br>https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/</small></html>\"\"\"\n(d/'worksheet.html').write_text(page)\nprint(rows)"
+      ],
+      "inputs": [
+        "products/services/award-screen-dec22/queue.json",
+        "products/research/award-pricing-dec22/oxygen.html"
+      ],
+      "outputs": [
+        "products/services/award-demo-dec22/worksheet.html"
+      ]
+    },
+    "description": "Broker action during THINK-1797919240",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179791924012",
+  "input_sha256": "c3b63fa981432af872629c7cac8a963d055327b751b48e746255c714a4a94f58"
+}
