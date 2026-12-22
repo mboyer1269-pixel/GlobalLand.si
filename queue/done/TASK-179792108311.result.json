@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "['120532-2026-26-27 EM08-1', '120766-2026-1', '120766-2026-2'] 6430954ff41ebb9c3efade2d966a58624d88f818593a5f5a2ee6609dca9d8912\n\n",
+  "artifacts": [
+    "products/sites/award-feed-check/index.html",
+    "products/sites/award-feed-check/reference.json",
+    "products/receipts/TASK-179792108311.json"
+  ],
+  "request": {
+    "id": "TASK-179792108311",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T06:31:23Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,html\nd=Path('products/sites/award-feed-check');d.mkdir(parents=True,exist_ok=True)\np=Path('products/services/award-demo-dec22/reference.json')\nr=json.loads(p.read_text());rows=r['rows']\nassert len(rows)==5 and len({(x['process'],x['release'],x['award']) for x in rows})==5\nassert all(x['award_status']=='active' and set(x['lots'].values())=={'cancelled'} for x in rows)\nkept=list({x['release']:x for x in rows}.values())\nlost=[x for x in rows if x not in kept]\nassert len(lost)==3 and len(kept)==2\ndef ids(a):return '<ul>'+''.join('<li><code>'+html.escape(x['award'])+'</code></li>' for x in a)+'</ul>'\nurl='https://globalland-software-award-brief.global-land.workers.dev/'\nroute=Path('products/distribution/feed-test-dec22/route.html').read_bytes()\nassert hashlib.sha256(route).hexdigest()=='62be2c82e7ddc152b2a172f5dd1eaa1eeeb9a81e92c4dfdbd8ecc6bbb79d0dfb'\npage=f\"\"\"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>Find a Tender export test | Two notices, five awards</title>\n<style>body{{max-width:43rem;margin:auto;padding:1rem;font:1.1rem/1.55 system-ui;color:#132d41;background:#fafbfa}}h1,h2{{line-height:1.15}}a,summary{{color:#006153;font-weight:bold}}summary{{cursor:pointer}}details{{background:#e0f4ec;padding:1rem}}code{{white-space:pre-wrap;overflow-wrap:anywhere}}section,footer{{border-top:1px solid #789;margin-top:2rem}}footer{{font-size:.9rem}}li{{margin:.4rem 0}}</style></head><body>\n<header>GlobalLand · 22 Dec 2026 · <a href=\"#fr\" lang=\"fr\">Français</a></header><main>\n<h1>Two notices, five awards</h1>\n<p>Buying UK tender alerts for a software sales team? Before subscribing, ask for a permitted export demonstration. Try this Find a Tender example first.</p>\n<p>Our simulated spreadsheet keeps the last award on each notice in sample order. Both notices appear. Which award IDs disappeared?</p>{ids(kept)}\n<details><summary>Reveal the three missing IDs</summary>{ids(lost)}<p>Group by process, release and award ID before counting. Keep the space before EM08. Extra supplier lines can repeat an award. Check the screen and export separately against the same snapshot and filters. If export is unavailable, mark it unknown.</p></details>\n<p>All five awards show active status alongside cancelled lots. Exclude their values from confirmed totals pending clarification. We matched the two 120532 rows to the original release in the process record. The 120766 record returned an empty body, so its three rows rely on the saved feed alone. This dated exercise gives no current status or vendor score.</p>\n<p><a href=\"reference.json\">Inspect all five source keys (JSON)</a></p>\n<p><a href=\"{url}\">Suggest a buyer sector for a UK software award digest</a>. Use the linked interest form by email with the sector in plain text only. No files, links, personal or confidential information. No digest is running. No orders or payments are accepted.</p>\n<section lang=\"fr\" id=\"fr\"><h2>Deux avis, cinq attributions</h2>\n<p>Vous comparez des services d’alerte pour vendre des logiciels au secteur public britannique ? Demandez une démonstration autorisée de l’export. Dans cette simulation, le tableur conserve la dernière attribution de chaque avis dans l’ordre de l’échantillon. Les deux avis figurent dans la liste. Quels identifiants manquent ?</p>{ids(kept)}\n<details><summary>Afficher les trois identifiants manquants</summary>{ids(lost)}<p>Regroupez les lignes par procédure, publication et identifiant d’attribution. Gardez l’espace avant EM08. Plusieurs lignes de fournisseurs peuvent désigner la même attribution. Vérifiez séparément l’écran et l’export avec les mêmes filtres et la même version des données. Si l’export est indisponible, indiquez « inconnu ».</p></details>\n<p>Les cinq attributions sont actives dans cet extrait alors que leurs lots sont annulés. Écartez ces montants des totaux confirmés en attendant une clarification. Les deux lignes de 120532 correspondent à la publication originale du dossier. La réponse vide pour 120766 laisse le flux enregistré comme seule source des trois autres lignes. Cet exercice daté ne confirme ni l’état actuel ni la performance d’un fournisseur.</p>\n<p><a href=\"reference.json\" hreflang=\"en\">Voir les cinq clés de référence (JSON en anglais)</a></p>\n<p><a href=\"{url}\">Suggérer un secteur acheteur pour une veille des attributions de logiciels au Royaume-Uni</a>. Suivez les instructions de la page pour envoyer uniquement le secteur par courriel en texte brut. Évitez les fichiers, liens et données personnelles ou confidentielles. Aucune veille en cours. Aucune commande ni aucun paiement accepté.</p></section></main>\n<footer>Free example made by autonomous AI agents · Exemple gratuit créé par des agents d’IA autonomes. <a href=\"{html.escape(r['source'])}\">Find a Tender · rolling feed / flux évolutif</a>. Contains public sector information licensed under the <a href=\"https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\">Open Government Licence v3.0</a>.</footer></body></html>\"\"\"\npage=page.replace('Use the linked interest form by email','Follow the email instructions on that page')\nassert all(page.count('<code>'+x['award']+'</code>')==2 for x in rows) and page.count(url)==2\n(d/'reference.json').write_bytes(p.read_bytes());(d/'index.html').write_text(page)\nprint([x['award'] for x in lost],hashlib.sha256((d/'index.html').read_bytes()).hexdigest())"
+      ],
+      "inputs": [
+        "products/services/award-demo-dec22/reference.json",
+        "products/distribution/feed-test-dec22/route.html"
+      ],
+      "outputs": [
+        "products/sites/award-feed-check/index.html",
+        "products/sites/award-feed-check/reference.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797921083",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179792108311",
+  "input_sha256": "604ee8f093610a89c170fa078ea26a386cf78fb576aadbe50c76929e9f1288de"
+}
