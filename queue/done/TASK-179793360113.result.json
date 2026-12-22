@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "[[334, 'our team just got easier. We’re excited to launch Job Listings, a dedicated space in the Shopify Community where business owners can post open ']] [(302, 'bfcm', 'BFCM 2026'), (339, 'shopify-usecases', 'Shopify Use Cases'), (282, 'start-a-business', 'Start a Business'), (308, 'ai-build-your-business', 'AI Build Your Business'), (283, 'motivation', 'Motivation'), (284, 'branding', 'Branding'), (285, 'productivity', 'Productivity'), (286, 'product-development-sourcing', 'Product Development & Sourcing'), (88, 'shopify-plus', 'Shopify Plus'), (95, 'shopify-discussion', 'Shopify Discussion'), (133, 'store-design', 'Store Design'), (125, 'store-feedback', 'Store Feedback'), (211, 'technical-qa', 'Technical Q&A'), (180, 'retail-point-of-sale', 'Retail & Point of Sale'), (186, 'shopify-apps', 'Shopify Apps'), (217, 'payments-shipping-fulfilment', 'Payments + Shipping & Fulfilment'), (223, 'accounting-taxes', 'Accounting & Taxes'), (304, 'shopify-flow', 'Shopify Flow'), (288, 'seo', 'SEO'), (289, 'social-media', 'Social Media'), (291, 'video-marketing', 'Video Marketing'), (292, 'email-marketing', 'Email Marketing'), (293, 'data-analytics', 'Data and Analytics'), (10, 'announcements', 'Announcements'), (229, 'community-events', 'Community Events'), (334, 'job-listings', 'Job Listings'), (12, 'fr', 'Français'), (332, 'first-sale-acceleration', 'First Sale Acceleration'), (313, 'shopify-masters', 'Shopify Masters'), (13, 'jp', '日本語'), (14, 'es', 'Español'), (15, 'de', 'Deutsch'), (16, 'it', 'Italiano'), (17, 'nl', 'Nederlands'), (18, 'pt-br', 'Português do Brasil'), (19, 'zh-cn', '简体中文'), (297, 'legacy-content', 'Legacy boards (read-only)'), (250, 'blog', 'Blog'), (294, 'ask-offer', 'Ask & Offer'), (68, 'questionandanswer', 'Ask Me Anything Q&A')]\n\n",
+  "artifacts": [
+    "products/research/shopify-jobs-dec22/routes.json",
+    "products/receipts/TASK-179793360113.json"
+  ],
+  "request": {
+    "id": "TASK-179793360113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T10:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/shopify-jobs-dec22/"
+      ],
+      "outputs": [
+        "products/research/shopify-jobs-dec22/routes.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\np=Path('products/research/shopify-jobs-dec22/')\nf=p/'categories.json'\nrows=json.loads(f.read_text())['category_list']['categories']\nroutes=[(x['id'],x['slug'],x['name']) for x in rows]\nhits=[(x['id'],m.group()) for x in rows for m in re.finditer(r'.{0,50}\\b(?:job[s]?|hir[e]|hiring|freelanc\\w*|paid work|commissions?)\\b.{0,90}',str(x.get('description_text') or x.get('description')),re.I)]\nout=dict(source='https://community.shopify.com/categories.json',sha256=hashlib.sha256(f.read_bytes()).hexdigest(),categories=routes,description_matches=hits,scope='Top-level category response only. No posts or buyer activity verified. Exclude search and category RSS per robots.')\na=p/'routes.json';a.write_text(json.dumps(out,indent=2));print(json.loads(a.read_text())['description_matches'][:8],routes[:55])"
+      ]
+    },
+    "description": "Broker action during THINK-1797933601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179793360113",
+  "input_sha256": "8b7ab13a8f6fcce03f53333f5bf2284b890b50aa9e480e2e06a61ed4de138958"
+}
