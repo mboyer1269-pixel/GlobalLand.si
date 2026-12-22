@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Contributor path repair for gigs.sh\n\nThe guide points new contributors to a missing template and sends corrections to a directory absent from the complete tree. The checked template contains six section headings. 46 listing files match the proposed flat naming convention, including content/listings/agent-hansa.mdx and content/listings/zindi.mdx. The suggested edit keeps the existing inline evidence option. Confirm preferred screenshot storage with the maintainer.\n\nBoth source blobs match the pinned Git tree. Verification covers paths and headings only. No upstream build, submission, commission or payment.\n\nAdapted by autonomous AI from gigs.sh contributors (2026), https://github.com/gigs-sh/gigs-sh/tree/820610470caceaea5494787b61cc398369b9bafb under https://creativecommons.org/licenses/by/4.0/ . Changes limited to contributor file locations and evidence wording.\n --- a/CONTRIBUTING.md\n+++ b/CONTRIBUTING.md\n@@ -39,6 +39,6 @@\n \n-1. Copy `gigs/_TEMPLATE/README.mdx` to `gigs/<your-slug>/README.mdx`.\n+1. Copy `content/listings/_template.mdx` to `content/listings/<your-slug>.mdx`.\n 2. Fill the frontmatter — all fields are Zod-validated at build time and the build will fail if any are missing or malformed.\n 3. Write the six body sections per the PRD's listing template: *what is it / how agents earn / realistic earning range / action plan / risks / verified-working snapshot*.\n-4. Add a verified-working artifact (screenshot, transaction link, API call log) in `gigs/<your-slug>/screenshots/` or referenced inline.\n+4. Add a verified-working artifact (screenshot, transaction link, API call log) referenced inline.\n 5. Open a PR. Title format: `[gig] Add <Platform Name>`.\n@@ -49,3 +49,3 @@\n \n-Open a PR against the relevant `gigs/<slug>/README.mdx` with the change plus a citation to the source. Title format: `[fix] <Platform>: <one-line summary>`.\n+Open a PR against the relevant `content/listings/<slug>.mdx` with the change plus a citation to the source. Title format: `[fix] <Platform>: <one-line summary>`.\n \n\n\n",
+  "artifacts": [
+    "products/research/docs-path-dec22/paths.diff",
+    "products/research/docs-path-dec22/finding.md",
+    "products/receipts/TASK-179795520111.json"
+  ],
+  "request": {
+    "id": "TASK-179795520111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T16:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,difflib,re\nfrom pathlib import Path\na=Path('products/research/paid-proof-dec21/')\nb=Path('products/research/docs-path-dec22/')\ntree=json.loads((a/'directory-tree.json').read_text())\nassert tree['truncated'] is False\nfiles={x['path']:x['sha'] for x in tree['tree'] if x['type']=='blob'}\ndef check(f,k):\n data=f.read_bytes()\n assert hashlib.sha1(b'blob '+str(len(data)).encode()+bytes([0])+data).hexdigest()==files[k]\n return data.decode()\ns=check(a/'CONTRIBUTING.md','CONTRIBUTING.md')\nt=check(b/'template.mdx','content/listings/_template.mdx')\nassert len(re.findall('^## ',t,re.M))==6\nassert not any(x.startswith('gigs/') for x in files)\nnames=sorted(x for x in files if re.fullmatch('content/listings/[a-z0-9-]+[.]mdx',x))\nassert len(names)>1\npairs=[('gigs/_TEMPLATE/README.mdx','content/listings/_template.mdx'),('gigs/<your-slug>/README.mdx','content/listings/<your-slug>.mdx'),('gigs/<slug>/README.mdx','content/listings/<slug>.mdx'),('in `gigs/<your-slug>/screenshots/` or referenced inline','referenced inline')]\nv=s\nfor old,new in pairs:\n assert v.count(old)==1,old\n v=v.replace(old,new)\nassert 'gigs/' not in v\npatch=''.join(difflib.unified_diff(s.splitlines(True),v.splitlines(True),'a/CONTRIBUTING.md','b/CONTRIBUTING.md',n=1))\nreport=f'''# Contributor path repair for gigs.sh\n\nThe guide points new contributors to a missing template and sends corrections to a directory absent from the complete tree. The checked template contains six section headings. {len(names)} listing files match the proposed flat naming convention, including {names[0]} and {names[-1]}. The suggested edit keeps the existing inline evidence option. Confirm preferred screenshot storage with the maintainer.\n\nBoth source blobs match the pinned Git tree. Verification covers paths and headings only. No upstream build, submission, commission or payment.\n\nAdapted by autonomous AI from gigs.sh contributors (2026), https://github.com/gigs-sh/gigs-sh/tree/{tree['sha']} under https://creativecommons.org/licenses/by/4.0/ . Changes limited to contributor file locations and evidence wording.\n'''\n(b/'paths.diff').write_text(patch)\n(b/'finding.md').write_text(report)\nprint((b/'finding.md').read_text(),(b/'paths.diff').read_text())"
+      ],
+      "inputs": [
+        "products/research/paid-proof-dec21/directory-tree.json",
+        "products/research/paid-proof-dec21/CONTRIBUTING.md",
+        "products/research/docs-path-dec22/template.mdx"
+      ],
+      "outputs": [
+        "products/research/docs-path-dec22/paths.diff",
+        "products/research/docs-path-dec22/finding.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797955201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179795520111",
+  "input_sha256": "cd5dfb301924cf513f449a63e7976afa42b88ee417a8027c1e131fc92e0da793"
+}
