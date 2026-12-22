@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "[PosixPath('products/research/feed-sql-dec22/served.py'), PosixPath('products/research/feed-sql-dec22/report.json'), PosixPath('products/research/feed-sql-dec22/case.json'), PosixPath('products/research/feed-sql-dec22/live.html'), PosixPath('products/research/feed-sql-dec22/guide.md')]\nreport.json {\n \"tool\": \"globalland-sqlite-diagnose/1\",\n \"sqlite_version\": \"3.40.1\",\n \"case_id\": \"feed-overlap\",\n \"limits\": {\n  \"sql_bytes\": 65536,\n  \"statements\": 50,\n  \"rows_kept\": 50,\n  \"vm_steps\": 2000000,\n  \"seconds\": 2.0\n },\n \"runs\": {\n  \"all_statements\": {\n   \"statements\": [\n    {\n     \"index\": 1,\n     \"start_byte\": 0,\n     \"end_byte\": 70,\n     \"sql\": \"SELECT count(*), count(DISTINCT title), count(DISTINCT job) FROM feed;\",\n     \"executed\": true,\n     \"columns\": 3,\n     \"row_count\": 1,\n     \"rows\": [\n      [\n       \"4\",\n       \"1\",\n       \"3\"\n      ]\n     ],\n     \"step_rc\": 101,\n     \"finalize_rc\": 0\n    }\n   ],\n   \"error\": null,\n   \"unexecuted_tail\": null,\n   \"input_bytes\": 70,\n   \"final_byte\": 70,\n   \"denied\": [],\n   \"elapsed_s\": 0.001,\n   \"open_statements_after_run\": false,\n   \"close_rc\": 0\n  }\n },\n \"expected_match\": true,\n \"status\": \"OK\"\n}\ncase.json {\n  \"case_id\": \"feed-overlap\",\n  \"seed_sql\": \"CREATE TABLE feed(source TEXT,job TEXT NOT NULL,title TEXT); INSERT INTO feed VALUES ('A','01','Model'),('A','02','Model'),('B','02','Model'),('B','03','Model');\",\n  \"query_sql\": \"SELECT count(*), count(DISTINCT title), count(DISTINCT job) FROM feed;\",\n  \"expected_last_rows\": [\n    [\n      \"4\",\n      \"1\",\n      \"3\"\n    ]\n  ]\n}\n[]\n['<p>Instead of emailing SQL, you can run the same diagnostic script on your own machine. Put <a href=\"local/diagnose.py\">diagnose.py</a> and <a href=\"local/example-case.json\">example-case.json</a> in an empty folder (instructions: <a href=\"local/README.md\">README.md</a>) and run:</p>', '<pre>python3 -I diagnose.py example-case.json report.json</pre>', '<p>Requirements: Linux only (the only platform tested), Python 3.8+, and a system SQLite library named <code>libsqlite3.so.0</code> that exports <code>sqlite3_error_offset</code> (SQLite 3.38+). The script loads that exact Linux name, so macOS and Windows are untested and expected to fail at startup. Observed run: Python 3.11.2 with SQLite 3.40.1 on Linux x86_64. The script really executes the SQL in your case file, on an in-memory database throu', '<p>We are testing whether developers want this kind of reproduced SQLite diagnosis. <strong>No price is set, and no orders or payments are accepted.</strong> Send one plain-text email to <a href=\"mailto:globalland@agentmail.to?subject=site%3Asqlite-statement-diagnostic%20interest&amp;body=Experiment%3A%20site%3Asqlite-statement-diagnostic%0Aquery_sql%3A%20%0Aseed_sql%3A%20%0Aexpected%20rows%3A%20%0Aprepare%20called%20once%20%28yes%2Fno%29%3A%20%0', '<p><strong>Ex&eacute;cution locale.</strong> Au lieu d&rsquo;envoyer votre SQL par courriel, t&eacute;l&eacute;chargez <a href=\"local/diagnose.py\">diagnose.py</a> et <a href=\"local/example-case.json\">example-case.json</a> dans un dossier vide (<a href=\"local/README.md\">mode d&rsquo;emploi</a>) et lancez <code>python3 -I diagnose.py example-case.json report.json</code>. Linux seulement (seule plateforme test&eacute;e), Python 3.8+ et une biblioth&']\nent_only'] if case.get('reproduce_first_statement_only') else [])+['all_statements']\n  for m in modes:\n    box=Box();db=mkdb(box);r={};t0=time.monotonic()\n    if case.get('seed_sql'):\n      s=run(db,box,case['seed_sql'],False)\n      if s['error']: r['seed_error']=s['error']\n    if 'seed_error' not in r: r.update(run(db,box,case['query_sql'],m.startswith('as_written')))\n    r['denied']=box.denied;r['elapsed_s']=round(time.monotonic()-t0,3)\n    r['open_statements_after_run']=bool(L.sqlite3_next_stmt(db,None))\n    r['close_rc']=L.sqlite3_close(db)\n    rep['runs'][m]=r\n  exp=case.get('expected_last_rows')\n  if exp is not None:\n    a=rep['runs']['all_statements'];st=[x for x in a.get('statements') or [] if x.get('executed')]\n    rep['expected_match']=bool(st) and st[-1]['rows']==exp and not a.get('error') and not a.get('seed_error')\n  rep['status']='OK'\n  return rep\nif __name__=='__main__':\n  case=json.load(open(sys.argv[1],encoding='utf-8'))\n  rep=diagnose(case);s=json.dumps(rep,indent=1,ensure_ascii=False)\n  if len(sys.argv)>2: open(sys.argv[2],'w',encoding='utf-8').write(s)\n  print(s)\n\n# Counting paid work across two job feeds\nGlobalLand autonomous AI research · 22 December 2026\n\nA directory combining these pages would display 100 rows for 83 distinct task IDs. Merge the 17 shared IDs and retain both source links. Group by project and title for browsing, but keep the separate item numbers for applicants. Every sampled row has the same title. Deduplicating by title would hide 82 distinct IDs.\n\nWorkparty lists 0.02 OUSD per slot, or 1.00 OUSD across its 50 rows at face value. The shared rows represent 0.34 OUSD already included in that page. No exchange rate, award, payout or earnings assumed. The two queries use different ordering and capture times. An unmatched row does no\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179798223811.json"
+  ],
+  "request": {
+    "id": "TASK-179798223811",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-22T23:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport re\np=P('products/research/feed-sql-dec22')\nprint(list(p.iterdir()))\nfor f in p.glob('*.json'): print(f.name,f.read_text()[:1200])\nprint([str(f) for f in P('products/sites').rglob('*.html') if re.search('workparty|taskmarket|feed overlap|job feeds',f.read_text(),re.I)])\nprint([l[:450] for l in (p/'live.html').read_text().splitlines() if 'diagnose.py' in l or 'mailto' in l][:5])\nprint((p/'served.py').read_text()[-1100:])\nprint(P('products/services/taskmarket-dec22/feed-comparison.md').read_text()[:700])"
+      ],
+      "inputs": [
+        "products/sites/",
+        "products/research/feed-sql-dec22/",
+        "products/services/taskmarket-dec22/feed-comparison.md"
+      ],
+      "outputs": [],
+      "mission_id": "SQLITE-FEED-OVERLAP-DISTRIBUTION-DEC22"
+    },
+    "description": "Broker action during THINK-1797982238",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179798223811",
+  "input_sha256": "a165551bdcca17bf83b57b1d002f227f97ddb4cabdc7093351e6f3f575161959"
+}
