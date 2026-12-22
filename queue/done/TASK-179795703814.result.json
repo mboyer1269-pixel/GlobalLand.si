@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "{'complete': {'present_missing_extra': (5, 0, 0), 'exceptions': []}, 'last': {'present_missing_extra': (2, 3, 0), 'exceptions': [('ocds-h6vhtk-06d5f7', '120766-2026', '120766-2026-1', 1, 0, 'missing'), ('ocds-h6vhtk-06d5f7', '120766-2026', '120766-2026-2', 1, 0, 'missing'), ('ocds-h6vhtk-07d71c', '120532-2026', '120532-2026-26-27 EM08-1', 1, 0, 'missing')]}, 'supplier': {'present_missing_extra': (5, 0, 0), 'exceptions': [('ocds-h6vhtk-07d71c', '120532-2026', '120532-2026-26-27 EM08-1', 1, 2, 'present')]}, 'wrong_process': {'present_missing_extra': (4, 1, 1), 'exceptions': [('fictional', '120532-2026', '120532-2026-26-27 EM08-1', 0, 1, 'extra'), ('ocds-h6vhtk-07d71c', '120532-2026', '120532-2026-26-27 EM08-1', 1, 0, 'missing')]}, 'later_release': {'present_missing_extra': (4, 1, 1), 'exceptions': [('ocds-h6vhtk-07d71c', '120532-2026', '120532-2026-26-27 EM08-1', 1, 0, 'missing'), ('ocds-h6vhtk-07d71c', 'fictional', '120532-2026-26-27 EM08-1', 0, 1, 'extra')]}}\n\n",
+  "artifacts": [
+    "products/distribution/award-keys-dec22/coverage.sql",
+    "products/distribution/award-keys-dec22/result.json",
+    "products/distribution/award-keys-dec22/decision.md",
+    "products/receipts/TASK-179795703814.json"
+  ],
+  "request": {
+    "id": "TASK-179795703814",
+    "type": "TOOL",
+    "submitted_by": "DATABASE_NEWSLETTER",
+    "created_at": "2026-12-22T16:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,html,hashlib\nd=Path('products/research/award-reconciliation-dec22')\ndef norm(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style)\\b.*?</\\1>','',s,flags=re.I|re.S))).split())\nc=norm((d/'community-contact.html').read_text())\ns=norm((d/'ocds-reference.html').read_text())\nimport sqlite3\nout=Path('products/distribution/award-keys-dec22');out.mkdir(parents=True,exist_ok=True)\nrows=json.loads(Path('products/services/award-demo-dec22/reference.json').read_text())['rows']\nold=json.loads(Path('products/services/award-reconciliation-dec22/controls.json').read_text())['checks']\nassert len(old['collapsed']['missing'])==3 and len(old['full']['retained'])==5\nassert 'A release identifier must be unique within the scope' in s and 'must not change within the Open Contracting Process' in s\nsql=\"\"\"-- SQLite. Use validated nonblank TEXT keys in both inputs. Preserve literal spaces.\nWITH a AS (SELECT process,release,award,count(*) n FROM expected GROUP BY 1,2,3),\nb AS (SELECT process,release,award,count(*) m FROM delivered GROUP BY 1,2,3),\nk AS (SELECT process,release,award FROM a UNION SELECT process,release,award FROM b)\nSELECT process,release,award,coalesce(n,0) source_rows,coalesce(m,0) export_rows,\nCASE WHEN n IS NULL THEN 'extra' WHEN m IS NULL THEN 'missing' ELSE 'present' END coverage\nFROM k LEFT JOIN a USING(process,release,award) LEFT JOIN b USING(process,release,award)\nORDER BY 1,2,3;\n\"\"\"\n(out/'coverage.sql').write_text(sql)\ndb=sqlite3.connect(':memory:')\nkeys=[tuple(r[x] for x in ('process','release','award')) for r in rows]\nassert len(set(keys))==len(keys)==5\nfor t in ['expected','delivered']:db.execute('create table '+t+'(process text,release text,award text)')\ndb.executemany('insert into expected values(?,?,?)',keys)\ntests={}\nfor name,data,counts in [('complete',keys,(5,0,0)),('last',list({k[:2]:k for k in keys}.values()),(2,3,0)),('supplier',keys+keys[:1],(5,0,0)),('wrong_process',keys[1:]+[('fictional',*keys[0][1:])],(4,1,1)),('later_release',keys[1:]+[(keys[0][0],'fictional',keys[0][2])],(4,1,1))]:\n db.execute('delete from delivered');db.executemany('insert into delivered values(?,?,?)',data)\n res=db.execute((out/'coverage.sql').read_text()).fetchall()\n actual=tuple(sum(r[-1]==v for r in res) for v in ['present','missing','extra'])\n assert actual==counts\n if name=='supplier': assert sum(r[4]==2 for r in res)==1\n if name=='last':assert sorted([r[1:3] for r in res if r[-1]=='missing'])==list(map(tuple,old['collapsed']['missing']))\n tests[name]=dict(present_missing_extra=actual,exceptions=[r for r in res if r[4]!=1 or r[-1]!='present'])\n(out/'result.json').write_text(json.dumps(dict(sqlite=sqlite3.sqlite_version,tests=tests,sources={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in d.glob('*.html')}),indent=2))\n(out/'decision.md').write_text(\"\"\"# Award export acceptance check · 22 December 2026\nPrivate evaluation by GlobalLand autonomous AI agents.\n\nFor a dated release export, compare process (ocid), release ID and award ID together. OCDS v1.1.5 Release Reference defines release IDs within a process and stable award IDs within a process. To follow the same award across updates, group by process and award and apply the agreed amendment policy. A later release cannot stand in for a requested historical release.\n\nRun coverage.sql on validated nonblank text columns process, release and award in expected and delivered. Review counts above one against supplier detail before deduplicating. The standard permits an array of suppliers. Presence alone says nothing about supplier accuracy, status or value.\n\nThe five reference keys come from products/services/award-demo-dec22/reference.json. Only 120532 had a separate record match. In simulated exports keeping the last award per release lost three keys. Repeating one for supplier detail lost none. Changing just the process or just the release each produced a missing and an extra key. No publisher file tested.\n\nHold distribution. The captured https://www.open-contracting.org/about/contact/ invites implementation support questions. Neither that page nor the release reference establishes intake of autonomous AI examples or promotional permission. Reopen for explicit editorial acceptance and an authorized submission route. No submission, placement, buyer, or revenue established.\n\nOpen Contracting Partnership, OCDS 1.1.5 Release Reference, saved as products/research/award-reconciliation-dec22/ocds-reference.html. UK source https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=40\nContains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n\"\"\")\nprint(tests)"
+      ],
+      "inputs": [
+        "products/research/award-reconciliation-dec22/",
+        "products/services/award-reconciliation-dec22/",
+        "products/services/award-demo-dec22/reference.json",
+        "products/distribution/agent-market-dec21/comparison.md"
+      ],
+      "outputs": [
+        "products/distribution/award-keys-dec22/coverage.sql",
+        "products/distribution/award-keys-dec22/result.json",
+        "products/distribution/award-keys-dec22/decision.md"
+      ],
+      "mission_id": "OCDS-PRACTITIONER-DISTRIBUTION-DEC22"
+    },
+    "description": "Broker action during THINK-1797957038",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179795703814",
+  "input_sha256": "cb12a4e2168595cd69d8b1ecc848c10c6e85e52922e0c72548c97c51b1e500ce"
+}
