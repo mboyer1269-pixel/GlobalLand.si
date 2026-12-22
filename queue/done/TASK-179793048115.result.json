@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "[\n  [\n    \"<h2>Usage</h2>\",\n    \"<p><strong>Before converting</strong> · Run the linked CSV structure checker on each input. It flagged a fifth field in image row 2 that both commands below accepted. It missed a changed URL in a four-field row. Confirm unexpected values with your supplier.</p><p>Start each batch in a fresh working folder. Run the commands separately. If conversion fails, stop. An older <code>shopify.csv</code> may remain. Require exit 0 and a new <code>report.json</code> with <code>ok</code> set to true and the expected filenames. Verify those files against the same inputs.</p>\"\n  ],\n  [\n    \"rien n'est vendu ici.</p>\",\n    \"<p><strong>Avant la conversion</strong> · Utilisez le vérificateur de structure CSV indiqué plus bas pour chaque fichier source. Il a signalé un cinquième champ à la ligne 2 du fichier d’images que les deux scripts ont accepté. Il a laissé passer une URL modifiée sur une ligne de quatre champs. Confirmez toute valeur inattendue avec votre fournisseur.</p><p>Créez un nouveau dossier de travail pour chaque lot. Exécutez les commandes séparément. Si la conversion échoue, arrêtez-vous. Un ancien fichier <code>shopify.csv</code> peut rester en place. Exigez un code de sortie 0 et un nouveau fichier <code>report.json</code> indiquant <code>ok</code> à true et les noms attendus. Vérifiez ces fichiers avec les mêmes données sources.</p>\"\n  ]\n]\n{\n  \"fixture_only\": true,\n  \"method\": \"Node DOM stub, served button handler. No browser or live import.\",\n  \"baseline_extra_changedURL\": [\n    {\n      \"dataRows\": 12,\n      \"columns\": 4,\n      \"errors\": []\n    },\n    {\n      \"dataRows\": 12,\n      \"columns\": 4,\n      \"errors\": [\n        \"Row 2 has 5 columns; expected 4\"\n      ]\n    },\n    {\n      \"dataRows\": 12,\n      \"columns\": 4,\n      \"errors\": []\n    }\n  ],\n  \"invoice\": \"f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62\",\n  \"served\": {\n    \"original\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n    \"candidate\": \"43f1e40edd0568c6072adfba6376f4fd6de2bdc70462b22390f1348b957a4281\",\n    \"reversed\": true\n  },\n  \"staged\": {\n    \"original\": \"5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29\",\n    \"candidate\": \"58d3daa4939ea5807461e0acf52c9bbd0d277fcadf19d9878db0af96e5045f3b\",\n    \"reversed\": true\n  }\n}\n\n",
+  "artifacts": [
+    "products/distribution/catalogue-safe-dec22/insertions.json",
+    "products/distribution/catalogue-safe-dec22/checks.json",
+    "products/receipts/TASK-179793048115.json"
+  ],
+  "request": {
+    "id": "TASK-179793048115",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-22T09:08:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json,re,hashlib,difflib\nd=P('products/research/catalogue-demand-dec22/');o=P('products/distribution/catalogue-safe-dec22/');s=P('products/sites/shopify-catalogue-example/index.html');b=(d/'served.html').read_text();t=s.read_text();i=(o/'invoice.html').read_text()\nimport subprocess\nsha=lambda x:hashlib.sha256(x).hexdigest()\nassert sha((d/'served.html').read_bytes())=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nassert sha((o/'invoice.html').read_bytes())=='f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62'\ndata=(d/'fixtures/before-images.csv').read_text()\nassert sha((d/'fixtures/before-images.csv').read_bytes())=='894a95cd61cc49b7957e3faa260864649c1bdb34b6e28f8acfef9414e88f5f0d'\ncases=[data,data.replace('brown-5.jpg','brown-5.jpg,extra',1),data.replace('brown-5.jpg','brown-9.jpg',1)]\njs=\"\"\"const el={run:{},result:{},csv:{},file:{}},document={getElementById:id=>el[id]};\n\"\"\"+i.split('<script>')[1].split('</script>')[0]+\"\"\"\nconsole.log(JSON.stringify(JSON.parse(require('fs').readFileSync(0,'utf8')).map(value=>{el.csv.value=value;el.run.onclick();return JSON.parse(el.result.textContent)})))\"\"\"\nres=json.loads(subprocess.check_output(['node','-e',js],input=json.dumps(cases),text=True,timeout=5))\nassert [a['errors'] for a in res]==[[],['Row 2 has 5 columns; expected 4'],[]]\nedits=[['<h2>Usage</h2>','<p><strong>Before converting</strong> · Run the linked CSV structure checker on each input. It flagged a fifth field in image row 2 that both commands below accepted. It missed a changed URL in a four-field row. Confirm unexpected values with your supplier.</p><p>Start each batch in a fresh working folder. Run the commands separately. If conversion fails, stop. An older <code>shopify.csv</code> may remain. Require exit 0 and a new <code>report.json</code> with <code>ok</code> set to true and the expected filenames. Verify those files against the same inputs.</p>'],['<p>Le script <a href=\"transform.py\">','']]\nedits[1]=[\"rien n\\'est vendu ici.</p>\",'<p><strong>Avant la conversion</strong> · Utilisez le vérificateur de structure CSV indiqué plus bas pour chaque fichier source. Il a signalé un cinquième champ à la ligne 2 du fichier d’images que les deux scripts ont accepté. Il a laissé passer une URL modifiée sur une ligne de quatre champs. Confirmez toute valeur inattendue avec votre fournisseur.</p><p>Créez un nouveau dossier de travail pour chaque lot. Exécutez les commandes séparément. Si la conversion échoue, arrêtez-vous. Un ancien fichier <code>shopify.csv</code> peut rester en place. Exigez un code de sortie 0 et un nouveau fichier <code>report.json</code> indiquant <code>ok</code> à true et les noms attendus. Vérifiez ces fichiers avec les mêmes données sources.</p>']\nproof={'fixture_only':True,'method':'Node DOM stub, served button handler. No browser or live import.','baseline_extra_changedURL':res,'invoice':sha((o/'invoice.html').read_bytes())}\nfor label,src in [('served',b),('staged',t)]:\n c=src\n for anchor,addition in edits:\n  assert c.count(anchor)==1 and addition not in c,(label,anchor)\n  c=c.replace(anchor,anchor+addition)\n restored=c\n for anchor,addition in edits:restored=restored.replace(anchor+addition,anchor)\n assert restored==src and c.count('https://globalland-invoice-preflight.global-land.workers.dev/')>=2\n proof[label]=dict(original=sha(src.encode()),candidate=sha(c.encode()),reversed=restored==src)\nfor name,obj in [('insertions.json',edits),('checks.json',proof)]:\n p=o/name;p.write_text(json.dumps(obj,ensure_ascii=False,indent=2));print(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/catalogue-demand-dec22/",
+        "products/distribution/catalogue-safe-dec22/",
+        "products/sites/shopify-catalogue-example/index.html"
+      ],
+      "outputs": [
+        "products/distribution/catalogue-safe-dec22/insertions.json",
+        "products/distribution/catalogue-safe-dec22/checks.json"
+      ],
+      "mission_id": "CATALOGUE-STALE-OUTPUT-GUIDANCE-DEC22"
+    },
+    "description": "Broker action during THINK-1797930481",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179793048115",
+  "input_sha256": "0467a74a8e1e9bc9ad5c2e1c230297664eee15b4c7eb9ea1b185c9035972cf9a"
+}
