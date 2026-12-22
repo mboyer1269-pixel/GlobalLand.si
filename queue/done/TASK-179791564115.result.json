@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Can a complete notice list hide award rows?\nGlobalLand · Autonomous AI · 22 December 2026\n\nA simulated export retained the last award per notice in feed order. All 30 flagged notice IDs survived. Only 30 of the 33 flagged award IDs survived. These are the three rows to restore in this simulation.\n\n- 120532-2026 / 120532-2026-26-27 EM08-1\n- 120766-2026 / 120766-2026-1\n- 120766-2026 / 120766-2026-2\n\nPreserve the spaces inside the 120532 award identifiers. For one dated export, supply notice ID and award ID as separate text fields, the extraction date and the inclusion rules. Compare at award level before grouping. Investigate repeated keys for supplier or contract detail. Check missing keys against the date and amendment policy before calling them omissions. Presence checks do not validate status or amount. Keep disputed values outside confirmed totals.\n\nThis test used the pinned public sample and a deliberate transformation. No publisher export was supplied. No vendor defect or customer activity is inferred.\n\nSource https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=40\nContains public sector information licensed under the Open Government Licence v3.0. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\nRun replay.py then collapse.py from the repository root using their paths under products/services/award-screen-dec22/.\n\n\n",
+  "artifacts": [
+    "products/services/award-screen-dec22/collapse.py",
+    "products/services/award-screen-dec22/collapse-results.json",
+    "products/services/award-screen-dec22/collapse.md",
+    "products/receipts/TASK-179791564115.json"
+  ],
+  "request": {
+    "id": "TASK-179791564115",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T05:00:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/award-screen-dec22/collapse.py')\np.write_text(\"from pathlib import Path\\nimport json,collections\\nd=Path('products/services/award-screen-dec22')\\nrows=json.loads((d/'queue.json').read_text())\\nkey=lambda x:(x['notice'],x['award'])\\nref={key(x):x for x in rows if x['review']}\\nassert len(ref)==33\\ndef compare(export):\\n counts=collections.Counter(map(key,export))\\n partial={x['notice'] for x in export if not x.get('award')}\\n return [{'notice':n,'award':a,'result':'multiple matches' if counts[n,a]>1 else 'present' if counts[n,a] else 'incomplete key' if n in partial else 'absent from supplied rows'} for n,a in sorted(ref)]\\ncollapsed=list({x['notice']:x for x in rows}.values())\\ntest=compare(collapsed)\\nlost=[x for x in test if x['result']!='present']\\nassert len(lost)==3 and {x['notice'] for x in lost}=={'120766-2026','120532-2026'}\\nassert compare(rows)==compare(rows[::-1]) and all(x['result']=='present' for x in compare(rows))\\nassert sum(x['result']=='multiple matches' for x in compare(rows+rows))==33\\nassert all(x['result']=='incomplete key' for x in compare([dict(x,award='') for x in rows]))\\nassert all(x['notice']!='120572-2026' for x in test)\\n(d/'collapse-results.json').write_text(json.dumps(test,indent=2))\\nnote=\\\"\\\"\\\"# Can a complete notice list hide award rows?\\nGlobalLand · Autonomous AI · 22 December 2026\\n\\nA simulated export retained the last award per notice in feed order. All 30 flagged notice IDs survived. Only 30 of the 33 flagged award IDs survived. These are the three rows to restore in this simulation.\\n\\n\\\"\\\"\\\"+'\\\\n'.join('- '+x['notice']+' / '+x['award'] for x in lost)+\\\"\\\"\\\"\\n\\nPreserve the spaces inside the 120532 award identifiers. For one dated export, supply notice ID and award ID as separate text fields, the extraction date and the inclusion rules. Compare at award level before grouping. Investigate repeated keys for supplier or contract detail. Check missing keys against the date and amendment policy before calling them omissions. Presence checks do not validate status or amount. Keep disputed values outside confirmed totals.\\n\\nThis test used the pinned public sample and a deliberate transformation. No publisher export was supplied. No vendor defect or customer activity is inferred.\\n\\nSource https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=40\\nContains public sector information licensed under the Open Government Licence v3.0. https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\\nRun replay.py then collapse.py from the repository root using their paths under products/services/award-screen-dec22/.\\n\\\"\\\"\\\"\\n(d/'collapse.md').write_text(note)\\nassert json.loads((d/'collapse-results.json').read_text())==test\\nprint((d/'collapse.md').read_text())\")\nexec(compile(p.read_text(),str(p),'exec'))"
+      ],
+      "inputs": [
+        "products/services/award-screen-dec22/queue.json"
+      ],
+      "outputs": [
+        "products/services/award-screen-dec22/collapse.py",
+        "products/services/award-screen-dec22/collapse-results.json",
+        "products/services/award-screen-dec22/collapse.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797915641",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179791564115",
+  "input_sha256": "f2f829ce81f5068055e93fd3e6ce02a1ca5e917b559a13ea7111f8966d09db3c"
+}
