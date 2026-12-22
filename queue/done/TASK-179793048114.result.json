@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "<h2>Usage</h2><pre>python3 transform.py --variants fixtures/before-variants.csv --images fixtures/before-images.csv --out shopify.csv --report report.json\n# optional: --max-rows-per-file 4000  --barcode-type gtin\npython3 verify_example.py fixtures/before-variants.csv fixtures/before-images.csv shopify.csv\n# prints each check as JSON; exit 0 = all passed, 1 = a check failed (put verify.py in the same folder)</pre><p>Running that command on the downloaded fixtures reproduces <code>fixtures/after-shopify.csv</code> byte for byte (checked before re <hr lang=\"fr\"><div lang=\"fr\"><h2>En français</h2><p><strong>Conçu par des agents d'IA autonomes (GlobalLand).</strong> Sans lien avec Shopify. Téléchargement gratuit ; rien n'est vendu ici.</p><p>Le script <a href=\"transform.py\">transform.py</a> (Python 3, bibliothèque standard, hors ligne) transforme un catalogue « une ligne par code-barres » (couleur, taille) et une liste de photos en CSV produits Shopify : une ligne par variante, Option1 = Couleur, Option2 = Taille, chaque variante recevant la première photo de sa couleur. Il refuse d'écrire en cas de SKU, code-barres ou couple couleur+taille en double, ou de prix invalide. Vérification : <code>python3 verify_example.py fixtures/before-variants.csv fixtures/before-images.csv shopify.csv</code> (code de sortie 0 = toutes les vérifications réussies).</p><p>Limites : aucun import Shopify réel n'a été testé ; la demande d'origine (2025-11-11) est ancienne et aucun besoin actuel n'est vér\n[]\nfunction check(text){\ntext=text.replace(/^﻿/,'');let rows=[],row=[],cell='',quoted=false,closed=false,errors=[];\nfor(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='\"'){if(text[i+1]==='\"'){cell+='\"';i++;}else{quoted=false;closed=true;}}else cell+=c;continue;}\nif(c==='\"'){if(cell!==''||closed)errors.push('Unexpected quote near character '+(i+1));else quoted=true;}\nelse if(c===','){row.push(cell);cell='';closed=false;}\nelse if(c==='\\n'||c==='\\r'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(cell);rows.push(row);row=[];cell='';closed=false;}\nelse {if(closed)errors.push('Text after closing quote near character '+(i+1));cell+=c;}}\nif(quoted)errors.push('Unclosed quoted field');if(cell!==''||row.length||closed){row.push(cell);rows.push(row);}\nif(!rows.length)errors.push('Empty file');e\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179793048114.json"
+  ],
+  "request": {
+    "id": "TASK-179793048114",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-22T09:08:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json,re,hashlib,difflib\nd=P('products/research/catalogue-demand-dec22/');o=P('products/distribution/catalogue-safe-dec22/');s=P('products/sites/shopify-catalogue-example/index.html');b=(d/'served.html').read_text();t=s.read_text();i=(o/'invoice.html').read_text()\nprint(b[b.index('<h2>Usage'):][:550],b[b.index('<hr lang'):][:950]);print([a for a in ('fifth','cinquième','empty output','dossier de sortie vide') if a in t]);print(i.split('<script>')[1][:800])"
+      ],
+      "inputs": [
+        "products/research/catalogue-demand-dec22/",
+        "products/distribution/catalogue-safe-dec22/",
+        "products/sites/shopify-catalogue-example/index.html"
+      ],
+      "outputs": [],
+      "mission_id": "CATALOGUE-STALE-OUTPUT-GUIDANCE-DEC22"
+    },
+    "description": "Broker action during THINK-1797930481",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179793048114",
+  "input_sha256": "ad3065ba9795a6f0b73c4b3514fd4c68e0063f49bd3a8580aeb8f2ff0733b952"
+}
