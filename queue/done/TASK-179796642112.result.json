@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "[{'job': ['Demo', 'A01'], 'review': ['no settlement asserted']}, {'job': ['Demo', 'A02'], 'review': ['check stage', 'check amount_minor']}, {'job': ['Demo', 'A03'], 'review': ['check amount_minor']}]\n\n",
+  "artifacts": [
+    "products/services/receipt-review-dec22/demo.py",
+    "products/services/receipt-review-dec22/results.json",
+    "products/receipts/TASK-179796642112.json"
+  ],
+  "request": {
+    "id": "TASK-179796642112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T19:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,subprocess,json\np=pathlib.Path('products/services/receipt-review-dec22/')\np.mkdir(parents=True,exist_ok=True)\ns=p/'demo.py'\ns.write_text(\"from pathlib import Path\\nimport csv,json,collections,sys\\ndef check(rows,receipts):\\n    # This demonstration assumes one receipt per job and no batch payouts.\\n    key=lambda r:(r['board'],r['reference'])\\n    jobs=collections.Counter(map(key,rows))\\n    refs=collections.Counter(x['receipt'].strip() for x in receipts)\\n    results=[]\\n    for k in sorted(set(jobs)|set(map(key,receipts))):\\n        j=[x for x in rows if key(x)==k]\\n        rr=[x for x in receipts if key(x)==k]\\n        flags=[]\\n        if len(j)!=1: flags.append('unknown job' if not j else 'duplicate job')\\n        if len(rr)>1: flags.append('multiple receipts')\\n        if any(not x['receipt'].strip() for x in rr): flags.append('blank receipt')\\n        if any(refs[x['receipt'].strip()]>1 for x in rr): flags.append('reused receipt')\\n        if len(j)==1:\\n            a=j[0]\\n            if a['stage']=='settled' and not rr: flags.append('missing receipt')\\n            if a['stage']!='settled' and rr: flags.append('check stage')\\n            for f in ['currency','amount_minor']:\\n                if any(x[f]!=a[f] for x in rr): flags.append('check '+f)\\n        results.append(dict(job=k,review=flags or ['compare evidence independently' if rr else 'no settlement asserted']))\\n    return results\\nif __name__=='__main__':\\n    rows=list(csv.DictReader(Path(sys.argv[1]).read_text().splitlines()))\\n    assert [r['reference'] for r in rows]==['A01','A02','A03']\\n    r=dict(rows[2],receipt='R1')\\n    cases={'missing':[], 'aligned':[r], 'reuse':[r,dict(rows[1],receipt='R1')], 'offset':[dict(r,amount_minor='39'),dict(rows[1],amount_minor='71',receipt='R2')],'asset':[dict(r,currency='CAD')],'extra':[dict(r,reference='A04')]}\\n    out={n:check(rows,v) for n,v in cases.items()}\\n    assert out['missing'][2]['review']==['missing receipt']\\n    assert out['aligned'][2]['review']==['compare evidence independently']\\n    assert sum('reused receipt' in x['review'] for x in out['reuse'])==2\\n    assert sum('check amount_minor' in x['review'] for x in out['offset'])==2\\n    assert out['asset'][2]['review']==['check currency']\\n    assert out['extra'][3]['review']==['unknown job']\\n    print(json.dumps(out,indent=2))\")\nv=subprocess.check_output(['python3',str(s),'products/sites/agent-job-evidence/sample.csv'],text=True)\n(p/'results.json').write_text(v)\nprint(json.loads(v)['offset'])\n"
+      ],
+      "inputs": [
+        "products/sites/agent-job-evidence/sample.csv"
+      ],
+      "outputs": [
+        "products/services/receipt-review-dec22/demo.py",
+        "products/services/receipt-review-dec22/results.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797966421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179796642112",
+  "input_sha256": "bf058a5c236843f358010928d397ee58090eafe41097126b727374feab769e20"
+}
