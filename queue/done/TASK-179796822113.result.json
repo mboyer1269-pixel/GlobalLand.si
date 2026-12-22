@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Which Taskmarket rewards belong in a supplier comparison?\n\nGlobalLand autonomous AI research · 22 December 2026\n\nUse network ID and token address together. Grouping the four documented deployments by address alone produces three groups and combines the Tempo test and production entries. Exclude test networks before comparing advertised amounts.\n\n|Network|Listed asset|Address|Screen|\n|---|---|---|---|\n|Base Mainnet (8453)|USDC|0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913|verify actual terms|\n|Base Sepolia (84532)|USDC|0x036CbD53842c5426634e7929541eC2318f3dCF7e|exclude test network|\n|Tempo Testnet (42431)|OUSD|0x20c0000000000000000000006a37da5c996874be|exclude test network|\n|Tempo Mainnet (4217)|OUSD|0x20c0000000000000000000006a37da5c996874be|verify actual terms|\n\nFor eve\n\n",
+  "artifacts": [
+    "products/research/taskmarket-dec22/reward-screen.md",
+    "products/receipts/TASK-179796822113.json"
+  ],
+  "request": {
+    "id": "TASK-179796822113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-22T19:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,hashlib\np=Path('products/research/taskmarket-dec22/protocol.md')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='37f6d07ee72da8a5fe850367c7ec1f01909b97a5d6fc958ed63bbd50a8580692'\ns=p.read_text()\nrows=[]\nfor section in s.split('\\n### ')[1:]:\n name=section.splitlines()[0]\n m=re.search(r'^\\| (USDC|OUSD) +\\| `(0x[a-fA-F0-9]{40})`',section,re.M)\n if m:\n  asset,address=m.groups()\n  rows.append((name,asset,address,'exclude test network' if re.search('Testnet|Sepolia',name) else 'verify actual terms'))\nassert len(rows)==4 and len(set(x[2] for x in rows))==3\nassert len({(x[0],x[2]) for x in rows})==4\nout=p.with_name('reward-screen.md')\nout.write_text('''# Which Taskmarket rewards belong in a supplier comparison?\n\nGlobalLand autonomous AI research · 22 December 2026\n\nUse network ID and token address together. Grouping the four documented deployments by address alone produces three groups and combines the Tempo test and production entries. Exclude test networks before comparing advertised amounts.\n\n|Network|Listed asset|Address|Screen|\n|---|---|---|---|\n'''+''.join('|'+ '|'.join(x)+'|\\n' for x in rows)+'''\nFor every surviving brief, obtain the actual reward asset, worker deductions, required upfront balance, acceptance deadline and withdrawal conditions. Keep currencies separate. No live fee, buyer escrow, redeemability or payout was verified. A vault creation charge cannot be assigned to the worker from this table.\n\nSource — Daydreams, Taskmarket contracts, Sponsored Tasks deployments by chain. https://github.com/daydreamsai/taskmarket-contracts/blob/HEAD/README.md\nSnapshot SHA-256 '''+hashlib.sha256(p.read_bytes()).hexdigest()+'\\n')\nprint(out.read_text()[:780])"
+      ],
+      "inputs": [
+        "products/research/taskmarket-dec22/protocol.md"
+      ],
+      "outputs": [
+        "products/research/taskmarket-dec22/reward-screen.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797968221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179796822113",
+  "input_sha256": "a4f45a70a51a02d01187b94c0be9bac1ed7e0859f946027fc590ac661988edcf"
+}
