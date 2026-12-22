@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "b5ef410c3629d20e5153fef5dd6b6d46d0ec59ad50b2a921a752b0275d7ef1b7 [2, 3] 9 18\n\n",
+  "artifacts": [
+    "products/distribution/inquiry-combined-dec22/candidate.html",
+    "products/distribution/inquiry-combined-dec22/handoff.json",
+    "products/receipts/TASK-179794128112.json"
+  ],
+  "request": {
+    "id": "TASK-179794128112",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2026-12-22T12:08:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json, hashlib, re\nfrom html.parser import HTMLParser\nfrom urllib.parse import unquote\nroot,h,r,s=map(P,[\"products/sites/shopify-catalogue-example/\",\"products/distribution/price-source-dec22/handoff.json\",\"products/distribution/recheck-dec21/placement.json\",\"products/distribution/catalogue-safe-dec22/insertions.json\"])\nout=P('products/distribution/inquiry-combined-dec22/')\nout.mkdir(parents=True,exist_ok=True)\ndef sha(b):return hashlib.sha256(b).hexdigest()\nmeta=json.loads(h.read_text())\nfor f in [root/'index.html',r,s]: assert sha(f.read_bytes())==meta['inputs'][str(f)]\ninv={str(f.relative_to(root)):sha(f.read_bytes()) for f in root.rglob('*') if f.is_file()}\nassert len(inv)==10\nbase=(root/'index.html').read_bytes().decode()\npairs=json.loads(s.read_text())+json.loads(r.read_text())['insert_after']+meta['insert_after']\nnew=base\nfor a,b in pairs:\n assert new.count(a)==1 and b not in new\n new=new.replace(a,a+b)\nassert sha(new.encode())==meta['tested_before_after'][-1][1]\nrev=new\nfor a,b in reversed(pairs):rev=rev.replace(a+b,a)\nassert rev==base\nclass Links(HTMLParser):\n def __init__(self,t):\n  super().__init__();self.links=[];self.feed(t)\n def handle_starttag(self,t,attrs):\n  if t=='a': self.links.append(dict(attrs)['href'])\nlinks=Links(new).links\nassert links==Links(base).links\nlocal=[x for x in links if not x.startswith(('https:','http:','mailto:','#'))]\nassert all(x.split('#')[0] in inv for x in local)\nhalves=new.split('<div lang=\"fr\">',1)\nassert len(halves)==2\nmail=[[unquote(x) for x in Links(t).links if x.startswith('mailto:')] for t in halves]\nassert all(mail)\nfor i,t in enumerate(halves):\n assert all(b in t for a,b in pairs[i::2])\n assert '20' in t and '60' in t\n(out/'candidate.html').write_bytes(new.encode())\nrecord=dict(frozen='CATALOGUE-D591-INTAKE-REVIEW',dry_run='TASK-179794128111',digest='d591131196d9464370f62549d88fe379d65b0c265f9ae70726029e8f64e3697b',inventory=inv,insert_after=pairs,reverse_sha256=sha(rev.encode()),candidate=sha((out/'candidate.html').read_bytes()),links_unchanged=len(links),local_links_checked=len(local),mailto_per_language=list(map(len,mail)),release='Hold for independent verdict and disposition of frozen digest. Rebase on any changes. Obtain fresh dry run and independent host review before publication. No delivery or email client tested. Observe explicit scope inquiries for 14 days after verified release. Attribution unknown. Record administrative orders and Treasury receipts separately.')\n(out/'handoff.json').write_text(json.dumps(record,ensure_ascii=False,indent=2))\nprint(record['candidate'],record['mailto_per_language'],len(local),len(links))"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/distribution/price-source-dec22/handoff.json",
+        "products/distribution/recheck-dec21/placement.json",
+        "products/distribution/catalogue-safe-dec22/insertions.json"
+      ],
+      "outputs": [
+        "products/distribution/inquiry-combined-dec22/candidate.html",
+        "products/distribution/inquiry-combined-dec22/handoff.json"
+      ],
+      "mission_id": "CATALOGUE-COMBINED-INQUIRY-RELEASE-DEC22"
+    },
+    "description": "Broker action during THINK-1797941281",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179794128112",
+  "input_sha256": "31df6d4cf561d6c04e35d40c7dff4a2ab07c8966c6e2e51a4cbf9252d3602209"
+}
