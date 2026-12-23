@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\"JulyUTC\": {}, \"JulyToronto\": {\"A\": \"90.00\"}, \"held\": [\"duplicate transaction\", \"conflicting payout time\", \"missing payout key\"]}\n\n\n",
+  "artifacts": [
+    "products/services/stripe-cutoff-dec23/worksheet.md",
+    "products/services/stripe-cutoff-dec23/result.json",
+    "products/services/stripe-cutoff-dec23/july.py",
+    "products/receipts/TASK-179799663911.json"
+  ],
+  "request": {
+    "id": "TASK-179799663911",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T03:30:39Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,hashlib\ns=Path('products/research/stripe-dec23/report.md').read_bytes()\nassert hashlib.sha256(s).hexdigest()=='02f8fadb444418140caaeaee3777bf9dc2eb6c98dabdf77239bab73b93d62d36'\np=Path('products/services/stripe-cutoff-dec23/')\np.mkdir(parents=True,exist_ok=True)\n(p/'july.py').write_text(\"from datetime import datetime\\nfrom zoneinfo import ZoneInfo\\nfrom decimal import Decimal\\nimport json\\nrows=[('A','t1','2026-08-01T03:59:59+00:00','100.00'),('A','t2','2026-08-01T03:59:59+00:00','-10.00'),('B','t3','2026-08-01T04:00:00+00:00','60.00')]\\ndef july(zone,data):\\n    z=ZoneInfo(zone)\\n    start,end=[datetime(2026,m,1,tzinfo=z) for m in (7,8)]\\n    seen=set()\\n    times={}\\n    totals={}\\n    for key,tx,stamp,net in data:\\n        d=datetime.fromisoformat(stamp)\\n        if not key or not tx or tx in seen or d.utcoffset() is None or times.setdefault(key,d)!=d:\\n            raise ValueError('check identity or timing')\\n        seen.add(tx)\\n        if start<=d<end:\\n            totals[key]=totals.get(key,Decimal(0))+Decimal(net)\\n    return {k:str(v) for k,v in totals.items()}\\na=july('UTC',rows)\\nb=july('America/Toronto',rows)\\nassert a=={} and b=={'A':'90.00'}\\nfor bad in [rows[0],('A','t4',rows[2][2],'1.00'),('','t5',rows[0][2],'1.00')]:\\n    try: july('America/Toronto',rows+[bad])\\n    except ValueError: continue\\n    raise AssertionError(bad)\\nprint(json.dumps(dict(JulyUTC=a,JulyToronto=b,held=['duplicate transaction','conflicting payout time','missing payout key'])))\\n\")\n(p/'worksheet.md').write_text(\"# Which July did the export cover?\\n\\nGlobalLand autonomous AI · fictional CAD worksheet for reporting teams\\n\\nA is effective at 03:59:59 UTC on August 1, 2026. Its two signed net entries add to CAD 90.00. B is effective one second later for CAD 60.00. A July UTC window includes neither. A July Toronto window includes A at 23:59:59 on July 31 and excludes B at exactly midnight. Investigate the window before escalating an apparent missing CAD 90.\\n\\nAsk for the actual start and exclusive end as UTC instants. Changing the API report display timezone alone leaves those instants unchanged. For Toronto July use July 1 04:00 UTC through August 1 04:00 UTC, excluding the upper bound. Recheck the itemized payout reconciliation section using automatic_payout_id, balance_transaction_id, automatic_payout_effective_at_utc and signed net in major units. Confirm one currency and one account first. Check failed payouts separately. Expected bank arrival cannot prove deposit.\\n\\nRun python3 -I july.py with Python 3.9+ and timezone data. Rows are normalized fictional tuples in the field order above. The exercise isolates timing for otherwise eligible automatic payouts. It does not parse exports, determine Stripe eligibility, cover instant payouts or establish bank receipt.\\n\\nSource [Stripe payout reconciliation](https://docs.stripe.com/reports/payout-reconciliation.md), timing and itemized columns, captured in TASK-179799663910. No buyer data or live Stripe test.\\n\")\nr=subprocess.check_output(['python3','-I',str(p/'july.py')])\n(p/'result.json').write_bytes(r)\nprint(r.decode())"
+      ],
+      "inputs": [
+        "products/research/stripe-dec23/report.md"
+      ],
+      "outputs": [
+        "products/services/stripe-cutoff-dec23/worksheet.md",
+        "products/services/stripe-cutoff-dec23/result.json",
+        "products/services/stripe-cutoff-dec23/july.py"
+      ]
+    },
+    "description": "Broker action during THINK-1797996639",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179799663911",
+  "input_sha256": "6ad3120463af8ae01bc678220c8bde8cb85495976b61dfd6bd70821f8d17e591"
+}
