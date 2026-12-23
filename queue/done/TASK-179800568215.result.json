@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "bank.json 50\nmoodle.json 0\nquiz.json 4\n54\n40871504 Registered Nurses: Review NCLEX-RN Content ['question', 'questions', 'questions', 'question', 'questions']\n40872612 RN Review for NCLEX Prep Content ['question', 'questions', 'questions', 'question', 'question', 'questions', 'question']\n40873684 Complete AI Exam Platform Development ['question', 'question', 'question']\n40875744 Gujarati GPSC Mock Test Creation ['MCQ', 'questions', 'question']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179800568215.json"
+  ],
+  "request": {
+    "id": "TASK-179800568215",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-23T06:01:22Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\nd=Path('products/research/gift-dec23/')\na={}\nfor f in sorted(d.glob('*.json')):\n ps=json.loads(f.read_text())['result']['projects']\n print(f.name,len(ps))\n a.update({p['id']:p for p in ps})\nprint(len(a))\nfor i,p in a.items():\n s=p['title']+' '+(p.get('description') or '')\n if i!=40871509 and re.search(r'moodle|\\bGIFT\\b|\\bxml\\b|question bank|MCQs?|quiz import',s,re.I): print(i,p['title'][:85],re.findall(r'(?i)\\b(?:questions?|quiz|MCQs?|moodle|GIFT|XML)\\b',s)[:10])"
+      ],
+      "inputs": [
+        "products/research/gift-dec23/quiz.json",
+        "products/research/gift-dec23/bank.json",
+        "products/research/gift-dec23/moodle.json"
+      ],
+      "outputs": [],
+      "mission_id": "QUESTION-BANK-CONVERSION-DEC23"
+    },
+    "description": "Broker action during THINK-1798005682",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179800568215",
+  "input_sha256": "81034b08328a3bcce9bff2c4d85875667a92c58d92d845912cafd9312822decc"
+}
