@@ -1,0 +1,42 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"observed\": {\n    \"https://www.vinyl-fencing.ca/vinyl-fence-vs-wood/\": \"Vinyl vs Wood Fence What’s Best for Niagara Weather\",\n    \"https://www.vinyl-fencing.ca/vinyl-fencing-versus-wood-fencing/\": \"Vinyl Fencing Versus Wood fencing Adding Value to Your Home\"\n  },\n  \"page_count\": 42,\n  \"post_count\": 1,\n  \"simulated\": {\n    \"unchanged\": {\n      \"missing\": [],\n      \"new\": [],\n      \"duplicates\": []\n    },\n    \"merge\": {\n      \"missing\": [\n        \"https://www.vinyl-fencing.ca/vinyl-fence-vs-wood/\"\n      ],\n      \"new\": [],\n      \"duplicates\": [\n        \"https://www.vinyl-fencing.ca/vinyl-fencing-versus-wood-fencing/\"\n      ]\n    },\n    \"replacement\": {\n      \"missing\": [\n        \"https://www.vinyl-fencing.ca/vinyl-fence-vs-wood/\"\n      ],\n      \"new\": [\n        \"https://example.org/placeholder/\"\n      ],\n      \"duplicates\": []\n    }\n  },\n  \"sha256\": {\n    \"cutover.csv\": \"9f4ed6879825692703dae87a873db3d3153563b37b999c323dee59fac9a6ed5b\",\n    \"feed.xml\": \"e04f1f9310232f3cfc33f7a0af060fbac6c5642a6d22a83a160276666f675576\",\n    \"index.xml\": \"ac4e0406b495d540f409cce78d8be1ef1c692209e37f698323ec1043771a0f12\",\n    \"page.xml\": \"fb46ee4c897080954771c008368953bb7a481ba88dbef04024d97af85c59caa9\",\n    \"post.xml\": \"21d8a5b2d4dd2aa4e00d866da6b4483fe0a83ed4d423305617518ecad16b34f0\",\n    \"vinyl-fence-vs-wood.html\": \"f2f027fd289098c4b4a52388599297d80f6d6e2fb2dcdd940c8882530d116996\",\n    \"vinyl-fencing-versus-wood-fencing.html\": \"7f5a651dadd9eafbdc8c277f9ce3fd31d0fa68940de3162e2e6fb426e8f22769\"\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/wp-contract-dec23/check.py",
+    "products/research/wp-contract-dec23/proof.json",
+    "products/research/wp-contract-dec23/cutover.csv",
+    "products/receipts/TASK-179804168522.json"
+  ],
+  "request": {
+    "id": "TASK-179804168522",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T16:01:25Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/research/wp-contract-dec23/')\nimport subprocess,sys\n(p/'check.py').write_text(\"from pathlib import Path\\nimport csv, re, json, hashlib, xml.etree.ElementTree as ET\\np=Path(__file__).parent\\nroot='https://www.vinyl-fencing.ca/'\\nassert {x.text for x in ET.parse(p/'index.xml').findall('./{*}sitemap/{*}loc')}=={root+k+'-sitemap.xml' for k in ('page','post')}\\nrows=[]\\nfor k in ('page','post'):\\n for x in ET.parse(p/(k+'.xml')).findall('./{*}url/{*}loc'):\\n  assert x.text.startswith(root)\\n  rows.append((k,x.text))\\nurls={u for _,u in rows}\\nassert len(rows)==len(urls)==43\\npair={}\\nfor slug in ('vinyl-fence-vs-wood','vinyl-fencing-versus-wood-fencing'):\\n s=(p/(slug+'.html')).read_text()\\n u=root+slug+'/'\\n assert u in urls and re.findall('<link rel=\\\"canonical\\\" href=\\\"([^\\\"]+)\\\"',s)==[u]\\n pair[u]=re.findall('<title>(.*?)</title>',s)[0]\\nassert len(set(pair.values()))==2\\nwith (p/'cutover.csv').open('w',newline='') as f:\\n w=csv.writer(f)\\n w.writerow(['source','old_url','observed_self_canonical_title','proposed_url','test_status','final_canonical','decision'])\\n for k,u in rows:w.writerow([k,u,pair.get(u,''),u,'pending','','preserve separately' if u in pair else 'confirm'])\\ndef compare(targets):\\n return {'missing':sorted(urls-set(targets)),'new':sorted(set(targets)-urls),'duplicates':sorted(u for u in set(targets) if targets.count(u)>1)}\\ndata=list(csv.DictReader((p/'cutover.csv').open()))\\na,b=pair\\nbase=[r['proposed_url'] for r in data]\\nassert len(base)==43 and not any(compare(base).values())\\ncollision=compare([b if u==a else u for u in base])\\nassert collision==dict(missing=[a],new=[],duplicates=[b])\\nswap=compare(['https://example.org/placeholder/' if u==a else u for u in base])\\nassert swap['missing']==[a] and len(swap['new'])==1 and not swap['duplicates']\\nresult={'observed':pair,'page_count':sum(k=='page' for k,u in rows),'post_count':sum(k=='post' for k,u in rows),'simulated':{'unchanged':compare(base),'merge':collision,'replacement':swap},'sha256':{f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(p.iterdir()) if f.suffix in ('.xml','.html','.csv')}}\\n(p/'proof.json').write_text(json.dumps(result,indent=2,ensure_ascii=False)+'\\\\n')\\nprint((p/'proof.json').read_text())\\n\")\nsubprocess.run([sys.executable,str(p/'check.py')],check=True)"
+      ],
+      "inputs": [
+        "products/research/wp-contract-dec23/feed.xml",
+        "products/research/wp-contract-dec23/index.xml",
+        "products/research/wp-contract-dec23/page.xml",
+        "products/research/wp-contract-dec23/post.xml",
+        "products/research/wp-contract-dec23/vinyl-fence-vs-wood.html",
+        "products/research/wp-contract-dec23/vinyl-fencing-versus-wood-fencing.html"
+      ],
+      "outputs": [
+        "products/research/wp-contract-dec23/check.py",
+        "products/research/wp-contract-dec23/proof.json",
+        "products/research/wp-contract-dec23/cutover.csv"
+      ]
+    },
+    "description": "Broker action during THINK-1798041685",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179804168522",
+  "input_sha256": "dfb8409fdefaf654474845ae25b5475e8dfd7488a794b9759b3a9b9eba90570d"
+}
