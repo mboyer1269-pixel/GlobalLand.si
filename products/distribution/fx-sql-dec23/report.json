@@ -1,0 +1,91 @@
+{
+  "tool": "globalland-sqlite-diagnose/1",
+  "sqlite_version": "3.40.1",
+  "case_id": "fx-payout",
+  "limits": {
+    "sql_bytes": 65536,
+    "statements": 50,
+    "rows_kept": 50,
+    "vm_steps": 2000000,
+    "seconds": 2.0
+  },
+  "runs": {
+    "as_written_first_statement_only": {
+      "statements": [
+        {
+          "index": 1,
+          "start_byte": 0,
+          "end_byte": 49,
+          "sql": "SELECT SUM(net)-27800 AS payout_gap FROM charges;",
+          "executed": true,
+          "columns": 1,
+          "row_count": 1,
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "step_rc": 101,
+          "finalize_rc": 0
+        }
+      ],
+      "error": null,
+      "unexecuted_tail": "SELECT id, gross*10000-usd_cents*rate_bp AS gap_scaled,\n       gross-fee-net AS net_gap\nFROM charges\nWHERE gross*10000<>usd_cents*rate_bp\n   OR gross-fee<>net\nORDER BY id;",
+      "input_bytes": 221,
+      "final_byte": 49,
+      "denied": [],
+      "elapsed_s": 0.01,
+      "open_statements_after_run": false,
+      "close_rc": 0
+    },
+    "all_statements": {
+      "statements": [
+        {
+          "index": 1,
+          "start_byte": 0,
+          "end_byte": 49,
+          "sql": "SELECT SUM(net)-27800 AS payout_gap FROM charges;",
+          "executed": true,
+          "columns": 1,
+          "row_count": 1,
+          "rows": [
+            [
+              "0"
+            ]
+          ],
+          "step_rc": 101,
+          "finalize_rc": 0
+        },
+        {
+          "index": 2,
+          "start_byte": 49,
+          "end_byte": 221,
+          "sql": "SELECT id, gross*10000-usd_cents*rate_bp AS gap_scaled,\n       gross-fee-net AS net_gap\nFROM charges\nWHERE gross*10000<>usd_cents*rate_bp\n   OR gross-fee<>net\nORDER BY id;",
+          "executed": true,
+          "columns": 3,
+          "row_count": 1,
+          "rows": [
+            [
+              "B",
+              "1470000",
+              "0"
+            ]
+          ],
+          "step_rc": 101,
+          "finalize_rc": 0
+        }
+      ],
+      "error": null,
+      "unexecuted_tail": null,
+      "input_bytes": 221,
+      "final_byte": 221,
+      "denied": [],
+      "elapsed_s": 0.001,
+      "open_statements_after_run": false,
+      "close_rc": 0
+    }
+  },
+  "expected_match": true,
+  "status": "OK",
+  "script_sha256": "d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7"
+}

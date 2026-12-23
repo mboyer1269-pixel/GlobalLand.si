@@ -1,0 +1,13 @@
+{
+  "case_id": "fx-payout",
+  "seed_sql": "CREATE TABLE charges(id TEXT, usd_cents INTEGER, rate_bp INTEGER, gross INTEGER, fee INTEGER, net INTEGER);\nINSERT INTO charges VALUES\n ('A',10000,14200,14200,300,13900),\n ('B',10000,14200,14347,447,13900);",
+  "query_sql": "SELECT SUM(net)-27800 AS payout_gap FROM charges;\nSELECT id, gross*10000-usd_cents*rate_bp AS gap_scaled,\n       gross-fee-net AS net_gap\nFROM charges\nWHERE gross*10000<>usd_cents*rate_bp\n   OR gross-fee<>net\nORDER BY id;",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "B",
+      "1470000",
+      "0"
+    ]
+  ]
+}
