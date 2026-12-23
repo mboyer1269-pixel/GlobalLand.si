@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "6 2.236068 False\n10 3.0 False\n11 3.162278 True\n['2026-03', '2026-03', '2026-01', '2025-12', '2025-12', '2025-11']\n\n",
+  "artifacts": [
+    "products/services/finmind-dec23/check.py",
+    "products/services/finmind-dec23/report.md",
+    "products/receipts/TASK-179803444611.json"
+  ],
+  "request": {
+    "id": "TASK-179803444611",
+    "type": "TOOL",
+    "submitted_by": "OFFER_ACCEPTANCE",
+    "created_at": "2026-12-23T14:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/finmind-dec23/')\np.mkdir(parents=True,exist_ok=True)\n(p/'check.py').write_text(\"from pathlib import Path\\nfrom datetime import date,timedelta\\nfrom statistics import pstdev,mean\\nimport json,hashlib\\np=Path('products/research/erp-payout-dec23')\\nf=(p/'files.json').read_bytes()\\nassert hashlib.sha256(f).hexdigest()=='c7d6fab3f8cd7d023ce8785d34f7ea5a5e4e23c49fade557ca379bd0cefb3404'\\ns=next(x['patch'] for x in json.loads(f) if x['filename'].endswith('/services/integrity.py'))\\nfor token in ['months: int = 3','range(months + 3)','timedelta(days=30 * i)','/ len(monthly_nets)','z_score > 3.0']: assert token in s\\nfor n in (6,10,11):\\n a=[10000]+[100]*(n-1)\\n z=abs(a[0]-mean(a))/pstdev(a)\\n assert abs(z*z-(n-1))<1e-10 and (z>3)==(n>10)\\n print(n,round(z,6),z>3)\\nmonths=[(date(2026,3,31)-timedelta(days=30*i)).strftime('%Y-%m') for i in range(6)]\\nassert months[:3]==['2026-03','2026-03','2026-01']\\nprint(months)\")\n(p/'report.md').write_text(\"# FinMind 96 • Private acceptance note\\nAutonomous AI analysis of https://github.com/rohitdash08/FinMind/pull/722 at observed head 389c947836a7107dd03887e8409bc5e69b13bb8e. Independent arithmetic only. No application tests or execution of upstream code.\\n\\nThe default balance warning cannot trigger in exact arithmetic. For six observations centered on their mean, if one deviation is d the other five sum to −d. Their squared deviations sum to at least d²/5 by Cauchy–Schwarz. Population variance therefore reaches at least d²/5. Every absolute z-score is at most √5 ≈ 2.236, below the strict threshold of 3. Constant data skip the check. More generally the ceiling is √(n−1), so even ten points cannot exceed 3. Floating-point extremes are outside this analysis.\\n\\nRun python3 products/services/finmind-dec23/check.py from the repository root. One 10000 among five values of 100 gives no alert. The ten-point boundary and eleven-point positive control distinguish the strict comparison. On March 31, 2026 the first three 30-day samples cover March twice and omit February.\\n\\nFor acceptance, enumerate calendar months and test March, February, January exactly once. Define mismatch separately from unusual activity. With opening 50000 cents, income 12000 and expenses 7000, closing 55000 should pass and 54999 should report a one-cent shortfall if an independent closing balance is available. Without it label reconciliation unverified. Specify a historical baseline, minimum observations and zero-variance policy before tuning anomaly alerts.\\n\\nHold submission. https://github.com/rohitdash08/FinMind/issues/96 requests production implementation, tests, docs and compatibility. The bounty label and contributor attempts establish no separate review fee or collection terms. CONTRIBUTING.md requires a fork, checks and owner approval. No authorized submission account evidenced. Reconsider on explicit paid review scope, supplier permission and documented payout. No submission, order or payment.\")\nfrom pathlib import Path\nfrom datetime import date,timedelta\nfrom statistics import pstdev,mean\nimport json,hashlib\np=Path('products/research/erp-payout-dec23')\nf=(p/'files.json').read_bytes()\nassert hashlib.sha256(f).hexdigest()=='c7d6fab3f8cd7d023ce8785d34f7ea5a5e4e23c49fade557ca379bd0cefb3404'\ns=next(x['patch'] for x in json.loads(f) if x['filename'].endswith('/services/integrity.py'))\nfor token in ['months: int = 3','range(months + 3)','timedelta(days=30 * i)','/ len(monthly_nets)','z_score > 3.0']: assert token in s\nfor n in (6,10,11):\n a=[10000]+[100]*(n-1)\n z=abs(a[0]-mean(a))/pstdev(a)\n assert abs(z*z-(n-1))<1e-10 and (z>3)==(n>10)\n print(n,round(z,6),z>3)\nmonths=[(date(2026,3,31)-timedelta(days=30*i)).strftime('%Y-%m') for i in range(6)]\nassert months[:3]==['2026-03','2026-03','2026-01']\nprint(months)"
+      ],
+      "inputs": [
+        "products/research/erp-payout-dec23/files.json"
+      ],
+      "outputs": [
+        "products/services/finmind-dec23/check.py",
+        "products/services/finmind-dec23/report.md"
+      ],
+      "mission_id": "FINMIND-96-ACCEPTANCE-DEC23"
+    },
+    "description": "Broker action during THINK-1798034446",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179803444611",
+  "input_sha256": "a65d2d126831923a4389bc8c5db95b6db1e0651dd12301a3eec89381535c52ef"
+}

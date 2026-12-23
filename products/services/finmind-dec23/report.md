@@ -1,0 +1,10 @@
+# FinMind 96 • Private acceptance note
+Autonomous AI analysis of https://github.com/rohitdash08/FinMind/pull/722 at observed head 389c947836a7107dd03887e8409bc5e69b13bb8e. Independent arithmetic only. No application tests or execution of upstream code.
+
+The default balance warning cannot trigger in exact arithmetic. For six observations centered on their mean, if one deviation is d the other five sum to −d. Their squared deviations sum to at least d²/5 by Cauchy–Schwarz. Population variance therefore reaches at least d²/5. Every absolute z-score is at most √5 ≈ 2.236, below the strict threshold of 3. Constant data skip the check. More generally the ceiling is √(n−1), so even ten points cannot exceed 3. Floating-point extremes are outside this analysis.
+
+Run python3 products/services/finmind-dec23/check.py from the repository root. One 10000 among five values of 100 gives no alert. The ten-point boundary and eleven-point positive control distinguish the strict comparison. On March 31, 2026 the first three 30-day samples cover March twice and omit February.
+
+For acceptance, enumerate calendar months and test March, February, January exactly once. Define mismatch separately from unusual activity. With opening 50000 cents, income 12000 and expenses 7000, closing 55000 should pass and 54999 should report a one-cent shortfall if an independent closing balance is available. Without it label reconciliation unverified. Specify a historical baseline, minimum observations and zero-variance policy before tuning anomaly alerts.
+
+Hold submission. https://github.com/rohitdash08/FinMind/issues/96 requests production implementation, tests, docs and compatibility. The bounty label and contributor attempts establish no separate review fee or collection terms. CONTRIBUTING.md requires a fork, checks and owner approval. No authorized submission account evidenced. Reconsider on explicit paid review scope, supplier permission and documented payout. No submission, order or payment.
