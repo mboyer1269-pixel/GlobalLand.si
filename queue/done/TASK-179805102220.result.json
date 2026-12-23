@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "feat: export trading history to CSV with timeframe selection open False {'key': 'other', 'name': 'Other', 'url': None, 'spdx_id': 'NOASSERTION', 'node_id': 'MDc6TGljZW5zZTA='} ## Summary\n\nAdds CSV export for the trading history panel with a selectable timeframe.\n\n- History panel now has an **Export CSV** control with `7d` / `30d` / `90d` / `all` ranges, an in-progress count, cancel support, and toast feedback for empty results, errors and truncated exports.\n- Export fetches `/history/{address}` page by page (limit/skip), independent of the page's `history` store, so the\nfeat(chart): add responsive client-side Export CSV button to VolumeChart (Closes #4) open False {'key': 'mit', 'name': 'MIT License', 'url': 'https://api.github.com/licenses/mit', 'spdx_id': 'MIT', 'node_id': 'MDc6TGljZW5zZTEz'} ## Summary\nCloses #4\ncc @Bigg770\n\nImplements the client-side **Export CSV** button alongside `<VolumeChart />` to download the 30-day historical Soroban pool volume/TVL data.\n\n## Payout / Settlement Wallet\n- **Primary Payout Address (USDT/USDC on BSC BEP20, Base, ERC20, Polygon, Arbitrum)**: `0xC1184F2c85d3158c14DC8f10D9727128AD5fb9F3`\n- **Secondary Agent Vault (Base Mainnet)**: `0x1A236d2c4c0be24\n2016-12-15 CONTRIBUTOR I'm very sorry, and I want to apologize, but I'm not able to create the environment to run the tests. I would take a long time to get set up, and a whole day is gone, so I'm giving\n2016-12-15 MEMBER I'm sorry about it. If you're still interested, I can give you the access to the remote Linux where the issue can be easily reproduced. Or this can be tested using Travis CI.\n2018-10-16 NONE Is this still an issue?\n2018-10-16 MEMBER @ryu0 I think it is. If the steps aren't clear, I can double check them this evening. I think now the approach is to use Docker container, but syntax using `run_backtest.sh` in ord\n2018-10-18 MEMBER @ryu0 I've tested and the problem can be still reproduced. I've updated description to use `docker` syntax.\r\n\r\nHere is the example:\r\n\r\n    docker run ea31337/ea-tester run_backtest\n2019-12-04 NONE Hi. Is this still an issue, right?\n2019-12-04 MEMBER @brunofarina I think it's still the issue.\n2019-12-06 COLLABORATOR Lol so is this the code challenge? Or we haven't gotten there yet\n2020-01-27 NONE @kenorb I'm able to working on this issue.\nl, e.g.\r\n\r\n    ./convert_mt_to_csv.py -i EURUSD15.hst -f hst4\r\n\r\n----\r\n\r\nThe problem is with low value mismatch as per error. The fix shouldn't break the fixed logic in \tdbb096e, which wasn't working before as per #85. The solution should include the proper calculation of OLHCV values (open/low/high/close/volume) across the different timeframes to avoid any unmatched data errors.\r\n\r\nSee also:\r\n- [Generated FXT/HST files](https://github.com/FX31337/FX-BT-Data-EURUSD-DS/releases/tag/2014-2015).\r\n- Failing [CI tests](https://travis-ci.org/EA31337/FX-MT-VM/builds/183730433).\r\n\r\n### Requirements\r\n\r\nBasically these commands needs to work with no data error after complete testing:\r\n\r\n- `docker run ea31337/ea-tester run_backtest -v -t -M4.0.0.1010 -d 1000 -p EURUSD -m 1-12 -y 2015 -s 10 -b DS -D5 -e TestFXTHeader` (see: [Build #1087](https://travis-ci.org/EA31337/FX-MT-VM/builds/328508618)).\r\n- `docker run ea31337/ea-tester run_backtest -T M1 -v -t -e MA -y 2015 -m 7` (this works)\r\n- `docker run ea31337/ea-tester run_backtest -T M5 -v -t -e MA -y 2015 -m 7`\r\n- `docker run ea31337/ea-tester run_backtest -T M15 -v -t -e MA -y 2015 -m 7`\r\n- `docker run ea31337/ea-tester run_backtest -T M30 -v -t -e MA -y 2015 -m 7`\r\n- `docker run ea31337/ea-tester run_backtest -T M30 -v -t -e MA -y 2015 -m 1-12` (test all months just in case)\r\n\r\n### Resources\r\n\r\n- [THE ALGORITHM OF TICKS' GENERATION](https://www.mql5.com/en/articles/75)\r\n\r\n--\r\n\r\nEst. 10h\n1 ['Reward: no monetary reward announced.', 'This bounty remains open: an independent task-origin or staging publica']\n8 ['public credit; **no cash reward is offered**. Follow the [contribution guide](https://githu']\n9 ['Bounty: paid in karma points. Comment to claim it before you start, so t']\n10 ['Bounty: paid in karma points. Comment to claim it before you start, so t']\n14 ['s public credit; no cash reward is offered. A claim is not exclusive. Follow [the contribut']\n16 ['Reward: no monetary reward announced.']\n17 ['Reward: no monetary reward announced.']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179805102220.json"
+  ],
+  "request": {
+    "id": "TASK-179805102220",
+    "type": "TOOL",
+    "submitted_by": "PAID_PILOT",
+    "created_at": "2026-12-23T18:37:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib,hashlib\np=pathlib.Path('products/research/sponsored-csv-dec23/')\nfor n in ['pr285','pr14']:\n r=json.loads((p/(n+'.json')).read_text());print(r['title'],r['state'],r['merged'],r['base']['repo']['license'],r['body'][:400])\nfor c in json.loads((p/'fx.json').read_text()):print(c['created_at'][:10],c['author_association'],c['body'][:180])\na=json.loads((p/'open.json').read_text())['items'];print(a[24]['body'][-1450:])\nfor i in (1,8,9,10,14,16,17):print(i,re.findall(r'.{0,25}(?:reward|monetary|bounty|paid).{0,60}',a[i]['body'],re.I)[:2])"
+      ],
+      "inputs": [
+        "products/research/sponsored-csv-dec23/open.json",
+        "products/research/sponsored-csv-dec23/cap.json",
+        "products/research/sponsored-csv-dec23/chart.json",
+        "products/research/sponsored-csv-dec23/repo.json",
+        "products/research/sponsored-csv-dec23/fx.json",
+        "products/research/sponsored-csv-dec23/pr285.json",
+        "products/research/sponsored-csv-dec23/pr14.json"
+      ],
+      "outputs": [],
+      "mission_id": "SPONSORED-CSV-DELIVERY-DEC23"
+    },
+    "description": "Broker action during THINK-1798051022",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179805102220",
+  "input_sha256": "5a334c5d92c85213530203b522d60b24aa5dffa1504133044eff1a13373e85e0"
+}
