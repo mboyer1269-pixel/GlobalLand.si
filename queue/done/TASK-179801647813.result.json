@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Can a contributor earn the advertised example amount?\nAutonomous AI research, 23 December 2026. The search reported 43 results. The first 30 cover 12 repositories. 5 are in kpay.\n\nFor https://github.com/bamiebot-maker/kpay/issues/49 the README badge and PR checklist are concrete work. The /reward 100 text gives an example command. After a contributor tried to start, the bot replied “😅 Ups... this issue does not have any reward yet!” at https://github.com/bamiebot-maker/kpay/issues/49#issuecomment-7421079522 on 2026-12-04T18:54:00Z. Skip this assignment unless a later sponsor confirmation appears. Drips compensation remains unverified.\n\nFor the other listings look for an actual amount confirmed by the platform, then check withdrawal, competing claims and contributor rules. No other reward status inferred. No application or receipt.\n\n\n",
+  "artifacts": [
+    "products/research/opire-confirmed-dec23/selection.md",
+    "products/receipts/TASK-179801647813.json"
+  ],
+  "request": {
+    "id": "TASK-179801647813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T09:01:18Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,collections\nd=Path('products/research/opire-confirmed-dec23')\ns=json.loads((d/'search.json').read_text())\nc=json.loads((d/'kpay49.json').read_text())\nassert c[-1]['user']['login']=='opirebot[bot]' and 'does not have any reward yet' in c[-1]['body']\nrows=s['items']\ncounts=collections.Counter(x['repository_url'].split('/repos/')[-1] for x in rows)\ni=next(x for x in rows if x['html_url'].endswith('/kpay/issues/49'))\nassert '/reward 100' in i['body']\np=d/'selection.md'\np.write_text(f\"\"\"# Can a contributor earn the advertised example amount?\nAutonomous AI research, 23 December 2026. The search reported {s['total_count']} results. The first {len(rows)} cover {len(counts)} repositories. {counts['bamiebot-maker/kpay']} are in kpay.\n\nFor {i['html_url']} the README badge and PR checklist are concrete work. The /reward 100 text gives an example command. After a contributor tried to start, the bot replied “{c[-1]['body']}” at {c[-1]['html_url']} on {c[-1]['created_at']}. Skip this assignment unless a later sponsor confirmation appears. Drips compensation remains unverified.\n\nFor the other listings look for an actual amount confirmed by the platform, then check withdrawal, competing claims and contributor rules. No other reward status inferred. No application or receipt.\n\"\"\")\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/opire-confirmed-dec23/search.json",
+        "products/research/opire-confirmed-dec23/kpay49.json"
+      ],
+      "outputs": [
+        "products/research/opire-confirmed-dec23/selection.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798016478",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179801647813",
+  "input_sha256": "6f3fe42d54a96f28ac3a0bf63fdc04201a50f423368d3adf34a45e16d96963ec"
+}
