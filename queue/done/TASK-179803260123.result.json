@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "open False 4 389c947836a7107dd03887e8409bc5e69b13bb8e\n# Contributing to FinMind\n\nThanks for contributing. This project follows a strict review model to protect production quality.\n\n## Contribution Model\n- All contributors must fork this repository first.\n- Create feature branches in your fork.\n- Open Pull Requests from your fork branch into `rohitdash08/FinMind:main`.\n- Direct pushes to `main` are not allowed.\n- No PR is merged without repository owner approval.\n\n## Standard Flow\n1. Fork the repo.\n2. Clone your fork.\n3. Create a branch from `main`:\n   - `git checkout -b feat/<short-name>`\n4. Make changes with tests.\n5. Run checks locally:\n   - Frontend: `cd app && npm run lint && npm test -- --runInBand`\n   - Backend (Docker): `cd .. && ./scripts/test-backend.ps1`\n6. Push branch to your fork.\n7. Open PR to `main` and complete template/checklist.\n\n## Pull Request Requirements\n- Keep PRs focused and reasonably small.\n- Include tests for behavior changes.\n- Update docs when behavior/deployment/process changes.\n- Ensure CI is green.\n- Wait for owner review and approval before merge.\n\n## Branch Protection Rules (Owner Setup)\nConfigure these in GitHub for branch `main`:\n- Require a pull request before merging.\n- Require approvals: at least \npackages/backend/app/routes/__init__.py\npackages/backend/app/routes/integrity.py\n+\"\"\"Financial Data Integrity & Reconciliation routes for FinMind (#96).\"\"\"\n+from ..services.integrity import run_integrity_check, get_reconciliation_summary\n+    Types: duplicate_expense, balance_mismatch, missing_category,\n+@bp.get(\"/reconciliation\")\n+def reconciliation():\n+    Get monthly reconciliation summary showing income/expense/net balance.\n+    result = get_reconciliation_summary(uid, months)\n+    logger.info(\"Reconciliation uid=%s months=%s\", uid, months)\npackages/backend/app/services/integrity.py\n+\"\"\"Financial Data Integrity and Reconciliation service for FinMind (#96).\"\"\"\n+    BALANCE_MISMATCH = \"balance_mismatch\"\n+    \"\"\"Calculate net balance for a specific month.\"\"\"\n+def check_balance_consistency(uid: int, months: int = 3) -> list[dict]:\n+    Flags months where net swing is > 3x standard deviation.\n+            z_score = abs(net - avg) / std\n+            if z_score > 3.0:\n+                    \"type\": IntegrityAlert.BALANCE_MISMATCH,\n+                    \"z_score\": round(z_score, 2),\n+                    \"message\": f\"Month {month_str} net balance ({net:.2f}) is {z_score:.1f}x standard deviations from average\",\n+        check_balance_consistency(uid),\n+def get_reconciliation_summary(uid: int, months: int = 3) -> dict:\n+    Generate a reconciliation summary showing monthly income/expense/net balance.\npackages/backend/tests/test_integrity.py\n+\"\"\"Tests for financial data integrity & reconciliation service (#96).\"\"\"\n+    check_balance_consistency,\n+    get_reconciliation_summary,\n+        assert hasattr(IntegrityAlert, \"BALANCE_MISMATCH\")\n+                            with patch(\"packages.backend.app.services.integrity.check_balance_consistency\", return_value=[]):\n+                            with patch(\"packages.backend.app.services.integrity.check_balance_consistency\", return_value=[]):\n+                            with patch(\"packages.backend.app.services.integrity.check_balance_consistency\", return_value=[]):\n+                            with patch(\"packages.backend.app.services.integrity.check_balance_consistency\", return_value=[]):\n+class TestReconciliationSummary:\n+            result = get_reconciliation_summary(1, 3)\n+            result = get_reconciliation_summary(1, 3)\n+            result = get_reconciliation_summary(1, 2)\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179803260123.json"
+  ],
+  "request": {
+    "id": "TASK-179803260123",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T13:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\np=Path(\"products/research/erp-payout-dec23/\")\npr=json.loads((p/'pr.json').read_text());print(pr['state'],pr['merged'],pr['changed_files'],pr['head']['sha']);print((p/'contributing.md').read_text()[:1200]);\nfor i in json.loads((p/'files.json').read_text()):print(i['filename'],*[l for l in i.get('patch','').splitlines() if re.search('balance|z_score|stdev|deviation|mean|reconcil',l,re.I)][:16],sep='\\n')"
+      ],
+      "inputs": [
+        "products/research/erp-payout-dec23/pr.json",
+        "products/research/erp-payout-dec23/files.json",
+        "products/research/erp-payout-dec23/contributing.md"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798032601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179803260123",
+  "input_sha256": "16440804b57e3fa7108b80991b6dde5b1caed4bb277c828a9d64bf432680a40f"
+}
