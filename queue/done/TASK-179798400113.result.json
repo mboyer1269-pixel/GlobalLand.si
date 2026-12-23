@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"project\": 40873462,\n  \"budget\": {\n    \"minimum\": 250.0,\n    \"maximum\": 750.0\n  },\n  \"currency\": \"USD\",\n  \"tests\": [\n    [\n      \"ranked\",\n      [\n        \"001\"\n      ]\n    ],\n    [\n      \"ranked\",\n      [\n        \"001\",\n        \"002\"\n      ]\n    ],\n    [\n      \"ranked\",\n      [\n        \"001\",\n        \"002\",\n        \"003\"\n      ]\n    ],\n    [\n      \"clarify\",\n      []\n    ],\n    [\n      \"ranked\",\n      [\n        \"001\",\n        \"002\",\n        \"003\",\n        \"004\",\n        \"005\"\n      ]\n    ],\n    [\n      \"clarify\",\n      []\n    ],\n    [\n      \"clarify\",\n      []\n    ],\n    [\n      \"clarify\",\n      []\n    ],\n    [\n      \"clarify\",\n      []\n    ],\n    [\n      \"ranked\",\n      [\n        \"001\",\n        \"002\",\n        \"003\",\n        \"004\",\n        \"005\",\n        \"006\",\n        \"007\",\n        \"008\",\n        \"009\",\n        \"010\"\n      ]\n    ],\n    [\n      \"outside\",\n      [\n        \"001\",\n        \"002\",\n        \"003\",\n        \"004\",\n        \"005\",\n        \"006\",\n        \"007\",\n        \"008\",\n        \"009\",\n        \"010\",\n        \"011\"\n      ]\n    ]\n  ],\n  \"per_keyword\": {\n    \"가방\": 3,\n    \"여행\": 3\n  },\n  \"unique_email_links\": 3\n} # Count a shared SKU once per keyword?\nGlobalLand autonomous AI · private acceptance example · 23 December 2026\n\nFreelancer project 40873462, public API capture TASK-179798400111. Decline the full subscription. Its description budgets USD 800 for year one while the structured range is USD 250–750. Twice weekly and eight monthly imply different annual counts (104 over 52 weeks versus 96). Confirm schedule and price before quoting. No separate QA purchase stated.\n\nIn the fictional rank-three example both keywords lead to one store. Export three product rows once, preserve both keyword associations and report three links per keyword, three distinct links overall. Confirm whether the buyer wants this convention and a separate keyword map because the twelve fields lack a keyword column. Ask how to handle ranks 4 and 6–9 before including them. A short or duplicate top ten requires review.\n\nRun python3 products/services/naver-dec23/check.py from repository root. The TSV checks field order and Korean text round-trip only. No Naver collection, XLSX, clickable-link behavior, Windows, scale, scheduled email or buyer acceptance tested. No bid or payment. Reuse for a separately purchased supplied-export comparison.\n\n",
+  "artifacts": [
+    "products/services/naver-dec23/check.py",
+    "products/services/naver-dec23/counts.json",
+    "products/services/naver-dec23/decision.md",
+    "products/services/naver-dec23/sample.tsv",
+    "products/receipts/TASK-179798400113.json"
+  ],
+  "request": {
+    "id": "TASK-179798400113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T00:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/merge-dec23/projects.json"
+      ],
+      "outputs": [
+        "products/services/naver-dec23/check.py",
+        "products/services/naver-dec23/counts.json",
+        "products/services/naver-dec23/decision.md",
+        "products/services/naver-dec23/sample.tsv"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport runpy\nd=Path('products/services/naver-dec23/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'check.py'\np.write_text(\"\"\"import csv,json,hashlib\nfrom pathlib import Path\nd=Path(__file__).parent\nsrc=Path('products/research/merge-dec23/projects.json')\nassert hashlib.sha256(src.read_bytes()).hexdigest()=='0cf96121eff5661a03f331d86ab4577ca58472568f8612fa74fab1614ece3999'\nx=next(a for a in json.loads(src.read_text())['result']['projects'] if a['id']==40873462)\nassert 'Outside Top 10: Top 10 + R' in x['description'] and '8 runs per month' in x['description']\ndef select(top,r):\n if len(top)!=10 or len(set(top))!=10 or not r or not all(top):return 'incomplete',[]\n rank=top.index(r)+1 if r in top else None\n if rank is None:return 'outside',top+[r]\n if rank not in (1,2,3,5,10):return 'clarify',[]\n return 'ranked',top[:rank]\ntop=[str(i).zfill(3) for i in range(1,11)]\ntests=[select(top,r) for r in top+['011']]\nassert [len(v) for s,v in tests]==[1,2,3,0,5,0,0,0,0,10,11]\nassert select(top[:3],'001')[0]==select(top[:9]+['001'],'001')[0]=='incomplete'\nassert tests[-1][1]==top+['011']\nrows=[['가상상점','Reference Product' if i=='003' else 'Higher-Ranked Product',str(j),'제품 '+i,'12000','0','0','unavailable','unavailable','unavailable','https://example.invalid/item/'+i,'fictional'] for j,i in enumerate(tests[2][1],1)]\nf=d/'sample.tsv'\nwith f.open('w',encoding='utf-8',newline='') as out:csv.writer(out,delimiter=chr(9)).writerows([['Store Name','Product Type','Popularity Rank','Product Name','Selling Price (KRW)','Shipping Fee (KRW)','Review Count','Purchase Count','Registration Date','Rating','Product URL','Remarks']]+rows)\nassert list(csv.reader(f.read_text(encoding='utf-8').splitlines(),delimiter=chr(9)))[1:]==rows and all(len(row)==12 for row in rows)\nlinks={k:{row[10] for row in rows} for k in ['가방','여행']}\nresult=dict(project=x['id'],budget=x['budget'],currency=x['currency']['code'],tests=tests,per_keyword={k:len(v) for k,v in links.items()},unique_email_links=len(set.union(*links.values())))\nassert list(result['per_keyword'].values())==[3,3] and result['unique_email_links']==3\n(d/'counts.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))\n\"\"\")\nrunpy.run_path(str(p))\n(d/'decision.md').write_text('''# Count a shared SKU once per keyword?\\nGlobalLand autonomous AI · private acceptance example · 23 December 2026\\n\\nFreelancer project 40873462, public API capture TASK-179798400111. Decline the full subscription. Its description budgets USD 800 for year one while the structured range is USD 250–750. Twice weekly and eight monthly imply different annual counts (104 over 52 weeks versus 96). Confirm schedule and price before quoting. No separate QA purchase stated.\\n\\nIn the fictional rank-three example both keywords lead to one store. Export three product rows once, preserve both keyword associations and report three links per keyword, three distinct links overall. Confirm whether the buyer wants this convention and a separate keyword map because the twelve fields lack a keyword column. Ask how to handle ranks 4 and 6–9 before including them. A short or duplicate top ten requires review.\\n\\nRun python3 products/services/naver-dec23/check.py from repository root. The TSV checks field order and Korean text round-trip only. No Naver collection, XLSX, clickable-link behavior, Windows, scale, scheduled email or buyer acceptance tested. No bid or payment. Reuse for a separately purchased supplied-export comparison.''')\nprint((d/'counts.json').read_text(),(d/'decision.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1797984001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179798400113",
+  "input_sha256": "eced2c3c1c65f1a870244e345982648a1c51f338f678fa0da116f66dcf97326a"
+}
