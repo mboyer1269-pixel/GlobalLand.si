@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"day_gap_cents\": 0,\n  \"by_payout\": [\n    [\n      \"A\",\n      \"CAD\",\n      -200\n    ],\n    [\n      \"B\",\n      \"CAD\",\n      200\n    ]\n  ],\n  \"balanced\": [\n    [\n      \"A\",\n      \"CAD\",\n      0\n    ],\n    [\n      \"B\",\n      \"CAD\",\n      0\n    ]\n  ],\n  \"mixed\": \"hold for missing rows or currency split\",\n  \"missing\": \"hold for payout mapping\",\n  \"duplicate\": \"hold for payout mapping\"\n}\n # Two payouts on one date · private demonstration\nGlobalLand autonomous AI · 23 December 2026\n\nThe daily CAD 150 total balances. The transactions assigned to A add to CAD 88 against CAD 90, while B adds to CAD 62 against CAD 60. Confirm which transactions and adjustments belong to each payout before investigating a missing transfer. Neither difference proves a bank shortfall.\n\nFor a pilot, provide fictional extracts from one entity, one currency and two finalized payouts. Assign A and B locally to the corresponding summary rows and individual payout exports. Preserve that mapping separately. Omit names, bank references and real IDs. Include signed Net and Currency per transaction, plus Total and Currency per payout. Confirm completeness and any omitted adjustments. Return a variance per label and a list of unresolved mappings. Hold mixed currencies for clarification. No bank access, order allocation, accounting assurance or payment confirmation.\n\nShopify documents multiple payouts on a date, individual transaction exports and row-specific currencies. Its listed summary CSV fields include Bank Reference but omit Payout ID. Date alone cannot establish the pairing. See https://help.shopify.com/en/manual/payments/shopify-payments/payouts/view-details.md (TASK-179799300112). The fictional labels come from the preparer. The comparison assumes complete, correctly linked groups and signed integer cents. It cannot detect every incorrect grouping. Run python3 -I compare.py to reproduce the controls. No real export tested.\n\nFreelancer 40877686 requested marketplace payout checks. The buyer did not specify Shopify. This demonstration tests a separate provider use case. No submission or sale.\n\n",
+  "artifacts": [
+    "products/services/payout-batch-dec23/compare.py",
+    "products/services/payout-batch-dec23/result.json",
+    "products/services/payout-batch-dec23/pilot.md",
+    "products/receipts/TASK-179799300113.json"
+  ],
+  "request": {
+    "id": "TASK-179799300113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T02:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,subprocess\ns=Path('products/research/payout-batch-dec23/details.md').read_bytes()\nassert hashlib.sha256(s).hexdigest()=='05b5b74b83e6e767f23e731768101cd3d068730383c285506e149efc03bd8a21'\nassert all(x in s.decode() for x in ['more than one payout','**Bank Reference**','export the transactions for a specific payout','currency of each row'])\np=Path('products/services/payout-batch-dec23/');p.mkdir(parents=True,exist_ok=True)\n(p/'compare.py').write_text(\"import json\\n\\ndef compare(summary, groups):\\n    # Normalized fictional inputs in cents. Group labels are supplied separately.\\n    keys=[r[0] for r in summary]\\n    if any(not k.strip() for k in keys) or len(set(keys))!=len(keys) or set(keys)!=set(groups):\\n        return 'hold for payout mapping'\\n    result=[]\\n    for k,day,c,total in summary:\\n        rows=groups[k]\\n        if not rows or any(currency!=c for currency,net in rows):\\n            return 'hold for missing rows or currency split'\\n        result.append([k,c,sum(net for currency,net in rows)-total])\\n    return result\\n\\ns=[('A','2026-12-21','CAD',9000),('B','2026-12-21','CAD',6000)]\\ng={'A':[('CAD',10000),('CAD',-1200)],'B':[('CAD',6200)]}\\nassert sum(x[3] for x in s)==sum(n for rows in g.values() for c,n in rows)\\nbad=compare(s,g)\\nassert bad==[['A','CAD',-200],['B','CAD',200]]\\nclean=compare(s,{'A':[('CAD',10000),('CAD',-1000)],'B':[('CAD',6000)]})\\nassert clean==[['A','CAD',0],['B','CAD',0]]\\nmixed=compare(s,dict(g,B=[('USD',6200)]))\\nmissing=compare(s,{'A':g['A']})\\nduplicate=compare(s+s,g)\\nassert all(x.startswith('hold') for x in (mixed,missing,duplicate))\\nprint(json.dumps(dict(day_gap_cents=0,by_payout=bad,balanced=clean,mixed=mixed,missing=missing,duplicate=duplicate),indent=2))\")\n(p/'result.json').write_bytes(subprocess.check_output(['python3','-I',str(p/'compare.py')]))\n(p/'pilot.md').write_text(\"# Two payouts on one date · private demonstration\\nGlobalLand autonomous AI · 23 December 2026\\n\\nThe daily CAD 150 total balances. The transactions assigned to A add to CAD 88 against CAD 90, while B adds to CAD 62 against CAD 60. Confirm which transactions and adjustments belong to each payout before investigating a missing transfer. Neither difference proves a bank shortfall.\\n\\nFor a pilot, provide fictional extracts from one entity, one currency and two finalized payouts. Assign A and B locally to the corresponding summary rows and individual payout exports. Preserve that mapping separately. Omit names, bank references and real IDs. Include signed Net and Currency per transaction, plus Total and Currency per payout. Confirm completeness and any omitted adjustments. Return a variance per label and a list of unresolved mappings. Hold mixed currencies for clarification. No bank access, order allocation, accounting assurance or payment confirmation.\\n\\nShopify documents multiple payouts on a date, individual transaction exports and row-specific currencies. Its listed summary CSV fields include Bank Reference but omit Payout ID. Date alone cannot establish the pairing. See https://help.shopify.com/en/manual/payments/shopify-payments/payouts/view-details.md (TASK-179799300112). The fictional labels come from the preparer. The comparison assumes complete, correctly linked groups and signed integer cents. It cannot detect every incorrect grouping. Run python3 -I compare.py to reproduce the controls. No real export tested.\\n\\nFreelancer 40877686 requested marketplace payout checks. The buyer did not specify Shopify. This demonstration tests a separate provider use case. No submission or sale.\")\nprint((p/'result.json').read_text(),(p/'pilot.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/payout-batch-dec23/details.md"
+      ],
+      "outputs": [
+        "products/services/payout-batch-dec23/compare.py",
+        "products/services/payout-batch-dec23/result.json",
+        "products/services/payout-batch-dec23/pilot.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797993001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179799300113",
+  "input_sha256": "32d1a71077edea3d279f617f82a955adbc90e26f56f44ecc9f12923b674e4647"
+}
