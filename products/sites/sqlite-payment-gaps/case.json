@@ -1,0 +1,18 @@
+{
+  "case_id": "payment-gaps",
+  "seed_sql": "CREATE TABLE orders(ref TEXT PRIMARY KEY NOT NULL, due INTEGER NOT NULL);\nCREATE TABLE captures(event TEXT PRIMARY KEY NOT NULL, ref TEXT NOT NULL, amount INTEGER NOT NULL);\nINSERT INTO orders VALUES ('001',10000),('002',20000);\nINSERT INTO captures VALUES ('p1','002',12000),('p2','002',8000),('p7','099',10000);",
+  "query_sql": "SELECT sum(due)-(SELECT sum(amount) FROM captures) AS gap FROM orders;\nWITH totals AS (SELECT ref,sum(amount) AS paid FROM captures GROUP BY ref),\nrefs AS (SELECT ref FROM orders UNION SELECT ref FROM totals)\nSELECT ref, CASE WHEN due IS NULL THEN 'unknown order' WHEN paid IS NULL THEN 'no capture' ELSE 'variance' END AS issue, coalesce(paid,0)-coalesce(due,0) AS difference\nFROM refs LEFT JOIN orders USING(ref) LEFT JOIN totals USING(ref)\nWHERE paid IS NULL OR due IS NULL OR paid<>due ORDER BY ref;",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "001",
+      "no capture",
+      "-10000"
+    ],
+    [
+      "099",
+      "unknown order",
+      "10000"
+    ]
+  ]
+}
