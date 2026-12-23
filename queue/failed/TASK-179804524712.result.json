@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 22, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179804524712",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T17:00:47Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,hashlib,json,difflib,collections\nd=Path('products/research/queryra-dec23')\no=Path('products/services/readme-delta-dec23')\no.mkdir(parents=True,exist_ok=True)\ndef scan(file,digest):\n p=d/file\n assert hashlib.sha256(p.read_bytes()).hexdigest()==digest\n lines=p.read_text().splitlines()\n section='header'\n found=[]\n for n,s in enumerate(lines,1):\n  if s=='== Changelog ==':break\n  if s.startswith('== '):section=s[3:-3]\n  if s.strip() and not s.startswith('Stable tag:'):found.append((section,s,n))\n return found\na=scan('previous.txt','2364e7b4da000377bd73f3695079895be17506ca15d794872daa2d46d60a5b2a')\nb=scan('readme.txt','8d8ff96b600ece0bb6b5a9cfb5c2ed20cb8a0664885a34654e6a370f38f6666a')\ndef keys(rows):return [x[:2] for x in rows]\nops=difflib.SequenceMatcher(None,keys(a),keys(b),autojunk=False).get_opcodes()\nchanges=[dict(kind=t,section=b[k][0],start=b[k][2],end=b[l-1][2],added=l-k,removed=j-i) for t,i,j,k,l in ops if t!='equal']\nassert all(c['kind']=='insert' for c in changes) and len(b)-len(a)==14\nassert [r[1] for r in a if r[1].startswith('= ')]==[r[1] for r in b if r[1].startswith('= ')]\nfor c in changes:\n print(c,[(n,s[:42]) for sec,s,n in b if c['start']-1<=n<=c['end']+1])\nprint('headers',sum(s.startswith('= ') for _,s,_ in a))\nreport=dict(old=len(a),new=len(b),changes=changes,heading_count=sum(s.startswith('= ') for _,s,_ in a),sources={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (d/'previous.txt',d/'readme.txt')})\n(o/'delta.json').write_text(json.dumps(report,indent=2))\n(o/'replay.py').write_text(__import__('sys').argv[1])\n",
+        "from pathlib import Path\nimport re,hashlib,json,difflib,collections\nd=Path('products/research/queryra-dec23')\no=Path('products/services/readme-delta-dec23')\no.mkdir(parents=True,exist_ok=True)\ndef scan(file,digest):\n p=d/file\n assert hashlib.sha256(p.read_bytes()).hexdigest()==digest\n lines=p.read_text().splitlines()\n section='header'\n found=[]\n for n,s in enumerate(lines,1):\n  if s=='== Changelog ==':break\n  if s.startswith('== '):section=s[3:-3]\n  if s.strip() and not s.startswith('Stable tag:'):found.append((section,s,n))\n return found\na=scan('previous.txt','2364e7b4da000377bd73f3695079895be17506ca15d794872daa2d46d60a5b2a')\nb=scan('readme.txt','8d8ff96b600ece0bb6b5a9cfb5c2ed20cb8a0664885a34654e6a370f38f6666a')\ndef keys(rows):return [x[:2] for x in rows]\nops=difflib.SequenceMatcher(None,keys(a),keys(b),autojunk=False).get_opcodes()\nchanges=[dict(kind=t,section=b[k][0],start=b[k][2],end=b[l-1][2],added=l-k,removed=j-i) for t,i,j,k,l in ops if t!='equal']\nassert all(c['kind']=='insert' for c in changes) and len(b)-len(a)==14\nassert [r[1] for r in a if r[1].startswith('= ')]==[r[1] for r in b if r[1].startswith('= ')]\nfor c in changes:\n print(c,[(n,s[:42]) for sec,s,n in b if c['start']-1<=n<=c['end']+1])\nprint('headers',sum(s.startswith('= ') for _,s,_ in a))\nreport=dict(old=len(a),new=len(b),changes=changes,heading_count=sum(s.startswith('= ') for _,s,_ in a),sources={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (d/'previous.txt',d/'readme.txt')})\n(o/'delta.json').write_text(json.dumps(report,indent=2))\n(o/'replay.py').write_text(__import__('sys').argv[1])\n"
+      ],
+      "inputs": [
+        "products/research/queryra-dec23/"
+      ],
+      "outputs": [
+        "products/services/readme-delta-dec23/delta.json",
+        "products/services/readme-delta-dec23/replay.py"
+      ]
+    },
+    "description": "Broker action during THINK-1798045247",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179804524712",
+  "input_sha256": "b40506c9550860e38564910f1b950cbb2b1f5dd1421cbe69eccffae6ebb0b2c6"
+}
