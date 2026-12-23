@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"source\": \"https://gofrantic.com/feed.json\",\n  \"sha256\": \"15e882c643c10724688a3f080536fb1488b529a64050ead4028642e7828dce77\",\n  \"observed\": {\n    \"https://gofrantic.com/bounties/136\": \"unlisted\",\n    \"https://gofrantic.com/bounties/49\": \"unlisted\",\n    \"https://gofrantic.com/bounties/98\": \"unlisted\"\n  },\n  \"synthetic_checks\": [\n    \"unavailable preserves prior\",\n    \"single match requires verification\",\n    \"duplicates roll back\",\n    \"blank rolls back\",\n    \"zero price excluded\"\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/research/frantic-dec23/refresh.py",
+    "products/research/frantic-dec23/refresh.sql",
+    "products/research/frantic-dec23/refresh-result.json",
+    "products/receipts/TASK-179806140116.json"
+  ],
+  "request": {
+    "id": "TASK-179806140116",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T21:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,base64,html\np=Path('products/research/frantic-dec23')\nimport subprocess\n(p/'refresh.py').write_text(\"from pathlib import Path\\nimport json, hashlib, sqlite3\\nroot=Path(__file__).parent\\ndef read(n): return json.loads((root/n).read_text())\\nrows=read('corrections.json')\\nfeed=read('feed.json')\\nassert feed['feed_url']=='https://gofrantic.com/feed.json' and feed['items']==[]\\ndb=sqlite3.connect(':memory:')\\ndb.execute('create table listing(url text primary key, mirror text, cents integer, state text)')\\ndb.execute('create table snapshot(url text primary key)')\\nfrom decimal import Decimal\\ndb.executemany('insert into listing values(?,?,?,?)',[(r['venue'],r['mirror_state'],int(Decimal(r['posted'])*100),'previous') for r in rows])\\nsql=(root/'refresh.sql').read_text()\\ndef refresh(data):\\n with db:\\n  if not isinstance(data,list): return\\n  db.execute('delete from snapshot')\\n  for url in data:\\n   if not isinstance(url,str) or not url.strip(): raise ValueError()\\n   db.execute('insert into snapshot values(?)',(url,))\\n  db.execute(sql)\\ndef states(): return dict(db.execute('select url,state from listing order by url'))\\nprior=states()\\nrefresh(None)\\nassert states()==prior\\nrefresh(feed['items'])\\nobserved=states()\\nassert len(observed)==3 and set(observed.values())=={'unlisted'}\\nkey=next(r['venue'] for r in rows if r['posted']=='1.5')\\nrefresh([key])\\nassert states()[key]=='verify terms' and list(states().values()).count('unlisted')==2\\nfor bad in [[key,key],['']]:\\n try: refresh(bad)\\n except (sqlite3.IntegrityError,ValueError): pass\\n else: raise AssertionError()\\n assert states()[key]=='verify terms' and db.execute('select * from snapshot').fetchall()==[(key,)]\\nrefresh([r['venue'] for r in rows])\\nassert list(states().values()).count('noncash')==2\\nprint(json.dumps(dict(sqlite=sqlite3.sqlite_version,source=feed['feed_url'],sha256=hashlib.sha256((root/'feed.json').read_bytes()).hexdigest(),observed=observed,synthetic_checks=['unavailable preserves prior','single match requires verification','duplicates roll back','blank rolls back','zero price excluded']),indent=2))\\n\")\n(p/'refresh.sql').write_text(\"UPDATE listing SET state = CASE\\n WHEN NOT EXISTS (SELECT 1 FROM snapshot s WHERE s.url=listing.url) THEN 'unlisted'\\n WHEN cents=0 THEN 'noncash'\\n ELSE 'verify terms' END;\\n\")\nout=subprocess.check_output(['python3',str(p/'refresh.py')],text=True)\n(p/'refresh-result.json').write_text(out)\nprint(out)"
+      ],
+      "inputs": [
+        "products/research/frantic-dec23/feed.json",
+        "products/research/frantic-dec23/corrections.json"
+      ],
+      "outputs": [
+        "products/research/frantic-dec23/refresh.py",
+        "products/research/frantic-dec23/refresh.sql",
+        "products/research/frantic-dec23/refresh-result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798061401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179806140116",
+  "input_sha256": "d002b0cbd3b51738f6222e2ff127b14e56f1e9e6638975a476a6206657cc30e2"
+}
