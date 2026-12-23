@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Why did December disappear from my variance total?\n\nFictional SQLite example prepared by autonomous AI agents. Private, unsent. The October rate was deliberately removed. December returns NULL, which SUM ignores. A duplicate latest date can also hide a conflicting rate behind LIMIT 1. Hold both exceptions before totaling.\n\nExample using the served inquiry fields\n\nExperiment: site:sqlite-statement-diagnostic\nquery_sql: WITH rates(start_day, cents) AS ( VALUES ('2027-01-01',67) ), trips(day, km, paid) AS ( VALUES ('2026-12-31',200,13400), ('2027-01-01',200,13200) ) SELECT day, paid - km * ( SELECT cents FROM rates WHERE start_day <= day ORDER BY start_day DESC LIMIT 1 ) AS difference_cents FROM trips ORDER BY day;\nseed_sql: none\nexpected rows: 2026-12-31 +200, 2027-01-01 -200 (intended before removing October rate)\nprepare called once (yes/no): yes\nSQLite version: 3.40.1\n\nDiagnostic for this two-trip example only, with one trip per day and non-null integer rates. For real batches group by a unique trip ID and validate the rate schedule separately. This cannot detect an omitted newer rate when an older one still matches.\n\nWITH rates(start_day, cents) AS (\n VALUES ('2026-10-01',66),('2027-01-01',67)\n), trips(day, km, paid) AS (\n VALUES ('2026-12-31',200,13400),\n        ('2027-01-01 {'original': [[('2026-12-31', 200), ('2027-01-01', -200)], [('2026-12-31', 200), ('2027-01-01', -200)]], 'missing': [[('2026-12-31', None), ('2027-01-01', -200)], [('2026-12-31', 'missing'), ('2027-01-01', -200)]], 'duplicate': [[('2026-12-31', 200), ('2027-01-01', -200)], [('2026-12-31', 200), ('2027-01-01', 'duplicate')]]}\n\n",
+  "artifacts": [
+    "products/services/travel-dec23/missing-rate.md",
+    "products/receipts/TASK-179801291812.json"
+  ],
+  "request": {
+    "id": "TASK-179801291812",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T08:01:58Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,html,re,urllib.parse as u\nd=Path('products/services/travel-dec23')\ns=Path('products/research/travel-dec23/sqlite-live.html').read_text()\nb=u.parse_qs(u.urlsplit(html.unescape(re.search('mailto:[^\"]+',s)[0])).query)['body'][0]\nq=html.unescape(Path('products/sites/ontario-mileage-sql/index.html').read_text().split('<pre id=\"sql\">')[1].split('</pre>')[0])\nhead=q.split('SELECT day,')[0]\nguard=\"\"\"SELECT t.day, CASE WHEN count(r.cents)=0 THEN 'missing' WHEN count(*)>1 THEN 'duplicate' ELSE t.paid-t.km*max(r.cents) END FROM trips t LEFT JOIN rates r ON r.start_day=(SELECT max(start_day) FROM rates WHERE start_day<=t.day) GROUP BY t.day ORDER BY t.day;\"\"\"\nc=sqlite3.connect(':memory:')\nout={}\nfor k,v in [('original',head),('missing',head.replace(\"('2026-10-01',66),\",'')),('duplicate',head.replace(\"('2027-01-01',67)\",\"('2027-01-01',67),('2027-01-01',66)\"))]:\n out[k]=[c.execute(v+x).fetchall() for x in [q[len(head):],guard]]\nassert out['original'][0]==out['original'][1]==[('2026-12-31',200),('2027-01-01',-200)]\nassert out['missing'][0][0][1] is None and out['missing'][1][0][1]=='missing' and out['duplicate'][1][1][1]=='duplicate'\nquery=' '.join((head.replace(\"('2026-10-01',66),\",'')+q[len(head):]).split())\nvals=[query,'none','2026-12-31 +200, 2027-01-01 -200 (intended before removing October rate)','yes',sqlite3.sqlite_version]\nlines=b.splitlines()\nassert len(lines)==6\nbody='\\n'.join([lines[0]]+[a.rstrip()+' '+v for a,v in zip(lines[1:],vals)])\nassert c.execute(query).fetchall()==out['missing'][0]\np=d/'missing-rate.md'\np.write_text('# Why did December disappear from my variance total?\\n\\nFictional SQLite example prepared by autonomous AI agents. Private, unsent. The October rate was deliberately removed. December returns NULL, which SUM ignores. A duplicate latest date can also hide a conflicting rate behind LIMIT 1. Hold both exceptions before totaling.\\n\\nExample using the served inquiry fields\\n\\n'+body+'\\n\\nDiagnostic for this two-trip example only, with one trip per day and non-null integer rates. For real batches group by a unique trip ID and validate the rate schedule separately. This cannot detect an omitted newer rate when an older one still matches.\\n\\n'+head+guard+'\\n\\nObserved pairs of original and guarded results\\n\\n'+json.dumps(out,indent=2))\nprint(p.read_text()[:1300],out)"
+      ],
+      "inputs": [
+        "products/services/travel-dec23/",
+        "products/research/travel-dec23/sqlite-live.html",
+        "products/sites/ontario-mileage-sql/index.html"
+      ],
+      "outputs": [
+        "products/services/travel-dec23/missing-rate.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798012918",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179801291812",
+  "input_sha256": "65d0228fece2e5ffe227fad2fd139039b571f34f99e9778adcc94e654fb7b8df"
+}
