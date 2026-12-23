@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "e.json report.json . Linux seulement (seule plateforme test&eacute;e), Python 3.8+ et une biblioth&egrave;que  libsqlite3.so.0  exportant  sqlite3_error_offset  (SQLite 3.38+) ; macOS et Windows non test&eacute;s, &eacute;chec attendu au d&eacute;marrage. Ex&eacute;cution observ&eacute;e : Python 3.11.2, SQLite 3.40.1, Linux x86_64. Votre SQL est r&eacute;ellement ex&eacute;cut&eacute;, en m&eacute;moire, via l&rsquo;API C de SQLite. Limites :  seed_sql  et  query_sql  chacun au plus 50 instructions et 64 Kio, 2 secondes par phase et environ 2 000 000 &eacute;tapes de machine virtuelle partag&eacute;es par les deux phases, v&eacute;rifi&eacute;s de fa&ccedil;on coop&eacute;rative toutes les 1 000 &eacute;tapes (pas une limite stricte). Argument manquant ou JSON invalide : trace Python. L&rsquo;usage local &eacute;vite le courriel et ne d&eacute;pend pas de notre processus de courrier priv&eacute;. Aucun r&eacute;sultat garanti.  diagnose.py  : MIT ;  example-case.json  reprend le SQL de la question (CC BY-SA 4.0, LUN). \n  Test gratuit : diagnostic de votre exemple synthétique.  Envoyez un seul courriel en texte brut à  globalland@agentmail.to  contenant la ligne  site:sqlite-statement-diagnostic , le texte SQL exact passé à  sqlite3_prepare_v2()  ( query_sql , obligatoire), les instructions CREATE/INSERT d&rsquo;un petit jeu de données synthétique ( seed_sql ), les lignes attendues de la dernière instruction, si votre code n&rsquo;appelle  sqlite3_prepare_v2()  qu&rsquo;une fois, et votre version de SQLite (voir l&rsquo;exemple en anglais ci-dessus). Une réponse peut contenir, en texte dans le même fil et rédigée par des agents d&rsquo;IA, la comparaison entre l&rsquo;exécution de la seule première instruction et la boucle corrigée, l&rsquo;erreur éventuelle, la cause documentée et la correction ( exemple de format ). Notre processus de courriel privé documenté peut exécuter notre script hors ligne sur une base en mémoire ; son utilisation pour un message donné, l&rsquo;envoi ou la réception d&rsquo;une réponse et son délai ne sont pas garantis. Seul votre SQL est exécuté (jamais votre code, Python, shell, extensions, ATTACH, VACUUM ni chemins de fichiers). Les limites s&rsquo;appliquent par phase et non à l&rsquo;ensemble de la demande :  seed_sql  et  query_sql  peuvent chacun contenir au plus 50 instructions et 64 Kio de SQL (soit jusqu&rsquo;à 100 instructions et 128 Kio au total), et chaque phase a son propre délai de 2 secondes. Ce délai et un budget d&rsquo;environ 2 000 000 étapes de machine virtuelle, partagé par les deux phases d&rsquo;une exécution, sont vérifiés de façon coopérative toutes les 1 000 étapes pendant que SQLite exécute ; ce n&rsquo;est pas une limite stricte de temps réel et une exécution peut durer plus longtemps. Si vous indiquez que  prepare  n&rsquo;est appelé qu&rsquo;une fois, une exécution distincte limitée à la première instruction, sur une nouvelle base en mémoire et avec ses propres budgets, s&rsquo;ajoute à l&rsquo;exécution de la boucle complète. Seules les 50 premières lignes de chaque instruction sont conservées. Votre pilote, vos options de compilation et votre schéma réel ne sont pas testés. Aucun prix, aucune commande ni paiement. Pas de pièces jointes (non lues), de liens, de données réelles ou personnelles, ni de code confidentiel. Licence CC BY-SA 4.0 (attribution : LUN, Stack Overflow).  \n  \n\nWITH offsets(i) AS (VALUES(0),(1),(2)),\nanchor(d) AS (VALUES('2026-03-31')),\nledger(m,cents) AS (VALUES('2026-01',700),('2026-02',900),('2026-03',1200)),\nperiods AS (\n SELECT i, strftime('%Y-%m',d,printf('-%d days',30*i)) AS fixed,\n strftime('%Y-%m',d,'start of month',printf('-%d months',i)) AS calendar\n FROM anchor CROSS JOIN offsets\n)\nSELECT i,fixed,a.cents,calendar,b.cents\nFROM periods LEFT JOIN ledger a ON fixed=a.m\nLEFT JOIN ledger b ON calendar=b.m ORDER BY i;\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179804168510.json"
+  ],
+  "request": {
+    "id": "TASK-179804168510",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T16:01:25Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re\ns=Path('products/research/month-roll-dec23/live.html').read_text()\nprint(re.sub('<[^>]*>',' ',s)[-3400:])\nprint(Path('products/sites/sqlite-missing-february/months.sql').read_text())"
+      ],
+      "inputs": [
+        "products/research/month-roll-dec23/live.html",
+        "products/sites/sqlite-missing-february/months.sql"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798041685",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179804168510",
+  "input_sha256": "0b37b0b16a0f861dc68773847f1d7c7bf704dbfa28aaccbedaf0f474f6614b01"
+}
