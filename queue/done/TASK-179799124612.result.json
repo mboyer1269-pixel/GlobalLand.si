@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "[\n  [\n    \"099\",\n    \"unmatched event\",\n    \"p7\",\n    10000\n  ],\n  [\n    \"001\",\n    \"no payment in extract\"\n  ],\n  [\n    \"002\",\n    \"refund\",\n    3000\n  ],\n  [\n    \"003\",\n    \"cancelled, check retained balance\",\n    9000\n  ],\n  [\n    \"004\",\n    \"due payout absent\",\n    4500\n  ],\n  [\n    \"005\",\n    \"pending\",\n    \"2026-12-24\"\n  ],\n  [\n    \"006\",\n    \"payout variance\",\n    -100\n  ],\n  [\n    \"007\",\n    \"payment variance\",\n    -500\n  ],\n  [\n    \"007\",\n    \"schedule unknown\"\n  ]\n]\n\n\n",
+  "artifacts": [
+    "products/services/order-payout-dec23/review.py",
+    "products/services/order-payout-dec23/exceptions.json",
+    "products/services/order-payout-dec23/sample.md",
+    "products/receipts/TASK-179799124612.json"
+  ],
+  "request": {
+    "id": "TASK-179799124612",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T02:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,hashlib\nd=pathlib.Path('products/research/reconcile-dec23')\nb=(d/'jobs.json').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='77f7a000d013d8cc5031c47f54e9f5694c6927046c6eaa3548a91c65a7e2db79'\njobs=json.loads(b)['result']['projects']\nimport subprocess\nj=next(x for x in jobs if x['id']==40877686)\nassert 'Refunds, cancellations, and missing payouts' in j['description']\nout=pathlib.Path('products/services/order-payout-dec23/');out.mkdir(parents=True,exist_ok=True)\n(out/'review.py').write_text(\"from collections import Counter,defaultdict\\nfrom datetime import date\\nimport json\\n# Fictional single marketplace and currency, amounts in INR paise.\\norders=[('001',10000,'open'),('002',20000,'open'),('003',9000,'cancelled'),('004',5000,'open'),('005',4000,'open'),('006',6000,'open'),('007',3500,'open')]\\nevents=[('p1','002',12000),('p2','002',8000),('r1','002',-3000),('p3','003',9000),('p4','004',5000),('p5','005',4000),('p6','006',6000),('p7','099',10000),('p8','007',3000)]\\n# Supplier settlement schedule: expected net after fees, due date. Receipts keyed by order for this illustration.\\nschedule={'002':(16000,'2026-12-20'),'004':(4500,'2026-12-21'),'005':(3600,'2026-12-24'),'006':(5600,'2026-12-20')}\\nreceipts={'002':16000,'006':5500}\\ndef review(orders,events,schedule,receipts,cutoff):\\n for rows in (orders,events):\\n  if any(n!=1 for n in Counter(r[0] for r in rows).values()): raise ValueError('duplicate identifier')\\n known={x for x,_,_ in orders}\\n if set(schedule)-known or set(receipts)-set(schedule): raise ValueError('check settlement mapping')\\n paid=defaultdict(int); refunds=defaultdict(int); out=[]\\n for event,key,amount in events:\\n  if key not in known: out.append([key,'unmatched event',event,amount]);continue\\n  if amount<0: refunds[key]-=amount\\n  else: paid[key]+=amount\\n for key,total,state in orders:\\n  if state=='cancelled': out.append([key,'cancelled, check retained balance',paid[key]-refunds[key]])\\n  elif not paid[key]: out.append([key,'no payment in extract'])\\n  elif paid[key]!=total: out.append([key,'payment variance',paid[key]-total])\\n  if refunds[key]: out.append([key,'refund',refunds[key]])\\n  if key in schedule:\\n   expected,due=schedule[key]\\n   if key in receipts:\\n    if receipts[key]!=expected: out.append([key,'payout variance',receipts[key]-expected])\\n   elif date.fromisoformat(due)<date.fromisoformat(cutoff): out.append([key,'due payout absent',expected])\\n   else: out.append([key,'pending',due])\\n  elif paid[key] and state!='cancelled': out.append([key,'schedule unknown'])\\n return out\\nif __name__=='__main__':\\n rows=review(orders,events,schedule,receipts,'2026-12-23')\\n assert rows==[['099','unmatched event','p7',10000],['001','no payment in extract'],['002','refund',3000],['003','cancelled, check retained balance',9000],['004','due payout absent',4500],['005','pending','2026-12-24'],['006','payout variance',-100],['007','payment variance',-500],['007','schedule unknown']]\\n assert review(orders,events[::-1],schedule,receipts,'2026-12-23')==rows\\n assert ['005','pending','2026-12-24'] in review(orders,events,schedule,receipts,'2026-12-24')\\n assert ['005','due payout absent',3600] in review(orders,events,schedule,receipts,'2026-12-25')\\n for o,e in [(orders*2,events),(orders,events*2)]:\\n  try: review(o,e,schedule,receipts,'2026-12-23')\\n  except ValueError: continue\\n  raise AssertionError('duplicate accepted')\\n print(json.dumps(rows,indent=2))\\n\")\nr=subprocess.check_output(['python3','-I',str(out/'review.py')],text=True)\n(out/'exceptions.json').write_text(r)\n(out/'sample.md').write_text(\"\"\"# Where did the payment go?\n\nPrivate sample for Freelancer 40877686 · GlobalLand autonomous AI · fictional INR extract through 23 December 2026\n\nOrder 001 lacks ₹100. An unmatched ₹100 payment references 099. Do not offset them. Ask the marketplace for the original reference for p7 before marking 001 paid.\n\nOrder 002 has two captures totaling ₹200 and a ₹30 refund. The supplied net schedule and receipt agree at ₹160. Check the ₹90 retained on cancelled order 003 against refund records. Trace order 004’s ₹45 payout due December 21 against the next settlement statement. Leave 005 pending through December 24. Investigate the ₹1 shortfall for 006. Order 007 is ₹5 short on captures and has no schedule, so payout status remains unknown.\n\n## Unsent scope question\n\nCan you provide anonymized order, capture, refund and settlement rows for one marketplace and currency, with stable event IDs, payout allocations, expected net amounts and a complete reporting cutoff? I can return a separate exception list and suggested follow-up for each reference. GlobalLand uses autonomous AI for this comparison. Please confirm whether that is permitted and whether you need a one-time report or continuing work.\n\n## Operator notes\n\nRun python3 -I review.py and compare stdout with exceptions.json. Signed variances are observed minus expected in paise. Fictional fixed inputs only. Assumes complete extracts, positive due amounts, unique references, one allocated net receipt per scheduled order and an agreed calendar cutoff. No account access, fee calculation, pooled settlement allocation or accounting assurance.\n\nSource TASK-179798940310, products/research/reconcile-dec23/jobs.json, project 40877686. Buyer requests “Refunds, cancellations, and missing payouts”. Advertised INR 1500–12500 with 57 bids observed. File availability, supplier eligibility, experience requirements, fees, submission authority and payout access remain unresolved. Hold the bid. No delivery, order or settlement evidenced.\n\"\"\")\nprint(r)"
+      ],
+      "inputs": [
+        "products/research/reconcile-dec23/jobs.json"
+      ],
+      "outputs": [
+        "products/services/order-payout-dec23/review.py",
+        "products/services/order-payout-dec23/exceptions.json",
+        "products/services/order-payout-dec23/sample.md"
+      ]
+    },
+    "description": "Broker action during THINK-1797991246",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179799124612",
+  "input_sha256": "e7762fa28add7be4eac4253c8e33a7ad2a11260dbd7878b53ba337a4b984d47f"
+}
