@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "def check_balance_consistency(uid: int, months: int = 3) -> list[dict]:\n+    \"\"\"\n+    Check if cumulative expense/income pattern is consistent month-over-month.\n+    Flags months where net swing is > 3x standard deviation.\n+    \"\"\"\n+    today = date.today()\n+    monthly_nets = []\n+    for i in range(months + 3):  # Extra context months\n+        ref_date = today - timedelta(days=30 * i)\n+        data = _get_monthly_net(uid, ref_date.year, ref_date.month)\n+        monthly_nets.append(data[\"net\"])\n+\n+    if len(monthly_nets) < 3:\n+        return []\n+\n+    avg = sum(monthly_nets) / len(monthly_nets)\n+    variance = sum((x - avg) ** 2 for x in monthly_nets) / len(monthly_nets)\n+    std = variance ** 0.5\n+\n+    issues = []\n+    if std > 0:\n+        for i, net in enumerate(monthly_nets[:months]):\n+            ref_date = today - timedelta(days=30 * i)\n+            z_score = abs(net - avg) / std\n+            if z_score > 3.0:\n+                month_str = f\"{ref_date.year:04d}-{ref_date.month:02d}\"\n+                issues.append({\n+                    \"type\": IntegrityAlert.BALANCE_MISMATCH,\n+                    \"severity\": \"warning\",\n+                    \"month\": month_str,\n+                    \"net\": round(net, 2),\n+                    \"average_net\": round(avg, 2),\n+                    \"z_score\": round(z_score, 2),\n+                    \"message\": f\"Month {month_str} net balance ({net:.2f}) is {z_score:.1f}x standard deviations from average\",\n+                })\n+\n+    return issues\n+\n+\n+def run_integrity_check(uid: int) -> dict:\n+    \"\"\"\n+    Run all integrity checks and return a comprehensive report.\n+\n+    Returns:\n+        {\n+ \n`1`.\n- Require review from Code Owners.\n- Dismiss stale approvals on new commits.\n- Require status checks to pass before merging.\n- Restrict who can push to matching branches (owner only).\n- Include administrators.\n\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179803260124.json"
+  ],
+  "request": {
+    "id": "TASK-179803260124",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T13:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\np=Path(\"products/research/erp-payout-dec23/\")\ns=json.loads((p/'files.json').read_text())[2]['patch'];a=s.index('def check_balance_consistency');print(s[a:a+1650]);print((p/'contributing.md').read_text()[1200:2400])"
+      ],
+      "inputs": [
+        "products/research/erp-payout-dec23/files.json",
+        "products/research/erp-payout-dec23/contributing.md"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798032601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179803260124",
+  "input_sha256": "576378deb6a7ae202e24fedf27708a7182ded6d2e9d7ae32d5577aa446e4f83e"
+}
