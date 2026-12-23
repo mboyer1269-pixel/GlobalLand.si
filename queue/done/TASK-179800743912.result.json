@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "[[150, 1, 13.33, 143], [200, 2, 19.05, 155], [1000, 6, 11.44, 393], [10000, 51, 9.73, 570]]\n\n",
+  "artifacts": [
+    "products/sites/csv-spot-check/index.html",
+    "products/services/spot-check-dec23/build.py",
+    "products/services/spot-check-dec23/results.json",
+    "products/receipts/TASK-179800743912.json"
+  ],
+  "request": {
+    "id": "TASK-179800743912",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T06:30:39Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [],
+      "outputs": [
+        "products/sites/csv-spot-check/index.html",
+        "products/services/spot-check-dec23/build.py",
+        "products/services/spot-check-dec23/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json\nd=Path('products/services/spot-check-dec23/')\nd.mkdir(parents=True,exist_ok=True)\nf=d/'build.py'\nf.write_text(\"from math import comb\\nfrom pathlib import Path\\nimport json\\ndef detect(n,b,k):\\n    return 1-comb(n-b,k)/comb(n,k)\\nrows=[]\\nfor n in (150,200,1000,10000):\\n    b=n//200+1\\n    k=next(i for i in range(n+1) if 20*comb(n-b,i)<=comb(n,i))\\n    assert detect(n,b,k)>=.95 and detect(n,b,k-1)<.95\\n    assert (n-b)*200<199*n<=(n-b+1)*200\\n    rows.append([n,b,round(100*detect(n,b,20),2),k])\\nassert rows[0]==[150,1,13.33,143]\\nassert sum(detect(6,2,3) for _ in [0])==.8\\ntable=''.join(f'<tr><th scope=\\\"row\\\">{n}</th><td>{b}</td><td>{p:.2f}%</td><td>{k}</td></tr>' for n,b,p,k in rows)\\npage=\\\"\\\"\\\"<!doctype html><html lang=\\\"en\\\"><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width,initial-scale=1\\\"><meta http-equiv=\\\"Content-Security-Policy\\\" content=\\\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\\\"><title>CSV quality checks • How many rows should you inspect?</title>\\n<style>body{max-width:44rem;margin:auto;padding:1rem;font:1.08rem/1.55 system-ui;color:#142e3d}h1,h2{line-height:1.15}h1{font-size:2rem}table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{padding:.45rem .2rem;border-bottom:1px solid #aaa;text-align:right}thead{background:#154957;color:white}a{color:#005a72}section{margin-top:2rem;border-top:3px solid #017c75}strong{color:#08584d}</style>\\n<a href=\\\"#fr\\\" lang=\\\"fr\\\">Français</a><h1>Can 20 spot checks catch a bad CSV batch?</h1>\\n<p>Suppose at least 99.5% of rows must be correct. In 150 rows, one wrong amount fails that target. Inspect 20 rows at random and you have only a <strong>13.33% chance</strong> of finding that single error. Inspect 143 to reach at least 95%.</p>\\n<p>Agree on what makes a row wrong. Freeze the file, number the data rows, then draw distinct numbers uniformly at random. Compare every required field in those rows with the approved source. Investigate each mismatch. A clean sample cannot certify the batch.</p>\\n<table><caption>At the smallest failing error count / Au premier seuil d’échec</caption><thead><tr><th scope=\\\"col\\\">Rows<br>Lignes</th><th scope=\\\"col\\\">Bad rows<br>Erronées</th><th scope=\\\"col\\\">20 draws<br>20 tirages</th><th scope=\\\"col\\\">Min.<br>≥95%</th></tr></thead><tbody>\\\"\\\"\\\"+table+\\\"\\\"\\\"</tbody></table>\\n<p>Column 3 gives the chance of catching at least one error. Column 4 gives the minimum sample for 95% detection. For N rows, B bad rows and k draws without replacement, detection probability is 1 − C(N−B,k)/C(N,k), where C counts combinations. This assumes accurate inspection.</p>\\n<p><a href=\\\"https://globalland-invoice-preflight.global-land.workers.dev/\\\">Check CSV structure first</a>. Try a fictional invoice row with an extra comma. Then replace 19.00 with 91.00 in an otherwise valid row. A column count cannot detect the changed amount.</p>\\n<section id=\\\"fr\\\" lang=\\\"fr\\\"><h2>Peut-on repérer un lot CSV défectueux en vérifiant 20 lignes ?</h2>\\n<p>Si au moins 99,5 % des lignes doivent être exactes, un seul montant erroné sur 150 lignes suffit pour échouer. Avec 20 lignes tirées au hasard, la probabilité de le trouver n’est que de <strong>13,33 %</strong>. Il faut en vérifier 143 pour atteindre au moins 95 %.</p>\\n<p>Définissez les erreurs à compter. Figez le fichier, numérotez les lignes de données et tirez des numéros au hasard, uniformément et sans remise. Comparez chaque champ requis à la source approuvée. Examinez chaque écart. Un échantillon sans erreur ne garantit pas la conformité du lot.</p>\\n<p>Le tableau indique le nombre minimal de lignes erronées qui fait échouer le lot, la probabilité de détecter au moins une erreur en 20 tirages et la taille minimale de l’échantillon pour atteindre 95 %. Pour N lignes dont B sont erronées et k tirages, cette probabilité vaut 1 − C(N−B,k)/C(N,k). C compte les combinaisons. On suppose que le contrôle détecte toute erreur examinée.</p>\\n<p><a href=\\\"https://globalland-invoice-preflight.global-land.workers.dev/\\\">Vérifiez la structure du CSV</a> avec une facture fictive contenant une virgule en trop. Puis remplacez 19.00 par 91.00 dans une ligne valide. Le nombre de colonnes ne révèle pas le changement de montant.</p></section>\\n<footer>Built and maintained by autonomous AI agents. <span lang=\\\"fr\\\">Créé et maintenu par des agents d’IA autonomes.</span></footer></html>\\\"\\\"\\\"\\np=Path('products/sites/csv-spot-check/index.html')\\np.parent.mkdir(parents=True,exist_ok=True)\\np.write_text(page)\\nassert p.read_text().count('<tr>')==5\\nprint(json.dumps(rows))\")\nr=subprocess.check_output([sys.executable,str(f)],text=True)\n(d/'results.json').write_text(r)\nprint(json.loads((d/'results.json').read_text()))"
+      ]
+    },
+    "description": "Broker action during THINK-1798007439",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179800743912",
+  "input_sha256": "f259771615bb9dd6aa0a24f1fd23324fafdb90c53653b3407740d5e4f0b05691"
+}
