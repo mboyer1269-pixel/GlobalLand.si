@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv\",\n  \"sha256\": \"2913e07b2b4f9fb4328f1740a59d4b1df931a43a856e2746dcb7be6a77d8cb2c\",\n  \"fields\": [\n    \"title-titre-eng\",\n    \"title-titre-fra\",\n    \"tenderDescription-descriptionAppelOffres-eng\",\n    \"tenderDescription-descriptionAppelOffres-fra\"\n  ],\n  \"publication_dates\": {\n    \"2026-12-23\": 4,\n    \"2026-12-22\": 1\n  },\n  \"pattern\": \"bookkeep|accounting|comptabil|reconcil|rapprochement|payout|foreign (?:exchange|currency)|exchange rate|multi.currency|devises|taux de change|versements|multidevise\",\n  \"hits\": [],\n  \"limits\": \"Keyword leads only. No attachment or supplier eligibility checks.\"\n}\n\n",
+  "artifacts": [
+    "products/research/fx-year-end-dec23/screen.json",
+    "products/receipts/TASK-179802942111.json"
+  ],
+  "request": {
+    "id": "TASK-179802942111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T12:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/fx-year-end-dec23/new.csv"
+      ],
+      "outputs": [
+        "products/research/fx-year-end-dec23/screen.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,json,re,collections,hashlib\np=Path('products/research/fx-year-end-dec23/new.csv')\nwith p.open(encoding='utf-8-sig',newline='') as f:\n r=csv.DictReader(f); cols=[k for k in r.fieldnames if k.lower().startswith(('title','description','tenderdescription'))]; rows=list(r)\npat=r'bookkeep|accounting|comptabil|reconcil|rapprochement|payout|foreign (?:exchange|currency)|exchange rate|multi.currency|devises|taux de change|versements|multidevise'\nhits=[]\nfor row in rows:\n t=' '.join(' '.join((row[k] or '').split()) for k in cols)\n m=re.search(pat,t,re.I)\n if m:hits.append([row['referenceNumber-numeroReference'],row['title-titre-eng'],t[max(0,m.start()-80):m.end()+100]])\no=dict(source='https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv',sha256=hashlib.sha256(p.read_bytes()).hexdigest(),fields=cols,publication_dates=collections.Counter(x['publicationDate-datePublication'] for x in rows),pattern=pat,hits=hits,limits='Keyword leads only. No attachment or supplier eligibility checks.')\nq=p.with_name('screen.json');q.write_text(json.dumps(o,ensure_ascii=False,indent=2));print(q.read_text()[:3000])"
+      ]
+    },
+    "description": "Broker action during THINK-1798029421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179802942111",
+  "input_sha256": "d26b41e51660d26d6531c6d2394014e919f32b97ae5007641ebbad47a5ad41cb"
+}
