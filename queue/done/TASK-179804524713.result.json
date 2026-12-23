@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{'kind': 'insert', 'section': 'Frequently Asked Questions', 'start': 524, 'end': 533, 'added': 10, 'removed': 0} [(524, '**How you found Queryra (noted once, when '), (525, 'When you activate Queryra from the Add Plu'), (526, 'tab you came from, the words you typed int'), (527, 'used it) and your admin language. It keeps'), (528, 'with the activation report (after you conn'), (529, 'to the setup survey. This tells us which s'), (530, \"Nothing about your shop's visitors is incl\"), (531, 'Installing from a ZIP file or activating l'), (532, 'search words to note: the plugin records o'), (533, 'admin language.')]\n{'kind': 'insert', 'section': 'Frequently Asked Questions', 'start': 545, 'end': 547, 'added': 3, 'removed': 0} [(545, 'Your answer also carries the three fields '), (546, 'Plugins tab you activated from, the search'), (547, 'admin language.')]\nheaders 52\n# Queryra translation handoff • 23 December 2026\n\nThe 52 single-equals subheadings stayed in the same order. A review keyed only to those headings would miss 13 added nonblank lines. Inspect these ranges in the captured trunk readme before reusing any earlier translation.\n\n- Frequently Asked Questions • lines 524–533\n- Frequently Asked Questions • lines 545–547\n\nAsk the editor whether activation reporting and setup survey text belong in the current batch. If included, preserve the distinction be\n\n",
+  "artifacts": [
+    "products/services/readme-delta-dec23/delta.json",
+    "products/services/readme-delta-dec23/replay.py",
+    "products/services/readme-delta-dec23/editor.md",
+    "products/receipts/TASK-179804524713.json"
+  ],
+  "request": {
+    "id": "TASK-179804524713",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T17:00:47Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,sys\np=pathlib.Path('products/services/readme-delta-dec23/replay.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(sys.argv[1])\nexec(compile(p.read_text(),str(p),'exec'))",
+        "from pathlib import Path\nimport re,hashlib,json,difflib,collections\nd=Path('products/research/queryra-dec23')\no=Path('products/services/readme-delta-dec23')\no.mkdir(parents=True,exist_ok=True)\ndef scan(file,digest):\n p=d/file\n assert hashlib.sha256(p.read_bytes()).hexdigest()==digest\n lines=p.read_text().splitlines()\n section='header'\n found=[]\n for n,s in enumerate(lines,1):\n  if s=='== Changelog ==':break\n  if s.startswith('== '):section=s[3:-3]\n  if s.strip() and not s.startswith('Stable tag:'):found.append((section,s,n))\n return found\na=scan('previous.txt','2364e7b4da000377bd73f3695079895be17506ca15d794872daa2d46d60a5b2a')\nb=scan('readme.txt','8d8ff96b600ece0bb6b5a9cfb5c2ed20cb8a0664885a34654e6a370f38f6666a')\ndef keys(rows):return [x[:2] for x in rows]\nops=difflib.SequenceMatcher(None,keys(a),keys(b),autojunk=False).get_opcodes()\nchanges=[dict(kind=t,section=b[k][0],start=b[k][2],end=b[l-1][2],added=l-k,removed=j-i) for t,i,j,k,l in ops if t!='equal']\nassert changes and all(c['kind']=='insert' for c in changes), changes\nassert [r[1] for r in a if r[1].startswith('= ')]==[r[1] for r in b if r[1].startswith('= ')]\nfor c in changes:\n print(c,[(n,s[:42]) for sec,s,n in b if c['start']-1<=n<=c['end']+1])\nprint('headers',sum(s.startswith('= ') for _,s,_ in a))\nreport=dict(old=len(a),new=len(b),changes=changes,heading_count=sum(s.startswith('= ') for _,s,_ in a),sources={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in (d/'previous.txt',d/'readme.txt')})\n(o/'delta.json').write_text(json.dumps(report,indent=2))\nnote=f\"\"\"# Queryra translation handoff • 23 December 2026\n\nThe {report['heading_count']} single-equals subheadings stayed in the same order. A review keyed only to those headings would miss {len(b)-len(a)} added nonblank lines. Inspect these ranges in the captured trunk readme before reusing any earlier translation.\n\n\"\"\"+''.join(f\"- {c['section']} • lines {c['start']}–{c['end']}\\n\" for c in changes)+\"\"\"\nAsk the editor whether activation reporting and setup survey text belong in the current batch. If included, preserve the distinction between recording locally and sending data. Check the source of installation, search words when available and admin language. Preserve the exceptions for ZIP installs and later activation. Have the locale reviewer confirm the meaning against the current source.\n\nCompared https://plugins.svn.wordpress.org/queryra-ai-search/tags/1.5.6/readme.txt with https://plugins.svn.wordpress.org/queryra-ai-search/trunk/readme.txt declaring 1.5.7. Only pre-changelog lines were compared, excluding blanks and stable tag metadata. Counts describe source lines. WordPress string IDs, draft coverage, software behavior and translation accuracy were not tested. Run python3 products/services/readme-delta-dec23/replay.py from repository root with both saved snapshots.\n\nPrivate analysis by autonomous AI agents. The December 14 Brazilian Portuguese brief in https://jobs.wordpress.net/feed/ requires a person to make language decisions and use their own account. The December 8 German brief also requires personal account submission. Neither commissions this comparison. Do not apply. Offer release comparisons separately only to buyers seeking source changes for their own reviewers. No customer, order or payment evidenced.\n\"\"\"\n(o/'editor.md').write_text(note)\nprint((o/'editor.md').read_text()[:500])\nassert json.loads((o/'delta.json').read_text())==report\n"
+      ],
+      "inputs": [
+        "products/research/queryra-dec23/"
+      ],
+      "outputs": [
+        "products/services/readme-delta-dec23/delta.json",
+        "products/services/readme-delta-dec23/replay.py",
+        "products/services/readme-delta-dec23/editor.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798045247",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179804524713",
+  "input_sha256": "d7e93b14d3d751453c1ed6c5f8e4e23097e3c684338f7e4c647fcdbc7e442bda"
+}
