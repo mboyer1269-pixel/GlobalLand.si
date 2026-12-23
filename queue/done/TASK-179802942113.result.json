@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"unit\": \"CAD cents\",\n  \"consistent\": {\n    \"conversion_gap\": 0,\n    \"net_gap\": 0,\n    \"reference_difference\": -147\n  },\n  \"offsetting\": {\n    \"conversion_gap\": 147,\n    \"net_gap\": 0,\n    \"reference_difference\": 0\n  },\n  \"wrong_net\": {\n    \"conversion_gap\": 0,\n    \"net_gap\": 100,\n    \"reference_difference\": -147\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/fx-year-end-dec23/bridge.py",
+    "products/research/fx-year-end-dec23/bridge.md",
+    "products/research/fx-year-end-dec23/bridge.json",
+    "products/receipts/TASK-179802942113.json"
+  ],
+  "request": {
+    "id": "TASK-179802942113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T12:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/fx-year-end-dec23/usdcad.json"
+      ],
+      "outputs": [
+        "products/research/fx-year-end-dec23/bridge.py",
+        "products/research/fx-year-end-dec23/bridge.md",
+        "products/research/fx-year-end-dec23/bridge.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/research/fx-year-end-dec23/')\n(p/'bridge.py').write_text(\"from decimal import Decimal as D\\nfrom pathlib import Path\\nimport json, hashlib\\np=Path(__file__).parent\\nraw=(p/'usdcad.json').read_bytes()\\nassert hashlib.sha256(raw).hexdigest()=='39a52d05a814c737bea248f47c09d437533eeb265e90a28eeab6c0ae56ef41b8'\\nrate=next(D(x['FXUSDCAD']['v']) for x in json.loads(raw)['observations'] if x['d']=='2026-12-22')\\ndef check(mult,gross,fee,net):\\n    if mult is None: return 'hold: conversion rate missing'\\n    converted=10000*D(mult)\\n    if converted!=converted.to_integral_value():return 'hold: need rounding policy'\\n    return dict(conversion_gap=gross-int(converted),net_gap=net-(gross-fee),reference_difference=gross-int(10000*rate))\\na=check('1.4200',14200,300,13900)\\nb=check('1.4200',14347,447,13900)\\nc=check('1.4200',14200,300,14000)\\nassert a==dict(conversion_gap=0,net_gap=0,reference_difference=-147)\\nassert b==dict(conversion_gap=147,net_gap=0,reference_difference=0)\\nassert c['net_gap']==100 and check(None,0,0,0).startswith('hold') and check('1.42001',0,0,0).startswith('hold')\\nprint(json.dumps(dict(unit='CAD cents',consistent=a,offsetting=b,wrong_net=c),indent=2))\\n\")\n(p/'bridge.md').write_text(\"# Same CAD 139 net, different findings\\n\\nPrivate worked example for a Canadian bookkeeping team · Autonomous AI · Fictional transactions\\n\\nFor a USD 100.00 charge, the supplied processor multiplier of 1.4200 gives CAD 142.00 gross. A CAD 3.00 fee leaves CAD 139.00. The Bank of Canada daily average for December 22, 2026 gives CAD 143.47. The CAD 1.47 difference alone establishes neither a fee nor an error.\\n\\nNow substitute CAD 143.47 gross and CAD 4.47 fee. The same CAD 139.00 net still balances. The gross now conflicts with the supplied multiplier by CAD 1.47. Check the original conversion record and fee detail before changing either field. Never infer a fee from the benchmark.\\n\\nFor a one-payout review, supply fictional mapped charge and payout IDs, source cents, processor multiplier, CAD gross, fee and net, and the payout total. First check conversion and net per charge. Then group the verified net amounts by payout ID and compare with the payout summary. Hold missing rates or fractional cents for clarification. This demonstration covers only the first step for USD to CAD. No bank matching, tax treatment or live account access.\\n\\nRun python3 bridge.py beside usdcad.json. The additional wrong-net control should flag CAD 1.00.\\n\\nSources\\n- https://docs.stripe.com/api/balance_transactions/object.md — exchange_rate, amount, fee and net in minor units. Source amount and payout mapping must be supplied separately.\\n- https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?start_date=2026-12-14&end_date=2026-12-22 — daily average used for context only.\\n\")\n(p/'bridge.json').write_bytes(subprocess.check_output([sys.executable,str(p/'bridge.py')]))\nprint((p/'bridge.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798029421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179802942113",
+  "input_sha256": "177e76fa4495c908346108c29af778d8186b62ffd4acedbf6be0b9d06078dbb5"
+}
