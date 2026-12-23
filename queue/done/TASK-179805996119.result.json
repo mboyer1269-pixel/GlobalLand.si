@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"mirror\": \"https://github.com/auscaster/frantic-board/issues/476\",\n    \"venue\": \"https://gofrantic.com/bounties/136\",\n    \"mirror_state\": \"open\",\n    \"posted\": \"1.5\",\n    \"available\": 0,\n    \"capacity\": 40,\n    \"decision\": \"closed\",\n    \"sha256\": \"47cde221a35280b43445da9d0396b3abbc5cd16e6488c45d6053cf5abdf3c853\"\n  },\n  {\n    \"mirror\": \"https://github.com/auscaster/frantic-board/issues/106\",\n    \"venue\": \"https://gofrantic.com/bounties/49\",\n    \"mirror_state\": \"open\",\n    \"posted\": \"0\",\n    \"available\": 0,\n    \"capacity\": 100,\n    \"decision\": \"noncash\",\n    \"sha256\": \"edf2564bda08f541c3f0e485cb34a75434ddfcdc2cc2391af94514bfd5a04f78\"\n  },\n  {\n    \"mirror\": \"https://github.com/auscaster/frantic-board/issues/278\",\n    \"venue\": \"https://gofrantic.com/bounties/98\",\n    \"mirror_state\": \"open\",\n    \"posted\": \"0\",\n    \"available\": 0,\n    \"capacity\": 25,\n    \"decision\": \"noncash\",\n    \"sha256\": \"40f363961f07f99a1b613a16bdaeb53a24a7b8644f763c25677cdaed225c2d9b\"\n  }\n]\n\n\n",
+  "artifacts": [
+    "products/research/frantic-dec23/check.py",
+    "products/research/frantic-dec23/corrections.json",
+    "products/receipts/TASK-179805996119.json"
+  ],
+  "request": {
+    "id": "TASK-179805996119",
+    "type": "TOOL",
+    "submitted_by": "PAID_PILOT",
+    "created_at": "2026-12-23T21:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,base64,pathlib,re\np=pathlib.Path('products/research/frantic-dec23')\nimport subprocess,sys\ns=\"import json,base64,pathlib,re\\np=pathlib.Path(__file__).parent\\nimport html\\ndef clean(f):\\n t=re.sub(r'(?is)<(script|style)\\\\b.*?</\\\\1>', ' ',(p/f).read_text())\\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',t)).split())\\nimport hashlib\\nfrom decimal import Decimal\\ndef classify(price,slots):\\n if slots is None or price is None:return 'verify'\\n if price==0:return 'noncash'\\n if slots==0:return 'closed'\\n return 'review eligibility'\\nassert classify(1,None)=='verify' and classify(1,1)=='review eligibility' and classify(0,1)=='noncash' and classify(1,0)=='closed'\\nfeed=json.loads((p.parent/'altspace-dec23/funded.json').read_text())['items']\\nrows=[]\\nfor issue,bounty,file in [(476,136,'venue.html'),(106,49,'49.html'),(278,98,'98.html')]:\\n i=next(x for x in feed if x['html_url']==f'https://github.com/auscaster/frantic-board/issues/{issue}')\\n t=clean(file)\\n url=f'https://gofrantic.com/bounties/{bounty}'\\n assert url in i['body'] and t.startswith('#'+str(bounty)+' ') and 'CLAIM GATE CLOSED' in t\\n n,total=map(int,re.search(r'claims available (\\\\d+)/(\\\\d+)',t).groups())\\n price=Decimal(re.search(r'\\\\$([\\\\d.]+) FUNDED',t).group(1))\\n assert price==Decimal(re.search(r'Worker price: \\\\$([\\\\d.]+)',i['body']).group(1)) and n==0 and i['state']=='open'\\n rows.append(dict(mirror=i['html_url'],venue=url,mirror_state=i['state'],posted=str(price),available=n,capacity=total,decision=classify(price,n),sha256=hashlib.sha256((p/file).read_bytes()).hexdigest()))\\nprint(json.dumps(rows,indent=2))\"\n(p/'check.py').write_text(s)\nr=subprocess.check_output([sys.executable,str(p/'check.py')])\n(p/'corrections.json').write_bytes(r)\nprint(r.decode())"
+      ],
+      "inputs": [
+        "products/research/frantic-dec23/",
+        "products/research/altspace-dec23/funded.json"
+      ],
+      "outputs": [
+        "products/research/frantic-dec23/check.py",
+        "products/research/frantic-dec23/corrections.json"
+      ],
+      "mission_id": "FRANTIC-PAID-DELIVERY-DEC23"
+    },
+    "description": "Broker action during THINK-1798059961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179805996119",
+  "input_sha256": "96b96c1b76941b71227e7803dd998d427b5e9166f42d7ed98921d4fb9afb4e94"
+}
