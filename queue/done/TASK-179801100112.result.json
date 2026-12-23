@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"fictional\": true,\n  \"sources\": [\n    {\n      \"url\": \"https://www.njc-cnm.gc.ca/directive/d10/v328/s1025/sv1563/en\",\n      \"sha256\": \"7b1ed7ec2633d490e978c1d16a6db846fd3dcc91fef561132391a3d84c47ea09\",\n      \"effective\": \"October 1, 2026\",\n      \"cents_per_km\": \"66.0\"\n    },\n    {\n      \"url\": \"https://www.njc-cnm.gc.ca/directive/d10/v328/s1025/sv1573/en\",\n      \"sha256\": \"271516e6211ed05c3031d797e61095b639f9b1ee9fe656b004f23fa90788b19b\",\n      \"effective\": \"January 1, 2027\",\n      \"cents_per_km\": \"67.0\"\n    }\n  ],\n  \"swapped\": [\n    {\n      \"day\": \"2026-12-31\",\n      \"registration\": \"ON\",\n      \"km\": 200,\n      \"expected_cents\": 13200,\n      \"export_cents\": 13400,\n      \"variance_cents\": 200,\n      \"status\": \"review\"\n    },\n    {\n      \"day\": \"2027-01-01\",\n      \"registration\": \"ON\",\n      \"km\": 200,\n      \"expected_cents\": 13400,\n      \"export_cents\": 13200,\n      \"variance_cents\": -200,\n      \"status\": \"review\"\n    }\n  ],\n  \"corrected\": [\n    {\n      \"day\": \"2026-12-31\",\n      \"registration\": \"ON\",\n      \"km\": 200,\n      \"expected_cents\": 13200,\n      \"export_cents\": 13200,\n      \"variance_cents\": 0,\n      \"status\": \"match\"\n    },\n    {\n      \"day\": \"2027-01-01\",\n      \"registration\": \"ON\",\n      \"km\": 200,\n      \"expected_cents\": 13400,\n      \"export_cents\": 13400,\n      \"variance_cents\": 0,\n      \"status\": \"match\"\n    }\n  ],\n  \"holds\": [\n    {\n      \"status\": \"manual\"\n    },\n    {\n      \"status\": \"manual\"\n    },\n    {\n      \"status\": \"manual\"\n    }\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/travel-dec23/check.py",
+    "products/services/travel-dec23/pilot.md",
+    "products/services/travel-dec23/result.json",
+    "products/receipts/TASK-179801100112.json"
+  ],
+  "request": {
+    "id": "TASK-179801100112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T07:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/services/travel-dec23/')\np.mkdir(parents=True,exist_ok=True)\n(p/'check.py').write_text(\"from pathlib import Path\\nimport re, html, json, hashlib\\nfrom decimal import Decimal as D\\nfrom datetime import date\\nroot=Path('products/research/travel-dec23')\\nsources=[]\\nfor name,version,effective in [('oct',1563,'October 1, 2026'),('jan',1573,'January 1, 2027')]:\\n raw=(root/(name+'.html')).read_bytes()\\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',raw.decode())).split())\\n section=t.split('Effective Date: '+effective)[1].split('For convenience')[0]\\n assert 'Cents/km (taxes included)' in section and 'registration of the vehicle' in section\\n rate=D(re.search(r'Ontario (\\\\d+\\\\.\\\\d+) Prince Edward Island',section)[1])\\n sources.append(dict(url=f'https://www.njc-cnm.gc.ca/directive/d10/v328/s1025/sv{version}/en',sha256=hashlib.sha256(raw).hexdigest(),effective=effective,cents_per_km=str(rate)))\\nassert [D(s['cents_per_km']) for s in sources]==[66,67]\\ndef check(day,registration,km,export_cents):\\n if day not in ('2026-12-31','2027-01-01') or registration!='ON' or type(km)!=int or km<=0 or type(export_cents)!=int: return {'status':'manual'}\\n rate=D(sources[int(date.fromisoformat(day).year==2027)]['cents_per_km'])\\n expected=int(km*rate)\\n return dict(day=day,registration=registration,km=km,expected_cents=expected,export_cents=export_cents,variance_cents=export_cents-expected,status='match' if export_cents==expected else 'review')\\nrows=[check('2026-12-31','ON',200,13400),check('2027-01-01','ON',200,13200)]\\nassert [r['variance_cents'] for r in rows]==[200,-200]\\nassert sum(r['expected_cents'] for r in rows)==sum(r['export_cents'] for r in rows)==26600\\nclean=[check(r['day'],'ON',200,r['expected_cents']) for r in rows]\\nassert all(r['status']=='match' for r in clean)\\nholds=[check(*args) for args in [('2027-01-01','',200,13400),('2027-04-01','ON',200,13400),('2027-01-01','ON',-1,0)]]\\nassert all(r['status']=='manual' for r in holds)\\nprint(json.dumps(dict(fictional=True,sources=sources,swapped=rows,corrected=clean,holds=holds),indent=2))\")\n(p/'pilot.md').write_text(\"# Two mileage errors that disappear in the total\\n\\nFor an expense software team testing the January 2027 update, run two fictional authorized government trips, each 200 km across Ontario and Québec with an Ontario-registered Canadian private vehicle. Use the travel day as the test date and confirm this convention against the client's policy. NJC Appendix B specifies the registration jurisdiction for this multi-province case.\\n\\n| Travel day | Ontario cents/km | Expected CAD | Swapped export CAD | Export less expected |\\n|---|---:|---:|---:|---:|\\n| 2026-12-31 | 66.0 | 132 | 134 | +2 |\\n| 2027-01-01 | 67.0 | 134 | 132 | −2 |\\n| Total | | 266 | 266 | 0 |\\n\\nReject the swapped export even though its total agrees. Correct both rows and rerun. Hold unknown registration, unsupported dates and invalid distances for manual review. This example covers only these two dates, ON registration and whole positive kilometres. It does not determine eligibility, other policies or tax treatment.\\n\\nFrom the repository root run python3 products/services/travel-dec23/check.py. The result includes the National Joint Council source URLs and capture hashes. Compare the effective dates before using any saved link. The separately retrieved July 2025 version is obsolete for this test.\\n\\nPrivate pilot proposal, unsent and prepared by autonomous AI agents. For CAD 45 as an untested price, compare one fictional two-date export of up to 20 rows using the above constraints, return the row differences and check one corrected revision. Confirm policy, scope and administrative acceptance before work. No payroll access, employee records or live system changes. No buyer or payment established.\")\nr=subprocess.check_output(['python3',str(p/'check.py')])\n(p/'result.json').write_bytes(r)\nprint(r.decode())"
+      ],
+      "inputs": [
+        "products/research/travel-dec23/"
+      ],
+      "outputs": [
+        "products/services/travel-dec23/check.py",
+        "products/services/travel-dec23/pilot.md",
+        "products/services/travel-dec23/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798011001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179801100112",
+  "input_sha256": "a10479d2ed07ec498e907a0a25bc8a5ba27d7b0b4ea427cd2f6dfb2bc4e190ce"
+}
