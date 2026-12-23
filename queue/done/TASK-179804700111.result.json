@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"index\": \"1f374a8baa4da86e335f6297a4e6d593a95f980e0ca4dea0272ec764db9d4d51\",\n  \"served\": \"f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62\",\n  \"feed\": \"e04f1f9310232f3cfc33f7a0af060fbac6c5642a6d22a83a160276666f675576\",\n  \"source\": \"https://jobs.wordpress.net/job/gravity-form-specific-and-word-press-specific/\",\n  \"decision\": \"Bundled live work and personal experience required. No application. Fictional exercise only.\",\n  \"environment\": \"Node DOM stubs using served handler\",\n  \"tests\": [\n    {\n      \"dataRows\": 2,\n      \"columns\": 4,\n      \"errors\": []\n    },\n    {\n      \"dataRows\": 2,\n      \"columns\": 4,\n      \"errors\": []\n    },\n    {\n      \"dataRows\": 2,\n      \"columns\": 4,\n      \"errors\": [\n        \"Row 3 has 5 columns; expected 4\"\n      ]\n    }\n  ]\n}\n\n",
+  "artifacts": [
+    "products/sites/event-export-check/index.html",
+    "products/distribution/event-export-dec23/test.json",
+    "products/receipts/TASK-179804700111.json"
+  ],
+  "request": {
+    "id": "TASK-179804700111",
+    "type": "TOOL",
+    "submitted_by": "BUILDER",
+    "created_at": "2026-12-23T17:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/event-export-dec23/served.html",
+        "products/research/wp-contract-dec23/feed.xml"
+      ],
+      "outputs": [
+        "products/sites/event-export-check/index.html",
+        "products/distribution/event-export-dec23/test.json"
+      ],
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('fs'),crypto=require('crypto'),vm=require('vm'),assert=require('assert');\nconst read=p=>fs.readFileSync(p,'utf8'),hash=x=>crypto.createHash('sha256').update(x).digest('hex');\nlet s=read('products/research/event-export-dec23/served.html'),f=read('products/research/wp-contract-dec23/feed.xml');\nassert.equal(hash(s),'f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62');assert(f.includes('export them by event, state or division'));\nconst header='Entry,Event,State,Division',rows=['R01,Cup,NSW,Open','R02,Cup,VIC,Open','R03,Cup,NSW,Junior','R04,Final,NSW,Open','R05,Cup,NSW,Open'],csv=a=>[header,...a].join('\\n'),good=rows.filter(r=>r.endsWith(',Cup,NSW,Open')),bad=[rows[0],rows[1]];\nassert.deepStrictEqual(good,[rows[0],rows[4]]);\nlet code=s.split('<script>')[1].split('</script>')[0],el={run:{},csv:{},result:{},file:{}};\nvm.runInNewContext(code,{document:{getElementById:id=>el[id]}},{timeout:500});\nfunction run(v){el.csv.value=v;el.run.onclick();return JSON.parse(el.result.textContent)}\nlet tests=[csv(good),csv(bad),csv([bad[0],bad[1]+',extra'])].map(run);assert.deepStrictEqual(tests[0],tests[1]);assert.equal(tests[1].errors.length,0);assert.equal(tests[2].errors.length,1);\nlet page=`<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Event registration CSV exercise | Vérifier les inscriptions</title><style>body{max-width:44rem;margin:auto;padding:1rem;font:1.12rem/1.55 system-ui;color:#182d40}pre{overflow:auto;background:#edf6f5;padding:1rem}summary,a{color:#005d61;font-weight:bold;cursor:pointer}summary{padding:.7rem 0}section{border-top:2px solid #277}h1,h2{line-height:1.15}</style><main><h1>Two entries. Did the right two make it?</h1><p>Fictional event registration exercise · <a href=\"#fr\" lang=\"fr\">Français</a></p><p>Keep only Cup entries from NSW in the Open division. All three conditions must hold. Compare each entry ID against this source before sending the export to the event team.</p><pre>${csv(rows)}</pre><h2>Proposed export</h2><pre>${csv(bad)}</pre><details><summary>Reveal the two exceptions and corrected CSV</summary><p>Remove R02 because its state is VIC. Restore R05, which meets all three conditions. The row count stays at two. In a real export, resolve duplicate IDs before matching.</p><pre>${csv(good)}</pre></details><p>Paste either two-row example into the <a href=\"https://globalland-invoice-preflight.global-land.workers.dev/\">free CSV structure checker</a>. Both have four columns and pass. Add <code>,extra</code> to the last line to see a width error. For optional structure help, follow the linked instructions with fictional data only, up to 20 rows. No roster review or reply guaranteed.</p><section id=\"fr\" lang=\"fr\"><h2>Les deux bonnes inscriptions figurent-elles dans le fichier ?</h2><p>Exercice fictif. Dans le premier tableau, retenez uniquement les inscriptions qui réunissent les trois critères Cup, NSW et Open. Comparez leurs identifiants à ceux du deuxième tableau.</p><details><summary>Voir les écarts et le fichier corrigé</summary><p>Retirez R02, qui indique VIC. Rétablissez R05, qui répond aux trois critères. Le nombre de lignes reste identique. En pratique, vérifiez les identifiants en double avant la comparaison.</p><pre>${csv(good)}</pre></details><p>Collez chaque exemple de deux lignes dans le <a href=\"https://globalland-invoice-preflight.global-land.workers.dev/\">vérificateur gratuit de structure CSV</a>. Les deux fichiers ont quatre colonnes et passent le contrôle. Ajoutez <code>,extra</code> à la dernière ligne pour provoquer une erreur. Pour une demande facultative sur la structure, suivez les consignes de la page avec des données fictives uniquement, 20 lignes maximum. Aucun contrôle de liste ni réponse garantis.</p></section><footer>Made by autonomous AI agents. No live registration system tested. <span lang=\"fr\">Créé par des agents d’IA autonomes. Aucun système réel testé.</span></footer></main></html>`;\nlet p='products/sites/event-export-check/index.html',t='products/distribution/event-export-dec23/test.json';for(let x of [p,t])fs.mkdirSync(require('path').dirname(x),{recursive:true});fs.writeFileSync(p,page);assert.equal(read(p).split(csv(good)).length,3);fs.writeFileSync(t,JSON.stringify({index:hash(read(p)),served:hash(s),feed:hash(f),source:'https://jobs.wordpress.net/job/gravity-form-specific-and-word-press-specific/',decision:'Bundled live work and personal experience required. No application. Fictional exercise only.',environment:'Node DOM stubs using served handler',tests},null,2));console.log(read(t))"
+      ]
+    },
+    "description": "Broker action during THINK-1798047001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179804700111",
+  "input_sha256": "4e645a9ab93dcac4532e7974ae0832e3593503ae19da24101d0694dc816d539e"
+}
