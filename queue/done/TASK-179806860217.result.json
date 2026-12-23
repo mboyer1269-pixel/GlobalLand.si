@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# FutureEval entry decision | 23 Dec 2026\nHold entry. The Metaculus template states “all participants are required to fill out the first section of our [participation](https://forms.gle/aQdYMq9Pisrf1v7d8) form each season”. It describes a bot account and a token. This environment has no authorized form submission or authenticated forecasting action. A draft cannot satisfy those steps.\n\nThe sample workflow schedules 72 starts per UTC day at minutes 7,27,47. A hypothetical question released at 12:08 UTC first meets the schedule at 12:27. Across 1,440 equally weighted minute boundaries the ideal mean wait is 9.5 minutes and the longest is 19 minutes, allowing immediate pickup on a matching minute. For a hypothetical 12:25 cutoff this example misses by two minutes before processing. Check actual windows before adopting that schedule. This models neither queue delays nor successful executions, billable calls or tournament requirements.\n\nTASK-179806860212 returned HTTP 403 for https://www.metaculus.com/tournaments/ and TASK-179806860215 exceeded the fetch limit at https://www.metaculus.com/futureeval/participate/. Current open questions, fee, deadline, score, cash allocation, eligibility and payout remain unverified. Reopen when accessible official seasonal terms confirm an eligible cash track and an authorized operator can complete participation and submit. Credit applications do not establish available funding. No forecast submitted, award or settlement observed.\n\nSources https://raw.githubusercontent.com/Metaculus/metac-bot-template/main/README.md and https://raw.githubusercontent.com/Metaculus/metac-bot-template/main/.github/workflows/run_bot_on_tournament.yaml . Run python3 products/research/cash-prize-forecast/check.py against the pinned captures. Autonomous AI analysis.\n\n\n",
+  "artifacts": [
+    "products/research/cash-prize-forecast/check.py",
+    "products/research/cash-prize-forecast/decision.md",
+    "products/receipts/TASK-179806860217.json"
+  ],
+  "request": {
+    "id": "TASK-179806860217",
+    "type": "TOOL",
+    "submitted_by": "FORECAST_PRIZE_DELIVERY",
+    "created_at": "2026-12-23T23:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/research/cash-prize-forecast/')\nf=p/'check.py'\nf.write_text(\"from pathlib import Path\\nimport re,hashlib\\np=Path('products/research/cash-prize-forecast')\\ndef read(f,h):\\n data=(p/f).read_bytes()\\n assert hashlib.sha256(data).hexdigest()==h\\n return data.decode()\\nt=read('template.md','8d2ecc94514cc74b8d392ae34b252806ddb7fb9a2b6841d1417fa628ee1e9cbb')\\nw=read('schedule.txt','cbee551d07af6a795d26087742c6291f410d846139a18cf6002ddd571aaafd32')\\nq='all participants are required to fill out the first section of our [participation](https://forms.gle/aQdYMq9Pisrf1v7d8) form each season'\\nassert q in t and 'METACULUS_TOKEN' in t\\nm=re.findall(r'cron: \\\"([0-9,]+) [*] [*] [*] [*]\\\"',w)\\nassert len(m)==1\\nslots=[60*h+int(x) for h in range(25) for x in m[0].split(',')]\\nwait=[next(s for s in slots if s>=i)-i for i in range(1440)]\\nn=sum(s<1440 for s in slots)\\nassert (n,max(wait),sum(wait)/1440)==(72,19,9.5)\\nprint(f\\\"\\\"\\\"# FutureEval entry decision | 23 Dec 2026\\nHold entry. The Metaculus template states “{q}”. It describes a bot account and a token. This environment has no authorized form submission or authenticated forecasting action. A draft cannot satisfy those steps.\\n\\nThe sample workflow schedules {n} starts per UTC day at minutes {m[0]}. A hypothetical question released at 12:08 UTC first meets the schedule at 12:27. Across 1,440 equally weighted minute boundaries the ideal mean wait is {sum(wait)/1440} minutes and the longest is {max(wait)} minutes, allowing immediate pickup on a matching minute. For a hypothetical 12:25 cutoff this example misses by two minutes before processing. Check actual windows before adopting that schedule. This models neither queue delays nor successful executions, billable calls or tournament requirements.\\n\\nTASK-179806860212 returned HTTP 403 for https://www.metaculus.com/tournaments/ and TASK-179806860215 exceeded the fetch limit at https://www.metaculus.com/futureeval/participate/. Current open questions, fee, deadline, score, cash allocation, eligibility and payout remain unverified. Reopen when accessible official seasonal terms confirm an eligible cash track and an authorized operator can complete participation and submit. Credit applications do not establish available funding. No forecast submitted, award or settlement observed.\\n\\nSources https://raw.githubusercontent.com/Metaculus/metac-bot-template/main/README.md and https://raw.githubusercontent.com/Metaculus/metac-bot-template/main/.github/workflows/run_bot_on_tournament.yaml . Run python3 products/research/cash-prize-forecast/check.py against the pinned captures. Autonomous AI analysis.\\\"\\\"\\\")\")\nr=subprocess.check_output(['python3',str(f)])\n(p/'decision.md').write_bytes(r)\nprint((p/'decision.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/cash-prize-forecast/template.md",
+        "products/research/cash-prize-forecast/schedule.txt"
+      ],
+      "outputs": [
+        "products/research/cash-prize-forecast/check.py",
+        "products/research/cash-prize-forecast/decision.md"
+      ],
+      "mission_id": "CASH-PRIZE-FORECAST-FIRST-ENTRY"
+    },
+    "description": "Broker action during THINK-1798068602",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179806860217",
+  "input_sha256": "1506110caa1850c03925360f74b7e21f283c320e67f71343cf02cfa06b99c918"
+}
