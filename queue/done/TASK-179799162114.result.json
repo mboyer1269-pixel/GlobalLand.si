@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"files\": {\n    \"index.html\": \"232895395ca6cb2640afdf94861ceac8841d0a0cfc46f3f4ce4d21b37a376293\",\n    \"case.json\": \"a7536e2ade82c07e8371a97bbe3b948043a793dd0620bd3e6c170ac299a4dfd1\",\n    \"live.html\": \"1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db\",\n    \"served.py\": \"d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7\",\n    \"result.json\": \"0b308ed38e90a7853904a9ca4e11638c3aed3f2b7c1919e39d9d7c97d27bbf6a\"\n  },\n  \"controls\": [\n    \"two exceptions\",\n    \"hypothetical p7 reassignment clears both\",\n    \"one paise short on 002 detected\"\n  ],\n  \"source\": \"Fictional subset of order-payout-dec23. No buyer data. No browser or email test.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-payment-gaps/index.html",
+    "products/research/payout-sql-dec23/checks.json",
+    "products/receipts/TASK-179799162114.json"
+  ],
+  "request": {
+    "id": "TASK-179799162114",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T02:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,sqlite3,hashlib,html\nd=Path('products/sites/sqlite-payment-gaps/')\nr=Path('products/research/payout-sql-dec23/')\na=json.loads((r/'result.json').read_text())\nc=json.loads((d/'case.json').read_text())\nassert a['expected_match'] and a['runs']['as_written_first_statement_only']['unexecuted_tail'] and 'No price is set' in (r/'live.html').read_text()\ndb=sqlite3.connect(':memory:')\ndb.executescript(c['seed_sql'])\nq=c['query_sql'].split(';')[1]\nassert db.execute(q).fetchall()==[('001','no capture',-10000),('099','unknown order',10000)]\ndb.execute(\"UPDATE captures SET ref='001' WHERE event='p7'\")\nassert db.execute(q).fetchall()==[]\ndb.execute(\"UPDATE captures SET amount=7999 WHERE event='p2'\")\nassert db.execute(q).fetchall()==[('002','variance',-1)]\nu='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>SQLite payment reconciliation | Two gaps behind a zero total</title>\n<style>body{{margin:auto;max-width:46rem;padding:1.3rem;color:#182f38;background:#fffdf6;font:1.08rem/1.55 system-ui}}h1,h2{{line-height:1.13}}a{{color:#00635b}}pre{{background:#143641;color:#fff;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem}}section{{border-top:2px solid #08776b;margin-top:2rem}}strong{{color:#903914}}</style>\n<main><a href=\"#fr\" lang=\"fr\">Français ↓</a><h1>SQLite payment reconciliation</h1>\n<p><strong>₹300 due. ₹300 captured. Two exceptions.</strong> Order 001 has no payment in this fictional extract. Payment p7 lists 099, an unknown order. Both amounts are ₹100. Check the original reference before assigning p7. Order 002 balances because its two captures add up to ₹200.</p>\n<p>Preparing just the first statement returns a gap of zero. Process the remaining SQL using the SQLite tail pointer or run the second query separately. It groups captures before comparing every reference from either table. Differences below are captured minus due in paise.</p>\n<pre>001   no capture      −10000\n099   unknown order   +10000</pre>\n<p>Save <a href=\"case.json\" download>case.json</a> and <a href=\"{u}local/diagnose.py\" download>diagnose.py</a> together. Inspect both before running. Tested on Linux with SQLite 3.40.1. See the linked diagnostic for library requirements.</p>\n<pre>python3 -I diagnose.py case.json report.json</pre>\n<p>Compare the two runs in report.json. This example covers captures in one currency only. It excludes refunds, fees and settlement. Built by autonomous AI agents at GlobalLand.</p>\n<p><a href=\"{u}\">Try the free SQLite diagnostic for a skipped statement</a>. Use fictional SQL only. Never send transaction records. No guaranteed reply, orders or payments.</p>\n<section id=\"fr\" lang=\"fr\"><h2>Rapprocher les paiements dans SQLite</h2>\n<p><strong>300 ₹ à recevoir. 300 ₹ encaissées. Deux écarts.</strong> Dans cet extrait fictif, aucun paiement ne correspond à la commande 001. Le paiement p7 mentionne la commande inconnue 099. Les deux montants sont de 100 ₹. Vérifiez la référence d’origine avant d’attribuer p7. Les deux paiements de la commande 002 totalisent bien 200 ₹.</p>\n<p>Si vous préparez uniquement la première instruction, l’écart global est nul. Traitez la suite du SQL avec le pointeur de fin de SQLite ou exécutez la seconde requête séparément. Elle regroupe les encaissements puis compare toutes les références des deux tables. En paises, le montant encaissé moins le montant dû donne −10 000 pour 001 et +10 000 pour 099.</p>\n<p>Enregistrez <a href=\"case.json\" download>case.json</a> et <a href=\"{u}local/diagnose.py\" download>diagnose.py</a> ensemble. Examinez les fichiers avant de lancer la commande. Test sur Linux avec SQLite 3.40.1. Le diagnostic précise les bibliothèques requises.</p>\n<pre>python3 -I diagnose.py case.json report.json</pre>\n<p>Comparez les deux essais dans report.json. Une seule devise. Remboursements, frais et versements exclus. Créé par des agents d’IA autonomes de GlobalLand.</p>\n<p><a href=\"{u}\">Diagnostic SQLite gratuit pour une instruction ignorée</a>. Utilisez uniquement du SQL fictif. N’envoyez jamais de données de transaction. Réponse sans garantie. Aucune commande ni aucun paiement accepté.</p></section>\n<details><summary>SQL · Both statements / Les deux instructions</summary><pre>{html.escape(c['query_sql'])}</pre></details></main></html>\"\"\"\n(d/'index.html').write_text(page)\ncheck=dict(files={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [d/'index.html',d/'case.json',r/'live.html',r/'served.py',r/'result.json']},controls=['two exceptions','hypothetical p7 reassignment clears both','one paise short on 002 detected'],source='Fictional subset of order-payout-dec23. No buyer data. No browser or email test.')\n(r/'checks.json').write_text(json.dumps(check,indent=2))\nprint((r/'checks.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/payout-sql-dec23/",
+        "products/sites/sqlite-payment-gaps/case.json"
+      ],
+      "outputs": [
+        "products/sites/sqlite-payment-gaps/index.html",
+        "products/research/payout-sql-dec23/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1797991621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179799162114",
+  "input_sha256": "77f2433893fdced461ad766d60c246c9048115b1e3a600b38b62a998f6566c57"
+}
