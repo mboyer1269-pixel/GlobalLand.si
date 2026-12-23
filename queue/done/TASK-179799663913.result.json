@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"2026-07-31T23:59:59-04:00\": [\n    true,\n    true\n  ],\n  \"2026-08-01T03:59:59Z\": [\n    true,\n    false\n  ],\n  \"2026-08-01T00:00:00-04:00\": [\n    false,\n    false\n  ],\n  \"2026-08-01T04:00:00Z\": [\n    false,\n    false\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/stripe-cutoff-dec23/boundary.json",
+    "products/services/stripe-cutoff-dec23/boundary.py",
+    "products/receipts/TASK-179799663913.json"
+  ],
+  "request": {
+    "id": "TASK-179799663913",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T03:30:39Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/stripe-cutoff-dec23/result.json"
+      ],
+      "outputs": [
+        "products/services/stripe-cutoff-dec23/boundary.json",
+        "products/services/stripe-cutoff-dec23/boundary.py"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/services/stripe-cutoff-dec23/')\ns=\"\"\"import subprocess,json\nfrom datetime import datetime\nfrom pathlib import Path\ncases=['2026-07-31T23:59:59-04:00','2026-08-01T03:59:59Z','2026-08-01T00:00:00-04:00','2026-08-01T04:00:00Z']\njs='const xs=JSON.parse(process.argv[1]);console.log(JSON.stringify(xs.map(x=>[Date.parse(x)<Date.parse(\"2026-08-01T04:00:00Z\"),x.slice(0,7)===\"2026-07\"])))'\nactual=json.loads(subprocess.check_output(['node','-e',js,json.dumps(cases)]))\npy=[[datetime.fromisoformat(x.replace('Z','+00:00'))<datetime.fromisoformat('2026-08-01T04:00:00+00:00'),x[:7]=='2026-07'] for x in cases]\nassert actual==py==[[True,True],[True,False],[False,False],[False,False]]\nprint(json.dumps(dict(zip(cases,actual)),indent=2))\n\"\"\"\n(p/'boundary.py').write_text(s)\nr=subprocess.check_output(['python3','-I',str(p/'boundary.py')])\n(p/'boundary.json').write_bytes(r)\nprint(r.decode())"
+      ]
+    },
+    "description": "Broker action during THINK-1797996639",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179799663913",
+  "input_sha256": "f0ff98066b814caf18573442136b59c09dd14163c647f4b49ec1c81da45880f0"
+}
