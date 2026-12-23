@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "bank.json 50\nmoodle.json 0\n50\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179800568213.json"
+  ],
+  "request": {
+    "id": "TASK-179800568213",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-23T06:01:22Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\nd=Path('products/research/gift-dec23/')\na={}\nfor f in sorted(d.glob('*.json')):\n ps=json.loads(f.read_text())['result']['projects']\n print(f.name,len(ps))\n a.update({p['id']:p for p in ps})\nprint(len(a))\nfor i,p in a.items():\n s=p['title']+' '+(p.get('description') or '')\n if i!=40871509 and re.search(r'moodle|\\bGIFT\\b|\\bxml\\b',s,re.I): print(i,p['title'][:85],re.findall(r'(?i)\\b(?:questions?|quiz|MCQ|moodle|GIFT|XML)\\b',s)[:10])"
+      ],
+      "inputs": [
+        "products/research/gift-dec23/moodle.json",
+        "products/research/gift-dec23/bank.json"
+      ],
+      "outputs": [],
+      "mission_id": "QUESTION-BANK-CONVERSION-DEC23"
+    },
+    "description": "Broker action during THINK-1798005682",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179800568213",
+  "input_sha256": "18babd3c5dade5f5d555186c52687bc5734cc199327f267770afa8fd45c507c0"
+}
