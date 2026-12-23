@@ -1,0 +1,49 @@
+{
+ "tool": "globalland-sqlite-diagnose/1",
+ "sqlite_version": "3.40.1",
+ "case_id": "empty-feed",
+ "limits": {
+  "sql_bytes": 65536,
+  "statements": 50,
+  "rows_kept": 50,
+  "vm_steps": 2000000,
+  "seconds": 2.0
+ },
+ "runs": {
+  "all_statements": {
+   "statements": [
+    {
+     "index": 1,
+     "start_byte": 0,
+     "end_byte": 150,
+     "sql": "SELECT seq, CASE WHEN ready=0 THEN 'prior' WHEN EXISTS(SELECT 1 FROM snapshot WHERE id='01') THEN 'listed' ELSE 'unlisted' END FROM runs ORDER BY seq;",
+     "executed": true,
+     "columns": 2,
+     "row_count": 2,
+     "rows": [
+      [
+       "1",
+       "prior"
+      ],
+      [
+       "2",
+       "unlisted"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    }
+   ],
+   "error": null,
+   "unexecuted_tail": null,
+   "input_bytes": 150,
+   "final_byte": 150,
+   "denied": [],
+   "elapsed_s": 0.001,
+   "open_statements_after_run": false,
+   "close_rc": 0
+  }
+ },
+ "expected_match": true,
+ "status": "OK"
+}

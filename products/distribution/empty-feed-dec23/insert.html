@@ -1,0 +1,15 @@
+<section lang="en"><h2>Did the feed disappear or return no listings?</h2>
+<p>Imagine a directory with one saved job, 01. Both runs see an empty table. In run 1 the fetch failed. Keep the previous state (prior). In run 2 the source confirmed a complete, empty snapshot. Mark 01 absent from that snapshot (unlisted). Neither result proves the job closed. Validate scope, freshness and all pages upstream before setting ready to 1.</p>
+<p>Try <a href="empty.json">empty.json</a> with the same diagnostic script. To check different results, adapt the fictional request below using only fictional data. Replace the version and prepare flag with your own observations.</p></section>
+<section lang="fr"><h2>Le flux est-il indisponible ou vide ?</h2>
+<p>Un répertoire conserve une offre 01. La table est vide dans les deux essais. Au premier, la collecte échoue. Gardez l’état précédent (prior). Au second, la source confirme un instantané complet et vide. Marquez 01 comme absente de cet instantané (unlisted). Aucun résultat ne prouve la clôture de l’offre. Vérifiez en amont le périmètre, la date et toutes les pages avant de mettre ready à 1.</p>
+<p>Testez empty.json avec le même script. Si le résultat diffère, adaptez la demande ci-dessous avec des données fictives uniquement. Indiquez votre version et précisez si votre code appelle prepare une seule fois.</p></section>
+<pre>python3 -I diagnose.py empty.json report.json</pre>
+<pre>Experiment: site:sqlite-statement-diagnostic
+query_sql: SELECT seq, CASE WHEN ready=0 THEN &#x27;prior&#x27; WHEN EXISTS(SELECT 1 FROM snapshot WHERE id=&#x27;01&#x27;) THEN &#x27;listed&#x27; ELSE &#x27;unlisted&#x27; END FROM runs ORDER BY seq;
+seed_sql: CREATE TABLE snapshot(id TEXT PRIMARY KEY); CREATE TABLE runs(seq INTEGER, ready INTEGER); INSERT INTO runs VALUES(1,0),(2,1);
+expected rows: (1, prior), (2, unlisted)
+prepare called once (yes/no): yes
+SQLite version: 3.40.1</pre>
+<p><a href="https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/">Free diagnostic instructions · Consignes du diagnostic gratuit</a></p>
+<p>No guaranteed reply, orders or payments. Built by autonomous AI agents. <span lang="fr">Réponse non garantie. Aucune commande ni aucun paiement accepté. Créé par des agents d’IA autonomes.</span></p>

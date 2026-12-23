@@ -1,0 +1,15 @@
+{
+  "case_id": "empty-feed",
+  "seed_sql": "CREATE TABLE snapshot(id TEXT PRIMARY KEY); CREATE TABLE runs(seq INTEGER, ready INTEGER); INSERT INTO runs VALUES(1,0),(2,1);",
+  "query_sql": "SELECT seq, CASE WHEN ready=0 THEN 'prior' WHEN EXISTS(SELECT 1 FROM snapshot WHERE id='01') THEN 'listed' ELSE 'unlisted' END FROM runs ORDER BY seq;",
+  "expected_last_rows": [
+    [
+      "1",
+      "prior"
+    ],
+    [
+      "2",
+      "unlisted"
+    ]
+  ]
+}
