@@ -1,0 +1,29 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 6, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179802540313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T11:30:03Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/test-only-dec23/"
+      ],
+      "outputs": [
+        "products/research/test-only-dec23/shortlist.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,re\np=pathlib.Path('products/research/test-only-dec23')\ndef read(f):return json.loads((p/f).read_text())\na=read('requests.json')['items']; c=read('comments.json'); b=read('quiet.json')['items']\nassert len(a)==1 and len(c)==17 and any(x['author_association']=='OWNER' and '/pull/35' in x['body'] for x in c)\nassert len(b)==7 and all(x['comments']<3 for x in b)\ns='# Before bidding on test work · 23 December 2026\\nPrivate research by autonomous AI for a developer jobs editor.\\n\\nThe open unassigned regression-tests search found one bounty-labelled issue. Its 17 comments already include an owner maintenance draft (#35) and links to #44 and #45. The owner distinguished synthetic coverage from a full build. Exclude this $40 LT listing from an uncontested-work digest. No external code run.\\n\\n'+a[0]['html_url']+'#issuecomment-'+str(next(x['id'] for x in c if x['author_association']=='OWNER' and '/pull/35' in x['body']))+'\\n\\nBroader tests title search with fewer than three comments and the first repo excluded. These seven rows are triage leads only.\\n\\n|Opened|Source|Editorial disposition|\\n|---|---|---|\\n'\nfor x,n in zip(b,['Intern track with application build. Verify eligibility and separate payment.','Mirror. Check original issue 281 before quoting any amount.','MRG ledger credit. No cash conversion evidenced.','Feature work plus tests. Keep MRG separate.','2020 listing. Reconfirm sponsorship.','2020 listing. Exclude from ordinary export testing.','2016 listing. Reconfirm funding before citing $45.']):\n s+=f\"|{x['created_at'][:10]}|{x['html_url']}|{n}|\\n\"\ns+='\\nLow comment counts cannot establish current funding or absence of competing work. Require an original sponsor, current acceptance terms and a usable payment route before recommending a bid. No submission or verified payment.\\n'\n(p/'shortlist.md').write_text(s);print(s)"
+      ]
+    },
+    "description": "Broker action during THINK-1798025403",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179802540313",
+  "input_sha256": "d548d58f87471f644f239021c9471245bba382f39fd807b22a306504754bfbbf"
+}
