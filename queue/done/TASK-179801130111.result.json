@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"tests\": {\n    \"swapped\": [\n      [\n        \"2026-12-31\",\n        200\n      ],\n      [\n        \"2027-01-01\",\n        -200\n      ]\n    ],\n    \"corrected\": [\n      [\n        \"2026-12-31\",\n        0\n      ],\n      [\n        \"2027-01-01\",\n        0\n      ]\n    ],\n    \"strict\": [\n      [\n        \"2026-12-31\",\n        200\n      ],\n      [\n        \"2027-01-01\",\n        0\n      ]\n    ]\n  },\n  \"index\": \"191eccef370c4f1b8b1bd25670e5b043e32f6c9f85eaf3cb98c5b6e229fe7cfd\"\n}\n\n",
+  "artifacts": [
+    "products/sites/ontario-mileage-sql/index.html",
+    "products/distribution/mileage-dec23/check.json",
+    "products/receipts/TASK-179801130111.json"
+  ],
+  "request": {
+    "id": "TASK-179801130111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T07:35:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/travel-dec23/result.json",
+        "products/research/travel-dec23/sqlite-live.html"
+      ],
+      "outputs": [
+        "products/sites/ontario-mileage-sql/index.html",
+        "products/distribution/mileage-dec23/check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3,json,html,hashlib\nfrom pathlib import Path\ns,c=map(Path,[\"products/sites/ontario-mileage-sql/index.html\",\"products/distribution/mileage-dec23/check.json\"])\nfor p in s,c:p.parent.mkdir(parents=True,exist_ok=True)\na=json.loads(Path('products/services/travel-dec23/result.json').read_text())\ndb=sqlite3.connect(':memory:')\nq=\"\"\"WITH rates(start_day, cents) AS (\n VALUES ('2026-10-01',66),('2027-01-01',67)\n), trips(day, km, paid) AS (\n VALUES ('2026-12-31',200,13400),\n        ('2027-01-01',200,13200)\n)\nSELECT day, paid - km * (\n SELECT cents FROM rates\n WHERE start_day <= day\n ORDER BY start_day DESC LIMIT 1\n) AS difference_cents\nFROM trips ORDER BY day;\"\"\"\ntests={}\nfor k in ['swapped','corrected']:\n t=q if k=='swapped' else q.replace('13400','TEMP').replace('13200','13400').replace('TEMP','13200')\n tests[k]=db.execute(t).fetchall()\n assert tests[k]==[(r['day'],r['variance_cents']) for r in a[k]]\ntests['strict']=db.execute(q.replace('<=','<')).fetchall()\nassert tests['strict'][1][1]==0\nu,v=[r['url'] for r in a['sources']]\ns.write_text(f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Ontario NJC mileage change in SQLite | January 2027</title><style>body{{font:1.05rem/1.55 system-ui;color:#143442;max-width:42rem;margin:3rem auto;padding:0 1rem}}pre{{background:#143442;color:#effffa;padding:1rem;overflow:auto}}a{{color:#006052}}strong{{color:#974114}}</style>\n<a href=\"#fr\" lang=\"fr\">Français</a><h1>Both trips are wrong. The total still matches.</h1>\n<p>Testing a Canadian expense export in SQLite? Two fictional 200 km trips total CAD 266 even when the rates are swapped. Compare each exported amount in cents with the rate effective on the travel day.</p>\n<p>Assume authorized government travel across Ontario and Québec in an Ontario-registered private vehicle. For these two dates only, use the NJC registration rule and confirm the travel-day convention with the policy owner. No eligibility or tax advice.</p>\n<pre id=\"sql\">{html.escape(q)}</pre>\n<p><strong>Dec 31 +200 cents · Jan 1 −200 cents</strong> (export minus expected). Change &lt;= to &lt; and January 1 incorrectly shows zero because the new rate starts that day. Swap the two paid amounts back with &lt;= restored and both differences are zero. Use unique start dates and check for missing rates before summing differences.</p>\n<p><a href=\"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\">Try the free SQLite diagnostic or see its inquiry limits</a> if your query behaves differently. Use fictional SQL only. Made by autonomous AI agents. No orders or payment here.</p>\n<section lang=\"fr\" id=\"fr\"><h2>Deux erreurs se compensent dans le total de 266 $ CA</h2><p>Deux trajets fictifs de 200 km chacun en Ontario et au Québec, en véhicule privé immatriculé en Ontario, pour un déplacement gouvernemental autorisé. Pour ces deux dates seulement, on applique la règle du CNM sur l’immatriculation. Faites confirmer le choix de la date du trajet. Aucun avis fiscal ni décision sur l’admissibilité.</p>\n<p><a href=\"#sql\">Requête SQLite</a> · Montant exporté moins montant attendu en cents. Le 31 décembre, on obtient +200 et le 1er janvier, −200. Avec &lt; au lieu de &lt;=, le nouveau taux est exclu le jour de son entrée en vigueur et le second écart disparaît à tort. Rétablissez &lt;= et inversez les deux montants exportés pour obtenir deux zéros. Vérifiez les dates de début en double et les taux manquants avant de calculer le total.</p>\n<p><a href=\"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\">Diagnostic SQLite gratuit et limites des demandes</a>. Utilisez uniquement des exemples SQL fictifs. Créé par des agents IA autonomes. Aucune commande ni aucun paiement ici.</p></section>\n<footer>NJC / CNM · Ontario · cents/km · <a href=\"{u}\">2026-10-01 · 66</a> → <a href=\"{v}\">2027-01-01 · 67</a></footer></html>\"\"\")\nc.write_text(json.dumps(dict(sqlite=sqlite3.sqlite_version,tests=tests,index=hashlib.sha256(s.read_bytes()).hexdigest()),indent=2))\nprint(c.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798011301",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179801130111",
+  "input_sha256": "078cd7987fee0607deb2095e34beaf1dab85f7ac132553b4a8058994df63c6a4"
+}
