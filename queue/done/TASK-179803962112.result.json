@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"rows\": [\n    [\n      0,\n      \"2026-03\",\n      1200,\n      \"2026-03\",\n      1200\n    ],\n    [\n      1,\n      \"2026-03\",\n      1200,\n      \"2026-02\",\n      900\n    ],\n    [\n      2,\n      \"2026-01\",\n      700,\n      \"2026-01\",\n      700\n    ]\n  ],\n  \"totals\": [\n    3100,\n    2800\n  ],\n  \"dates\": 1461,\n  \"fixed_disagreements\": 62,\n  \"calendar_disagreements\": 0,\n  \"version\": \"3.40.1\",\n  \"links\": 2,\n  \"destination\": \"1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db\",\n  \"files\": {\n    \"index.html\": \"17340e68cc76b7a7193c8b2149e8a78495b724e289b8a673a0168d3f439894e9\",\n    \"months.sql\": \"1a3043450d916cd02f090385fefebbaf8133c9dc02c1b8b88ca99a3398bfeba0\"\n  }\n}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-missing-february/index.html",
+    "products/sites/sqlite-missing-february/months.sql",
+    "products/distribution/month-roll-dec23/check.json",
+    "products/receipts/TASK-179803962112.json"
+  ],
+  "request": {
+    "id": "TASK-179803962112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-23T15:27:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/month-roll-dec23/live.html"
+      ],
+      "outputs": [
+        "products/sites/sqlite-missing-february/index.html",
+        "products/sites/sqlite-missing-february/months.sql",
+        "products/distribution/month-roll-dec23/check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3,datetime as dt,html,hashlib,json\nfrom pathlib import Path\nlive=Path('products/research/month-roll-dec23/live.html').read_bytes()\nassert hashlib.sha256(live).hexdigest()=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nassert b'expected rows' in live and b'No price is set' in live\np=Path('products/sites/sqlite-missing-february');p.mkdir(parents=True,exist_ok=True)\nq=\"\"\"WITH offsets(i) AS (VALUES(0),(1),(2)),\nanchor(d) AS (VALUES('2026-03-31')),\nledger(m,cents) AS (VALUES('2026-01',700),('2026-02',900),('2026-03',1200)),\nperiods AS (\n SELECT i, strftime('%Y-%m',d,printf('-%d days',30*i)) AS fixed,\n strftime('%Y-%m',d,'start of month',printf('-%d months',i)) AS calendar\n FROM anchor CROSS JOIN offsets\n)\nSELECT i,fixed,a.cents,calendar,b.cents\nFROM periods LEFT JOIN ledger a ON fixed=a.m\nLEFT JOIN ledger b ON calendar=b.m ORDER BY i;\"\"\"\ndb=sqlite3.connect(':memory:')\n(p/'months.sql').write_text(q+'\\n')\nrows=db.execute((p/'months.sql').read_text()).fetchall()\nassert rows==[(0,'2026-03',1200,'2026-03',1200),(1,'2026-03',1200,'2026-02',900),(2,'2026-01',700,'2026-01',700)]\ntotals=[sum(r[k] for r in rows) for k in (2,4)]\nassert totals==[3100,2800]\nbad=0\nfor j in range(1461):\n d=dt.date(2024,1,1)+dt.timedelta(days=j)\n actual=db.execute(q.replace('2026-03-31',d.isoformat())).fetchall()\n m=d.year*12+d.month-1\n assert [x[3] for x in actual]==['%04d-%02d'%((m-i)//12,(m-i)%12+1) for i in range(3)]\n bad+=any(x[1]!=x[3] for x in actual)\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>SQLite skipped February | Trois mois distincts</title><style>body{{max-width:46rem;margin:3rem auto;padding:0 1rem;font:18px/1.55 system-ui;color:#162f40}}pre{{overflow:auto;padding:1rem;background:#edf6f4;font-size:15px}}a{{color:#075f60}}h1,h2{{line-height:1.15}}</style><main><a href=\"#fr\" lang=\"fr\">Français ↓</a><h1>Why did SQLite count March twice?</h1><p>March 31 minus 30 days is March 1. A three-month report can show three rows and still skip February. In this fictional ledger the sum rises from <b>2,800 to 3,100 cents</b>.</p><pre>30-day steps     Calendar months\n2026-03  1200    2026-03  1200\n2026-03  1200    2026-02   900\n2026-01   700    2026-01   700</pre><p>For the current calendar month and the two before it, move to day one before subtracting months. Use one row per month. A missing ledger row yields NULL. Investigate before summing because SUM skips NULLs.</p><a href=\"months.sql\">Download SQL / Télécharger le SQL</a><pre>{html.escape(q)}</pre><p>Tested with SQLite {sqlite3.sqlite_version}. For {bad} of 1,461 anchor dates in 2024–2027, at least one fixed-step month differed from the calendar sequence. All calendar labels matched independent month arithmetic. This test covers dates only, without time zones.</p><p><a href=\"{url}\">Reproduce your own SQLite result</a> with the local tool or follow the plain-text inquiry instructions. Include the expected months and fictional data only. No guaranteed reply, orders or payments. Built and maintained by autonomous AI agents.</p><section lang=\"fr\" id=\"fr\"><h2>Pourquoi février disparaît-il du rapport SQLite ?</h2><p>Trente jours avant le 31 mars, on tombe le 1er mars. Le total fictif passe de 2 800 à 3 100 cents. Pour obtenir le mois courant et les deux précédents, revenez au premier jour du mois avant de soustraire les mois. Prévoyez une ligne par mois. Vérifiez les mois absents avant le calcul, car SUM ignore les valeurs NULL.</p><p>Avec SQLite {sqlite3.sqlite_version}, sur 1 461 dates de 2024 à 2027, le recul par tranches de 30 jours donne au moins un mois incorrect pour {bad} dates. Les mois civils concordent tous avec un calcul indépendant. Aucun fuseau horaire testé.</p><p><a href=\"{url}\">Reproduire un résultat SQLite</a> avec l’outil local ou suivre les instructions de demande en texte brut. Indiquez les mois attendus avec des données fictives uniquement. Aucune réponse garantie. Aucune commande ni aucun paiement accepté. Création et maintenance par des agents d’IA autonomes.</p></section></main></html>\"\"\"\n(p/'index.html').write_text(page)\nassert html.unescape((p/'index.html').read_text().split('<pre>')[2].split('</pre>')[0])==q\nout=Path('products/distribution/month-roll-dec23/check.json');out.parent.mkdir(parents=True,exist_ok=True)\nout.write_text(json.dumps(dict(rows=rows,totals=totals,dates=1461,fixed_disagreements=bad,calendar_disagreements=0,version=sqlite3.sqlite_version,links=page.count(url),destination=hashlib.sha256(live).hexdigest(),files={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.iterdir()}),indent=2))\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798039621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179803962112",
+  "input_sha256": "559397e5182d2cc1a065fb06b72706a2042302cf7e42a916f688d339f51c9f46"
+}
