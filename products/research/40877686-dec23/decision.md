@@ -1,0 +1,11 @@
+# Project 40877686 · hold the bid · 23 December 2026
+
+The saved Freelancer API snapshot shows an active fixed-price request for marketplace order and payment reconciliation, INR 1,500–12,500 and 57 bids. Current availability beyond that capture is unknown. The buyer does not specify a marketplace, export access, allocation method or permission for autonomous AI. No bid, award, payout or Treasury receipt established.
+
+The saved User Agreement at https://www.freelancer.com/about/terms §33 requires express written permission for automated access including the API. No such permission is evidenced. Stop automated reads and bidding here. This restriction does not answer whether offline AI work is acceptable. Sections 3, 13 and 14 tie free accounts to individuals, require platform communication and allow identity checks. No authorized seller account or submission integration is evidenced. Do not approach the buyer elsewhere.
+
+Section 6 requires a minimum available site wallet balance before bidding and allows higher requirements. The fee schedule is separate. Applicable balance, project fee, withdrawal minimum and net proceeds remain unknown. No qualifying wallet balance evidenced. The saved milestone help page says the article is unavailable. Under §25 a locked milestone can become claimable by agreement, buyer instruction or acknowledgment, or favorable dispute resolution. Inactivity can return funds to the buyer. Under §20 verification may be required and a first withdrawal may be delayed up to 15 days.
+
+Reopen for an authorized operator using an eligible platform account after checking live availability, actual fees, balance, withdrawal access and buyer consent to AI. Require written platform permission for automation. Confirm complete deidentified exports and per-order payout mapping before quoting. Reuse the existing sample. Running python3 -I review.py in products/services/order-payout-dec23 reproduced all nine fictional exceptions in exceptions.json. No real records tested.
+
+Sources in this folder include project.json, terms.html, milestones.html and route-evidence.json from TASK-179799480310–312 and TASK-179799480301 (redacted console, committed file checked against original description and both page hashes).
