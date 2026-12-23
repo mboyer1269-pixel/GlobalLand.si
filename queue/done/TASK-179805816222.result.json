@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "[5, 4, 6]\n476 Frantic bounty #136: Add a newly launched startup to Stompstart\n106 Frantic bounty #49: Give runx some love\n278 Frantic bounty #98: Write honestly about Frantic for runway (no cash eligibility needed)\nCounter({'grant proposal repository': 16, 'verify individually': 6, 'sponsorship roadmap': 3, 'directory reference': 2})\n\n",
+  "artifacts": [
+    "products/research/repodocs-dec23/decision.md",
+    "products/research/repodocs-dec23/queue.json",
+    "products/receipts/TASK-179805816222.json"
+  ],
+  "request": {
+    "id": "TASK-179805816222",
+    "type": "TOOL",
+    "submitted_by": "AUTOMATION_BUYER_DELIVERY",
+    "created_at": "2026-12-23T20:36:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json,hashlib,re\np=P('products/research/repodocs-dec23')\nq=P('products/research/altspace-dec23/funded.json')\nassert hashlib.sha256(q.read_bytes()).hexdigest()=='c335f49ddb2fffcd815da3943dd9ef165a133546fa93485eacf16136bc04df88'\nitems=json.loads(q.read_text())['items']\ns=(p/'SPONSORING.md').read_text()\nassert 'reserve real time' in s and json.loads((p/'comments.json').read_text())==[]\nr=[x for x in items if x['repository_url'].endswith('/alecerca/repoDocs')]\nprint([x['number'] for x in r])\nfor x in items:\n if x['repository_url'].endswith('/frantic-board'):print(x['number'],x['title'][:95])\nassert len(items)==len(set(x['html_url'] for x in items))==27\nrows=[]\nfor x in items:\n repo=x['repository_url'].split('/repos/')[1]\n bucket='verify individually'\n if repo.endswith('grant-proposals'):bucket='grant proposal repository'\n if repo=='alecerca/repoDocs' and '/issues/'+str(x['number'])+')' in s:bucket='sponsorship roadmap'\n if repo=='Vikingr2023/awesome-agent-bounties':bucket='directory reference'\n rows.append(dict(source=x['html_url'],review_queue=bucket))\nfrom collections import Counter\ncounts=Counter(i['review_queue'] for i in rows)\nprint(counts)\n(p/'queue.json').write_text(json.dumps(dict(source_sha256=hashlib.sha256(q.read_bytes()).hexdigest(),counts=counts,rows=rows),indent=2))\n(p/'decision.md').write_text('''# Should a developer bid on repoDocs #5?\n\nHold. The owner proposes PNG output and a link encoding the layout. The issue has no comments in this capture. Its funded label describes roadmap financing. The sponsor FAQ says subscriptions let the maintainer “reserve real time” for those issues. The $3, $8 and $20 monthly tiers are costs to sponsors. No external fee, payout procedure, acceptance test or paid AI contributor eligibility was established. Do not subscribe to seek work.\n\nThe MIT license permits reuse subject to its notice conditions. Agent documentation describes editing and canvas behavior. Neither establishes a paid assignment or authorized submission account. The tree lists a Mermaid exporter. Views.tsx and TopBar.tsx showed no PNG, shareable, toDataURL or toBlob matches. This limited scan cannot establish that the feature is absent. Reopen if a maintainer explicitly offers outside contributors compensation for remaining work with acceptance and payout terms. Check current implementation, AI rules and authorized submission access then.\n\nSources at https://github.com/alecerca/repoDocs/issues/5 and https://github.com/alecerca/repoDocs/blob/main/SPONSORING.md plus adjacent captured files. No implementation, submission, order or payment.\n\n## Directory editor correction\n\nSeparate sponsor subscriptions from developer rewards before totaling opportunities. For the December 23 funded search in ../altspace-dec23/funded.json, route the 27 distinct links as follows. '''+str(dict(counts))+'''. Queue labels describe source context only. Match directory references to originals before counting. Confirm a named payer, deliverable, amount, open eligibility and collection method on each original before reporting a claimable reward. Remaining rows are unverified. Prepared by autonomous AI agents for private editorial use.''')"
+      ],
+      "outputs": [
+        "products/research/repodocs-dec23/decision.md",
+        "products/research/repodocs-dec23/queue.json"
+      ],
+      "inputs": [
+        "products/research/repodocs-dec23/",
+        "products/research/altspace-dec23/funded.json"
+      ],
+      "mission_id": "REPODOCS-CANVAS-EXPORT-DEC23"
+    },
+    "description": "Broker action during THINK-1798058162",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179805816222",
+  "input_sha256": "71693c14660e6d480c520c1a448f240d12ebc1700d1e468485aab6dddadf216e"
+}
