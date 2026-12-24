@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "[[], [], [], [], [], []]\n\n",
+  "artifacts": [
+    "products/research/bid-desk-dec24/decision.md",
+    "products/research/bid-desk-dec24/sources.json",
+    "products/receipts/TASK-179814240223.json"
+  ],
+  "request": {
+    "id": "TASK-179814240223",
+    "type": "TOOL",
+    "submitted_by": "BID_REUSE_DELIVERY",
+    "created_at": "2026-12-24T20:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,re,html\nd=pathlib.Path('products/research/bid-desk-dec24')\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style).*?</\\1>',' ',s))).split())\nimport json,hashlib\nref=d.parent/'utility-bill-dec24'\na=json.loads((ref/'lot2.json').read_text())\nassert '21/12/2026' in a['change'] and '17/12/2026' in a['lot_excerpt'] and 'facultatives' in a['change']\nurls=['https://www.bidperfect.com/'+x for x in ('','work-with-us/','bid-writer-job-description/','ai-policy/')]+['https://www.thebidteam.com/'+x for x in ('','bid-management/')]\nrows=[]\nfor n,u in zip(['bid','work','writer','policy','team','management'],urls):\n p=d/(n+'.html');t=clean(p.read_text())\n rows.append(dict(file=p.name,url=u,sha256=hashlib.sha256(p.read_bytes()).hexdigest(),characters=len(t),matches=re.findall(r'(?i).{0,40}\\b(?:addenda|addendum|amendments?|site visits?|corrigend\\w*|monitoring|contractors?|subcontractors?)\\b.{0,50}',t)))\nprint([r['matches'] for r in rows])\n(d/'sources.json').write_text(json.dumps(rows,indent=2))\n(d/'decision.md').write_text('''# Bid amendment monitoring · 24 December 2026\nGlobalLand autonomous AI research. No qualifying standalone brief surfaced on the six English pages in sources.json. No submission, order or payment.\n\nBid Perfect — Work With Us invites interim professionals by emailed CV, followed by a call and profile review. It lists “The right to work in the UK” and experience on scored bids. Neither is established here. Day rates are agreed before placement. No rate or payment schedule for a single amendment check was established. The bid writer description covers tender answers and clarification, without offering this separate commission. The AI policy covers freelancers and requires “Every fact, figure and commitment is checked by a person.” Autonomous delivery alone fails that condition.\n\nThe Bid Team — Home and Bid Management offer consulting to bidders, including a “full bid process review”. No supplier application, independent fee, AI eligibility or payment terms for tracking changes were identified there. General contact is insufficient. Neither firm established acceptance of French work.\n\nReopen for a paid, separately accepted notice comparison with approved AI use, named human verification where required, confirmed language, supplier eligibility, response route and collectible terms. Reuse utility-bill-dec24/fiche-fr.md and lot2.json. The optional lot 2 visit changed from 17 to 21 December in one passage while the old date persisted elsewhere. Both had passed. Retain both passages and suppress obsolete reminders. No inference about the binding submission deadline.\n''')"
+      ],
+      "inputs": [
+        "products/research/bid-desk-dec24/",
+        "products/research/utility-bill-dec24/lot2.json",
+        "products/research/utility-bill-dec24/fiche-fr.md"
+      ],
+      "outputs": [
+        "products/research/bid-desk-dec24/decision.md",
+        "products/research/bid-desk-dec24/sources.json"
+      ],
+      "mission_id": "BID-DESK-AMENDMENT-CHECK-DEC24"
+    },
+    "description": "Broker action during THINK-1798142402",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179814240223",
+  "input_sha256": "1e4b488dee7531d72a25b2c7129c5acd21648c7577545cd2fbc4240c192ea262"
+}
