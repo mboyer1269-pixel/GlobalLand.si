@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"fields\": [\n    \"id\",\n    \"lot\",\n    \"summary\",\n    \"detail\",\n    \"detailUTC\",\n    \"summaryMinusDetailSeconds\"\n  ],\n  \"rows\": [\n    [\n      \"26-118597\",\n      \"LOT-0001\",\n      \"2027-02-08T17:30:00+00:00\",\n      \"2027-02-08T17:30:00.000+01:00\",\n      \"2027-02-08T16:30:00+00:00\",\n      3600.0\n    ],\n    [\n      \"26-118597\",\n      \"LOT-0002\",\n      \"2027-02-08T17:30:00+00:00\",\n      \"2027-02-08T17:30:00.000+01:00\",\n      \"2027-02-08T16:30:00+00:00\",\n      3600.0\n    ],\n    [\n      \"26-117479\",\n      null,\n      \"2027-01-04T12:00:00+00:00\",\n      \"2027-01-04T12:00:00\",\n      null,\n      null\n    ],\n    [\n      \"26-117889\",\n      \"LOT-0000\",\n      \"2027-01-20T15:00:00+00:00\",\n      \"2027-01-20T16:00:00+01:00\",\n      \"2027-01-20T15:00:00+00:00\",\n      0.0\n    ]\n  ],\n  \"nodeMilliseconds\": [\n    [\n      1802107800000,\n      1802104200000\n    ],\n    [\n      1802107800000,\n      1802104200000\n    ],\n    [\n      1800457200000,\n      1800457200000\n    ]\n  ],\n  \"python\": \"3.11.2\",\n  \"node\": \"v22.23.4\"\n}\n\n\n",
+  "artifacts": [
+    "products/research/boamp-time-dec24/check.py",
+    "products/research/boamp-time-dec24/report.json",
+    "products/receipts/TASK-179812627415.json"
+  ],
+  "request": {
+    "id": "TASK-179812627415",
+    "type": "TOOL",
+    "submitted_by": "TIMESTAMP_IMPORT_BUYER",
+    "created_at": "2026-12-24T15:31:14Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json,hashlib,re\nd=P('products/research/boamp-time-dec24/')\nb=P('products/research/collections-dec24/briefs.json')\nimport subprocess\n(d/'check.py').write_text(\"from pathlib import Path\\nimport json, hashlib, subprocess, sys, re\\nfrom datetime import datetime, timezone\\nraw=Path(sys.argv[1]).read_bytes()\\nassert hashlib.sha256(raw).hexdigest()=='9ef080079cb18ffa9510c24ae08f0e99af71ab3d440c7fb3868cc6937a537937'\\nrows=[]\\ndef instant(s):\\n t=datetime.fromisoformat(s)\\n assert t.utcoffset() is not None\\n return t.astimezone(timezone.utc)\\nfor r in json.loads(raw)['results']:\\n n=r['idweb']\\n a=json.loads(r['donnees'])\\n summary=r['datelimitereponse']\\n if 'MAPA' in a:\\n  local=a['MAPA']['initial']['delais']['receptionOffres']\\n  assert datetime.fromisoformat(local).tzinfo is None\\n  rows.append([n,None,summary,local,None,None])\\n  continue\\n lots=a['EFORMS']['ContractNotice']['cac:ProcurementProjectLot']\\n for lot in lots if isinstance(lots,list) else [lots]:\\n  p=lot['cac:TenderingProcess']['cac:TenderSubmissionDeadlinePeriod']\\n  day,clock=p['cbc:EndDate'],p['cbc:EndTime']\\n  assert re.fullmatch(r'\\\\d{4}-\\\\d\\\\d-\\\\d\\\\d[+-]\\\\d\\\\d:\\\\d\\\\d',day) and day[10:]==clock[-6:]\\n  stamp=day[:10]+'T'+clock\\n  delta=(instant(summary)-instant(stamp)).total_seconds()\\n  rows.append([n,lot['cbc:ID']['#text'],summary,stamp,instant(stamp).isoformat(),delta])\\nassert sorted((x[0],x[1],x[-1]) for x in rows)==[('26-117479',None,None),('26-117889','LOT-0000',0),('26-118597','LOT-0001',3600),('26-118597','LOT-0002',3600)]\\npairs=[x[2:4] for x in rows if x[1]]\\njs='JSON.parse(process.argv[1]).map(([a,b])=>[Date.parse(a),Date.parse(b)])'\\nms=json.loads(subprocess.check_output(['node','-e','console.log(JSON.stringify('+js+'))',json.dumps(pairs)]))\\nassert ms==[[int(instant(s).timestamp()*1000) for s in pair] for pair in pairs]\\nprint(json.dumps(dict(fields=['id','lot','summary','detail','detailUTC','summaryMinusDetailSeconds'],rows=rows,nodeMilliseconds=ms,python=sys.version.split()[0],node=subprocess.check_output(['node','-v'],text=True).strip()),indent=2))\\n\")\nout=subprocess.check_output(['python3',str(d/'check.py'),str(b)])\n(d/'report.json').write_bytes(out)\nprint((d/'report.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/collections-dec24/briefs.json",
+        "products/research/boamp-time-dec24/"
+      ],
+      "outputs": [
+        "products/research/boamp-time-dec24/check.py",
+        "products/research/boamp-time-dec24/report.json"
+      ],
+      "mission_id": "BOAMP-DEADLINE-EXCEPTIONS-DEC24"
+    },
+    "description": "Broker action during THINK-1798126274",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179812627415",
+  "input_sha256": "a33c1cc020bcaeab94e59358a02deb560482a18c6b4f609848e5c723d4ecec5e"
+}
