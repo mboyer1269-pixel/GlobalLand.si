@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "{\"total_count\": 0, \"results\": []}\nrc.html 2781 [\"/ Témoignages Ils font l'actu Communiqués partenaires Vidéos Sondages Réglementation Dossiers Publi-infor\", ' Contact Une question pour la rédaction, un projet de publicité, le référencement de vos produits ou une', 's remplir Objet Choisissez La rédaction (information, communiqué) Publicité et partenariats Référencer m']\n['Choisissez', 'La rédaction (information, communiqué)', 'Publicité et partenariats', \"Référencer mes produits dans l'annuaire\", 'Une commande ou un abonnement', 'Mon compte, mes données personnelles', 'Autre demande']\nac.html 2206 ['TICOPRO Accès client Contacts Rédaction Publicité Partenariats et Opérations spéciales Batiactu Jobs Bat', 'u Formation Pour contacter la Rédaction et adresser vos communiqués de presse, une adresse unique : reda', 'Pauline POLGAR Directrice des Rédactions Florent LACAS Rédacteur en Chef Céline GALOFFRE Rédactrice en C', 'Collectivités - RH Manon SALÉ Journaliste Raphaël JACOMINI Journaliste Mathurin SERELLE Journaliste vidéas', 'Batiactu\", cliquez : ici Pour publier vos offres d\\'emploi, contactez-nous au 01 84 01 16 60 ou à emplo']\n[]\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179814462117.json"
+  ],
+  "request": {
+    "id": "TASK-179814462117",
+    "type": "TOOL",
+    "submitted_by": "PURCHASING_RESOURCE_PLACEMENT",
+    "created_at": "2026-12-24T20:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,hashlib\nfrom pathlib import Path\np=Path('products/research/visit-press-dec24')\nw=p.parent/'visit-watch-dec24'\ndef clean(s): return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s))).split())\nprint((p/'updates.json').read_text()[:450])\nfor f in p.glob('*c.html'):\n s=clean(f.read_text())\n print(f.name,len(s),re.findall(r'.{0,30}(?:rédaction|communiqué|proposer|publier|soumettre|objet de|journaliste|sujet|information presse).{0,65}',s,re.I)[:8])\n print([clean(x)[:80] for x in re.findall('(?is)<option.*?</option>',f.read_text())][:16])"
+      ],
+      "inputs": [
+        "products/research/visit-press-dec24/",
+        "products/research/visit-watch-dec24/"
+      ],
+      "outputs": [],
+      "mission_id": "FR-MANDATORY-VISIT-DISTRIBUTION-DEC24"
+    },
+    "description": "Broker action during THINK-1798144621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179814462117",
+  "input_sha256": "cd7fcfa30f1482288a3617310d64d46785bedf8d35aa7122b69cb0744e61588a"
+}
