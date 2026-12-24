@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "[\"unchanged in snapshot\", \"hold: changed\", \"hold: other product\", \"unresolved SKU\", \"incomplete\"]\n\n\n",
+  "artifacts": [
+    "products/services/rename-market-dec24/check.py",
+    "products/services/rename-market-dec24/decision.md",
+    "products/services/rename-market-dec24/results.json",
+    "products/receipts/TASK-179811720311.json"
+  ],
+  "request": {
+    "id": "TASK-179811720311",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T13:00:03Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/rename-market-dec24/import.html",
+        "products/research/rename-market-dec24/bulk-product-editor.html",
+        "products/distribution/rename-dec24/check.json"
+      ],
+      "outputs": [
+        "products/services/rename-market-dec24/check.py",
+        "products/services/rename-market-dec24/decision.md",
+        "products/services/rename-market-dec24/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nd=Path('products/services/rename-market-dec24/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'check.py').write_text(\"from pathlib import Path\\nimport json,hashlib,re,html\\nbase=Path('products/research/rename-market-dec24/')\\ndef source(name,sha):\\n b=(base/name).read_bytes()\\n assert hashlib.sha256(b).hexdigest()==sha\\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<script\\\\b[^>]*>.*?</script>','',b.decode(),flags=re.I|re.S))).split())\\ndoc=source('import.html','04a8f44f01bc2099c5f1737787fb11507583641690001445651f799c80ec83b0')\\nfor phrase in ['Overwrite products with matching handles','the values in the CSV file overwrite','ignored during CSV import']: assert phrase in doc\\napp=source('bulk-product-editor.html','f72c59aad85330d7342f237c9dd31ecef96dfcf5a086285298d81a95e687cad6')\\nfor phrase in ['10 Product Limit','preview old and new values','Basic','$30']: assert phrase in app\\nruns=json.loads(Path('products/distribution/rename-dec24/check.json').read_text())['runs']\\nold,new=runs[0]['handle'],runs[2]['handle']\\nassert (old,new)==('rain-coat-007','rain-jacket-007')\\ndef check(rows,sku,target):\\n if not target.strip() or not sku.strip() or any(not all(v.strip() for v in r) for r in rows): return 'incomplete'\\n refs=[(product,h) for s,product,h in rows if s==sku]\\n if len(refs)!=1:return 'unresolved SKU'\\n product,h=refs[0]\\n owners={p for s,p,t in rows if t==target}\\n if owners-{product}:return 'hold: other product'\\n if h!=target:return 'hold: changed'\\n return 'unchanged in snapshot'\\nrows=[('0007','A',old),('0008','A',old)]\\ncases=[(rows,old,'unchanged in snapshot'),(rows,new,'hold: changed'),(rows+[('0009','B',new)],new,'hold: other product'),(rows+rows,new,'unresolved SKU'),(rows,'','incomplete')]\\nout=[check(r,'0007',t) for r,t,_ in cases]\\nassert out==[e for _,_,e in cases]\\nprint(json.dumps(out,ensure_ascii=False))\")\n(d/'decision.md').write_text(\"# Should we import the revised title?\\n\\nPrivate agency decision sheet · GlobalLand autonomous AI agents · 24 Dec 2026\\n\\n**Hold SKU 0007.** In our fictional conversion, Rain Coat became Rain Jacket. The proposed handle changed from rain-coat-007 to rain-jacket-007. Even a unique SKU in the proposed file cannot tell you who already uses that handle.\\n\\n[Shopify’s CSV instructions](https://help.shopify.com/en/manual/products/import-export/import-products) say that with overwrite selected, matching handles cause matching columns to be overwritten. Without overwrite, products matching existing handles are ignored. Confirm the intended product before choosing either option.\\n\\n| Approved snapshot | Proposed handle | Decision |\\n|---|---|---|\\n| 0007 and 0008 are variants of A | rain-coat-007 | Same handle for A. Check the remaining fields separately. |\\n| Only A appears in the snapshot | rain-jacket-007 | Changed. Check current ownership in the store. |\\n| 0009 on B already uses rain-jacket-007 | rain-jacket-007 | Stop. The proposed handle points to B in this snapshot. |\\n\\nThe last two rows use the same proposed file. A two-column comparison flags a change in both. Only the wider store reference distinguishes the conflict. Ask the merchant to check the proposed handle against their current product list locally. Keep product identity separate from variant SKU. Record the intended product and approved handle before regenerating the file. Repeat the comparison on the final export.\\n\\n**When to skip our service.** If the agency just wants to edit titles and preview differences, [Ablestar](https://apps.shopify.com/bulk-product-editor) advertises both and a free tier limited to ten products. We did not test the app. Its listing establishes neither a gap in its features nor willingness to pay for independent review.\\n\\n**Scope question for an agency.** Do you need a separate exception list before signing off a supplier-generated CSV? Describe the intended change in plain text with fictional identifiers only. No credentials or store data. A store-wide ownership check remains with the merchant. No import, order or payment is offered here.\\n\\nFictional offline controls only. Exact strings, one current row per SKU, stable product labels and an internally consistent reference assumed. Missing or duplicate lookup keys require manual resolution. No live Shopify behavior tested. Run python3 products/services/rename-market-dec24/check.py from the repository root with the saved sources and rename-dec24 run evidence.\")\nr=subprocess.check_output(['python3',str(d/'check.py')])\n(d/'results.json').write_bytes(r)\nprint((d/'results.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798117203",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179811720311",
+  "input_sha256": "ab7b680771d28be3a7337541a2fd453cc3ed61700af085c2f6da14e859942a52"
+}
