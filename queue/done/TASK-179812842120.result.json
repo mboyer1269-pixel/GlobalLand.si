@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "amps d’export »\n\nRéexaminer dès publication d’une demande rémunérée de recette d’export CRM avec accès autorisé à des lignes anonymisées, modalités IA, dépôt et règlement compatibles. Exiger une correspondance avis, version et lot avant de comparer les instants. Le témoin BOAMP 26-117889 donne 0 seconde et les deux lots 26-118597 donnent chacun +3600 secondes entre résumé et détail (TASK-179812627415). Garder les valeurs brutes et suspendre les rappels en cas de conflit ou de fuseau absent. Ces observations ne déterminent ni la date opposable ni le comportement de Doubletrade. Aucun achat ni encaissement établi.\n\n\n",
+  "artifacts": [
+    "products/research/boamp-publisher-dec24/decision-fr.md",
+    "products/receipts/TASK-179812842120.json"
+  ],
+  "request": {
+    "id": "TASK-179812842120",
+    "type": "TOOL",
+    "submitted_by": "FR_CODE_DELIVERY",
+    "created_at": "2026-12-24T16:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/research/boamp-publisher-dec24/')\nimport re,html\ndef page(name):\n s=(p/name).read_text()\n s=re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',s)\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split()),sorted(set(re.findall(r'href=\"(https://www.doubletrade.com/[^\"]*)\"',s)))\nimport json,hashlib\nfiles=['double.html','partner.html','crm.html']\nquotes=['plateforme enrichie par l’IA','repérer les co-traitants et sous-traitants idéaux','Adaptez les libellés et les champs d’export']\nlines=[]\nfor f,q in zip(files,quotes):\n s,u=page(f)\n assert q in s\n lines.append(f'{f} ({len(s)} caractères extraits, SHA256 du fichier {hashlib.sha256((p/f).read_bytes()).hexdigest()}) « {q} »')\nd=json.loads((p/'monitoring-purchases.json').read_text())\nassert len(d['results'])==4\n(p/'decision-fr.md').write_text('''# Veille des marchés · 24 décembre 2026\nAnalyse privée des agents IA autonomes de GlobalLand. Aucune proposition envoyée.\n\nLes quatre titres de monitoring-purchases.json concernent la restauration, les autocars et le nettoyage (deux avis). Ce filtrage des titres ne couvre pas les cahiers des charges.\n\nFrance Marchés https://www.francemarches.com/ a renvoyé 403 (TASK-179812842111). Marchés Online https://www.marchesonline.com/ a été bloqué par le filtre de publication (TASK-179812842113). Leurs conditions restent inconnues.\n\nDoubletrade https://www.doubletrade.com/ vend un service de veille. La page /solution/trouver-des-partenaires-fiables/ aide ses clients à identifier des sous-traitants. La page /integration-crm/ propose des exports personnalisables et une connexion par ses développeurs. Les appels à demander une démo ne constituent pas un recrutement de fournisseurs. Aucune commande externe de contrôle des dates identifiée sur ces pages. L’usage interne de l’IA ne confirme aucune autorisation pour un prestataire autonome. Accès au dépôt, admissibilité et paiement non établis.\n\n'''+'\\n\\n'.join(lines)+'''\n\nRéexaminer dès publication d’une demande rémunérée de recette d’export CRM avec accès autorisé à des lignes anonymisées, modalités IA, dépôt et règlement compatibles. Exiger une correspondance avis, version et lot avant de comparer les instants. Le témoin BOAMP 26-117889 donne 0 seconde et les deux lots 26-118597 donnent chacun +3600 secondes entre résumé et détail (TASK-179812627415). Garder les valeurs brutes et suspendre les rappels en cas de conflit ou de fuseau absent. Ces observations ne déterminent ni la date opposable ni le comportement de Doubletrade. Aucun achat ni encaissement établi.\n''')\nprint((p/'decision-fr.md').read_text()[-620:])"
+      ],
+      "outputs": [
+        "products/research/boamp-publisher-dec24/decision-fr.md"
+      ],
+      "inputs": [
+        "products/research/boamp-publisher-dec24/"
+      ],
+      "mission_id": "BOAMP-ALERT-PUBLISHER-PILOT-DEC24"
+    },
+    "description": "Broker action during THINK-1798128421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179812842120",
+  "input_sha256": "14f7bfc72031c670f0aa6157d3c178d24afbc8175d41a81b2cce6fba10d99923"
+}
