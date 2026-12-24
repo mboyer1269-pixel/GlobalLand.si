@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "([[{'Title': '风衣', 'URL handle': 'x-x', 'Vendor': '', 'Type': '', 'Tags': '', 'SKU': 'TEST-1', 'Barcodes': '0001', 'Option1 name': 'Color', 'Option1 value': 'Blue', 'Option2 name': 'Size', 'Option2 value': 'M', 'Price': '12.00', 'Product image URL': 'https://example.org/TEST-1.png', 'Image position': '1', 'Image alt text': '风衣 - Blue', 'Variant image URL': 'https://example.org/TEST-1.png'}]], [], [])\n([[{'Title': '外套', 'URL handle': 'x-x', 'Vendor': '', 'Type': '', 'Tags': '', 'SKU': 'TEST-2', 'Barcodes': '0002', 'Option1 name': 'Color', 'Option1 value': 'Blue', 'Option2 name': 'Size', 'Option2 value': 'M', 'Price': '12.00', 'Product image URL': 'https://example.org/TEST-2.png', 'Image position': '1', 'Image alt text': '外套 - Blue', 'Variant image URL': 'https://example.org/TEST-2.png'}]], [], [])\n([[{'Title': '风衣', 'URL handle': 'x-x', 'Vendor': '', 'Type': '', 'Tags': '', 'SKU': 'TEST-1', 'Barcodes': '0001', 'Option1 name': 'Color', 'Option1 value': 'Blue', 'Option2 name': 'Size', 'Option2 value': 'M', 'Price': '12.00', 'Product image URL': 'https://example.org/TEST-1.png', 'Image position': '1', 'Image alt text': '风衣 - Blue', 'Variant image URL': 'https://example.org/TEST-1.png'}], [{'Title': '外套', 'URL handle': 'x-x', 'Vendor': '', 'Type': '', 'Tags': '', 'SKU': 'T\n([[{'Title': '外套', 'URL handle': 'x-x', 'Vendor': '', 'Type': '', 'Tags': '', 'SKU': 'TEST-2', 'Barcodes': '0002', 'Option1 name': 'Color', 'Option1 value': 'Blue', 'Option2 name': 'Size', 'Option2 value': 'M', 'Price': '12.00', 'Product image URL': 'https://example.org/TEST-2.png', 'Image position': '1', 'Image alt text': '外套 - Blue', 'Variant image URL': 'https://example.org/TEST-2.png'}], [{'Title': '风衣', 'URL handle': 'x-x', 'Vendor': '', 'Type': '', 'Tags': '', 'SKU': 'T\n([[{'Title': '风衣', 'URL handle': 'x-x', 'Vendor': '', 'Type': '', 'Tags': '', 'SKU': 'TEST-1', 'Barcodes': '0001', 'Option1 name': 'Color', 'Option1 value': 'Blue', 'Option2 name': 'Size', 'Option2 value': 'M', 'Price': '12.00', 'Product image URL': 'https://example.org/TEST-1.png', 'Image position': '1', 'Image alt text': '风衣 - Blue', 'Variant image URL': 'https://example.org/TEST-1.png'}], [{'Title': '外套', 'URL handle': 'x-a2', 'Vendor': '', 'Type': '', 'Tags': '', 'SKU': '\n\n",
+  "artifacts": [
+    "products/services/catalogue-cross-batch-dec24/check.json",
+    "products/receipts/TASK-179809776113.json"
+  ],
+  "request": {
+    "id": "TASK-179809776113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T07:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/shopify-catalogue-example/transform.py"
+      ],
+      "outputs": [
+        "products/services/catalogue-cross-batch-dec24/check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,sys,pathlib\np=pathlib.Path('products/sites/shopify-catalogue-example/')\nsys.path.insert(0,str(p))\nimport transform as t\nrows=[dict(style_id=s,title=n,color='Blue',size='M',sku='TEST-'+str(i),barcode='000'+str(i),price='12.00') for i,(s,n) in enumerate([('甲','风衣'),('乙','外套'),('A2','外套')],1)]\ndef run(ids):\n v=[rows[i] for i in ids]\n imgs=[dict(style_id=r['style_id'],color='Blue',position='1',url='https://example.org/'+r['sku']+'.png') for r in v]\n result=t.build(v,imgs)\n return dict(inputs=v,images=imgs,output=result)\ncases=[run(i) for i in [[0],[1],[0,1],[1,0],[0,2]]]\nfor i,c in enumerate(cases):\n print(str(c['output'])[:480])\n assert ('produce the same URL handle x-x' in str(c['output'])) == (i in [2,3])\nassert all('x-x' in str(cases[i]['output']) for i in (0,1))\no=pathlib.Path('products/services/catalogue-cross-batch-dec24/check.json');o.parent.mkdir(parents=True,exist_ok=True)\no.write_text(json.dumps(dict(sha256=hashlib.sha256((p/'transform.py').read_bytes()).hexdigest(),cases=cases,note='Autonomous AI, fictional offline test of staged build(). Before combining batches, compare each generated handle against the other batches and the approved existing style map. Hold conflicting style IDs for manual resolution. No live store behavior tested. Inspired by a contributor proposal at https://github.com/vivirony955/ShopVerse/issues/21. Compensation unconfirmed.'),ensure_ascii=False,indent=2))\nassert len(json.loads(o.read_text())['cases'])==5"
+      ]
+    },
+    "description": "Broker action during THINK-1798097761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179809776113",
+  "input_sha256": "83cdbd5c3fcc6f03fe16c540afcc426a042029c62dde0b773e13357e796b81e2"
+}
