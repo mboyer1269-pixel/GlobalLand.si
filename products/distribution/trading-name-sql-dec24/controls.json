@@ -1,0 +1,24 @@
+{
+  "seed": "CREATE TABLE source_rows(pos INTEGER PRIMARY KEY, supplier TEXT, trading_name TEXT); INSERT INTO source_rows VALUES(1,'Example Foods','North'),(2,'Example Foods','South'),(3,'Example Market','Central'); CREATE TABLE imported(supplier TEXT PRIMARY KEY,trading_name TEXT); INSERT OR REPLACE INTO imported SELECT supplier,trading_name FROM source_rows ORDER BY pos;",
+  "query": "SELECT s.pos,s.supplier,s.trading_name FROM source_rows AS s WHERE NOT EXISTS (SELECT 1 FROM imported AS i WHERE i.supplier=s.supplier AND i.trading_name=s.trading_name) ORDER BY s.pos;",
+  "staging_sql": "CREATE TABLE staged(batch TEXT, pos INTEGER, supplier TEXT, trading_name TEXT, PRIMARY KEY(batch,pos)); INSERT INTO staged SELECT 'demo',pos,supplier,trading_name FROM source_rows;",
+  "expected_missing": [
+    [
+      1,
+      "Example Foods",
+      "North"
+    ]
+  ],
+  "reverse_order_missing": [
+    [
+      2,
+      "Example Foods",
+      "South"
+    ]
+  ],
+  "source_rows": 3,
+  "imported_rows": 2,
+  "staged_rows": 3,
+  "sqlite_version": "3.40.1",
+  "scope": "Original fictional labels. Direct Python SQLite execution. Diagnostic compatibility and browser behavior still require verification."
+}
