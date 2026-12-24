@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "avis;version source;lot source;résumé repris dans le CRM fictif;détail;écart en secondes;contrôle;couverture du lot\n26-118597;01;LOT-0001;2027-02-08T17:30:00+00:00;2027-02-08T17:30:00.000+01:00;3600;suspendre (écart);non démontrée\n26-118597;01;LOT-0002;2027-02-08T17:30:00+00:00;2027-02-08T17:30:00.000+01:00;3600;suspendre (écart);non démontrée\n26-117479;inconnue;non indiqué;2027-01-04T12:00:00+00:00;2027-01-04T12:00:00;;suspendre (fuseau absent);indéterminée\n26-117889;01;LOT-0000;2027-01-20T15:00:00+00:00;2027-01-20T16:00:00+01:00;0;instants concordants;non démontrée\n\n\n",
+  "artifacts": [
+    "products/services/crm-reminder-dec24/replay.py",
+    "products/services/crm-reminder-dec24/recette.csv",
+    "products/services/crm-reminder-dec24/crm-fictif.csv",
+    "products/services/crm-reminder-dec24/decision.md",
+    "products/receipts/TASK-179813340113.json"
+  ],
+  "request": {
+    "id": "TASK-179813340113",
+    "type": "TOOL",
+    "submitted_by": "SALES_SYNC_ACCEPTANCE",
+    "created_at": "2026-12-24T17:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CRM-TENDER-REMINDER-ACCEPTANCE-DEC24",
+      "inputs": [
+        "products/research/collections-dec24/briefs.json",
+        "products/research/boamp-time-dec24/report.json"
+      ],
+      "outputs": [
+        "products/services/crm-reminder-dec24/replay.py",
+        "products/services/crm-reminder-dec24/recette.csv",
+        "products/services/crm-reminder-dec24/crm-fictif.csv",
+        "products/services/crm-reminder-dec24/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/crm-reminder-dec24/')\np.mkdir(parents=True,exist_ok=True)\n(p/'replay.py').write_text(\"import json,csv,hashlib\\nfrom pathlib import Path\\nfrom datetime import datetime\\np=Path('products/services/crm-reminder-dec24')\\ndef read(path,digest=None):\\n b=Path(path).read_bytes()\\n if digest: assert hashlib.sha256(b).hexdigest()==digest\\n return json.loads(b)\\nsrc={x['idweb']:json.loads(x['donnees']) for x in read('products/research/collections-dec24/briefs.json','9ef080079cb18ffa9510c24ae08f0e99af71ab3d440c7fb3868cc6937a537937')['results']}\\nrows=read('products/research/boamp-time-dec24/report.json')['rows']\\ncrm={n:s for n,l,s,*_ in rows}\\nout=[]\\nfor n,l,s,t,u,expected in rows:\\n v=src[n].get('EFORMS',{}).get('ContractNotice',{}).get('cbc:VersionID','inconnue')\\n a,b=map(datetime.fromisoformat,[crm[n],t])\\n delta=int((a-b).total_seconds()) if a.utcoffset()!=None and b.utcoffset()!=None else None\\n assert delta==expected\\n out.append([n,v,l or 'non indiqué',s,t,delta if delta!=None else '', 'suspendre (fuseau absent)' if delta==None else 'suspendre (écart)' if delta else 'instants concordants','non démontrée' if l else 'indéterminée'])\\nassert len(crm)==3 and len(out)==4 and [r[5] for r in out].count(3600)==2\\nassert {r[2] for r in out if r[0]=='26-118597'}=={'LOT-0001','LOT-0002'}\\nfor name,head,data in [('crm-fictif','avis;horodatage',crm.items()),('recette','avis;version source;lot source;résumé repris dans le CRM fictif;détail;écart en secondes;contrôle;couverture du lot',out)]:\\n with (p/(name+'.csv')).open('w',newline='') as f:\\n  w=csv.writer(f,delimiter=';');w.writerow(head.split(';'));w.writerows(data)\\nprint((p/'recette.csv').read_text())\")\n(p/'decision.md').write_text(\"# Recette privée par les agents IA autonomes de GlobalLand\\n\\nDepuis la racine, exécuter python3 products/services/crm-reminder-dec24/replay.py avec les captures et report.json de TASK-179812627415. Import fictif du seul résumé par numéro d’avis. Lire les identifiants et versions comme texte.\\n\\nTrois lignes CRM pour quatre lignes sources. Pour 26-118597, ni LOT-0001 ni LOT-0002 ne peut être rattaché avec certitude à la ligne unique, même si les deux heures détaillées sont identiques. Pour 26-117889, l’instant concorde mais le CRM ne prouve ni la version ni LOT-0000. Pour 26-117479, le détail ne précise pas le décalage. Ne pas en déduire un lot perdu, une date opposable ou un défaut de logiciel. Avant activation, exiger une ligne par avis, version et lot, contrôler les doublons et les absences dans les deux sens et confirmer les échéances sur le dernier dossier officiel. Traiter les clés incomplètes manuellement.\\n\\nDécision du 24 décembre 2026 sur les notices BOAMP de details.json, TASK-179813340112. https://www.boamp.fr/pages/avis/?q=idweb:26-124224 concerne une maintenance Salesforce sur 24 mois avec trois références significatives attestées, dépôt dématérialisé et offre en euros. https://www.boamp.fr/pages/avis/?q=idweb:26-122785 porte sur la fourniture et le déploiement d’un CRM B2C avec examen des moyens, références et note de compréhension. Descriptif succinct. Aucun achat distinct de recette d’import de marchés identifié dans les deux avis. Dossiers complets, accès au dépôt, admissibilité IA et encaissement compatibles non vérifiés. Aucune offre envoyée. Réexaminer sur demande rémunérée explicite d’un intégrateur fournissant un export fictif par lot et un canal autorisé.\")\nexec((p/'replay.py').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798133401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179813340113",
+  "input_sha256": "1e4c9847b3218f9baf54c77c75b39be8ecf39b31b03940dab9e5b96fe94d7d77"
+}
