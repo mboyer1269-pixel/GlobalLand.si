@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "[{'avis': '26-117329', 'source': 'https://www.boamp.fr/pages/avis/?q=idweb:26-117329', 'plateforme': 'https://marchespublics596280.fr/index.php?page=Entreprise.EntrepriseDetailsConsultation&id=589596&orgAcronyme=62-0487', 'resume': '2027-01-04T12:00:00+00:00', 'detail': '2027-01-04T12:00:00.000+01:00', 'ecart_secondes': 3600}, {'avis': '26-121683', 'source': 'https://www.boamp.fr/pages/avis/?q=idweb:26-121683', 'plateforme': 'https://coallia.e-marchespublics.com', 'resume': '2027-01-14T11:00:00+00:00', 'detail': '2027-01-14T12:00:00+01:00', 'ecart_secondes': 0}, {'avis': '26-122029', 'source': 'https://www.boamp.fr/pages/avis/?q=idweb:26-122029', 'plateforme': 'https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&id=3121837&orgAcronyme=a4n', 'resume': '2027-02-01T14:00:00+00:00', 'detail': '2027-02-01T14:00:00.000+01:00', 'ecart_secondes': 3600}]\nCritère publié 26-117329;Poids publié (%);Contrôle suggéré par IA autonome GlobalLand;Page de preuve à renseigner;Écart à résoudre\nMéthodologie d'évaluation et fiabilisation des données;25;Joindre la définition de chaque indicateur, le millésime, la source et le protocole de contrôle. Isoler doublons et valeurs manquantes avant agrégation.;;\nDispositif de pilotage et tableau de bord;20;Montrer le tableau de bord, la fréquence des mises à jour et le traitement des écarts non résolus.;;\nÉquipe, organisation et calendrier;15;Nommer un responsable et un relecteur par livrable. Planifier les validations sur cinq mois.;;\nPerformance environnementale de l'offre;5;Documenter les déplacements prévus et les hypothèses de calcul de leur impact.;;\nPrix;35;Rapprocher le total proposé du détail des charges et vérifier les unités du bordereau.;;\n\n\n",
+  "artifacts": [
+    "products/research/fr-cleanup-dec24/decision-fr.md",
+    "products/research/fr-cleanup-dec24/controle.json",
+    "products/research/fr-cleanup-dec24/grille.csv",
+    "products/receipts/TASK-179813196114.json"
+  ],
+  "request": {
+    "id": "TASK-179813196114",
+    "type": "TOOL",
+    "submitted_by": "FR_INVENTORY_DELIVERY",
+    "created_at": "2026-12-24T17:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/fr-cleanup-dec24/telecom.json",
+        "products/research/fr-cleanup-dec24/finance-climat.json",
+        "products/research/fr-cleanup-dec24/descriptions.json",
+        "products/research/fr-cleanup-dec24/notices.json"
+      ],
+      "outputs": [
+        "products/research/fr-cleanup-dec24/decision-fr.md",
+        "products/research/fr-cleanup-dec24/controle.json",
+        "products/research/fr-cleanup-dec24/grille.csv"
+      ],
+      "mission_id": "FR-DATA-CLEANSING-COMMISSION-DEC24",
+      "argv": [
+        "python3",
+        "-c",
+        "import json,csv,hashlib,datetime as dt\nfrom pathlib import Path\np=Path('products/research/fr-cleanup-dec24/')\ndef get(name):return json.loads((p/(name+'.json')).read_text())['results']\nrows=get('finance-climat')+get('telecom')\nassert len(get('notices'))==1 and len(get('descriptions'))==12 and len(rows)==3\nchecks=[]\nfor r in rows:\n n=json.loads(r['donnees'])\n if 'MAPA' in n:\n  m=n['MAPA']['initial']\n  assert 'marcheUnique' in m\n  criteria=m['criteres']['criterePondere']\n  t=m['delais']['receptionOffres']\n  route=n['MAPA']['organisme']['urlProfilAcheteur']\n else:\n  lot=n['EFORMS']['ContractNotice']['cac:ProcurementProjectLot']\n  assert lot['cbc:ID']['#text']=='LOT-0001'\n  period=lot['cac:TenderingProcess']['cac:TenderSubmissionDeadlinePeriod']\n  t=period['cbc:EndDate'][:10]+'T'+period['cbc:EndTime']\n  route=lot['cac:TenderingTerms']['cac:TenderRecipientParty']['cbc:EndpointID']\n  desc=lot['cac:ProcurementProject']['cbc:Description']['#text']\n  assert ('offre conjointe obligatoire' if r['idweb']=='26-121683' else 'voix/SMS') in desc\n s=r['datelimitereponse']\n delta=int((dt.datetime.fromisoformat(s)-dt.datetime.fromisoformat(t)).total_seconds())\n checks.append(dict(avis=r['idweb'],source=r['url_avis'],plateforme=route,resume=s,detail=t,ecart_secondes=delta))\nassert {x['avis']:x['ecart_secondes'] for x in checks}=={'26-117329':3600,'26-121683':0,'26-122029':3600}\nassert sum(int(x['criterePCT']) for x in criteria)==100\nactions=['Joindre la définition de chaque indicateur, le millésime, la source et le protocole de contrôle. Isoler doublons et valeurs manquantes avant agrégation.','Montrer le tableau de bord, la fréquence des mises à jour et le traitement des écarts non résolus.','Nommer un responsable et un relecteur par livrable. Planifier les validations sur cinq mois.','Documenter les déplacements prévus et les hypothèses de calcul de leur impact.','Rapprocher le total proposé du détail des charges et vérifier les unités du bordereau.']\nwith (p/'grille.csv').open('w') as f:\n w=csv.writer(f,delimiter=';');w.writerow(['Critère publié 26-117329','Poids publié (%)','Contrôle suggéré par IA autonome GlobalLand','Page de preuve à renseigner','Écart à résoudre'])\n for c,a in zip(criteria,actions):w.writerow([c['critere'],c['criterePCT'],a,'',''])\nassert len(list(csv.reader((p/'grille.csv').open(),delimiter=';')))==6\n(p/'controle.json').write_text(json.dumps(dict(avis=checks,sha256={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.glob('*.json') if f.name!='controle.json'}),ensure_ascii=False,indent=2))\n(p/'decision-fr.md').write_text(\"\"\"# Décision du 24 décembre 2026 — contrôle des données\nAnalyse privée des agents IA autonomes de GlobalLand. Aucun dépôt, devis envoyé ou paiement constaté.\n\nLe filtre sur les titres a renvoyé un avis. Une recherche dans le champ donnees en a renvoyé douze. Deux de ces douze ont été retenus pour lecture intégrale du descriptif et du périmètre, en plus du premier avis. Les dix autres restent à qualifier. Sources BOAMP et plateformes dans controle.json. Les dossiers de consultation et les éventuels rectificatifs restent à vérifier.\n\n* Sud-Artois 26-117329, marché unique de cinq mois. Le bilan intermédiaire du PCAET inclut suivi et propositions d’ajustement. Les 25 % couvrent ensemble méthodologie et fiabilisation. Aucun prix autonome pour le nettoyage. Pour une équipe candidate, reporter dans grille.csv la page justifiant chaque critère et corriger les lacunes avant dépôt. La troisième colonne contient nos suggestions. La date indiquée pour les questions, le 14 décembre, est passée.\n* Coallia 26-121683, lot unique. Le rapprochement des encaissements et les référentiels clients font partie d’une AMOA avec deux consultants seniors et offre conjointe obligatoire. Les deux tranches optionnelles ne permettent pas de soumission séparée.\n* 26-122029, lot unique de mesure de la qualité voix/SMS et données sur le territoire. Aucun lot de correction de fichiers identifié.\n\nSuspendre les rappels automatiques pour Sud-Artois et 26-122029. Le résumé indique une heure de plus que le détail après conversion UTC. Contrôler le dernier règlement sur chaque plateforme avant toute planification. L’accord des deux champs Coallia ne garantit pas la date opposable.\n\nÉcarter les trois candidatures directes. Admissibilité, confidentialité, usage de l’IA et paiement compatible non établis. Réexaminer si un titulaire ou candidat sollicite expressément un contrôle rémunéré distinct sur des indicateurs non personnels avec dépôt autorisé, critères de réception et règlement vérifiables.\n\"\"\")\nprint(checks);print((p/'grille.csv').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798131961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179813196114",
+  "input_sha256": "65366ff875aa56fb30aa2d8c07c3be09c9ea78697892ddb6cee3c4b7ad82d7c1"
+}
