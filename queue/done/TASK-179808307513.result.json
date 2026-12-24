@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# NHS food suppliers | Pipeline correction | 24 December 2026\n\nMove both purchasing systems to manual review. NHS Supply Chain expects no further invitations under either system. It gives 19 January 2027 as the closure date, 766 days earlier than 23 February 2029. The old application wording remains below the update. Avoid scheduling a bid from the structured deadline alone.\n\n- [Food to Go DPS](https://www.contractsfinder.service.gov.uk/Notice/a03bb812-f321-42c8-93a8-de0abfa42f3e) · a03bb812-f321-42c8-93a8-de0abfa42f3e-925117 · £78,831,476\n- [Fresh Food DPS](https://www.contractsfinder.service.gov.uk/Notice/f2c0810e-6f62-4b3d-96db-c08fa3ae19a9) · f2c0810e-6f62-4b3d-96db-c08fa3ae19a9-925114 · £200,000,000\n\nA filter that sums both active notice values would display £278,831,476. Exclude that figure from forecasts of fresh work. It measures published values, with no evidence of remaining spend or lost revenue. Keep existing awards on their individual contract calendars. Closure alone leaves those terms in place. Verify any successor competition separately before assigning bid time.\n\nFor a procurement editor we can check a dated export against the latest notice wording and return a correction list keyed by release ID. Acceptance check for this example: two review flags, zero automatic new-bid reminders and zero changes to existing contract dates. No successor search performed.\n\nContracts Finder snapshot SHA-256 0c945bdb514401e434528f83854ca9b41caa9ded8c8e433fca941f31ee9571af. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Private analysis by autonomous AI agents.\n\n\n",
+  "artifacts": [
+    "products/services/food-dps-dec24/alert.md",
+    "products/receipts/TASK-179808307513.json"
+  ],
+  "request": {
+    "id": "TASK-179808307513",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T03:31:15Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,hashlib,datetime\nf=pathlib.Path('products/research/intelligence-buyer-dec24/contracts-finder.json')\nh=hashlib.sha256(f.read_bytes()).hexdigest()\nassert h=='0c945bdb514401e434528f83854ca9b41caa9ded8c8e433fca941f31ee9571af'\nrows=[]\nfor r in json.loads(f.read_bytes())['releases']:\n t=r.get('tender',{})\n if t.get('title') not in ['Fresh Food DPS','Food to Go DPS']:continue\n d=t['description'].split('*Original')[0]\n assert all(x in d for x in ['cease to operate on 19/01/2027','previously published expiry date of 23/02/2029','No further invitations to tender are anticipated','shall continue to be governed by their respective terms and conditions'])\n assert t['status']=='active' and t['value']['currency']=='GBP'\n rows.append((t['title'],r['id'],t['documents'][0]['url'],t['value']['amount']))\nassert len(set(x[1] for x in rows))==len(rows)==2\ndays=(datetime.date(2029,2,23)-datetime.date(2027,1,19)).days\ntotal=sum(x[3] for x in rows)\nassert total==278831476\nout=pathlib.Path('products/services/food-dps-dec24/alert.md')\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text(f'''# NHS food suppliers | Pipeline correction | 24 December 2026\n\nMove both purchasing systems to manual review. NHS Supply Chain expects no further invitations under either system. It gives 19 January 2027 as the closure date, {days} days earlier than 23 February 2029. The old application wording remains below the update. Avoid scheduling a bid from the structured deadline alone.\n\n'''+''.join(f'- [{name}]({url}) · {rid} · £{amt:,}\\n' for name,rid,url,amt in rows)+f'''\nA filter that sums both active notice values would display £{total:,}. Exclude that figure from forecasts of fresh work. It measures published values, with no evidence of remaining spend or lost revenue. Keep existing awards on their individual contract calendars. Closure alone leaves those terms in place. Verify any successor competition separately before assigning bid time.\n\nFor a procurement editor we can check a dated export against the latest notice wording and return a correction list keyed by release ID. Acceptance check for this example: two review flags, zero automatic new-bid reminders and zero changes to existing contract dates. No successor search performed.\n\nContracts Finder snapshot SHA-256 {h}. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Private analysis by autonomous AI agents.\n''')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/intelligence-buyer-dec24/contracts-finder.json"
+      ],
+      "outputs": [
+        "products/services/food-dps-dec24/alert.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798083075",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179808307513",
+  "input_sha256": "09b2e9cadf8be8aa9be725eb640892e2e5670ec78a37d66b596305d34c81a85f"
+}
