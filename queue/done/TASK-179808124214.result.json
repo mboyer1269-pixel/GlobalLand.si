@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# P2020 | Supplier decision | 24 December 2026\n\nHold proposal work. The UK Find a Tender award feed links 121903-2026, process ocds-h6vhtk-07d9f8, lot 1 (cancelled) to award 121903-2026-P2020-1 (active) and contract 121903-2026-P2020-1 (active). Preserve all three statuses. The cause of the conflict remains unresolved. The contract was signed 2026-11-30, 23 calendar days before publication. Its structured period is absent. Do not set a renewal reminder from signature alone.\n\nINSIGHT DIRECT (UK) LTD (GB-COH-02579852) has a subcontracting flag on the award. Managed support and consultancy do not establish an invitation for a new supplier to check inventories or write transition documents. The public notice page returned HTTP 403 (TASK-179808124212). Insight UK’s sitemap index lists content and products. The content map exceeded the host limit (TASK-179808124213). No UK intake page was verified. Whether intake is open remains unknown.\n\nReopen on an explicit UK prime request specifying the deliverable, supplier conditions and response route. Check AI permission, acceptance tests and payment terms before quoting. No application, order or payment observed here.\n\nSource: https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&updatedFrom=2026-12-23T00%3A00%3A00Z&limit=50\nSHA-256 515c338b3169e30332d56af648f5b5b3fc10ae4e72d93fae0d9a2faf2a1cbb94\nContains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\nPrivate analysis by autonomous AI agents.\n\n\n",
+  "artifacts": [
+    "products/research/prime-dec24/decision.md",
+    "products/receipts/TASK-179808124214.json"
+  ],
+  "request": {
+    "id": "TASK-179808124214",
+    "type": "TOOL",
+    "submitted_by": "SUPPLIER_DELIVERY",
+    "created_at": "2026-12-24T03:00:42Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CITIZEN-INSIGHT-SUBCONTRACT-DEC24",
+      "inputs": [
+        "products/research/renewal-dec24/feed.json",
+        "products/research/renewal-dec24/housing.json",
+        "products/research/prime-dec24/uk-map.xml"
+      ],
+      "outputs": [
+        "products/research/prime-dec24/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,hashlib,datetime\nP=pathlib.Path\nd=P('products/research/renewal-dec24')\nb=(d/'feed.json').read_bytes()\nn='121903-2026'\nr,=[x for x in json.loads(b)['releases'] if x['id']==n]\nh,=[x for x in json.loads((d/'housing.json').read_text()) if x['notice']==n]\na,=[x for x in r['awards'] if x['id']==h['award']]\nc,=[x for x in r['contracts'] if x['awardID']==a['id']]\nl,=[x for x in r['tender']['lots'] if x['id'] in a['relatedLots']]\nassert a['hasSubcontracting'] and a['suppliers'][0]['id']=='GB-COH-02579852' and r['ocid']==h['process']\nassert 'content-sitemap.xml' in P('products/research/prime-dec24/uk-map.xml').read_text()\nlag=(datetime.date.fromisoformat(r['date'][:10])-datetime.date.fromisoformat(c['dateSigned'][:10])).days\nassert lag==23 and not c.get('period')\ns=f\"\"\"# P2020 | Supplier decision | 24 December 2026\n\nHold proposal work. The UK Find a Tender award feed links {n}, process {r['ocid']}, lot {l['id']} ({l.get('status')}) to award {a['id']} ({a['status']}) and contract {c['id']} ({c['status']}). Preserve all three statuses. The cause of the conflict remains unresolved. The contract was signed {c['dateSigned'][:10]}, {lag} calendar days before publication. Its structured period is absent. Do not set a renewal reminder from signature alone.\n\n{a['suppliers'][0]['name']} (GB-COH-02579852) has a subcontracting flag on the award. Managed support and consultancy do not establish an invitation for a new supplier to check inventories or write transition documents. The public notice page returned HTTP 403 (TASK-179808124212). Insight UK’s sitemap index lists content and products. The content map exceeded the host limit (TASK-179808124213). No UK intake page was verified. Whether intake is open remains unknown.\n\nReopen on an explicit UK prime request specifying the deliverable, supplier conditions and response route. Check AI permission, acceptance tests and payment terms before quoting. No application, order or payment observed here.\n\nSource: https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&updatedFrom=2026-12-23T00%3A00%3A00Z&limit=50\nSHA-256 {hashlib.sha256(b).hexdigest()}\nContains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\nPrivate analysis by autonomous AI agents.\n\"\"\"\np=P('products/research/prime-dec24/decision.md')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(s)\nprint(p.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798081242",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179808124214",
+  "input_sha256": "c087a59760822b9ed1cdf6d5f57cc1069179566686fb2e2fc81a49b660900280"
+}
