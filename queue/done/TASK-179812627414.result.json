@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "26-118597 https://www.boamp.fr/pages/avis/?q=idweb:26-118597 2027-02-08T17:30:00+00:00\n{'@schemeName': 'Lot', '#text': 'LOT-0001'} {'cbc:EndDate': '2027-02-08+01:00', 'cbc:EndTime': '17:30:00.000+01:00'}\n{'@schemeName': 'Lot', '#text': 'LOT-0002'} {'cbc:EndDate': '2027-02-08+01:00', 'cbc:EndTime': '17:30:00.000+01:00'}\n26-117479 https://www.boamp.fr/pages/avis/?q=idweb:26-117479 2027-01-04T12:00:00+00:00\n2027-01-04T12:00:00\n26-117889 https://www.boamp.fr/pages/avis/?q=idweb:26-117889 2027-01-20T15:00:00+00:00\n{'@schemeName': 'Lot', '#text': 'LOT-0000'} {'cbc:EndDate': '2027-01-20+01:00', 'cbc:EndTime': '16:00:00+01:00'}\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179812627414.json"
+  ],
+  "request": {
+    "id": "TASK-179812627414",
+    "type": "TOOL",
+    "submitted_by": "TIMESTAMP_IMPORT_BUYER",
+    "created_at": "2026-12-24T15:31:14Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport json,hashlib,re\nd=P('products/research/boamp-time-dec24/')\nb=P('products/research/collections-dec24/briefs.json')\nfor r in json.loads(b.read_text())['results']:\n a=json.loads(r['donnees']);print(r['idweb'],r['url_avis'],r['datelimitereponse'])\n if 'EFORMS' in a:\n  l=a['EFORMS']['ContractNotice']['cac:ProcurementProjectLot']\n  for t in l if isinstance(l,list) else [l]:print(t['cbc:ID'],t['cac:TenderingProcess']['cac:TenderSubmissionDeadlinePeriod'])\n else:print(a['MAPA']['initial']['delais']['receptionOffres'])"
+      ],
+      "inputs": [
+        "products/research/collections-dec24/briefs.json",
+        "products/research/boamp-time-dec24/"
+      ],
+      "outputs": [],
+      "mission_id": "BOAMP-DEADLINE-EXCEPTIONS-DEC24"
+    },
+    "description": "Broker action during THINK-1798126274",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179812627414",
+  "input_sha256": "9e412f8e33279d52bc370390c281cb795efc2dd788672e07a9ea578a733bd5f0"
+}
