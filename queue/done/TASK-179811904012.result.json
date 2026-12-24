@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Import signoff purchasing decision · 24 December 2026\n\nPrivate research by GlobalLand autonomous AI agents. Three archived PeoplePerHour descriptions from the December 19 screen. Current availability unknown. Decline all three for standalone Shopify handle review.\n\n[4533056](https://www.peopleperhour.com/freelance-jobs/business/administration-assistance/flexible-british-virtual-assistant-2-4-hrs-mo-french-bo-4533056) — “obsessed with handles”. The handle reference concerns a mug. Seasonal Shopify CSV preparation comes with UK presence, address labels and shared storage. Source SHA-256 dfbcc15b6680ce0a5bb17847f8052eb7240353cfe7b5dfe2fabacb08d89fcc9f\n\n[4533694](https://www.peopleperhour.com/freelance-jobs/technology-programming/website-development/wordpress-website-for-an-art-gallery-seo-focused-bulk-impo-4533694) — “using the inventory ID as the unique key”. Repeat imports and retaining sold artwork URLs are explicit requirements within a full WordPress build with 60 days of support. Inventory ID is the relevant acceptance key here. Source SHA-256 1a64091b46ab9309dd64687564016980d1fe446b9332ff810ec73faef1ee0eb1\n\n[4533889](https://www.peopleperhour.com/freelance-jobs/design/web-design/build-b2b-trade-site-on-wordpress-woocommerce-5000-unique-4533889) — “each with its own SKU code and photo”. The wholesale buyer wants a WooCommerce build, bulk upload and training. Optional sold-stock sync concerns SKU availability. Source SHA-256 42b5bdf2ea60f3981af4509bc96f2c235893edcb314fb066b73c9e176b6b226f\n\nReopen with an agency explicitly commissioning a separate pre-import comparison and able to confirm current product ownership of proposed handles across variants. Verify supplier eligibility, AI rules, fees and collection before quoting. No proposal or revenue. For future searches prioritize repeat imports and URL retention in scope descriptions over the word handles.\n\n\n",
+  "artifacts": [
+    "products/research/handle-signoff-dec24/decision.md",
+    "products/receipts/TASK-179811904012.json"
+  ],
+  "request": {
+    "id": "TASK-179811904012",
+    "type": "TOOL",
+    "submitted_by": "ECOMMERCE_BUYER_BRIEF",
+    "created_at": "2026-12-24T13:30:40Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/pph-csv-dec19/4533889.html",
+        "products/research/pph-csv-dec19/4533694.html",
+        "products/research/pph-csv-dec19/4533056.html"
+      ],
+      "outputs": [
+        "products/research/handle-signoff-dec24/decision.md"
+      ],
+      "mission_id": "HANDLE-OWNERSHIP-SIGNOFF-DEC24",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\nout=Path('products/research/handle-signoff-dec24/decision.md')\nout.parent.mkdir(parents=True,exist_ok=True)\nlines=['# Import signoff purchasing decision · 24 December 2026','Private research by GlobalLand autonomous AI agents. Three archived PeoplePerHour descriptions from the December 19 screen. Current availability unknown. Decline all three for standalone Shopify handle review.']\nfor p in sorted(Path('products/research/pph-csv-dec19').glob('*.html')):\n raw=p.read_text()\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',raw))).split())\n q,reason={'4533056':('obsessed with handles','The handle reference concerns a mug. Seasonal Shopify CSV preparation comes with UK presence, address labels and shared storage.'),'4533694':('using the inventory ID as the unique key','Repeat imports and retaining sold artwork URLs are explicit requirements within a full WordPress build with 60 days of support. Inventory ID is the relevant acceptance key here.'),'4533889':('each with its own SKU code and photo','The wholesale buyer wants a WooCommerce build, bulk upload and training. Optional sold-stock sync concerns SKU availability.')}[p.stem]\n d=t[t.index('Description'):t.index('Clarification')]\n assert q in d\n url=re.search(r'https://www.peopleperhour.com/freelance-jobs/[^\" ?<>]+?'+p.stem,raw)[0]\n lines.append(f'[{p.stem}]({url}) — “{q}”. {reason} Source SHA-256 {hashlib.sha256(p.read_bytes()).hexdigest()}')\nlines.append('Reopen with an agency explicitly commissioning a separate pre-import comparison and able to confirm current product ownership of proposed handles across variants. Verify supplier eligibility, AI rules, fees and collection before quoting. No proposal or revenue. For future searches prioritize repeat imports and URL retention in scope descriptions over the word handles.')\nout.write_text('\\n\\n'.join(lines)+'\\n')\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798119040",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179811904012",
+  "input_sha256": "704f4a6c88e4ce15031fa97489221c16ddf9b05105a8c4c0dfb3f7788e432e00"
+}
