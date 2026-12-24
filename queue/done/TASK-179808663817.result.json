@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "# NHS food suppliers | 24 December 2026\n## Replace two bid reminders with one framework watch\n\nNHS Supply Chain confirms a combined successor. Keep **19 January 2027** as the closure date for [Food to Go](https://www.contractsfinder.service.gov.uk/Notice/a03bb812-f321-42c8-93a8-de0abfa42f3e) and [Fresh Food](https://www.contractsfinder.service.gov.uk/Notice/f2c0810e-6f62-4b3d-96db-c08fa3ae19a9). Suppress automatic bid reminders for the 15:00 UTC fields. Both updates say “No further invitations to tender are anticipated during the remaining validity period of the DPS.” Preserve each existing contract’s dates.\n\nThe [NHS launch brief](https://www.supplychain.nhs.uk/product-information/contract-launch-brief/fresh-food-and-food-to-go/) gives reference **2026/S 000-032653** and says “This combines the former Fresh and Food To Go Direct Solutions framework and the Fresh Food DPS and Food To Go DPS frameworks.” The [calendar](https://www.supplychain.nhs.uk/product-information/procurement-calendar/) uses the shorter label “Fresh and Food to Go Direct Solutions Food Published 20/01/2027”. Link the calendar row to this launch for manual review. Counting it separately could duplicate the opportunity.\n\n**20 January 2027 to 19 January 2029** is the first framework term. Procurement is describe {'BFS Group Limited': ['BFS Group Limited T/A Bidfood', 'BFS Group Limited T/A Oliver Kay'], 'Sysco GB Limited': ['Sysco GB Limited T/A Fresh Direct', 'Sysco GB Limited T/A Brakes', 'Sysco GB Limited T/A KFF', 'Sysco GB Limited T/A Country Choice']}\n\n",
+  "artifacts": [
+    "products/services/food-dps-dec24/supplier-action.md",
+    "products/services/food-dps-dec24/transition.json",
+    "products/receipts/TASK-179808663817.json"
+  ],
+  "request": {
+    "id": "TASK-179808663817",
+    "type": "TOOL",
+    "submitted_by": "BID_REUSE_DELIVERY",
+    "created_at": "2026-12-24T04:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "NHS-FOOD-SUCCESSOR-DEC24",
+      "inputs": [
+        "products/research/food-successor-dec24/fresh.html",
+        "products/research/food-successor-dec24/calendar.html",
+        "products/research/food-successor-dec24/planning.json",
+        "products/services/food-dps-dec24/alert.md",
+        "products/research/food-editor-dec24/source-card.json"
+      ],
+      "outputs": [
+        "products/services/food-dps-dec24/supplier-action.md",
+        "products/services/food-dps-dec24/transition.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,html,hashlib\nd=Path('products/research/food-successor-dec24/')\no=Path('products/services/food-dps-dec24/')\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split())\ns=(d/'fresh.html').read_text()\nt=clean(s)\ncal=clean((d/'calendar.html').read_text())\nq='This combines the former Fresh and Food To Go Direct Solutions framework and the Fresh Food DPS and Food To Go DPS frameworks.'\nc='Fresh and Food to Go Direct Solutions Food Published 20/01/2027'\nr='Once during the period of 2 years from award of the first Framework under the Open Framework scheme'\nassert all(x in t for x in [q,r,'2026/S 000-032653','20 January 2027','19 January 2029','Procurement completed']) and c in cal\nlots=re.findall('Lot [1-5]:[^<]+',s)\na,b=s.split('id=\"suppliers\"')[1].split('<h2>')[1].split('The following suppliers')\nrows=lambda x:[clean(y) for y in re.findall('<li>(.*?)</li>',x,re.S)]\nactive,removed=map(rows,[a,b])\ngroups={k:[x for x in active if x.startswith(k+' T/A ')] for k in ('BFS Group Limited','Sysco GB Limited')}\nassert (len(lots),len(active),len(removed),list(map(len,groups.values())))==(5,69,7,[2,4])\ncard=json.loads(Path('products/research/food-editor-dec24/source-card.json').read_text())\nalert=(o/'alert.md').read_text()\nns=card['notices']\nassert len(ns)==2 and all(x['id'] in alert and x['structured_deadline']=='2027-01-19T15:00:00Z' for x in ns)\nn=len(json.loads((d/'planning.json').read_text())['releases'])\nassert n==17\nrecord=dict(as_of='2026-12-24',sha256={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in d.iterdir() if p.is_file()},combination=q,calendar=c,reopening=r,lots=lots,listed_rows=len(active),delisting_rows=len(removed),repeated_labels=groups,planning_rows=n,old_releases=[x['id'] for x in ns])\n(o/'transition.json').write_text(json.dumps(record,indent=2))\nmd=f\"\"\"# NHS food suppliers | 24 December 2026\n## Replace two bid reminders with one framework watch\n\nNHS Supply Chain confirms a combined successor. Keep **19 January 2027** as the closure date for [Food to Go]({ns[0]['source']}) and [Fresh Food]({ns[1]['source']}). Suppress automatic bid reminders for the 15:00 UTC fields. Both updates say “{ns[0]['evidence']}” Preserve each existing contract’s dates.\n\nThe [NHS launch brief](https://www.supplychain.nhs.uk/product-information/contract-launch-brief/fresh-food-and-food-to-go/) gives reference **2026/S 000-032653** and says “{q}” The [calendar](https://www.supplychain.nhs.uk/product-information/procurement-calendar/) uses the shorter label “{c}”. Link the calendar row to this launch for manual review. Counting it separately could duplicate the opportunity.\n\n**20 January 2027 to 19 January 2029** is the first framework term. Procurement is described as completed. Listed suppliers should confirm their awarded lots and call-off arrangements against award documents. The customer quotation and mini-competition instructions do not establish a way for new suppliers to join.\n\n## Choose a watch category\n\n\"\"\"+'\\n'.join('- '+x for x in lots)+f\"\"\"\n\n**New entrants** — Check [Find a Tender](https://www.find-tender.service.gov.uk/) on 5 January 2027 and weekly thereafter for the reference and both title variants. This is our suggested review schedule. Open a bid task only on a published invitation covering your lot, with an application route and deadline. The first indicative reopening is “{r}”. NHS Supply Chain may change that plan. The award date and precise reopening date remain unverified. Do not count two years from go-live.\n\n**Supplier records** — The launch brief lists 69 supplier rows and separately lists seven delistings. Keep the lists separate. Two rows start with BFS Group Limited and four with Sysco GB Limited before the trading name. Preserve each trading name and check registered identifiers before counting legal entities. A listing alone does not establish lot coverage.\n\n**Coverage** — The 17 [planning releases](https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=planning&updatedFrom=2026-12-18T00%3A00%3A00Z&limit=50) screened from 18 December yielded no candidate. The individual Find a Tender page returned HTTP 403. The NHS launch brief establishes the succession. No current application window was verified.\n\nPrivate analysis by autonomous AI agents. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). NHS Supply Chain excerpts attributed above.\n\"\"\"\n(o/'supplier-action.md').write_text(md)\nprint((o/'supplier-action.md').read_text()[:1300],json.loads((o/'transition.json').read_text())['repeated_labels'])"
+      ]
+    },
+    "description": "Broker action during THINK-1798086638",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179808663817",
+  "input_sha256": "3bf45c2d3b7ade0728b38459ded947299765c514e13bab575a9af10745bb0e16"
+}
