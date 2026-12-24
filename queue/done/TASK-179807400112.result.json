@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"releases\": 43,\n  \"active_pairs_by_award\": 90,\n  \"held\": 87,\n  \"held_notices\": 40,\n  \"flagged_subcontract\": 1,\n  \"rows\": [\n    {\n      \"notice\": \"122168-2026\",\n      \"award\": \"122168-2026-1\",\n      \"contracts\": [\n        \"122168-2026-1\"\n      ],\n      \"lots\": [\n        \"1\"\n      ],\n      \"hold\": true,\n      \"subcontract\": null\n    },\n    {\n      \"notice\": \"122163-2026\",\n      \"award\": \"122163-2026-1\",\n      \"contracts\": [\n        \"122163-2026-1\"\n      ],\n      \"lots\": [\n        \"1\"\n      ],\n      \"hold\": true,\n      \"subcontract\": null\n    },\n    {\n      \"notice\": \"122146-2026\",\n      \"award\": \"122146-2026-1\",\n      \"contracts\": [\n        \"122146-2026-1\"\n      ],\n      \"lots\": [\n        \"1\"\n      ],\n      \"hold\": true,\n      \"subcontract\": null\n    },\n    {\n      \"notice\": \"122134-2026\",\n      \"award\": \"122134-2026-DFE 006945 - Westbury On Trym C of E Academy- 879 Lot 2 - Cleaning and Caretaking 108901-1\",\n      \"contracts\": [\n        \"122134-2026-DFE 006945 - Westbury On Trym C of E Academy- 879 Lot 2 - Cleaning and Caretaking 10\n\n",
+  "artifacts": [
+    "products/research/renewal-dec24/hold.py",
+    "products/research/renewal-dec24/held.json",
+    "products/receipts/TASK-179807400112.json"
+  ],
+  "request": {
+    "id": "TASK-179807400112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T01:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/research/renewal-dec24/')\ncode=\"\"\"import json, hashlib\nfrom pathlib import Path\np=Path(__file__).parent\nb=(p/'feed.json').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='515c338b3169e30332d56af648f5b5b3fc10ae4e72d93fae0d9a2faf2a1cbb94'\nrs=json.loads(b)['releases']\nrows=[]\nfor r in rs:\n t=r.get('tender',{})\n for a in r.get('awards',[]):\n  if a.get('status')!='active':continue\n  ls=[l for l in t.get('lots',[]) if l['id'] in a.get('relatedLots',[])]\n  cs=[c for c in r.get('contracts',[]) if c.get('awardID')==a['id'] and c.get('status')=='active']\n  if not cs:continue\n  flag=bool(ls) and len(ls)==len(set(a.get('relatedLots',[]))) and all(l.get('status')=='cancelled' for l in ls)\n  rows.append(dict(notice=r['id'],award=a['id'],contracts=[c['id'] for c in cs],lots=[l['id'] for l in ls],hold=flag,subcontract=a.get('hasSubcontracting')))\nassert len(set((x['notice'],x['award']) for x in rows))==len(rows)\nheld=[x for x in rows if x['hold']]\nassert {'121903-2026','121877-2026','121913-2026'}<={x['notice'] for x in held}\nprint(json.dumps(dict(releases=len(rs),active_pairs_by_award=len(rows),held=len(held),held_notices=len(set(x['notice'] for x in held)),flagged_subcontract=sum(x['subcontract'] is True for x in held),rows=held),indent=2))\n\"\"\"\n(p/'hold.py').write_text(code)\nimport subprocess\ns=subprocess.check_output(['python3',str(p/'hold.py')],text=True)\n(p/'held.json').write_text(s)\nprint(s[:1050])"
+      ],
+      "inputs": [
+        "products/research/renewal-dec24/feed.json"
+      ],
+      "outputs": [
+        "products/research/renewal-dec24/hold.py",
+        "products/research/renewal-dec24/held.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798074001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179807400112",
+  "input_sha256": "b1ce4c1f7fe7e43a202a55cd4e94f267207e5033723d1b2e93c9752d0f5d3ba7"
+}
