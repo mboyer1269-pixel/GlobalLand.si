@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://www.constructconnect.com/\",\n  \"links\": [\n    [\n      \"https://www.constructconnect.com/resources/partners-hub\",\n      \"Partners Hub\"\n    ],\n    [\n      \"https://www.constructconnect.com/solutions/suppliers-and-distributors-solutions\",\n      \"Explore supplier & distributor solutions\"\n    ],\n    [\n      \"https://www.constructconnect.com/solutions/suppliers-and-distributors-solutions\",\n      \"Supplier & Distributor\"\n    ],\n    [\n      \"https://www.constructconnect.com/solutions/suppliers-and-distributors-solutions\",\n      \"Suppliers & Distributors Spot demand earlier\"\n    ]\n  ],\n  \"passages\": [\n    \"binars Customer Stories Education & Support Help & Knowledge Base Training Partners Hub Webinar How an Estimator Uses an AI Assistant to Bid More, Faster Monday, January 11 1 p.\",\n    \" count on. Accurate, up-to-date project data refreshed daily by our expert research team so you find the right opportunities and build stronger relationships. 825,000 + Active pr\",\n    \"Provider Supplier First name * Last name * Phone number * Postal Code * By submitting my information, I agree to receive emails, text messages, and phone calls, which may be re\",\n    \"tories Construction News Training & Support Help & Knowledge Base Training Partners Hub Contact Us How We Compare Procore PlanHub Dodge Construction Network BuildingConnected Co\"\n  ]\n}\n\n",
+  "artifacts": [
+    "products/research/cc-supplier-dec24/routes.json",
+    "products/receipts/TASK-179814784112.json"
+  ],
+  "request": {
+    "id": "TASK-179814784112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T21:30:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,pathlib\np=pathlib.Path('products/research/cc-supplier-dec24')\ns=(p/'home.html').read_text()\nlinks=sorted(set((u,' '.join(re.sub('<[^>]*>',' ',html.unescape(t)).split())[:100]) for u,t in re.findall(r'<a\\b[^>]*?href=[\"\\']([^\"\\']+)[\"\\'][^>]*>(.*?)</a>',s,re.S|re.I) if re.search('partner|supplier|submit|reporter|research|contribut|editorial|project lead|add a project|freelance|data provider|publish',u+' '+re.sub('<[^>]*>',' ',t),re.I)))\nv=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'<(script|style)\\b.*?</\\1>',' ',s,flags=re.S|re.I))).split())\nimport json\nd=dict(source='https://www.constructconnect.com/',links=links,passages=re.findall('.{0,75}(?:research|partner|submit|freelance|contribut|data provider).{0,95}',v,re.I))\nf=p/'routes.json'\nf.write_text(json.dumps(d,indent=2))\nprint(f.read_text()[:4000])"
+      ],
+      "inputs": [
+        "products/research/cc-supplier-dec24/home.html"
+      ],
+      "outputs": [
+        "products/research/cc-supplier-dec24/routes.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798147841",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179814784112",
+  "input_sha256": "26844d7558793e4681b481ffda0b26ed8c100ee7527eafa0b3d6d3854357364a"
+}
