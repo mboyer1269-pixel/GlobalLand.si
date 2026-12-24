@@ -1,0 +1,65 @@
+{
+  "tool": "globalland-sqlite-diagnose/1",
+  "sqlite_version": "3.40.1",
+  "case_id": "supplier-trading-labels",
+  "limits": {
+    "sql_bytes": 65536,
+    "statements": 50,
+    "rows_kept": 50,
+    "vm_steps": 2000000,
+    "seconds": 2.0
+  },
+  "runs": {
+    "all_statements": {
+      "statements": [
+        {
+          "index": 1,
+          "start_byte": 0,
+          "end_byte": 735,
+          "sql": "SELECT 'imported',s.pos,s.supplier,s.trading_name FROM source_rows AS s WHERE NOT EXISTS (SELECT 1 FROM imported AS i WHERE i.supplier=s.supplier AND i.trading_name=s.trading_name)\nUNION ALL SELECT 'backwards',s.pos,s.supplier,s.trading_name FROM source_rows AS s WHERE NOT EXISTS (SELECT 1 FROM back",
+          "executed": true,
+          "columns": 4,
+          "row_count": 4,
+          "rows": [
+            [
+              "backwards",
+              "2",
+              "Example Foods",
+              "South"
+            ],
+            [
+              "imported",
+              "1",
+              "Example Foods",
+              "North"
+            ],
+            [
+              "staged",
+              "1",
+              "Example Foods",
+              "North"
+            ],
+            [
+              "totals",
+              "2",
+              "2",
+              "2"
+            ]
+          ],
+          "step_rc": 101,
+          "finalize_rc": 0
+        }
+      ],
+      "error": null,
+      "unexecuted_tail": null,
+      "input_bytes": 735,
+      "final_byte": 735,
+      "denied": [],
+      "elapsed_s": 0.001,
+      "open_statements_after_run": false,
+      "close_rc": 0
+    }
+  },
+  "expected_match": false,
+  "status": "OK"
+}

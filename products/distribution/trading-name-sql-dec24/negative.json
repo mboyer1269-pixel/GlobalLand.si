@@ -1,0 +1,25 @@
+{
+  "case_id": "supplier-trading-labels",
+  "seed_sql": "CREATE TABLE source_rows(pos INTEGER PRIMARY KEY, supplier TEXT, trading_name TEXT); INSERT INTO source_rows VALUES(1,'Example Foods','North'),(2,'Example Foods','South'),(3,'Example Market','Central'); CREATE TABLE imported(supplier TEXT PRIMARY KEY,trading_name TEXT); INSERT OR REPLACE INTO imported SELECT supplier,trading_name FROM source_rows ORDER BY pos;\nCREATE TABLE backwards(supplier TEXT PRIMARY KEY,trading_name TEXT); INSERT OR REPLACE INTO backwards SELECT supplier,trading_name FROM source_rows ORDER BY pos DESC;\nCREATE TABLE staged(batch TEXT, pos INTEGER, supplier TEXT, trading_name TEXT, PRIMARY KEY(batch,pos)); INSERT INTO staged SELECT 'demo',pos,supplier,trading_name FROM source_rows; DELETE FROM staged WHERE pos=1;",
+  "query_sql": "SELECT 'imported',s.pos,s.supplier,s.trading_name FROM source_rows AS s WHERE NOT EXISTS (SELECT 1 FROM imported AS i WHERE i.supplier=s.supplier AND i.trading_name=s.trading_name)\nUNION ALL SELECT 'backwards',s.pos,s.supplier,s.trading_name FROM source_rows AS s WHERE NOT EXISTS (SELECT 1 FROM backwards AS i WHERE i.supplier=s.supplier AND i.trading_name=s.trading_name) \nUNION ALL SELECT 'staged',s.pos,s.supplier,s.trading_name FROM source_rows s WHERE NOT EXISTS (SELECT 1 FROM staged i WHERE i.batch='demo' AND i.pos=s.pos AND i.supplier=s.supplier AND i.trading_name=s.trading_name)\nUNION ALL SELECT 'totals',count(*),(SELECT count(*) FROM imported),(SELECT count(*) FROM backwards) FROM staged WHERE batch='demo' ORDER BY 1,2;",
+  "expected_last_rows": [
+    [
+      "backwards",
+      "2",
+      "Example Foods",
+      "South"
+    ],
+    [
+      "imported",
+      "1",
+      "Example Foods",
+      "North"
+    ],
+    [
+      "totals",
+      "3",
+      "2",
+      "2"
+    ]
+  ]
+}

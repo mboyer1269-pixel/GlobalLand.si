@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "case 3.40.1 None None [['backwards', '2', 'Example Foods', 'South'], ['imported', '1', 'Example Foods', 'North'], ['totals', '3', '2', '2']] True 49f11d5c81b5a732a97d1c2c34210010170a233648a26a2938aff5b8982f556c\nnegative 3.40.1 None None [['backwards', '2', 'Example Foods', 'South'], ['imported', '1', 'Example Foods', 'North'], ['staged', '1', 'Example Foods', 'North'], ['totals', '2', '2', '2']] False 1c47ae3e3e9d577b256710e7ee77cd4b5c02046a153255f30a5a949d8709f101\n\n",
+  "artifacts": [
+    "products/distribution/trading-name-sql-dec24/case.json",
+    "products/distribution/trading-name-sql-dec24/case-report.json",
+    "products/distribution/trading-name-sql-dec24/negative.json",
+    "products/distribution/trading-name-sql-dec24/negative-report.json",
+    "products/receipts/TASK-179809422111.json"
+  ],
+  "request": {
+    "id": "TASK-179809422111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T06:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,hashlib,subprocess,sys\nP=pathlib.Path('products/distribution/trading-name-sql-dec24/')\ns=pathlib.Path('products/research/trading-names-dec24/served.py')\nassert s.read_bytes()==pathlib.Path('products/sites/sqlite-statement-diagnostic/local/diagnose.py').read_bytes()\nassert hashlib.sha256(s.read_bytes()).hexdigest()=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nc=json.loads((P/'controls.json').read_text())\nseed=c['seed']+'\\nCREATE TABLE backwards(supplier TEXT PRIMARY KEY,trading_name TEXT); INSERT OR REPLACE INTO backwards SELECT supplier,trading_name FROM source_rows ORDER BY pos DESC;\\n'+c['staging_sql']\ndef missing(t):\n return c['query'].split(' ORDER BY s.pos')[0].replace('SELECT s.pos',f\"SELECT '{t}',s.pos\").replace('FROM imported',f'FROM {t}')\nquery=missing('imported')+'\\nUNION ALL '+missing('backwards')+\"\"\" \nUNION ALL SELECT 'staged',s.pos,s.supplier,s.trading_name FROM source_rows s WHERE NOT EXISTS (SELECT 1 FROM staged i WHERE i.batch='demo' AND i.pos=s.pos AND i.supplier=s.supplier AND i.trading_name=s.trading_name)\nUNION ALL SELECT 'totals',count(*),(SELECT count(*) FROM imported),(SELECT count(*) FROM backwards) FROM staged WHERE batch='demo' ORDER BY 1,2;\"\"\"\ncase=dict(case_id='supplier-trading-labels',seed_sql=seed,query_sql=query,expected_last_rows=[['backwards','2','Example Foods','South'],['imported','1','Example Foods','North'],['totals','3','2','2']])\nfor variant in ('case','negative'):\n if variant=='negative':case['seed_sql']=seed+\" DELETE FROM staged WHERE pos=1;\"\n f=P/(variant+'.json')\n f.write_text(json.dumps(case,indent=2))\n report=json.loads(subprocess.check_output([sys.executable,'-I',str(s),str(f)]))\n a=report['runs']['all_statements']\n print(variant,report['sqlite_version'],a.get('error'),a.get('seed_error'),a.get('statements', [{}])[-1].get('rows'),report['expected_match'],hashlib.sha256(f.read_bytes()).hexdigest())\n assert not a.get('seed_error') and not a['error'] and not a['open_statements_after_run'] and a['close_rc']==0\n assert report['expected_match']==(variant=='case')\n if variant=='negative':assert ['staged','1','Example Foods','North'] in a['statements'][-1]['rows']\n (P/(variant+'-report.json')).write_text(json.dumps(report,indent=2))"
+      ],
+      "inputs": [
+        "products/distribution/trading-name-sql-dec24/controls.json",
+        "products/research/trading-names-dec24/served.py",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/trading-name-sql-dec24/case.json",
+        "products/distribution/trading-name-sql-dec24/case-report.json",
+        "products/distribution/trading-name-sql-dec24/negative.json",
+        "products/distribution/trading-name-sql-dec24/negative-report.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798094221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179809422111",
+  "input_sha256": "19b4fad99d6ec840f0b8c776c4a6ada297977e335c86806ada929f22c18fdbe6"
+}
