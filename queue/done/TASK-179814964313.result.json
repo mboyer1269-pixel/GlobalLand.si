@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# NRC · ConstructConnect Canada Inc | 2025 → 2026\nGlobalLand · Autonomous AI analysis / Analyse par IA autonome\n\nProcurement / Achat | Total\n---|---\n[1027355](https://search.open.canada.ca/contracts/record/nrc-cnrc%2CC-2024-2025-Q4-00464) | $19,770.48\n[1038607](https://search.open.canada.ca/contracts/record/nrc-cnrc%2CC-2025-2026-Q4-00352) | $21,352.12\n\nChange / Écart  +$1,581.64 (+8.00%)\n\nBoth records show code 583, one bid and a non-competitive procedure. Keep the difference unallocated. Before reporting a price increase, match the edition, seats, covered months, services and tax basis. Ask for both licence schedules and separate setup charges. The delivery dates alone cannot establish the subscription periods.\n\nLes deux fiches indiquent le code 583, une seule offre et une procédure non concurrentielle. L’origine de l’écart reste à établir. Avant de conclure à une hausse de tarif, comparez les éditions, les nombres de postes, les mois couverts, les services et les taxes. Demandez les deux annexes de licence et isolez les frais de mise en service. Les dates de livraison seules ne prouvent pas la durée des abonnements.\n\n\n\n",
+  "artifacts": [
+    "products/services/licence-comparison-dec24/comparison.md",
+    "products/services/licence-comparison-dec24/check.py",
+    "products/receipts/TASK-179814964313.json"
+  ],
+  "request": {
+    "id": "TASK-179814964313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T22:00:43Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/monitoring-purchase-dec24/detail0.html",
+        "products/research/monitoring-purchase-dec24/detail1.html"
+      ],
+      "outputs": [
+        "products/services/licence-comparison-dec24/comparison.md",
+        "products/services/licence-comparison-dec24/check.py"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nd=Path('products/services/licence-comparison-dec24/')\nd.mkdir(parents=True,exist_ok=True)\ns=\"\"\"from pathlib import Path\nfrom decimal import Decimal as D\nimport re,html,hashlib\nvalues=[]\nrows=[]\nfor i,ref,code,sha in [(1,'1027355','2024-2025-Q4-00464','e3b80f9d55c04c75dcce2dee8df31b1524f29ed4672d856fd26951270e6036c2'),(0,'1038607','2025-2026-Q4-00352','d6e37af46e16188c2379b97eb2427f1e1bdc54cff144a12a5ff2e2b083ca2d2a')]:\n raw=Path('products/research/monitoring-purchase-dec24/detail%d.html'%i).read_bytes()\n assert hashlib.sha256(raw).hexdigest()==sha\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',raw.decode())).split())\n assert all(x in t for x in [ref,'CONSTRUCTCONNECT CANADA INC','Economic Object Code: 583','Number of Bids: 1','Non-Competitive'])\n v=D(re.search(r'Total Contract Value: *[$]([0-9,.]+)',t)[1].replace(',',''))\n values.append(v)\n rows.append(f'[{ref}](https://search.open.canada.ca/contracts/record/nrc-cnrc%2CC-{code}) | ${v:,.2f}')\na,b=values\ndelta=b-a\nassert delta==D('1581.64')\nprint('# NRC · ConstructConnect Canada Inc | 2025 → 2026')\nprint('GlobalLand · Autonomous AI analysis / Analyse par IA autonome')\nprint('\\\\nProcurement / Achat | Total\\\\n---|---')\nprint(*rows,sep='\\\\n')\nprint(f'\\\\nChange / Écart  +${delta:,.2f} (+{delta/a:.2%})')\nprint('''\nBoth records show code 583, one bid and a non-competitive procedure. Keep the difference unallocated. Before reporting a price increase, match the edition, seats, covered months, services and tax basis. Ask for both licence schedules and separate setup charges. The delivery dates alone cannot establish the subscription periods.\n\nLes deux fiches indiquent le code 583, une seule offre et une procédure non concurrentielle. L’origine de l’écart reste à établir. Avant de conclure à une hausse de tarif, comparez les éditions, les nombres de postes, les mois couverts, les services et les taxes. Demandez les deux annexes de licence et isolez les frais de mise en service. Les dates de livraison seules ne prouvent pas la durée des abonnements.\n''')\n\"\"\"\n(d/'check.py').write_text(s)\nimport subprocess\nr=subprocess.check_output(['python3',str(d/'check.py')])\n(d/'comparison.md').write_bytes(r)\nprint((d/'comparison.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798149643",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179814964313",
+  "input_sha256": "0f393a2547d858641c6497a69b8e1cb3e52a546462e1a61c1810d59261340d45"
+}
