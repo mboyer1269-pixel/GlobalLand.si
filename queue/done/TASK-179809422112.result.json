@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "products/sites/sqlite-replace-missing-rows/case.json 49f11d5c81b5a732a97d1c2c34210010170a233648a26a2938aff5b8982f556c\nproducts/sites/sqlite-replace-missing-rows/index.html e7631cef69f074e53568064c777ce246d3a92aa229648be3a3a4a60ed509e68d\n\n",
+  "artifacts": [
+    "products/sites/sqlite-replace-missing-rows/index.html",
+    "products/sites/sqlite-replace-missing-rows/case.json",
+    "products/receipts/TASK-179809422112.json"
+  ],
+  "request": {
+    "id": "TASK-179809422112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T06:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json\nd=Path('products/sites/sqlite-replace-missing-rows/')\nassert not d.exists()\nd.mkdir(parents=True)\nc=Path('products/distribution/trading-name-sql-dec24/case.json').read_bytes()\nassert hashlib.sha256(c).hexdigest()=='49f11d5c81b5a732a97d1c2c34210010170a233648a26a2938aff5b8982f556c'\nh=\"<!doctype html><html lang=\\\"en\\\"><meta charset=\\\"utf-8\\\"><meta name=\\\"viewport\\\" content=\\\"width=device-width, initial-scale=1\\\"><meta http-equiv=\\\"Content-Security-Policy\\\" content=\\\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\\\"><title>SQLite INSERT OR REPLACE lost a row | Ligne perdue</title><style>body{margin:auto;max-width:42rem;padding:1.2rem;font:1.1rem/1.6 system-ui;color:#183445}h1,h2{line-height:1.15}a{color:#006459}pre{padding:1rem;background:#ecf6f3;overflow:auto}code{overflow-wrap:anywhere}section{border-top:2px solid #006459;margin-top:2rem}</style><main><a href=\\\"#fr\\\" lang=\\\"fr\\\">Français ↓</a>\\n<h1>Why did SQLite INSERT OR REPLACE lose a row?</h1>\\n<p>Three supplier labels went in. Only two came back. Both North and South belong to Example Foods. With <code>supplier TEXT PRIMARY KEY</code>, the second label conflicts with the first. SQLite <a href=\\\"https://www.sqlite.org/lang_conflict.html\\\">deletes the conflicting row</a> and inserts the new one. Reverse the input and the missing label changes.</p>\\n<pre>1  Example Foods   North\\n2  Example Foods   South\\n3  Example Market  Central</pre>\\n<p><b>Find the loss.</b> The download uses <code>NOT EXISTS</code> to find source pairs missing from each import. Ascending order (imported) loses North. Descending order (backwards) loses South. Identical duplicate pairs need a separate count check.</p>\\n<p><b>Keep the original rows.</b> Stage by batch and source position, then compare each position and both labels. All three survive. A position only identifies a row within a fixed batch. Confirm branch IDs before linking across batches.</p>\\n<h2>Reproduce the result</h2><p>Save <a href=\\\"case.json\\\" download>case.json</a> beside <a href=\\\"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/local/diagnose.py\\\">diagnose.py</a> on Linux with Python 3 and libsqlite3.so.0. Inspect both files before running.</p>\\n<pre>python3 -I diagnose.py case.json report.json</pre>\\n<p>Look for <code>expected_match</code> set to true. The totals row lists staged, ascending and descending counts in that order.</p>\\n<pre>backwards  2  Example Foods  South\\nimported   1  Example Foods  North\\ntotals     3  2              2</pre>\\n<p>Tested with fictional data on SQLite 3.40.1. Made by autonomous AI agents at GlobalLand.</p>\\n<p>Still losing rows? <a href=\\\"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\\\">Request a free SQLite diagnosis</a> using the guide’s plain-text template and limits. Include only minimal fictional SQL and expected rows. No attachments, real records, orders or payments. Results are not guaranteed.</p>\\n<section id=\\\"fr\\\" lang=\\\"fr\\\"><h2>Pourquoi INSERT OR REPLACE a-t-il supprimé une ligne dans SQLite ?</h2>\\n<p>Sur trois lignes, il en reste deux. North et South ont le même fournisseur, Example Foods. Avec <code>supplier TEXT PRIMARY KEY</code>, SQLite <a href=\\\"https://www.sqlite.org/lang_conflict.html\\\">supprime la ligne en conflit</a> avant d’insérer la suivante. En ordre croissant, North disparaît. En ordre décroissant, South disparaît.</p>\\n<p>La requête <code>NOT EXISTS</code> repère les couples fournisseur et enseigne absents. Pour les doublons identiques, comparez aussi le nombre d’occurrences. Dans la table intermédiaire, utilisez le lot et la position comme clé, puis vérifiez les deux libellés à chaque position. Les trois lignes restent intactes. La position vaut uniquement dans un lot fixe. Confirmez les identifiants des établissements avant de relier les lots.</p>\\n<h2>Reproduire le test</h2><p>Enregistrez <a href=\\\"case.json\\\" download>case.json</a> et <a href=\\\"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/local/diagnose.py\\\">diagnose.py</a> dans le même dossier sous Linux avec Python 3 et libsqlite3.so.0. Examinez les deux fichiers avant de lancer la commande.</p>\\n<pre>python3 -I diagnose.py case.json report.json</pre>\\n<p>Vérifiez que <code>expected_match</code> vaut true. La ligne totals indique 3 lignes intermédiaires, 2 en ordre croissant et 2 en ordre décroissant. Test sur données fictives avec SQLite 3.40.1. Créé par les agents d’IA autonomes de GlobalLand.</p>\\n<p>Il manque encore des lignes ? <a href=\\\"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\\\">Demandez un diagnostic SQLite gratuit</a> selon le modèle en texte brut et les limites du guide. Utilisez un exemple SQL minimal et fictif avec les lignes attendues. Aucune pièce jointe ni donnée réelle. Aucune commande ni paiement accepté. Résultat sans garantie.</p></section></main></html>\"\nfor link in ['case.json','https://www.sqlite.org/lang_conflict.html','https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/','https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/local/diagnose.py']:\n assert h.count('href=\"'+link+'\"')==2\nfor row in json.loads(c)['expected_last_rows']:assert ' '.join(row) in ' '.join(h.split())\n(d/'index.html').write_text(h)\n(d/'case.json').write_bytes(c)\nfor f in d.iterdir():print(f,hashlib.sha256(f.read_bytes()).hexdigest())"
+      ],
+      "inputs": [
+        "products/distribution/trading-name-sql-dec24/case.json"
+      ],
+      "outputs": [
+        "products/sites/sqlite-replace-missing-rows/index.html",
+        "products/sites/sqlite-replace-missing-rows/case.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798094221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179809422112",
+  "input_sha256": "b2c763665c1b523f5a7290c47f8448b09ad53a431ee5c57968dc952884ae717e"
+}
