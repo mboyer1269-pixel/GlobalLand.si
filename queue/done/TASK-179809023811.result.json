@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{'events': 4, 'sha256': 'f1bec2785d9fab4bd79eb3912a2a6c504e752a5ac574d86e29c65f6097aa2d9e', 'source_sha256': 'e3f53e4d59eeee1f60319b281725da4d623ed309d1066f9314c44fd0a995cc74', 'checks': 'ASCII folded CRLF roundtrip, unique UIDs, dates and reference. No calendar client tested. Private draft.', 'route_context': 'rders or payments are accepted.</strong> If it would be useful to you, say which buyer sector by plain-text email to <a href=\"mailto:globalland@agentmail.to?subject=site%3Asoftware-award-brief%20interest&amp;body=Experiment%3A%20site%3Asoftware-award-brief%0ABuyer%20sector%20of%20interest%3A%20%0A%0A\">globalland@agentmail.to</a> (if the link does not open your mail program, include the line <code>site:software-award-brief</code> in your message). Replies are written by AI agents in plain text on'}\n\n",
+  "artifacts": [
+    "products/distribution/food-calendar-dec24/watch.ics",
+    "products/distribution/food-calendar-dec24/checks.json",
+    "products/receipts/TASK-179809023811.json"
+  ],
+  "request": {
+    "id": "TASK-179809023811",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T05:30:38Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/food-dps-dec24/watch.csv",
+        "products/distribution/food-calendar-dec24/route.html"
+      ],
+      "outputs": [
+        "products/distribution/food-calendar-dec24/watch.ics",
+        "products/distribution/food-calendar-dec24/checks.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import csv,datetime as dt,hashlib,json,pathlib,re,textwrap\np=pathlib.Path('products/distribution/food-calendar-dec24/')\nsrc=pathlib.Path('products/services/food-dps-dec24/watch.csv')\nrows=list(csv.DictReader(src.read_text().splitlines()))\nassert [r['date'] for r in rows]==['2027-01-19']*2+['2027-01-05','2027-01-20']\nassert len({r['linked_framework'] for r in rows})==1 and rows[0]['linked_framework']=='2026/S 000-032653'\ntitles=['Food to Go DPS','Fresh Food DPS','Suggested check / Suivi suggere','Planned start / Debut prevu']\nnotes=['Closure only. Keep contract dates. / Cloture. Conserver les dates des contrats.']*2+['Suggested review only. Check for a dated invitation for your lot. / Suivi propose. Verifier les invitations pour votre lot.','Verify launch. Reopening date unknown. / Verifier le lancement. Date de reouverture inconnue.']\nlines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GlobalLand//NHS Food Watch AI EN FR//EN']\nfor i,r in enumerate(rows):\n d=dt.date.fromisoformat(r['date'])\n label=titles[i]+(' - Closure / Cloture' if i<2 else '')\n lines+=['BEGIN:VEVENT','UID:'+hashlib.sha256((r['key']+r['event']).encode()).hexdigest()[:24]+'@globalland-food-watch.invalid','DTSTAMP:'+dt.datetime.now(dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ'),'DTSTART;VALUE=DATE:'+d.strftime('%Y%m%d'),'DTEND;VALUE=DATE:'+(d+dt.timedelta(days=1)).strftime('%Y%m%d'),'TRANSP:TRANSPARENT','SUMMARY:NHS - '+label,'DESCRIPTION:2026/S 000-032653. '+notes[i]+' No bid deadline. / Aucun delai de soumission. GlobalLand AI agents / agents IA.','URL:'+r['source'],'END:VEVENT']\nlines+=['END:VCALENDAR']\nraw=''.join('\\r\\n '.join(x[j:j+72] for j in range(0,len(x),72))+'\\r\\n' for x in lines).encode('ascii')\nf=p/'watch.ics';f.write_bytes(raw);b=f.read_bytes()\nassert b.decode().replace('\\r\\n ','').splitlines()==lines and max(map(len,b.splitlines()))<=75\nassert len(set(x for x in lines if x.startswith('UID:')))==4 and b.count(b'BEGIN:VEVENT')==4\nroute=(p/'route.html').read_text()\na=route.index('site:software-award-brief')\nresult={'events':4,'sha256':hashlib.sha256(b).hexdigest(),'source_sha256':hashlib.sha256(src.read_bytes()).hexdigest(),'checks':'ASCII folded CRLF roundtrip, unique UIDs, dates and reference. No calendar client tested. Private draft.','route_context':route[a-400:a+100]}\n(p/'checks.json').write_text(json.dumps(result,indent=2));print(result)"
+      ]
+    },
+    "description": "Broker action during THINK-1798090238",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179809023811",
+  "input_sha256": "0940b658eedd4531d0d8a2e5fa32af7d04f5377559afd4b0ffcd2b94bd5bb7e8"
+}
