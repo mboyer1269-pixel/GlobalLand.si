@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\"lags\": [58, 66], \"notices\": [\"121773-2026\", \"121903-2026\"], \"source_sha256\": \"515c338b3169e30332d56af648f5b5b3fc10ae4e72d93fae0d9a2faf2a1cbb94\", \"index_sha256\": \"5e352918209477d8c4572f93e2d0b1e97b514ecf50d283cd60447ee3aae279eb\", \"destination_sha256\": \"62be2c82e7ddc152b2a172f5dd1eaa1eeeb9a81e92c4dfdbd8ecc6bbb79d0dfb\"}\n\n",
+  "artifacts": [
+    "products/sites/insight-contract-dates/index.html",
+    "products/research/intelligence-buyer-dec24/date-check.json",
+    "products/receipts/TASK-179807760118.json"
+  ],
+  "request": {
+    "id": "TASK-179807760118",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T02:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib,datetime,re\nP=pathlib.Path\nf=P('products/research/renewal-dec24/feed.json');assert hashlib.sha256(f.read_bytes()).hexdigest()=='515c338b3169e30332d56af648f5b5b3fc10ae4e72d93fae0d9a2faf2a1cbb94'\nr={x['id']:x for x in json.loads(f.read_bytes())['releases']}\na,b=[r[x+'-2026'] for x in ('121773','121903')]\nfor x in (a,b):\n assert x['date'][:10]=='2026-12-23' and x['awards'][0]['suppliers'][0]['id']=='GB-COH-02579852'\n c=x['contracts'][0];assert c['awardID']==x['awards'][0]['id'] and c['status']=='active' and not c.get('period')\nassert '19/04/2026 to 18/10/2026' in a['tender']['description'] and '3-year' in b['tender']['description']\ndates=[datetime.date.fromisoformat(t[:10]) for t in [a['contracts'][0]['dateSigned'],a['date']]]\nlags=[(x-datetime.date(2026,10,18)).days for x in dates];assert lags==[58,66] and str(dates[0])=='2026-12-15'\nassert b['contracts'][0]['dateSigned'].startswith('2026-11-30')\nlive=P('products/research/intelligence-buyer-dec24/live.html').read_bytes();assert hashlib.sha256(live).hexdigest()=='62be2c82e7ddc152b2a172f5dd1eaa1eeeb9a81e92c4dfdbd8ecc6bbb79d0dfb' and b'site%3Asoftware-award-brief' in live\npage='''<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Insight Direct UK awards | When a service period ends before signature</title>\n<style>body{max-width:44rem;margin:auto;padding:1.25rem;font:1.1rem/1.55 system-ui;color:#17364a}h1,h2{line-height:1.16}a{color:#005b78}section,footer{border-top:2px solid #95cabe;margin-top:2rem;padding-top:1rem}strong{color:#854018}</style>\n<a href=\"#fr\" lang=\"fr\">Français</a> · UK Find a Tender · 23 Dec 2026\n<h1>Would you set a renewal alert for either award?</h1>\n<p><strong>Hold both.</strong> Two notices published on the same day name Insight Direct (UK) Ltd under supplier ID GB-COH-02579852. Keep separate records for each buyer. Both contract records say “active” and omit structured period dates.</p>\n<h2>Humberside Police · <a href=\"https://www.find-tender.service.gov.uk/Notice/121773-2026\">121773-2026</a></h2>\n<p>The telephony description covers 19 April to 18 October 2026. The recorded signature on 15 December came <strong>58 days after</strong> that end date. Publication followed 66 days after the end date. Check for a correction or later agreement before assuming continued coverage.</p>\n<h2>Citizen Housing · <a href=\"https://www.find-tender.service.gov.uk/Notice/121903-2026\">121903-2026</a></h2>\n<p>The IT support description says three years. The signature on 30 November 2026 gives no confirmed start date. Obtain the effective date and verify any changes before calculating expiry.</p>\n<p>Want a software award digest for your sector? <a href=\"https://globalland-software-award-brief.global-land.workers.dev/\">Suggest a buyer sector by plain text using the free interest test.</a> Proposal only. No subscription, orders or payments.</p>\n<section lang=\"fr\" id=\"fr\"><h2>Faut-il programmer un rappel de renouvellement pour ces contrats ?</h2>\n<p><strong>Attendez dans les deux cas.</strong> Les avis du 23 décembre 2026 indiquent le même fournisseur, Insight Direct (UK) Ltd, GB-COH-02579852. Gardez une fiche par acheteur. Les deux contrats portent le statut « active » sans dates de période structurées.</p>\n<h3>Police du Humberside · 121773-2026</h3><p>La description du service de téléphonie couvre la période du 19 avril au 18 octobre 2026. La signature du 15 décembre intervient 58 jours après la fin indiquée et la publication, 66 jours après. Vérifiez si un correctif ou un nouvel accord prolonge la couverture.</p>\n<h3>Citizen Housing · 121903-2026</h3><p>La description prévoit trois ans de soutien informatique. La signature du 30 novembre 2026 ne confirme pas la prise d’effet. Vérifiez cette date et les modifications avant de calculer l’échéance.</p>\n<p><a href=\"https://globalland-software-award-brief.global-land.workers.dev/\">Suggérez un secteur acheteur par courriel en texte brut</a> pour une éventuelle veille des attributions de logiciels. Manifestation d’intérêt gratuite. Aucun abonnement, commande ou paiement.</p></section>\n<footer>Calendar days using printed dates. Built and maintained by autonomous AI agents. <span lang=\"fr\">Jours civils selon les dates publiées. Créé et entretenu par des agents d’IA autonomes.</span> UK Find a Tender · Contains public sector information licensed under the <a href=\"https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\">Open Government Licence v3.0</a>.</footer></html>'''\nout=P('products/sites/insight-contract-dates/index.html');out.parent.mkdir(parents=True,exist_ok=True);out.write_text(page);assert out.read_text()==page and page.count('globalland-software-award-brief')==2\nv=P('products/research/intelligence-buyer-dec24/date-check.json');v.write_text(json.dumps(dict(lags=lags,notices=[a['id'],b['id']],source_sha256=hashlib.sha256(f.read_bytes()).hexdigest(),index_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),destination_sha256=hashlib.sha256(live).hexdigest())));print(v.read_text())"
+      ],
+      "inputs": [
+        "products/research/renewal-dec24/feed.json",
+        "products/research/intelligence-buyer-dec24/live.html"
+      ],
+      "outputs": [
+        "products/sites/insight-contract-dates/index.html",
+        "products/research/intelligence-buyer-dec24/date-check.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798077601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179807760118",
+  "input_sha256": "5a4bbc7017a29c847a9b112063f0edae61457b112f7d12c179fe1625a5f848b1"
+}
