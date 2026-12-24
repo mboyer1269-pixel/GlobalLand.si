@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "26-123166 ['de la date de réception des factures ou des demandes de paiement équivalen']\n26-117165 ['onnés, 1 984 449 m³ volumes facturés aux abonnés, 2 847 016 m³ volumes pro']\n26-120173 ['onnés, 1 984 449 m³ volumes facturés aux abonnés, 2 847 016 m³ volumes pro']\n{\n  \"source_task\": \"TASK-179814064310\",\n  \"sources\": [\n    \"https://www.boamp.fr/pages/avis/?q=idweb:26-117165\",\n    \"https://www.boamp.fr/pages/avis/?q=idweb:26-120173\"\n  ],\n  \"previous\": \"2d574714-11a1-4ae2-8677-f7e5cbc3c303-01\",\n  \"version\": \"02\",\n  \"lot\": \"LOT-0002\",\n  \"change\": \"lot 2 - Délégation du service public d'assainissement des eaux usées.\\n\\nLes visites des installations du service sont facultatives et se dérouleront le 21/12/2026, sur inscription préalable via le profil d'acheteur au plus tard le 14/12/2026, dans les conditions fixées à l'article 3-5 du règlement de la consultation.\",\n  \"lot_excerpt\": \"Les visites des installations du service sont facultatives et se dérouleront le 17/12/2026, sur inscription préalable via le profil d'acheteur au plus tard le 10/12/2026, \",\n  \"end_raw\": {\n    \"cbc:EndDate\": \"2027-02-15+02:00\",\n    \"cbc:EndTime\": \"12:00:00+02:00\"\n  },\n  \"decision\": \"Conflit interne. Suspendre le rappel de visite et conserver les deux sources.\"\n}\n\n",
+  "artifacts": [
+    "products/research/utility-bill-dec24/check.py",
+    "products/research/utility-bill-dec24/lot2.json",
+    "products/receipts/TASK-179814064311.json"
+  ],
+  "request": {
+    "id": "TASK-179814064311",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T19:30:43Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nf=Path('products/research/utility-bill-dec24/check.py')\nf.write_text(\"from pathlib import Path\\nimport json,hashlib,re\\np=Path('products/research/utility-bill-dec24')\\nraw=(p/'scope.json').read_bytes()\\nassert hashlib.sha256(raw).hexdigest()=='70c173af43bc2cee51c682ef53812f7f867c282ecf8e1986329a876bd9faac6b'\\nrows={r['idweb']:r for r in json.loads(raw)['results']}\\nfor k,r in rows.items():\\n print(k,re.findall(r'.{0,28}factur.{0,40}',r['donnees'],re.I))\\ndef notice(k):return json.loads(rows[k]['donnees'])['EFORMS']['ContractNotice']\\na,b=map(notice,['26-117165','26-120173'])\\nc=b['ext:UBLExtensions']['ext:UBLExtension']['ext:ExtensionContent']['efext:EformsExtension']['efac:Changes']\\nassert c['efbc:ChangedNoticeIdentifier']==a['cbc:ID']['#text']+'-'+a['cbc:VersionID']\\ndef lot(n):return next(l for l in n['cac:ProcurementProjectLot'] if l['cbc:ID']['#text']=='LOT-0002')\\ndef visit(n):return lot(n)['cac:ProcurementProject']['cac:RealizedLocation']['cbc:Description']['#text'].split('Les visites des installations')[1].split('dans les conditions')[0]\\ndef dates(s):return re.findall(r'\\\\d{2}/\\\\d{2}/2026',s)\\nchange=c['efac:Change']['efbc:ChangeDescription']['#text']\\nassert 'lot 2' in change and dates(change)==['21/12/2026','14/12/2026']\\nassert dates(visit(a))==dates(visit(b))==['17/12/2026','10/12/2026']\\ndef end(n):return lot(n)['cac:TenderingProcess']['cac:TenderSubmissionDeadlinePeriod']\\nassert end(a)==end(b)\\nout={'source_task':'TASK-179814064310','sources':[rows[k]['url_avis'] for k in ('26-117165','26-120173')],'previous':c['efbc:ChangedNoticeIdentifier'],'version':b['cbc:VersionID'],'lot':'LOT-0002','change':change,'lot_excerpt':'Les visites des installations'+visit(b),'end_raw':end(b),'decision':'Conflit interne. Suspendre le rappel de visite et conserver les deux sources.'}\\n(p/'lot2.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))\\nprint((p/'lot2.json').read_text())\")\nexec(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/utility-bill-dec24/scope.json"
+      ],
+      "outputs": [
+        "products/research/utility-bill-dec24/check.py",
+        "products/research/utility-bill-dec24/lot2.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798140643",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179814064311",
+  "input_sha256": "44fb1287fd1cb3f98d467c7b0f695998eea4eb09dfa8148202b2407ec6a8e5e2"
+}
