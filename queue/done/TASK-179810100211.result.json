@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"styles\": [\n      \"甲\"\n    ],\n    \"exit\": 0,\n    \"errors\": [],\n    \"sku_handle\": [\n      [\n        \"TEST-1\",\n        \"x-x\"\n      ]\n    ]\n  },\n  {\n    \"styles\": [\n      \"乙\"\n    ],\n    \"exit\": 0,\n    \"errors\": [],\n    \"sku_handle\": [\n      [\n        \"TEST-2\",\n        \"x-x\"\n      ]\n    ]\n  },\n  {\n    \"styles\": [\n      \"甲\",\n      \"乙\"\n    ],\n    \"exit\": 2,\n    \"errors\": [\n      \"styles 甲 and 乙 produce the same URL handle x-x\"\n    ],\n    \"sku_handle\": []\n  },\n  {\n    \"styles\": [\n      \"乙\",\n      \"甲\"\n    ],\n    \"exit\": 2,\n    \"errors\": [\n      \"styles 乙 and 甲 produce the same URL handle x-x\"\n    ],\n    \"sku_handle\": []\n  },\n  {\n    \"styles\": [\n      \"甲\",\n      \"A2\"\n    ],\n    \"exit\": 0,\n    \"errors\": [],\n    \"sku_handle\": [\n      [\n        \"TEST-1\",\n        \"x-x\"\n      ],\n      [\n        \"TEST-3\",\n        \"x-a2\"\n      ]\n    ]\n  }\n]\n\n\n",
+  "artifacts": [
+    "products/services/catalogue-cross-batch-dec24/replay.py",
+    "products/services/catalogue-cross-batch-dec24/cli.json",
+    "products/receipts/TASK-179810100211.json"
+  ],
+  "request": {
+    "id": "TASK-179810100211",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T08:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/catalogue-cross-batch-dec24/')\n(p/'replay.py').write_text(\"from pathlib import Path\\nimport csv,json,sys,subprocess,tempfile,hashlib\\np=Path(__file__).resolve().parent\\ndata=json.loads((p/'check.json').read_text())\\ncli=Path('products/sites/shopify-catalogue-example/transform.py').resolve()\\nassert hashlib.sha256(cli.read_bytes()).hexdigest()==data['sha256']=='ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'\\nresults=[]\\nfor n,c in enumerate(data['cases']):\\n with tempfile.TemporaryDirectory() as td:\\n  t=Path(td)\\n  for name in ['inputs','images']:\\n   with (t/name).open('w',newline='',encoding='utf8') as f:\\n    w=csv.DictWriter(f,fieldnames=list(c[name][0]))\\n    w.writeheader()\\n    w.writerows(c[name])\\n  r=subprocess.run([sys.executable,str(cli),'--variants','inputs','--images','images','--out','out.csv','--report','report.json'],cwd=t,capture_output=True,timeout=5)\\n  report=json.loads((t/'report.json').read_text())\\n  ids=[row['style_id'] for row in c['inputs']]\\n  failed=n in (2,3)\\n  assert r.returncode==(2 if failed else 0) and (t/'out.csv').exists()!=failed\\n  rows=[]\\n  if failed:\\n   assert report['errors']==['styles %s and %s produce the same URL handle x-x'%tuple(ids)]\\n  else:\\n   with (t/'out.csv').open(encoding='utf8',newline='') as f: rows=[[x['SKU'],x['URL handle']] for x in csv.DictReader(f)]\\n   assert len(rows)==len(ids)==len(set(x[1] for x in rows)) and rows[0][1]=='x-x'\\n  results.append(dict(styles=ids,exit=r.returncode,errors=report['errors'],sku_handle=rows))\\nassert len(results)==5\\nprint(json.dumps(results,ensure_ascii=False,indent=2))\")\ns=subprocess.check_output([sys.executable,str(p/'replay.py')])\n(p/'cli.json').write_bytes(s)\nprint((p/'cli.json').read_text())"
+      ],
+      "inputs": [
+        "products/services/catalogue-cross-batch-dec24/check.json",
+        "products/sites/shopify-catalogue-example/transform.py"
+      ],
+      "outputs": [
+        "products/services/catalogue-cross-batch-dec24/replay.py",
+        "products/services/catalogue-cross-batch-dec24/cli.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798101002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179810100211",
+  "input_sha256": "15e6d906a701020c8562eeb4987d69879fba2ae01b5867088cc125ec426303d4"
+}
