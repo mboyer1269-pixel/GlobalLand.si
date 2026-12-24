@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "event,key,date,action,linked_framework,source\nclosure,a03bb812-f321-42c8-93a8-de0abfa42f3e-925117,2027-01-19,Review only. Keep individual contract dates.,2026/S 000-032653,https://www.contractsfinder.service.gov.uk/Notice/a03bb812-f321-42c8-93a8-de0abfa42f3e\nclosure,f2c0810e-6f62-4b3d-96db-c08fa3ae19a9-925114,2027-01-19,Review only. Keep individual contract dates.,2026/S 000-032653,https://www.contractsfinder.service.gov.uk/Notice/f2c0810e-6f62-4b3d-96db-c08fa3ae19a9\nsuggested review,2026/S 000-032653,2027-01-05,Check for a dated invitation covering your lot. Repeat weekly.,2026/S 000-032653,https://www.supplychain.nhs.uk/product-information/contract-launch-brief/fresh-food-and-food-to-go/\nframework start,2026/S 000-032653,2027-01-20,Check launch status. Reopening date unknown.,2026/S 000-032653,https://www.supplychain.nhs.uk/product-information/contract-launch-brief/fresh-food-and-food-to-go/\n\n\n",
+  "artifacts": [
+    "products/services/food-dps-dec24/watch.csv",
+    "products/receipts/TASK-179808844311.json"
+  ],
+  "request": {
+    "id": "TASK-179808844311",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T05:00:43Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,csv,hashlib,re,html\np=Path('products/services/food-dps-dec24/')\nsrc=Path('products/research/food-successor-dec24/fresh.html').read_bytes()\nt=json.loads((p/'transition.json').read_text())\nassert hashlib.sha256(src).hexdigest()==t['sha256']['fresh.html']\nplain=' '.join(html.unescape(re.sub('<[^>]*>',' ',src.decode())).split())\nref='2026/S 000-032653'\nassert ref in plain and t['combination'] in plain\nrows=list(csv.DictReader(open('products/research/food-editor-dec24/corrections.csv')))\nassert len(rows)==2 and {r['release_id'] for r in rows}==set(t['old_releases'])\nurl='https://www.supplychain.nhs.uk/product-information/contract-launch-brief/fresh-food-and-food-to-go/'\nout=p/'watch.csv'\nwith out.open('w') as f:\n w=csv.writer(f)\n w.writerow(['event','key','date','action','linked_framework','source'])\n for r in rows:\n  assert r['closure_date']=='2027-01-19'\n  w.writerow(['closure',r['release_id'],r['closure_date'],'Review only. Keep individual contract dates.',ref,r['source']])\n w.writerow(['suggested review',ref,'2027-01-05','Check for a dated invitation covering your lot. Repeat weekly.',ref,url])\n w.writerow(['framework start',ref,'2027-01-20','Check launch status. Reopening date unknown.',ref,url])\ndata=list(csv.DictReader(out.open()))\nassert len(set((r['event'],r['key']) for r in data))==len(data)==4 and len(set(r['linked_framework'] for r in data))==1\nassert sum(int(r['published_gbp']) for r in rows)==278831476\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/services/food-dps-dec24/transition.json",
+        "products/research/food-successor-dec24/fresh.html",
+        "products/research/food-editor-dec24/corrections.csv"
+      ],
+      "outputs": [
+        "products/services/food-dps-dec24/watch.csv"
+      ]
+    },
+    "description": "Broker action during THINK-1798088443",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179808844311",
+  "input_sha256": "cd969f2b875ff99bfc51f22615e546eaed833426bc4c3675517b0bb3db0220dc"
+}
