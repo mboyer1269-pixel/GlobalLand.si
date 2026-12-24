@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"title\": \"Rain Coat\",\n    \"handle\": \"rain-coat-007\",\n    \"converter_exit\": 0,\n    \"map_exit\": 0,\n    \"changes\": []\n  },\n  {\n    \"title\": \"RAIN-COAT\",\n    \"handle\": \"rain-coat-007\",\n    \"converter_exit\": 0,\n    \"map_exit\": 0,\n    \"changes\": []\n  },\n  {\n    \"title\": \"Rain Jacket\",\n    \"handle\": \"rain-jacket-007\",\n    \"converter_exit\": 0,\n    \"map_exit\": 1,\n    \"changes\": [\n      {\n        \"sku\": \"0007\",\n        \"approved\": \"rain-coat-007\",\n        \"observed\": \"rain-jacket-007\"\n      }\n    ]\n  }\n]\n\n\n",
+  "artifacts": [
+    "products/services/rename-dec24/replay.py",
+    "products/services/rename-dec24/results.json",
+    "products/receipts/TASK-179811184111.json"
+  ],
+  "request": {
+    "id": "TASK-179811184111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T11:30:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\nd=Path('products/services/rename-dec24/');d.mkdir(parents=True,exist_ok=True)\nf=d/'replay.py';f.write_text(\"from pathlib import Path\\nimport hashlib,csv,json,tempfile,subprocess,sys\\nbase=Path('products/services/catalogue-cross-batch-dec24/served-dec24.py').resolve()\\ncompare=Path('products/sites/sku-handle-check/handles.py').resolve()\\nassert [hashlib.sha256(f.read_bytes()).hexdigest() for f in (base,compare)]==['ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e','d8786975f39298ac1f52e41d08d254c7be6f35320e015abd9fdb734a5a81e67a']\\ndef write(f,rows):\\n with f.open('w',newline='') as h: csv.writer(h).writerows(rows)\\nout=[]\\nwith tempfile.TemporaryDirectory() as tmp:\\n for i,title in enumerate(['Rain Coat','RAIN-COAT','Rain Jacket']):\\n  t=Path(tmp)/str(i);t.mkdir()\\n  write(t/'v.csv',[['style_id','title','color','size','sku','barcode','price'],['007',title,'Blue','M','0007','0012','45.00']])\\n  write(t/'i.csv',[['style_id','color','position','url'],['007','Blue',1,'https://example.org/a.png']])\\n  subprocess.run([sys.executable,base,'--variants','v.csv','--images','i.csv','--out','o.csv','--report','r.json'],cwd=t,timeout=5,check=True,capture_output=True)\\n  with (t/'o.csv').open() as h: row,=csv.DictReader(h)\\n  assert (row['SKU'],row['Barcodes'])==('0007','0012')\\n  write(t/'map.csv',[['SKU','URL handle'],[row['SKU'],row['URL handle']]])\\n  r=subprocess.run([sys.executable,compare,Path(tmp)/'0/map.csv',t/'map.csv'],capture_output=True,timeout=5)\\n  assert r.returncode==int(i==2)\\n  out.append(dict(title=title,handle=row['URL handle'],converter_exit=0,map_exit=r.returncode,**json.loads(r.stdout)))\\nassert out[2]['changes']==[dict(sku='0007',approved='rain-coat-007',observed='rain-jacket-007')]\\nprint(json.dumps(out,indent=2))\")\ns=subprocess.check_output([sys.executable,f],text=True)\n(d/'results.json').write_text(s)\nprint(s)"
+      ],
+      "inputs": [
+        "products/services/catalogue-cross-batch-dec24/served-dec24.py",
+        "products/sites/sku-handle-check/handles.py"
+      ],
+      "outputs": [
+        "products/services/rename-dec24/replay.py",
+        "products/services/rename-dec24/results.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798111841",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179811184111",
+  "input_sha256": "892f42baf8e6bfe237f3db2ec61d958eb6d9cc0bd567377e86bf0af8b291487f"
+}
