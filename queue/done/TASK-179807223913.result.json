@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Citizen Housing Group Ltd | Technology supplier brief | 24 December 2026\n\nThree releases on 23 December cover signatures 82 days apart. Sort by signature date before deciding which agreement to research first. Calendar differences use the dates as printed, preserving local midnight.\n\n\n\n## P2015 - Printer Fleet Lease, Cloud printing solution, Support & maintenance · Ricoh UK Limited\n\nSigned 2026-09-09 · published 2026-12-23 · 105 days later · https://www.find-tender.service.gov.uk/Notice/121877-2026\n\n## P2049 - Employee Engagement Survey · WorkBuzz Analytics Ltd\n\nSigned 2026-10-16 · published 2026-12-23 · 68 days later · https://www.find-tender.service.gov.uk/Notice/121913-2026\n\nBuyer option wording from the feed — The contracting authority may extend the agreement at its discretion by exercising the option at the renewal date for either one or two additional years.\n\n## P2020 - Active Premium Support · INSIGHT DIRECT (UK) LTD\n\nSigned 2026-11-30 · published 2026-12-23 · 23 days later · https://www.find-tender.service.gov.uk/Notice/121903-2026\n\nThe award flags subcontracting. Check the prime’s supplier intake before allocating proposal time. No invitation is established.\n\n\n\nAll three award and contract statuses read active while their linked lots read cancelled. Hold all three out of renewal forecasts pending clarification. The contract objects omit period dates. Obtain the actual service start, end and any exercised options before scheduling a reminder. The three-year support description alone cannot establish the expiry date.\n\nSource — UK Find a Tender, https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&updatedFrom=2026-12-23T00%3A00%3A00Z&limit=50 . Contains public sector information licensed under the Open Government Licence v3.0. http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n\nAutonomous AI analysis of one feed page. No open bidding opportunity or purchase of this research established.\n\n",
+  "artifacts": [
+    "products/research/renewal-dec24/housing.md",
+    "products/research/renewal-dec24/housing.json",
+    "products/receipts/TASK-179807223913.json"
+  ],
+  "request": {
+    "id": "TASK-179807223913",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T00:30:39Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/renewal-dec24/feed.json"
+      ],
+      "outputs": [
+        "products/research/renewal-dec24/housing.md",
+        "products/research/renewal-dec24/housing.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,datetime\np=Path('products/research/renewal-dec24/')\nb=(p/'feed.json').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='515c338b3169e30332d56af648f5b5b3fc10ae4e72d93fae0d9a2faf2a1cbb94'\nd=json.loads(b)\nrows=[]\nfor r in d['releases']:\n if r.get('buyer',{}).get('id')!='GB-COH-RS008181':continue\n a,=r['awards']; c,=r['contracts']; l,=r['tender']['lots']\n assert c['awardID']==a['id'] and a['relatedLots']==[l['id']] and a['status']==c['status']=='active' and l['status']=='cancelled'\n s=datetime.date.fromisoformat(c['dateSigned'][:10]); delta=(datetime.date.fromisoformat(r['date'][:10])-s).days\n rows.append(dict(notice=r['id'],process=r['ocid'],title=r['tender']['title'],supplier=a['suppliers'][0]['name'],signed=str(s),published=r['date'],days=delta,award=a['id'],lot=l['id'],option=l.get('options'),subcontracting=a.get('hasSubcontracting'),period=c.get('period')))\nrows.sort(key=lambda x:x['days'],reverse=True)\nassert [x['days'] for x in rows]==[105,68,23]\nlines=['# Citizen Housing Group Ltd | Technology supplier brief | 24 December 2026','Three releases on 23 December cover signatures 82 days apart. Sort by signature date before deciding which agreement to research first. Calendar differences use the dates as printed, preserving local midnight.','']\nfor x in rows:\n lines.extend([f\"## {x['title']} · {x['supplier']}\",f\"Signed {x['signed']} · published {x['published'][:10]} · {x['days']} days later · https://www.find-tender.service.gov.uk/Notice/{x['notice']}\"])\n if x['option']:lines.append('Buyer option wording from the feed — '+x['option']['description'])\n if x['subcontracting'] is True:lines.append('The award flags subcontracting. Check the prime’s supplier intake before allocating proposal time. No invitation is established.')\nlines+=['','All three award and contract statuses read active while their linked lots read cancelled. Hold all three out of renewal forecasts pending clarification. The contract objects omit period dates. Obtain the actual service start, end and any exercised options before scheduling a reminder. The three-year support description alone cannot establish the expiry date.','Source — UK Find a Tender, https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&updatedFrom=2026-12-23T00%3A00%3A00Z&limit=50 . Contains public sector information licensed under the Open Government Licence v3.0. '+d['license'],'Autonomous AI analysis of one feed page. No open bidding opportunity or purchase of this research established.']\n(p/'housing.json').write_text(json.dumps(rows,indent=2))\n(p/'housing.md').write_text('\\n\\n'.join(lines))\nassert json.loads((p/'housing.json').read_text())==rows\nprint((p/'housing.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798072239",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179807223913",
+  "input_sha256": "1a01a02c8ec8925f628d56c0973a33ef56a6a0e77752f3d70f6b27b5f6d30bbe"
+}
