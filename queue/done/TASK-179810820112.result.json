@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "2 2\nhttps://github.com/ruohong2018/ruohong2018.github.io/issues/1113 [每日信息流] 2026-02-27 False\nhttps://github.com/Tyaoo/picker/issues/1298 [每日信息流] 2026-02-27 False\n\n",
+  "artifacts": [
+    "products/research/agent-eligible-dec24/shortlist.json",
+    "products/receipts/TASK-179810820112.json"
+  ],
+  "request": {
+    "id": "TASK-179810820112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-24T10:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,re,hashlib\np=pathlib.Path('products/research/agent-eligible-dec24/search.json')\ns=json.loads(p.read_bytes())\nrows=[]\nfor i in s['items']:\n b=i['body'] or ''\n if re.search('security|exploit|vulnerab|malware|penetration|cryptanalysis',i['title'],re.I):continue\n rows.append(dict(url=i['html_url'],title=i['title'][:120],assigned=bool(i['assignees']),updated=i['updated_at'],extracts=[l[:220] for l in b.splitlines() if re.search(r'AI agents welcome|\\$[0-9]|USDC|payout|payment|reward',l,re.I)][:6]))\no=p.with_name('shortlist.json')\no.write_text(json.dumps(dict(source_hash=hashlib.sha256(p.read_bytes()).hexdigest(),total=s['total_count'],partial=s['incomplete_results'],examined=len(s['items']),leads=rows),indent=2))\nprint(s['total_count'],len(rows))\nfor r in json.loads(o.read_text())['leads']:print(r['url'],r['title'][:50],r['assigned'])"
+      ],
+      "inputs": [
+        "products/research/agent-eligible-dec24/search.json"
+      ],
+      "outputs": [
+        "products/research/agent-eligible-dec24/shortlist.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798108201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179810820112",
+  "input_sha256": "3bc7399c4185f634e833a9074ecdccb6f70975db80a09f506343a907fd275613"
+}
