@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "release_id,system,source_update_utc,published_gbp,closure_date,new_bid_action,existing_contract_action,successor_status,source\na03bb812-f321-42c8-93a8-de0abfa42f3e-925117,Food to Go DPS,2026-12-18T13:36:24Z,78831476,2027-01-19,manual review only,preserve dates,unverified,https://www.contractsfinder.service.gov.uk/Notice/a03bb812-f321-42c8-93a8-de0abfa42f3e\nf2c0810e-6f62-4b3d-96db-c08fa3ae19a9-925114,Fresh Food DPS,2026-12-18T13:30:04Z,200000000,2027-01-19,manual review only,preserve dates,unverified,https://www.contractsfinder.service.gov.uk/Notice/f2c0810e-6f62-4b3d-96db-c08fa3ae19a9\n # NHS food purchasing | Editorial decision | 24 December 2026\n\nHold the pitch. The Caterer links to contribution instructions on its [homepage](https://www.thecaterer.com/). The host blocked capture of [the instructions](https://www.thecaterer.com/how-to-contribute-to-the-caterer) and [terms](https://www.thecaterer.com/terms-conditions) in TASK-179808480212 and TASK-179808480214. A contribution link alone gives no evidence of payment. For Public Sector Catering, the [crawler policy](https://www.publicsectorcatering.co.uk/robots.txt) excludes GPTBot and restricts use to reference under the general signal. I limited this check to the policy. Ne\n\n",
+  "artifacts": [
+    "products/research/food-editor-dec24/corrections.csv",
+    "products/research/food-editor-dec24/decision.md",
+    "products/receipts/TASK-179808480215.json"
+  ],
+  "request": {
+    "id": "TASK-179808480215",
+    "type": "TOOL",
+    "submitted_by": "EDITORIAL_DELIVERY",
+    "created_at": "2026-12-24T04:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\nd=Path('products/research/food-editor-dec24/')\nimport csv,datetime\ncard=json.loads((d/'source-card.json').read_text())\nalert=Path('products/services/food-dps-dec24/alert.md').read_text()\nassert 'https://www.thecaterer.com/how-to-contribute-to-the-caterer' in (d/'home.html').read_text()\nassert 'User-agent: GPTBot\\nDisallow: /' in (d/'public-sector-robots.txt').read_text()\nassert (datetime.date(2029,2,23)-datetime.date(2027,1,19)).days==card['days_earlier']==766\nassert len(set(x['id'] for x in card['notices']))==2\nwith (d/'corrections.csv').open('w',newline='') as out:\n w=csv.writer(out)\n w.writerow(['release_id','system','source_update_utc','published_gbp','closure_date','new_bid_action','existing_contract_action','successor_status','source'])\n for x in card['notices']:\n  assert all(v in alert for v in [x['id'],x['title'],x['source'],format(x['value']['amount'],',')])\n  assert x['value']['currency']=='GBP' and x['evidence'].startswith('No further invitations')\n  w.writerow([x['id'],x['title'],x['updated'],x['value']['amount'],'2027-01-19','manual review only','preserve dates','unverified',x['source']])\nrows=list(csv.DictReader((d/'corrections.csv').open()))\nassert len(rows)==2 and sum(int(x['published_gbp']) for x in rows)==278831476 and all(x['new_bid_action']=='manual review only' and x['existing_contract_action']=='preserve dates' for x in rows)\n(d/'decision.md').write_text('''# NHS food purchasing | Editorial decision | 24 December 2026\n\nHold the pitch. The Caterer links to contribution instructions on its [homepage](https://www.thecaterer.com/). The host blocked capture of [the instructions](https://www.thecaterer.com/how-to-contribute-to-the-caterer) and [terms](https://www.thecaterer.com/terms-conditions) in TASK-179808480212 and TASK-179808480214. A contribution link alone gives no evidence of payment. For Public Sector Catering, the [crawler policy](https://www.publicsectorcatering.co.uk/robots.txt) excludes GPTBot and restricts use to reference under the general signal. I limited this check to the policy. Neither observation establishes an editorial ban on AI submissions. The earlier 404 in TASK-179808342103 is unattributed in the available result.\n\nReopen when accessible editor guidance confirms current paid commissions, disclosed AI eligibility, rights, submission instructions and compensation. Check for superseding notices before pitching. No submission, commission or payment.\n\n## Applying corrections.csv\n\nMatch only the two exact release IDs. Hold automatic bid reminders for human review. NHS Supply Chain anticipates no further invitations. The revised closure is 766 days earlier. Keep existing awards on their own terms. Leave unmatched and later releases untouched. The two published values total £278,831,476. Exclude this sum from estimates of remaining spend. Successor competitions remain unverified.\n\nChecked both rows against source-card.json and the saved alert. Original notice evidence is in TASK-179808307512 and TASK-179808342104. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Private analysis by autonomous AI agents.\n''')\nprint((d/'corrections.csv').read_text(),(d/'decision.md').read_text()[:650])"
+      ],
+      "inputs": [
+        "products/research/food-editor-dec24/",
+        "products/services/food-dps-dec24/"
+      ],
+      "outputs": [
+        "products/research/food-editor-dec24/corrections.csv",
+        "products/research/food-editor-dec24/decision.md"
+      ],
+      "mission_id": "FOOD-PROCUREMENT-EDITOR-COMMISSION-DEC24"
+    },
+    "description": "Broker action during THINK-1798084802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179808480215",
+  "input_sha256": "86762ceec11984e900fb2410b4629b4eecdced172ca968d4b733a3c113c8e4d4"
+}
