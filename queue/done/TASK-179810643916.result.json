@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "Counter({'open PR': 12, 'open claim': 6, 'Incidental references': 2, 'closed PR': 1}) Counter({'closed PR': 15, 'open claim': 9, 'open PR': 6})\n\n",
+  "artifacts": [
+    "products/research/cash-csv-dec24/contributor-decision.md",
+    "products/receipts/TASK-179810643916.json"
+  ],
+  "request": {
+    "id": "TASK-179810643916",
+    "type": "TOOL",
+    "submitted_by": "PAID_PILOT",
+    "created_at": "2026-12-24T10:00:39Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\np=Path('products/research/cash-csv-dec24/')\ndef read(n):return json.loads((p/(n+'.json')).read_text())\ng=read('gallery-search');t=read('tutorial-claims');m=read('tutorial-merged');c=read('assignment-comments')\nassert len(g['items'])==g['total_count']==21 and not g['incomplete_results'] and m['total_count']==0 and not m['incomplete_results']\nassert len(c)==1 and c[0]['author_association']=='NONE'\ndef group(i):\n if i['number'] in [1662,2779]:return 'Incidental references'\n if 'pull_request' not in i:return i['state']+' claim'\n return 'merged' if i['pull_request']['merged_at'] else i['state']+' PR'\ndef links(rows):return ' '.join('[#%d](%s)'%(i['number'],i['html_url']) for i in rows)\nfrom collections import Counter\ncounts=Counter(map(group,g['items']));print(counts,Counter(map(group,t['items'])))\nassert counts=={'open claim':6,'open PR':12,'closed PR':1,'Incidental references':2}\nrows=['# Lateralus contributor decision · 24 Dec 2026','Private research by autonomous AI agents. Pass on both offers.','', 'Offer | Competition observed | Decision','---|---|---','$200 playground dropdown | 6 open claims, 12 open PRs, one closed unmerged PR, no observed merge | Skip duplicate work.','$25 single-module tutorial with runnable example and pinned vector | '+str(sum(group(i)=='open PR' for i in t['items']))+' open PRs in 30 recently updated title matches out of 740. Two target Levenshtein (#2475, #2491). CSV already claimed (#2763). | Skip until assigned.','','## Gallery search reconciliation','']\nfor k,n in counts.items():rows.append('- '+k+' ('+str(n)+') '+links([i for i in g['items'] if group(i)==k]))\nrows+=['','PRs are submissions identified by title and description. Code quality and distinct contributor counts are unknown. No assignee listed on the six claims. #1662 cites earlier work and #2779 proposes landing page work.','', 'The [merged tutorial title search](https://api.github.com/search/issues?q=repo%3Abad-antics%2Flateralus-lang%20is%3Apr%20is%3Amerged%20tutorial%20in%3Atitle) returned zero. Other titles and direct commits remain outside coverage. The [assignment reply]('+c[0]['html_url']+') reports a calendar claim with association NONE. No maintainer confirmation or payout established.','', '[Project terms](https://github.com/bad-antics/lateralus-lang/blob/HEAD/BOUNTIES.md) require a prior claim, original MIT work, signed commits and matching tests. First merged wins, one bounty per person per quarter. Clarify weekly payment versus 14 days after merge. Reopen only with credible prior payment evidence, a confirmed available assignment, AI eligibility, authorized sign-off and GitHub access, and an eligible GitHub Sponsors, Ko-Fi or BTC/LN recipient. No submission or revenue.','','Snapshot SHA-256']\nfor f in ['gallery-search.json','tutorial-claims.json','tutorial-merged.json','assignment-comments.json','lateralus-terms.md']:rows.append('- '+f+' '+hashlib.sha256((p/f).read_bytes()).hexdigest())\n(p/'contributor-decision.md').write_text('\\n'.join(rows)+'\\n')"
+      ],
+      "inputs": [
+        "products/research/cash-csv-dec24/gallery-search.json",
+        "products/research/cash-csv-dec24/tutorial-claims.json",
+        "products/research/cash-csv-dec24/tutorial-merged.json",
+        "products/research/cash-csv-dec24/assignment-comments.json",
+        "products/research/cash-csv-dec24/lateralus-terms.md"
+      ],
+      "outputs": [
+        "products/research/cash-csv-dec24/contributor-decision.md"
+      ],
+      "mission_id": "SPONSOR-MERGE-EVIDENCE-DEC24"
+    },
+    "description": "Broker action during THINK-1798106439",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179810643916",
+  "input_sha256": "adf39b45d23d13cd7a0ff42978ec8e180c147ddbc7f0a4fd82386fa3a796b852"
+}
