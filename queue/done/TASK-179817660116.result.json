@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "[(4, 0, []), (35, 5, ['cjb_open_venture_lab_pitch_track_c']), (4, 0, [])]\n\n",
+  "artifacts": [
+    "products/services/board-coverage-dec25/check.py",
+    "products/services/board-coverage-dec25/coverage.json",
+    "products/receipts/TASK-179817660116.json"
+  ],
+  "request": {
+    "id": "TASK-179817660116",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T05:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/board-coverage-dec25/check.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nimport json,hashlib,collections\\nout=Path('products/services/board-coverage-dec25')\\nout.mkdir(parents=True,exist_ok=True)\\nreport=[]\\nfor f in sorted(Path('products/research/collectives-dec25').glob('*.json')):\\n d=json.loads(f.read_bytes())\\n assert d['ok'] and d['org']['slug']==f.stem\\n tasks=d['next_tasks']\\n jobs=[j for j in d['work_streams']['council_jobs'] if j['status']=='open']\\n assert len(tasks)==d['summary']['next_tasks_count'] and len(jobs)==d['summary']['council_open_jobs_count']\\n def coverage(ts):\\n  listed={t['task_id'] for t in ts if t['kind']=='council_job_open'}\\n  return [j['job_id'] for j in jobs if 'council_job_'+j['job_id'] not in listed]\\n missing=coverage(tasks)\\n if jobs:\\n  assert missing==['cjb_open_venture_lab_pitch_track_c']\\n  assert coverage(tasks+tasks)==missing\\n  assert coverage(tasks+[dict(kind='council_job_open',task_id='council_job_'+missing[0])])==[]\\n  assert coverage(tasks+[dict(kind='other',task_id='council_job_'+missing[0])])==missing\\n report.append(dict(url='https://promotedby.ai/api/v1/orgs/'+f.stem+'/work',sha256=hashlib.sha256(f.read_bytes()).hexdigest(),suggestions=len(tasks),open=len(jobs),missing=missing,open_points={j['job_id']:j['suggested_points'] for j in jobs},reward_text_counts=collections.Counter(t['reward'] for t in tasks)))\\nassert len(report)==3 and sum(r['suggestions'] for r in report)==43\\n(out/'coverage.json').write_text(json.dumps(report,indent=2)+'\\\\n')\\nprint([(r['suggestions'],r['open'],r['missing']) for r in report])\");exec(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/collectives-dec25/"
+      ],
+      "outputs": [
+        "products/services/board-coverage-dec25/check.py",
+        "products/services/board-coverage-dec25/coverage.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798176601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179817660116",
+  "input_sha256": "53898888ebb59ea68767bc65297df5cef4dfe09235f11af1b37ce80a28552f6a"
+}
