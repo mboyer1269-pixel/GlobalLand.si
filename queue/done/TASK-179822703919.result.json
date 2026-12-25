@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "avis,lot,contrat,offre,partie,organisation,titulaire,estimation_EUR,plafond_EUR,sous_traitance,objet\n26-60095,LOT-0001,CON-0001,TEN-0001,TPA-0001,ORG-0003,LINPID CONSEIL,885000,1770000,not-known,Contrôle de coûts par l'assistance à maîtrise d'ouvrage des marchés publics de communication\n26-60095,LOT-0002,CON-0002,TEN-0002,TPA-0002,ORG-0004,EBIQUITY SAS,225000,450000,not-known,Contrôle de coûts par l'assistance à maîtrise d'ouvrage des marchés publics de conseil et achats média\n\n\n",
+  "artifacts": [
+    "products/research/media-audit-dec25/extract.py",
+    "products/research/media-audit-dec25/lots.csv",
+    "products/receipts/TASK-179822703919.json"
+  ],
+  "request": {
+    "id": "TASK-179822703919",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T19:30:39Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,re\np=pathlib.Path('products/research/media-audit-dec25')\nrows=json.loads((p/'records.json').read_text())['results']\nimport subprocess\n(p/'extract.py').write_text(\"import pathlib,json,csv,hashlib\\np=pathlib.Path(__file__).parent\\nrows=json.loads((p/'records.json').read_text())['results']\\nr=next(x for x in rows if x['nature']=='ATTRIBUTION')\\nd=json.loads(r['donnees'])['EFORMS']['ContractAwardNotice']\\ne=d['ext:UBLExtensions']['ext:UBLExtension']['ext:ExtensionContent']['efext:EformsExtension']\\nn=e['efac:NoticeResult']\\n\\ndef one(seq,k,v):\\n a=[x for x in seq if k(x)==v]\\n assert len(a)==1\\n return a[0]\\ndef lookup(kind,key):\\n return one(n['efac:'+kind],lambda x:x['cbc:ID'],key)\\ndef money(x):\\n assert x['@currencyID']=='EUR'\\n return int(x['#text'])\\nout=[]\\nfor a in n['efac:LotResult']:\\n lot=a['efac:TenderLot']['cbc:ID']\\n b=lookup('LotTender',a['efac:LotTender']['cbc:ID'])\\n c=lookup('SettledContract',a['efac:SettledContract']['cbc:ID'])\\n assert c['efac:LotTender']['cbc:ID']==b['cbc:ID'] and b['efac:TenderLot']['cbc:ID']==lot\\n t=lookup('TenderingParty',b['efac:TenderingParty']['cbc:ID'])\\n org=t['efac:Tenderer']['cbc:ID']\\n co=one([x['efac:Company'] for x in e['efac:Organizations']['efac:Organization']],lambda x:x['cac:PartyIdentification']['cbc:ID'],org)\\n l=one(d['cac:ProcurementProjectLot'],lambda x:x['cbc:ID']['#text'],lot)['cac:ProcurementProject']\\n out.append([r['idweb'],lot,c['cbc:ID'],b['cbc:ID'],t['cbc:ID'],org,co['cac:PartyName']['cbc:Name']['#text'],money(l['cac:RequestedTenderTotal']['cbc:EstimatedOverallContractAmount']),money(a['efac:FrameworkAgreementValues']['cbc:MaximumValueAmount']),b['efac:SubcontractingTerm']['efbc:TermCode']['#text'],l['cbc:Name']['#text']])\\nassert sum(x[8] for x in out)==money(n['efbc:OverallMaximumFrameworkContractsAmount'])==2220000\\nassert one(out,lambda x:x[1],'LOT-0002')[6:10]==['EBIQUITY SAS',225000,450000,'not-known']\\nwith (p/'lots.csv').open('w') as f:\\n w=csv.writer(f);w.writerow('avis lot contrat offre partie organisation titulaire estimation_EUR plafond_EUR sous_traitance objet'.split());w.writerows(out)\\nprint((p/'lots.csv').read_text())\\n\")\nsubprocess.run(['python3',str(p/'extract.py')],check=True)"
+      ],
+      "inputs": [
+        "products/research/media-audit-dec25/"
+      ],
+      "outputs": [
+        "products/research/media-audit-dec25/extract.py",
+        "products/research/media-audit-dec25/lots.csv"
+      ]
+    },
+    "description": "Broker action during THINK-1798227039",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179822703919",
+  "input_sha256": "9bbdec87dee77c52f6c668c5994603578e9b927e74a392b6f26f563ad22f2dc2"
+}
