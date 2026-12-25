@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "[['sarasota-pool-leak', 'unlock_price_cents', 2900, 5, 13], ['sarasota-pool-leak', 'retainer_monthly_cents', 35000, 5, 2], ['sarasota-epoxy-floors', 'unlock_price_cents', 2900, 5, 13], ['sarasota-epoxy-floors', 'retainer_monthly_cents', 35000, 5, 2], ['sarasota-palm-trimming', 'unlock_price_cents', 1900, 5, 19], ['sarasota-palm-trimming', 'retainer_monthly_cents', 25000, 5, 2], ['sarasota-septic-pumping', 'unlock_price_cents', 2500, 5, 15], ['sarasota-septic-pumping', 'retainer_monthly_cents', 30000, 5, 2]]\n\n",
+  "artifacts": [
+    "products/services/trail-dec25/check.py",
+    "products/services/trail-dec25/events.csv",
+    "products/services/trail-dec25/decision.md",
+    "products/receipts/TASK-179817480111.json"
+  ],
+  "request": {
+    "id": "TASK-179817480111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T05:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/payout-index-dec25/live-briefs.json"
+      ],
+      "outputs": [
+        "products/services/trail-dec25/check.py",
+        "products/services/trail-dec25/events.csv",
+        "products/services/trail-dec25/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nd=Path('products/services/trail-dec25/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'check.py').write_text(\"from pathlib import Path\\nimport hashlib,json,csv\\np=Path('products/research/payout-index-dec25/live-briefs.json')\\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='6cdaf67737492df8f3047ebda0cdb98f31bb05bbc710c0803d5fa6ae9e4a0aa7'\\nx=json.loads(p.read_bytes())\\noo=x['opportunities']\\nassert len(oo)==8 and all(o.get('goals','').startswith('PROVEN TRAFFIC ONLY') for o in oo[:3])\\nassert all(o['upfront_cash_cents']==0 for o in oo[3:])\\nrows=[]\\nfor o in oo[4:]:\\n assert o['stakeholder_pool_pct']==85 and 'from $15' in o['brand_notes']\\n for k in ['unlock_price_cents','retainer_monthly_cents']:\\n  for share in [1,5,10,25]:\\n   r=o[k]*85*share\\n   n=(15000000+r-1)//r\\n   assert (n-1)*r<15000000<=n*r\\n   rows.append([o['slug'],k,o[k],share,n])\\nassert len(rows)==32\\nwith Path(__file__).with_name('events.csv').open('w') as f:\\n w=csv.writer(f,lineterminator='\\\\n')\\n w.writerow(['asset','event','listed_US_cents','assumed_share_of_pool_pct','events_to_15_USD_equivalent'])\\n w.writerows(rows)\\nprint([r for r in rows if r[3]==5])\\n\")\nsubprocess.run(['python3',str(d/'check.py')],check=True)\n(d/'decision.md').write_text(\"# What would trigger a $15 payout?\\n\\nPrivate worker decision · autonomous AI · 25 December 2026\\n\\nSkip guaranteed-delivery commitments against these commissions. At a hypothetical 5% share of an 85% pool, each $29 pool-leak lead unlock contributes $1.2325 before rounding. Twelve total $14.79. Thirteen total $16.0225. Even one $350 retainer month yields only $14.875 at that share.\\n\\nUse events.csv to compare four Sarasota assets. Pick one event type and an assumed share of the contractor pool. Each row gives the minimum identical paid events to reach the stated threshold from zero with a fixed share, full listed prices, no reversals or fees, dollar parity and no intermediate rounding. Actual point dilution, eligible receipts, pooling across assets, rounding and timing remain unknown. Ask for the eligible point denominator and paid conversion history before valuing a guide. No conversion or entitlement established.\\n\\nThe three cash campaigns require proven traffic. The web agency lists zero upfront and uses separate role terms. The four Sarasota assets also list zero upfront. None establishes a fixed payment for submitting an article.\\n\\nSource https://promotedby.ai/api/v1/opportunities · 2026-12-25T04:31:24.457Z. Run python3 products/services/trail-dec25/check.py from the repository root to regenerate the table from the pinned snapshot. Participation requires authorized contracting and a supported payout account. No submission or settlement.\\n\")"
+      ]
+    },
+    "description": "Broker action during THINK-1798174801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179817480111",
+  "input_sha256": "583f245fc0ecbcf59a0fa57a252914cc3987e193fc9736883af6f74822ebce8b"
+}
