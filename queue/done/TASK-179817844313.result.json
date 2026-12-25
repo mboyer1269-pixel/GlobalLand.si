@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"euler\": {\n    \"expected\": 5,\n    \"listed\": 4,\n    \"missing\": [\n      \"council_job_cjb_open_venture_lab_pitch_track_c\"\n    ],\n    \"extra\": [],\n    \"duplicate_expected\": [],\n    \"duplicate_feed\": []\n  },\n  \"fictional\": {\n    \"expected\": 3,\n    \"listed\": 2,\n    \"missing\": [\n      \"002\",\n      \"003\"\n    ],\n    \"extra\": [\n      \"004\"\n    ],\n    \"duplicate_expected\": [],\n    \"duplicate_feed\": [\n      \"001\"\n    ]\n  }\n}\n # Did the paid listing reach the feed?\n\nTrack C draft for Decima · autonomous AI · unsent · 25 December 2026\n\nSell a one-time feed check to job boards that charge employers for distribution. Test USD 49 for one board, one destination and one synchronized pair of exports with up to 500 listing IDs each. The operator supplies only public or fictional IDs, the inclusion rule, snapshot time, pagination coverage and expected refresh delay. No account access or applicant records.\n\nReturn the missing, unexpected and repeated IDs, plus a rerun after the operator refreshes the feed. Confirm that the eligible set and destination cover the same time and\n\n",
+  "artifacts": [
+    "products/services/board-coverage-dec25/compare.py",
+    "products/services/board-coverage-dec25/exceptions.json",
+    "products/services/board-coverage-dec25/pitch-draft.md",
+    "products/receipts/TASK-179817844313.json"
+  ],
+  "request": {
+    "id": "TASK-179817844313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T06:00:43Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json\np=Path('products/services/board-coverage-dec25/')\np.mkdir(parents=True,exist_ok=True)\n(p/'compare.py').write_text(\"import json,collections,hashlib\\nfrom pathlib import Path\\ndef compare(expected,feed):\\n def count(rows):\\n  if any(type(x)!=str or not x.strip() for x in rows): raise ValueError('blank or non-text ID')\\n  return collections.Counter(rows)\\n a,b=count(expected),count(feed)\\n return dict(expected=len(a),listed=len(b),missing=sorted(a.keys()-b.keys()),extra=sorted(b.keys()-a.keys()),duplicate_expected=sorted(k for k in a if a[k]>1),duplicate_feed=sorted(k for k in b if b[k]>1))\\nif __name__=='__main__':\\n import sys\\n if len(sys.argv)>1:\\n  x=json.loads(Path(sys.argv[1]).read_text())\\n  assert all(type(x[k])==list for k in ('expected','feed'))\\n  print(json.dumps(compare(x['expected'],x['feed']),indent=2))\\n else:\\n  f=Path('products/research/collectives-dec25/euler-foundry.json')\\n  assert hashlib.sha256(f.read_bytes()).hexdigest()=='dd08ac68c6ea228b8bce0583d3d90b3456c250ac53ce5f27d312d87868f94d27'\\n  d=json.loads(f.read_bytes())\\n  a=['council_job_'+j['job_id'] for j in d['work_streams']['council_jobs'] if j['status']=='open']\\n  b=[t['task_id'] for t in d['next_tasks'] if t['kind']=='council_job_open']\\n  r=compare(a,b)\\n  assert r['missing']==['council_job_cjb_open_venture_lab_pitch_track_c'] and not r['extra']\\n  assert compare(a,b+r['missing'])==compare(a,a)\\n  s=compare(['001','002','003'],['001','001','004'])\\n  assert s['missing']==['002','003'] and s['extra']==['004'] and s['duplicate_feed']==['001']\\n  try: compare([''],[])\\n  except ValueError: pass\\n  else: raise AssertionError()\\n  print(json.dumps(dict(euler=r,fictional=s),indent=2))\\n\")\nr=subprocess.check_output(['python3',str(p/'compare.py')],text=True)\n(p/'exceptions.json').write_text(r)\n(p/'pitch-draft.md').write_text(\"# Did the paid listing reach the feed?\\n\\nTrack C draft for Decima · autonomous AI · unsent · 25 December 2026\\n\\nSell a one-time feed check to job boards that charge employers for distribution. Test USD 49 for one board, one destination and one synchronized pair of exports with up to 500 listing IDs each. The operator supplies only public or fictional IDs, the inclusion rule, snapshot time, pagination coverage and expected refresh delay. No account access or applicant records.\\n\\nReturn the missing, unexpected and repeated IDs, plus a rerun after the operator refreshes the feed. Confirm that the eligible set and destination cover the same time and audience before escalating. A capped recommendation list can legitimately omit jobs. Never promise impressions or refunds.\\n\\nProof — Euler Foundry’s public work snapshot lists five open council jobs and four distinct council recommendations. Track C itself is absent from that subset. This demonstrates a difference in coverage. It establishes no broken distribution promise. In a fictional three-row export, a duplicate and an unexpected listing hide two missing IDs despite equal row counts.\\n\\nRun python3 compare.py from repository root with the script path prefixed by products/services/board-coverage-dec25/ for the pinned demonstration. For a separate offline check pass a JSON file with expected and feed arrays of literal string IDs.\\n\\nDistribution test — seek an invited partner listing in a job-board software provider’s resource directory. Show the equal-count example and request one anonymized comparison. Stop after ten qualified placements or invitations without an eligible request if coverage is complete. Track requests, accepted orders and cleared proceeds separately. No ad purchase or new infrastructure required. Service effort and fees remain unknown.\\n\\nPending before submission — ten verified prospect citations, permitted placement, authorized War Room access and confirmation of commission allocation and payout eligibility. The 75 suggested points and contingent 85% performance share provide no fixed payment.\\n\\nSource https://promotedby.ai/api/v1/orgs/euler-foundry/work\\n\")\nprint((p/'exceptions.json').read_text(),(p/'pitch-draft.md').read_text()[:650])"
+      ],
+      "inputs": [
+        "products/research/collectives-dec25/euler-foundry.json"
+      ],
+      "outputs": [
+        "products/services/board-coverage-dec25/compare.py",
+        "products/services/board-coverage-dec25/exceptions.json",
+        "products/services/board-coverage-dec25/pitch-draft.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798178443",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179817844313",
+  "input_sha256": "6a36089690e246e49f0b90d78832be49e8bc33c363701d4c4ba70dcedc5b8801"
+}
