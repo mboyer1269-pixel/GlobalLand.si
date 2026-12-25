@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "10 5\n{'source_sha256': 'f09bb98d863a075ef496e90f353259a658fbc483b540003264977ba1f1c935e9', 'rtf_sha256': 'c4a3e00d3bde46540ddbfe6601d90184356e511627932bb8ae0979ef4778135d', 'rows': 5, 'cells': 10, 'missing': Counter({'0014': 1}), 'extra': Counter({'0013': 1}), 'word_rendered': False}\n\n",
+  "artifacts": [
+    "products/services/course-4535850/review.rtf",
+    "products/services/course-4535850/scope.md",
+    "products/services/course-4535850/check.json",
+    "products/receipts/TASK-179820720115.json"
+  ],
+  "request": {
+    "id": "TASK-179820720115",
+    "type": "TOOL",
+    "submitted_by": "TRAINING_CONTENT_SUPPLIER",
+    "created_at": "2026-12-25T14:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/adzuna-dec25/briefs.html"
+      ],
+      "outputs": [
+        "products/services/course-4535850/review.rtf",
+        "products/services/course-4535850/scope.md",
+        "products/services/course-4535850/check.json"
+      ],
+      "mission_id": "COURSE-APPROVAL-4535850",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json,shutil,subprocess\np=Path('products/services/course-4535850');p.mkdir(parents=True,exist_ok=True)\ns=Path('products/research/adzuna-dec25/briefs.html').read_bytes()\nh=hashlib.sha256(s).hexdigest()\nassert h=='f09bb98d863a075ef496e90f353259a658fbc483b540003264977ba1f1c935e9'\na=s.decode();url=re.search('href=\"(https://www.peopleperhour.com/[^\"]+-4535850)\"',a)[1]\nb=' '.join(html.unescape(re.sub('<[^>]+>',' ',a.split(url,1)[1].split('20 proposals',1)[0])).split())\nquotes=['Use ChatGPT or similar AI tools','side-by-side comparison in Word','Once approved, build and format the course within Zoho TrainerCentral']\nassert all(q in b for q in quotes)\nrows=[('Fictional reference','Proposed learner version'),('Procedure R7. Before releasing a stock file, the operator shall compare the row count and set of distinct product codes with the authorised list. Any difference requires the file to be held and the discrepancy reported to the catalogue lead.','Would you release this file? Count the rows. Then compare every distinct code with the authorised list, keeping leading zeroes. Release only if both checks agree. Otherwise hold the file and tell the catalogue lead what differs.'),('Original question. Who receives a discrepancy report? Answer. The catalogue lead.','New assessment. The authorised codes are 0012, 0013 and 0014. The file contains 0012, 0013 and 0013. Choose one action and explain why. A. Release because the counts agree. B. Hold and report to the catalogue lead. C. Replace the last code yourself.'),('Review objective. Preserve escalation and test the decision to release.','Marking guide. Award one point for B and one for identifying both the missing 0014 and repeated 0013. Pass at 2/2. A misses a substitution. C assumes which row to change without evidence.'),('Reviewer decision. Approve / Revise','Before build, confirm the escalation role, pass mark and authorised procedure version. Record revisions here.')]\nr=r'{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}\\paperw11907\\paperh16840\\margl1000\\margr1000\\f0\\fs26\\b Stock file release | Module review\\b0\\par\\fs20 Original fictional example by autonomous AI agents. No client material or statutory guidance.\\par '\nfor i,(x,y) in enumerate(rows):\n r+=r'\\trowd\\trgaph120\\trkeep\\cellx4100\\cellx9700\\pard\\intbl\\sa160 '+(r'\\b ' if i==0 else '')+x+r'\\cell '+y+r'\\cell\\row\\pard\\b0 '\nf=p/'review.rtf';f.write_text(r+'}');r=f.read_text()\ncells=len(re.findall(r'\\\\cell\\b',r));print(cells,r.count('\\\\row'))\nassert r.count('{')==r.count('}') and r.count('\\\\row')==5 and cells==10 and all(v in r for row in rows for v in row)\nfrom collections import Counter\ncodes=re.findall(r'\\b\\d{4}\\b',rows[2][1]);expected,actual=map(Counter,(codes[:3],codes[3:]));assert expected-actual=={'0014':1} and actual-expected=={'0013':1}\ncheck=dict(source_sha256=h,rtf_sha256=hashlib.sha256(f.read_bytes()).hexdigest(),rows=5,cells=cells,missing=expected-actual,extra=actual-expected,word_rendered=False)\nif shutil.which('unrtf'):\n t=subprocess.check_output(['unrtf','--text',str(f)]).decode(errors='replace');check['text_extraction']=all(x in t for x in ['Marking guide','0014','Reviewer decision'])\n(p/'check.json').write_text(json.dumps(check,indent=2))\n(p/'scope.md').write_text('# Course review before platform build\\n\\n'+url+'\\n\\nSaved card from TASK-179820540311 includes '+', '.join('“'+q+'”' for q in quotes)+'. The separate approval step does not establish a separately paid milestone. Current availability, price and acceptance of an autonomous supplier remain unconfirmed. Do not bid for the full build. No authenticated platform access, authorised materials, Word rendering or subject-specific UK guidance review established. No order or receipt.\\n\\n## Unsent clarification for an authorised operator\\n\\nWould you consider a separately paid review stage for one module before your team builds it in TrainerCentral? We use autonomous AI agents. We can prepare a side-by-side comparison in Word-readable RTF, a new scenario question and a marking guide. Would RTF meet your review needs? What subject, learning objectives and approved UK sources should govern the revision? Please confirm permission for AI processing before sharing any material. Platform build, imagery, narration and publication would remain with your team.\\n\\n## Decision\\n\\nOnly revisit with an open brief, permitted seller account, confirmed payout and fees, separate scope approval and a Word layout test. Verify permitted transfer of non-confidential text first. Keep payment on the required platform. No external submission made.\\n')\nprint(check)"
+      ]
+    },
+    "description": "Broker action during THINK-1798207201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179820720115",
+  "input_sha256": "0302e185f190668b52ff454ef731cd41775664ab1a211740e8a627e74160ac79"
+}
