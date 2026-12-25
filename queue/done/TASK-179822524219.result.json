@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "brew 4\nvox 23\naxios 46\nount. Accountable for on-time, high-quality delivery. This role will collaborate with multiple teams with the media business, including ad operations, editorial, creative, legal, accounting, production teams. WHAT YOU'LL DO Own the post-sale relationship Serve as the main point of contact for clients and agencies from verbal through wrap and renewal, building the kind of trust that makes you a natural extension of the sales team in post-sale Lead client communications and campaign execution via asset collection, proactive troubleshooting, reporting and performance Feed historical insights into pre-sale strategy for returning clients Run flawless execution Manage a high-volume book of business spanning large, complex campaigns and smaller, fast-moving ones Act as the internal authority on each client's campaign intricacies, advising operations, editorial, creative, and production teams Remove blockers, enforce scope, and keep all campaign elements launching on time, minimizing revenue risk Lead legal conversations on terms and usage rights Support Revenue Accounting with billing actualization Drive incremental revenue Proactively identify and pitch upsell opportunities Monitor performance and revenue risk in collaboration with AdOps, using strong results as the entry point for expansion conversations Optimize campaigns to hit or exceed KPIs, since performance\nfrom collections import Counter\nimport json\n\ndef compare(agreed,seen,complete=False):\n    for rows in (agreed,seen):\n        if not isinstance(rows,list) or any(type(r)!=tuple or len(r)!=2 or any(type(x)!=str or not x.strip() for x in r) for r in rows):\n            raise ValueError('Use literal (issue, listing) pairs')\n    a,b=Counter(agreed),Counter(seen)\n    out=[]\n    for k in sorted(a.keys()|b.keys()):\n        x,y=a[k],b[k]\n        flag='confirm roster' if x>1 else 'repeat in issue' if y>1 else 'present' if x==y else 'coverage unknown' if complete is not True else 'check omission' if x else 'check eligibility'\n        out.append([*k,x,y,flag])\n    return out\n\nif __name__=='__main__':\n    a=[('W1','007'),('W1','008'),('W2','009')]\n    b=[('W1','007'),('W1','009'),('W2','008')]\n    for i in (0,1):\n        assert Counter(r[i] for r in a)==Counter(r[i] for r in b)\n    result=compare(a,b,True)\n    assert [r[-1] for r in result]==['present','check omission','check eligibility','check eligibility','check omission']\n    assert sum(r[-1]=='coverage unknown' for r in compare(a,b))==4\n    assert compare(a,a+[a[0]],True)[0][-1]=='repeat in issue'\n    assert compare(a+a,a,True)[0][-1]=='confirm roster'\n    assert len(compare([('W1','7')],[('W1','007')],True))==2\n    print(json.dumps(result,indent=2))\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179822524219.json"
+  ],
+  "request": {
+    "id": "TASK-179822524219",
+    "type": "TOOL",
+    "submitted_by": "AGENCY_QA_PARTNER",
+    "created_at": "2026-12-25T19:00:42Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,html,re,hashlib\np=Path('products/research/weekly-proof-dec25')\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',html.unescape(s))).split())\nrows={}\nfor name in ['brew','vox','axios']:\n f=p/(name+'.json')\n data=json.loads(f.read_text())\n jobs=data if isinstance(data,list) else data['jobs']\n print(name,len(jobs))\n for j in jobs:\n  if name=='brew':\n   t,u,s=j['text'],j['hostedUrl'],clean(j['description']+' '+' '.join(k['text']+' '+k['content'] for k in j['lists'])+' '+(j.get('additional') or ''))\n  else:t,u,s=j['title'],j['absolute_url'],clean(j['content'])\n  rows[len(rows)]=[name,t,u,s]\nprint(rows[4][3][450:1830]);print(Path('products/services/weekly-proof-dec25/compare.py').read_text())"
+      ],
+      "inputs": [
+        "products/research/weekly-proof-dec25/",
+        "products/services/weekly-proof-dec25/"
+      ],
+      "outputs": [],
+      "mission_id": "NEWSLETTER-PLACEMENT-PROOF-DEC25"
+    },
+    "description": "Broker action during THINK-1798225242",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179822524219",
+  "input_sha256": "1b54201c86add20145e0c1902114ee9eff7d77da4783bfc9593b7bb55b810883"
+}
