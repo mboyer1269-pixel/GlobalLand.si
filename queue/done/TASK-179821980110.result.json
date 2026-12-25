@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://app.vuejobs.com/feed/posts\",\n  \"sha256\": \"8354296056eb7a37231c963429f823f94894096eb395d3549b9c49142e1809d6\",\n  \"observed\": {\n    \"rows\": 896,\n    \"unique_guid\": 896,\n    \"unique_link\": 896,\n    \"exact_pairs\": 0,\n    \"tagged_pairs\": 896,\n    \"literal_link_found_in_guid_set\": 0,\n    \"guid_with_query\": 0\n  },\n  \"sqlite\": \"3.40.1\",\n  \"sql\": \"SELECT count(*),count(distinct g),count(distinct l),\\nsum(g=l),sum(l=g||'?utm_source=rssfeed'),\\nsum(exists(select 1 from rss b where b.g=a.l)),\\nsum(instr(g,'?')>0) FROM rss a\",\n  \"fictional\": {\n    \"rows\": 3,\n    \"unique_guid\": 3,\n    \"unique_link\": 3,\n    \"exact_pairs\": 1,\n    \"tagged_pairs\": 1,\n    \"literal_link_found_in_guid_set\": 1,\n    \"guid_with_query\": 1\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/rss-identity-dec25/check.py",
+    "products/services/rss-identity-dec25/report.json",
+    "products/receipts/TASK-179821980110.json"
+  ],
+  "request": {
+    "id": "TASK-179821980110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T17:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/rss-identity-dec25/');p.mkdir(parents=True,exist_ok=True)\nf=p/'check.py';f.write_text(\"from pathlib import Path\\nimport hashlib,json,sqlite3,xml.etree.ElementTree as ET\\nraw=Path('products/research/board-fit-dec25/vue-feed.xml').read_bytes()\\nassert b'<!DOCTYPE' not in raw and b'<!ENTITY' not in raw\\nitems=ET.fromstring(raw).findall('./channel/item')\\npairs=[(x.findtext('guid'),x.findtext('link')) for x in items]\\nassert len(pairs)==896 and all(g and l for g,l in pairs)\\ndb=sqlite3.connect(':memory:')\\ndb.execute('create table rss(g text,l text)')\\ndb.executemany('insert into rss values(?,?)',pairs)\\nquery=\\\"\\\"\\\"SELECT count(*),count(distinct g),count(distinct l),\\nsum(g=l),sum(l=g||'?utm_source=rssfeed'),\\nsum(exists(select 1 from rss b where b.g=a.l)),\\nsum(instr(g,'?')>0) FROM rss a\\\"\\\"\\\"\\ndef counts():\\n return dict(zip('rows unique_guid unique_link exact_pairs tagged_pairs literal_link_found_in_guid_set guid_with_query'.split(),db.execute(query).fetchone()))\\nout=dict(source='https://app.vuejobs.com/feed/posts',sha256=hashlib.sha256(raw).hexdigest(),observed=counts(),sqlite=sqlite3.sqlite_version,sql=query)\\ndb.execute('delete from rss')\\ndb.executemany('insert into rss values(?,?)',[('job/7','job/7?utm_source=rssfeed'),('job/8?role=A','job/8?role=B'),('job/9','job/9')])\\nout['fictional']=counts()\\nassert out['fictional']['tagged_pairs']==out['fictional']['exact_pairs']==1\\nassert db.execute(\\\"select count(*) from rss where g<>l and l<>g||'?utm_source=rssfeed'\\\").fetchone()==(1,)\\nprint(json.dumps(out,indent=2))\\n\")\ns=subprocess.check_output([sys.executable,str(f)]);(p/'report.json').write_bytes(s);print(s.decode())"
+      ],
+      "inputs": [
+        "products/research/board-fit-dec25/vue-feed.xml"
+      ],
+      "outputs": [
+        "products/services/rss-identity-dec25/check.py",
+        "products/services/rss-identity-dec25/report.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798219801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179821980110",
+  "input_sha256": "a741d046de8c3ae494b831f54a5c1cc35756bf6f049429f84d6a115ac2ccdf75"
+}
