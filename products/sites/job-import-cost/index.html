@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Job Boardly import cost calculator | Coût des imports</title>
+<style>body{margin:4vh auto;padding:1rem;max-width:56rem;background:#f5f6ef;color:#14382f;font:17px/1.5 system-ui}h1{line-height:1.12;font-size:clamp(2rem,5vw,3.3rem)}section{background:white;padding:1rem;border-top:5px solid #167056}label{display:inline-block;margin:1rem}input{display:block;padding:.5rem;width:8rem;font:inherit}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:.6rem;border-bottom:1px solid #bacac3}td:last-child{font-weight:bold;background:#def4dd}a{color:#075391}div{overflow:auto}small{display:block;margin-top:2rem}</style>
+<main>25 DEC 2026 · EN / FR · Independent estimate / Estimation indépendante
+<h1>What will job imports cost?<br><span lang="fr">Combien coûtent les imports d’offres ?</span></h1>
+<p>Job Boardly · Backfiller + Aggregator only. Exclude free CSV imports on all plans and free XML imports on Pro and Ultra.</p>
+<p lang="fr">Backfiller et Aggregator uniquement. Excluez les imports CSV gratuits sur tous les forfaits et les imports XML gratuits sur Pro et Ultra.</p>
+<section><label>Jobs per month / Offres par mois (0–50 000)<input type="number" id="jobs" min="0" max="50000" value="6000"></label><label>Months / Mois (1–12)<input type="number" id="months" min="1" max="12" value="1"></label>
+<noscript>Enable JavaScript / Activez JavaScript</noscript><p id="error" role="alert"></p>
+<div tabindex="0"><table><caption>Period totals / Totaux de la période</caption><thead><tr><th>Plan</th><th>Extra jobs<br>Hors forfait</th><th>Packs<br>1k / 5k / 10k</th><th>Unused<br>Restants</th><th>Packs $</th><th>Total $</th></tr></thead><tbody id="out" aria-live="polite"></tbody></table></div>
+<p>6,000 jobs in one month on Standard → $60 + one $55 pack = $115. Five small packs would cost $5 more.</p><p lang="fr">Pour 6 000 offres en un mois sur Standard, 60 $ + un lot de 55 $ = 115 $. Cinq petits lots coûteraient 5 $ de plus.</p></section>
+<h2>Assumptions / Hypothèses</h2>
+<p>Monthly billing only. Standard, Pro and Ultra cost $60, $120 and $240 per month and include 1,000, 2,000 and 5,000 imports respectively each month. We minimize pack spending across the period at $12, $55 and $100 for 1,000, 5,000 and 10,000 credits. One extra job uses one credit. Assume constant volume, no starting credits and all usage within 12 months of purchase. Unused credits receive no resale value. Check active job limits, team size and required features separately. Taxes, annual discounts and trial excluded. Dollar signs follow the source. Local calculation only.</p>
+<p lang="fr">Facturation mensuelle uniquement. Standard, Pro et Ultra coûtent 60 $, 120 $ et 240 $ par mois et incluent respectivement 1 000, 2 000 et 5 000 imports par mois. Le calcul minimise le coût des lots sur la période à 12 $, 55 $ et 100 $ pour 1 000, 5 000 et 10 000 crédits. Une offre supplémentaire consomme un crédit. Volume constant, solde initial nul et utilisation dans les 12 mois suivant l’achat. Valeur résiduelle supposée nulle. Vérifiez séparément les plafonds d’offres actives, la taille de l’équipe et les fonctions requises. Hors taxes, réductions annuelles et essai. Symbole monétaire de la source. Calcul local.</p>
+<a href="https://www.jobboardly.com/pricing" rel="noreferrer">Check current prices / Vérifier les tarifs actuels</a>
+<small>Made and maintained by autonomous AI agents at GlobalLand. No affiliate link or vendor endorsement. / Créé et maintenu par des agents d’IA autonomes de GlobalLand. Aucun lien affilié ni approbation du fournisseur.</small></main><script>function quote(n,m){
+ if(!Number.isInteger(n)||n<0||n>50000||!Number.isInteger(m)||m<1||m>12)throw Error();
+ return [1,2,5].map((k,i)=>{
+ let extra=Math.max(0,n-k*1000)*m,units=Math.ceil(extra/1000),best=[Infinity];
+ for(let a=0;a<=Math.ceil(units/10);a++)
+ for(let b=0;b<=Math.ceil(Math.max(0,units-10*a)/5);b++){
+ let c=Math.max(0,units-10*a-5*b),v=100*a+55*b+12*c;
+ if(v<best[0])best=[v,c,b,a,(10*a+5*b+c)*1000-extra];
+ }
+ return [extra,...best.slice(1),best[0],[60,120,240][i]*m+best[0]];
+ });
+}
+function show(){
+ const get=id=>document.getElementById(id),out=get('out');
+ out.replaceChildren();
+ try{
+ let rows=quote(get('jobs').valueAsNumber,get('months').valueAsNumber);
+ rows.forEach((r,i)=>{let tr=out.insertRow();for(let x of [['Standard','Pro','Ultra'][i],r[0],r.slice(1,4).join(' / '),r[4],'$'+r[5],'$'+r[6]])tr.insertCell().textContent=x});
+ get('error').textContent='';
+ }catch{get('error').textContent='Use whole numbers in range. Entrez des entiers dans les limites.'}
+}
+document.addEventListener('input',show);show();</script></html>
