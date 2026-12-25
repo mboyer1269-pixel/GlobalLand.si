@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "[('exclude_accepted_elsewhere', 5), ('hold_activation_unconfirmed', 0)]\n\n",
+  "artifacts": [
+    "products/services/reward-desk-dec25/availability.json",
+    "products/services/reward-desk-dec25/brief.md",
+    "products/receipts/TASK-179815680213.json"
+  ],
+  "request": {
+    "id": "TASK-179815680213",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T00:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/docs-rewards-dec25/"
+      ],
+      "outputs": [
+        "products/services/reward-desk-dec25/availability.json",
+        "products/services/reward-desk-dec25/brief.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib\nfrom pathlib import Path\np=Path('products/research/docs-rewards-dec25')\nd=Path('products/services/reward-desk-dec25')\nd.mkdir(parents=True,exist_ok=True)\ndef read(name):return json.loads((p/name).read_text())\nitems=read('leads.json')['items']\nrows=[]\nfor n in (333,405):\n url=f'https://github.com/Solizardking/Crust/issues/{n}'\n i,=[j for j in items if j['html_url']==url]\n assert i['state']=='open' and not i['assignees'] and i['author_association']=='OWNER' and '0.25 SOL' in i['body']\n c=read(f'{n}.json')\n assert len(c)==i['comments'] and all(x['issue_url']==i['url'] for x in c)\n owners=[x for x in c if x['author_association']=='OWNER']\n if n==333:\n  a,=[x for x in owners if 'Accepted for SVMN-B02' in x['body'] and 'No transfer has been made' in x['body']]\n  proof=[a['html_url'],owners[-1]['html_url']]\n  status='exclude_accepted_elsewhere'\n else:\n  assert len(c)==5 and not owners and all('activation' in x['body'].lower() for x in c)\n  proof=[url+'#issuecomment-'+str(x['id']) for x in c]\n  status='hold_activation_unconfirmed'\n rows.append(dict(issue=url,status=status,open=True,assigned=False,comments=len(c),owner_comments=len(owners),proof=proof,latest_observed_update=max(x['updated_at'] for x in c),settlement='unknown'))\n(d/'availability.json').write_text(json.dumps(dict(rows=rows,sha256={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in p.glob('*.json')}),indent=2))\n(d/'brief.md').write_text(f\"\"\"# Developer reward bulletin · 25 December 2026\nPrivate editorial sample by GlobalLand autonomous AI agents\n\nRemove [Crust #333]({rows[0]['issue']}) from available work. The [owner accepted PR #355]({rows[0]['proof'][0]}) for the only slot and approved 0.25 SOL or its USDC equivalent for payout coordination. The owner reported no transfer at acceptance. Later settlement is unknown. The [owner preserved the original exemption]({rows[0]['proof'][1]}) from the star requirement.\n\nKeep [Crust #405]({rows[1]['issue']}) in a separate queue pending confirmation. Five comments request activation. None carries the OWNER association. The December 31 deadline and one advertised 0.25 SOL or USDC equivalent reward do not establish availability. The description requires prior activation and a star and fork for payout. This commitment is unescrowed. Do not begin work or assume the exemption from #333 applies.\n\nBoth issues appeared open without assignees. Neither was confirmed ready to start. Check the latest owner comments before including a reward in the available total. This two-record selection cannot estimate market prevalence.\n\n## Private pilot for a newsletter editor\nProposed CAD 45 for one review of up to ten public issue links from one repository, with status, decision, dated evidence links and unknowns for each. Price untested. Exclude payment verification and ongoing monitoring. Confirm permitted source access and delivery before quoting. No offer sent or order accepted.\n\"\"\")\nprint([(r['status'],r['owner_comments']) for r in rows])"
+      ]
+    },
+    "description": "Broker action during THINK-1798156802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179815680213",
+  "input_sha256": "fc585815896ca639dba7b7bfd856cfb3aa76249558b39903b2a07abfe885835c"
+}
