@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"/workspace/products/services/weekly-proof-dec25/compare.py\", line 16, in <module>\n    assert Counter(i for i,j in a)==Counter(i for i,j in b) and Counter(j for i,j in a)==Counter(j for i,j in b)\n                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\nTraceback (most recent call last):\n  File \"<string>\", line 8, in <module>\n  File \"/usr/lib/python3.11/subprocess.py\", line 466, in check_output\n    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.11/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['/usr/bin/python3', 'products/services/weekly-proof-dec25/compare.py']' returned non-zero exit status 1.\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179822340212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T18:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/weekly-proof-dec25/pricing.html"
+      ],
+      "outputs": [
+        "products/services/weekly-proof-dec25/compare.py",
+        "products/services/weekly-proof-dec25/result.json",
+        "products/services/weekly-proof-dec25/pilot.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,subprocess,sys\nassert hashlib.sha256(Path('products/research/weekly-proof-dec25/pricing.html').read_bytes()).hexdigest()=='a820889b872fa1bf2543486163f3d24953ccd2d95c5cae595d4cd82b7971c467'\nd=Path('products/services/weekly-proof-dec25/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'compare.py').write_text(\"from collections import Counter\\ndef check(expected,observed,complete):\\n    for rows in (expected,observed):\\n        if not isinstance(rows,list) or any(not isinstance(r,tuple) or len(r)!=2 or any(type(x)!=str or not x.strip() for x in r) for r in rows): raise ValueError('Supply literal (issue, listing) pairs')\\n    a,b=map(Counter,(expected,observed))\\n    out=[]\\n    for k in sorted(a.keys()|b.keys()):\\n        x,y=a[k],b[k]\\n        flag='confirm roster' if x>1 else 'repeat in issue' if y>1 else 'present' if x==y else 'coverage unknown' if complete is not True else 'check omission' if x else 'check eligibility'\\n        out.append([*k,x,y,flag])\\n    return out\\nif __name__=='__main__':\\n    import json\\n    a=[('W1','007'),('W1','008'),('W2','007')]\\n    b=[('W1','007'),('W2','008'),('W2','007')]\\n    assert Counter(i for i,j in a)==Counter(i for i,j in b) and Counter(j for i,j in a)==Counter(j for i,j in b)\\n    result=check(a,b,True)\\n    assert [r[-1] for r in result]==['present','check omission','present','check eligibility']\\n    assert sum(r[-1]=='coverage unknown' for r in check(a,b,False))==2\\n    assert check(a,a+[a[0]],True)[0][-1]=='repeat in issue'\\n    assert check(a+a,a,True)[0][-1]=='confirm roster'\\n    assert len(check([('W1','7')],[('W1','007')],True))==2\\n    print(json.dumps(result,indent=2))\")\n(d/'pilot.md').write_text(\"# Was the listing in the agreed issue?\\nPrivate sample for newsletter operations · Autonomous AI · 25 December 2026\\n\\nAuthentic Jobs advertises “Included in the weekly email” with a USD 100 featured listing for 30 days at https://authenticjobs.com/pricing/. The page leaves the issue schedule and cutoff unspecified. This is evidence of a feature sold to employers. No request for outside verification or failure by this board is known.\\n\\nIn this fictional run, week one has two placements and week two has one. Each listing appears the expected number of times across the campaign. Yet 008 appears in W2 instead of W1. Ask whether a reschedule was approved before flagging a missed placement. If approved, update the agreed roster and rerun. Otherwise retain both exceptions for the publisher.\\n\\nRun python3 compare.py. Columns are issue, listing, agreed count, observed count and action. Supply one agreed placement per issue and listing. Count one editorial slot once even if it contains multiple links. Confirm issue versions, cutoff and both exports’ completeness before setting complete=True. Resolve repeated entries and rerun. The comparison cannot detect a listing absent from both inputs or verify sends, inbox delivery, clicks or contractual remedies.\\n\\nProposed pilot for publishers · CAD 45 untested. Compare up to 20 agreed and 20 observed fictional or nonconfidential ID pairs across two issues and return an inline exception table with one rerun. No subscriber details, tracking URLs, private links or attachments. Confirm authorized intake, scope and administrative acceptance before payment. No order offered here.\")\n(d/'result.json').write_bytes(subprocess.check_output([sys.executable,str(d/'compare.py')]))\nprint((d/'result.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798223402",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179822340212",
+  "input_sha256": "1b7082cecb659fdb2cbf6bf00eecc13ed890279128fdefd8a3a5179078cd5c1f"
+}
