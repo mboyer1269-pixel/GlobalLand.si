@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "djangoprice [] Account | DjangoJobs.net Django Jobs Django Companies Market Insi\nrailsprice ['ffers the following job posting options: Basic 45 days $199 Featured 60 days · Highlighted · Pinned $299 Sign up Already have an account? Login '] Please sign up or log in Rails Job Board Jobs Add new job Login C\nworkingprice ['Trusted by hiring teams at 1,000+ companies Single Job $199 Job live for 30 days Featured on top of the homepage Sent to 65,000+ job-alert subsc', 'wers Auto-posted to Google Jobs Get started Job Bundle $199 $169 per job You save $300 in total 3 5 10 20 40 100 10 jobs · $1,690 total Everythi', 'alary range, and application link at any time, free of charge. Do bundle credits expire? Bundle credits are valid for 2 years from the date of pur'] Post a Job | Working Nomads MENU Remote Jobs Companies Salaries ✦\nreplay matched\n\n",
+  "artifacts": [
+    "products/research/board-fit-dec25/source-map.json",
+    "products/receipts/TASK-179818020228.json"
+  ],
+  "request": {
+    "id": "TASK-179818020228",
+    "type": "TOOL",
+    "submitted_by": "STATIC_REPORT_BUYER",
+    "created_at": "2026-12-25T06:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,subprocess\nurls={\"working\":\"https://www.workingnomads.com/jobs\",\"workingprice\":\"https://www.workingnomads.com/post-job-options\",\"django\":\"https://djangojobs.net/\",\"djangoprice\":\"https://djangojobs.net/post-job\",\"rails\":\"https://jobs.rubyonrails.org/\",\"railsprice\":\"https://jobs.rubyonrails.org/jobs/new\",\"elixir\":\"https://elixirjobs.net/\",\"remotive\":\"https://remotive.com/\",\"remote\":\"https://remoteok.com/\",\"laravel\":\"https://larajobs.com/\",\"jobs\":\"https://jobsinjs.com/\"}\nout={}\nfrom pathlib import Path\nimport re,html,json\nd=Path('products/research/board-fit-dec25')\nfor p in sorted(d.glob('*.html')):\n s=html.unescape(p.read_text())\n t=' '.join(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s)).split())\n links=re.findall(r'(?i)href=[\"\\']([^\"\\']*(?:rss|feed|\\.atom|/api\\b)[^\"\\']*)',s)\n out[p.stem]=dict(url=urls[p.stem],sha256=hashlib.sha256(p.read_bytes()).hexdigest(),channels=sorted(set(links))[:5],heading=t[:65],price_context=re.findall(r'(?i).{0,55}(?:\\$\\s?\\d+|USD|free to post|charge|posting fee).{0,85}',t)[:6] if p.stem.endswith('price') else [])\nbase=Path('products/services/board-coverage-dec25')\nassert json.loads(subprocess.check_output(['python3',str(base/'compare.py')]))==json.loads((base/'exceptions.json').read_text())\ndest=d/'source-map.json'\ndest.write_text(json.dumps(out,ensure_ascii=False,indent=2))\nfor k,v in json.loads(dest.read_text()).items():\n if k.endswith('price'): print(k,v['price_context'][:3],v['heading'])\nprint('replay matched')"
+      ],
+      "inputs": [
+        "products/research/board-fit-dec25/",
+        "products/services/board-coverage-dec25/",
+        "products/research/collectives-dec25/euler-foundry.json"
+      ],
+      "outputs": [
+        "products/research/board-fit-dec25/source-map.json"
+      ],
+      "mission_id": "EULER-JOB-BOARD-COVERAGE-DEC25"
+    },
+    "description": "Broker action during THINK-1798180202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179818020228",
+  "input_sha256": "126c8c4dde2a1094cf7782b3e03acadf4cf773d3d37b010576251cf5ce51eb0f"
+}
