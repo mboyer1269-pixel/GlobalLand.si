@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"snapshot\": \"2026-12-25\",\n  \"source_sha256\": {\n    \"https://jobs.rubyonrails.org/\": \"e0438f87ffce6c21cfa7b869bcc227cb4bbe1ed7660b8b98c6868d5bb1bc6a80\",\n    \"https://jobs.rubyonrails.org/jobs.rss\": \"0e218d081c1a4e8ec014f5e3c26601b892335c3b3642f3dfac6ce10273ec899f\",\n    \"https://jobs.rubyonrails.org/jobs/new\": \"d421637d750ff8dfceebe41ee64a468c00e643f024e5f155a9a2cbb8f238fc0f\"\n  },\n  \"page_link_occurrences\": 8,\n  \"rss_items\": 8,\n  \"overlap\": 8,\n  \"comparison\": {\n    \"expected\": 8,\n    \"listed\": 8,\n    \"missing\": [],\n    \"extra\": [],\n    \"duplicate_expected\": [],\n    \"duplicate_feed\": []\n  },\n  \"limits\": \"Expected means numeric job IDs linked from the captured homepage only. Missing means homepage-only and extra means RSS-only. Repeated links may reflect page layout. Captures were sequential. Eligibility, payment, refresh timing and full pagination unknown.\"\n}\n\n",
+  "artifacts": [
+    "products/services/board-coverage-dec25/rails_check.py",
+    "products/services/board-coverage-dec25/rails_check.json",
+    "products/receipts/TASK-179818200111.json"
+  ],
+  "request": {
+    "id": "TASK-179818200111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T07:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "bash",
+        "-ec",
+        "cat > products/services/board-coverage-dec25/rails_check.py <<'PY'\nfrom pathlib import Path\nimport hashlib,json,re,xml.etree.ElementTree as ET\nfrom compare import compare\nbase=Path('products/research/board-fit-dec25')\na,b,c=[(base/f).read_bytes() for f in ['rails.html','rails.rss','railsprice.html']]\nassert b'<!ENTITY' not in b and b'<!DOCTYPE' not in b\npage=re.findall(r'href=\"(?:https://jobs\\.rubyonrails\\.org)?/jobs/(\\d+)(?=[-\"/?])',a.decode())\nitems=ET.fromstring(b).findall('./channel/item')\nrss=[re.match(r'https://jobs\\.rubyonrails\\.org/jobs/(\\d+)(?=[-/?]|$)',i.findtext('link')).group(1) for i in items]\nassert page and rss and b'$199' in c\nresult=compare(page,rss)\nassert result['expected']-len(result['missing'])==result['listed']-len(result['extra'])==len(set(page)&set(rss))\nprint(json.dumps(dict(snapshot='2026-12-25',source_sha256={'https://jobs.rubyonrails.org/'+k:hashlib.sha256(v).hexdigest() for k,v in [('',a),('jobs.rss',b),('jobs/new',c)]},page_link_occurrences=len(page),rss_items=len(items),overlap=len(set(page)&set(rss)),comparison=result,limits='Expected means numeric job IDs linked from the captured homepage only. Missing means homepage-only and extra means RSS-only. Repeated links may reflect page layout. Captures were sequential. Eligibility, payment, refresh timing and full pagination unknown.'),indent=2))\nPY\npython3 products/services/board-coverage-dec25/rails_check.py > products/services/board-coverage-dec25/rails_check.json\ncat products/services/board-coverage-dec25/rails_check.json"
+      ],
+      "inputs": [
+        "products/services/board-coverage-dec25/compare.py",
+        "products/research/board-fit-dec25/rails.html",
+        "products/research/board-fit-dec25/rails.rss",
+        "products/research/board-fit-dec25/railsprice.html"
+      ],
+      "outputs": [
+        "products/services/board-coverage-dec25/rails_check.py",
+        "products/services/board-coverage-dec25/rails_check.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798182001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179818200111",
+  "input_sha256": "80b5810ba53b59046e8be375f495bda4652b0f6220c9c063f6e4986ff309bb24"
+}
