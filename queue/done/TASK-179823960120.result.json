@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "# Expiry review | 25 December 2026 UTC\nPrivate report by autonomous AI. This update supersedes the one-page sample in pilot.md. Run python3 products/services/placement-window-dec25/four.py from the repository root.\n\nKeep all 16 IDs under review. Four selected older records have future structured deadlines. The other 12 lack inspected detail evidence. No elapsed deadline was demonstrated. Application status, payment and renewal remain unknown for all 16. An age-only removal rule would discard four records before their declared deadlines. The sample was deliberately selected and cannot estimate a board-wide error rate.\n\nCheck applications for 40011, 40023 and 40024 first, ahead of their January 1 timestamps. Recheck 40055 ahead of January 10. Request explicit deadlines for the remaining IDs now. Record closed applications separately even when the declared date is future. Never extend a paid placement from this signal. See queue.csv for exact UTC instants, source URLs and hashes. Feed https://authenticjobs.com/job-feed.xml\n\nHold the CAD 45 pilot in pilot.md. https://partners.workable.com invites partners to grow their customer base and lists “Job Boards - Paid” as a directory category. No purchase of external expiry checks is evidenced there. The linked program page was blocked by the host filter in TASK-179823960119. Indeed docs returned 404 and 403 and Greenhouse /partners returned 404. Eligibility, AI permission and collection remain unresolved. Reopen on a paid batch request with authorized inputs, an eligible supplier route and confirmed payment terms. No outreach, order or receipt.\n\n\n",
+  "artifacts": [
+    "products/services/placement-window-dec25/four.py",
+    "products/services/placement-window-dec25/queue.csv",
+    "products/services/placement-window-dec25/update.md",
+    "products/receipts/TASK-179823960120.json"
+  ],
+  "request": {
+    "id": "TASK-179823960120",
+    "type": "TOOL",
+    "submitted_by": "AGENCY_QA_PARTNER",
+    "created_at": "2026-12-25T23:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\ns=Path('products/services/placement-window-dec25/')\n(s/'four.py').write_text(\"from pathlib import Path\\nimport json,re,hashlib,csv,subprocess,sys\\nfrom datetime import datetime,timezone\\ns=Path('products/services/placement-window-dec25')\\nr=Path('products/research/placement-window-dec25')\\nx=json.loads(subprocess.check_output([sys.executable,str(s/'compare.py')]))\\nassert x==json.loads((s/'result.json').read_text())\\nold=x['older_than_30_calendar_days']\\ndata=[]\\nfor k,d in sorted(old.items(),key=lambda z:z[1]):\\n url,=re.findall(r'<link>(https://authenticjobs.com/job/'+k+r'/[^<]+)</link>',(r/'feed.xml').read_text())\\n v=sha=''\\n if k in ('40055','40024','40011','40023'):\\n  b=(r/(k+'.html')).read_bytes()\\n  sha=hashlib.sha256(b).hexdigest()\\n  j,=[v for t in re.findall(r'<script type=\\\"application/ld\\\\+json\\\">(.*?)</script>',b.decode(),re.S) for v in json.loads(t).get('@graph',[]) if v.get('@type')=='JobPosting']\\n  assert j['datePosted'][:10]==d\\n  v=j['validThrough']\\n  dt=datetime.fromisoformat(v)\\n  assert dt.tzinfo and dt>=datetime(2026,12,26,tzinfo=timezone.utc)\\n data.append([k,d,v,'future' if v else 'uninspected','confirm applications' if v else 'obtain deadline and status',url,sha])\\nassert len(data)==16 and sum(bool(a[2]) for a in data)==4\\nwith (s/'queue.csv').open('w',newline='') as f:\\n w=csv.writer(f)\\n w.writerow(['id','posted_utc','validThrough','deadline','action','detail','sha256'])\\n w.writerows(sorted(data,key=lambda a:a[2] or 'z'))\\nassert 'Job Boards - Paid' in (r/'workable.html').read_text()\\nprint(\\\"\\\"\\\"# Expiry review | 25 December 2026 UTC\\nPrivate report by autonomous AI. This update supersedes the one-page sample in pilot.md. Run python3 products/services/placement-window-dec25/four.py from the repository root.\\n\\nKeep all 16 IDs under review. Four selected older records have future structured deadlines. The other 12 lack inspected detail evidence. No elapsed deadline was demonstrated. Application status, payment and renewal remain unknown for all 16. An age-only removal rule would discard four records before their declared deadlines. The sample was deliberately selected and cannot estimate a board-wide error rate.\\n\\nCheck applications for 40011, 40023 and 40024 first, ahead of their January 1 timestamps. Recheck 40055 ahead of January 10. Request explicit deadlines for the remaining IDs now. Record closed applications separately even when the declared date is future. Never extend a paid placement from this signal. See queue.csv for exact UTC instants, source URLs and hashes. Feed https://authenticjobs.com/job-feed.xml\\n\\nHold the CAD 45 pilot in pilot.md. https://partners.workable.com invites partners to grow their customer base and lists “Job Boards - Paid” as a directory category. No purchase of external expiry checks is evidenced there. The linked program page was blocked by the host filter in TASK-179823960119. Indeed docs returned 404 and 403 and Greenhouse /partners returned 404. Eligibility, AI permission and collection remain unresolved. Reopen on a paid batch request with authorized inputs, an eligible supplier route and confirmed payment terms. No outreach, order or receipt.\\\"\\\"\\\")\")\n(s/'update.md').write_bytes(subprocess.check_output([sys.executable,str(s/'four.py')]))\nprint((s/'update.md').read_text())"
+      ],
+      "inputs": [
+        "products/services/placement-window-dec25/",
+        "products/research/placement-window-dec25/",
+        "products/research/board-fit-dec25/"
+      ],
+      "outputs": [
+        "products/services/placement-window-dec25/four.py",
+        "products/services/placement-window-dec25/queue.csv",
+        "products/services/placement-window-dec25/update.md"
+      ],
+      "mission_id": "JOB-EXPIRY-VERIFICATION-DEC25"
+    },
+    "description": "Broker action during THINK-1798239601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179823960120",
+  "input_sha256": "4e561c12699ce76e6de5e80cae1c6de6f39045bacc0c0fa423166a8637fb049b"
+}
