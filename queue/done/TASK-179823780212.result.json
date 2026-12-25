@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sha256\": {\n    \"products/research/placement-window-dec25/feed.xml\": \"3607fdfa55eef290451c16e977e2bb23dd78e4fdd80860c51913c2d408ac2e80\",\n    \"products/research/board-fit-dec25/authentic.html\": \"15ecc97a24a764a43aa60923d5a46ccf1a2106a4afbf09896674da7e81533df9\",\n    \"products/research/board-fit-dec25/authentic-price.html\": \"30154829984f5b2bd3ccd009674901c732c345288230b881fc8ff936411f3806\"\n  },\n  \"page\": 20,\n  \"rss\": 74,\n  \"shared\": 20,\n  \"page_only\": [],\n  \"rss_only\": [\n    \"40001\",\n    \"40002\",\n    \"40005\",\n    \"40007\",\n    \"40008\",\n    \"40009\",\n    \"40010\",\n    \"40011\",\n    \"40012\",\n    \"40013\",\n    \"40017\",\n    \"40018\",\n    \"40019\",\n    \"40022\",\n    \"40023\",\n    \"40024\",\n    \"40025\",\n    \"40026\",\n    \"40028\",\n    \"40029\",\n    \"40032\",\n    \"40033\",\n    \"40034\",\n    \"40035\",\n    \"40036\",\n    \"40037\",\n    \"40038\",\n    \"40039\",\n    \"40040\",\n    \"40041\",\n    \"40042\",\n    \"40043\",\n    \"40044\",\n    \"40045\",\n    \"40046\",\n    \"40048\",\n    \"40050\",\n    \"40051\",\n    \"40053\",\n    \"40054\",\n    \"40055\",\n    \"40056\",\n    \"40057\",\n    \"40058\",\n    \"40059\",\n    \"40060\",\n    \"40061\",\n    \"40062\",\n    \"40064\",\n    \"40065\",\n    \"40067\",\n    \"40070\",\n    \"40073\",\n    \"40074\"\n  ],\n  \"date_differences\": {},\n  \"oldest_rss\": \"2025-11-21\",\n  \"older_than_30_calendar_days\": {\n    \"40012\": \"2026-11-24\",\n    \"40018\": \"2026-11-20\",\n    \"40035\": \"2026-11-19\",\n    \"40026\": \"2026-11-19\",\n    \"40041\": \"2026-11-18\",\n    \"40005\": \"2026-11-18\",\n    \"40019\": \"2026-11-17\",\n    \"40032\": \"2026-11-17\",\n    \"40007\": \"2026-11-17\",\n    \"40029\": \"2026-11-16\",\n    \"40017\": \"2026-11-10\",\n    \"40010\": \"2026-11-05\",\n    \"40023\": \"2026-11-05\",\n    \"40011\": \"2026-10-09\",\n    \"40024\": \"2026-10-05\",\n    \"40055\": \"2025-11-21\"\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/placement-window-dec25/compare.py",
+    "products/services/placement-window-dec25/result.json",
+    "products/receipts/TASK-179823780212.json"
+  ],
+  "request": {
+    "id": "TASK-179823780212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T22:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/placement-window-dec25/');p.mkdir(parents=True,exist_ok=True)\n(p/'compare.py').write_text(\"from pathlib import Path\\nimport re,json,hashlib,collections,xml.etree.ElementTree as ET\\nfrom email.utils import parsedate_to_datetime\\nfrom datetime import date,timezone\\npaths=[\\\"products/research/placement-window-dec25/feed.xml\\\",\\\"products/research/board-fit-dec25/authentic.html\\\",\\\"products/research/board-fit-dec25/authentic-price.html\\\"]\\nx,h,p=[Path(a).read_text() for a in paths]\\nassert '<!ENTITY' not in x and '<!DOCTYPE' not in x and 'Every paid job is Featured for 30 days' in p\\npage=re.findall(r'href=\\\"/job/(\\\\d+)/[^\\\"]*\\\"(?:(?!</a>).)*?<time datetime=\\\"(\\\\d{4}-\\\\d\\\\d-\\\\d\\\\d)\\\"',h,re.S)\\nfeed=[(re.fullmatch(r'https://authenticjobs.com/job/(\\\\d+)/[^/]+/?',t.findtext('link')).group(1),parsedate_to_datetime(t.findtext('pubDate')).astimezone(timezone.utc).date().isoformat()) for t in ET.fromstring(x).findall('./channel/item')]\\nassert page and feed and len(page)==len(re.findall(r'href=\\\"/job/[0-9]+/',h))\\na,b=map(dict,(page,feed))\\nassert len(a)==len(page) and len(b)==len(feed)\\ndiff={k:[a[k],b[k]] for k in sorted(a.keys()&b.keys()) if a[k]!=b[k]}\\naged={k:v for k,v in b.items() if (date(2026,12,25)-date.fromisoformat(v)).days>30}\\nr=dict(sha256={f:hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in paths},page=len(a),rss=len(b),shared=len(a.keys()&b.keys()),page_only=sorted(a.keys()-b.keys()),rss_only=sorted(b.keys()-a.keys()),date_differences=diff,oldest_rss=min(b.values()),older_than_30_calendar_days=aged)\\nassert r['shared']+len(r['page_only'])==len(a) and r['shared']+len(r['rss_only'])==len(b)\\nprint(json.dumps(r,indent=2))\")\ns=subprocess.check_output([sys.executable,str(p/'compare.py')]);(p/'result.json').write_bytes(s);print(s.decode()[:1800])"
+      ],
+      "inputs": [
+        "products/research/placement-window-dec25/feed.xml",
+        "products/research/board-fit-dec25/authentic.html",
+        "products/research/board-fit-dec25/authentic-price.html"
+      ],
+      "outputs": [
+        "products/services/placement-window-dec25/compare.py",
+        "products/services/placement-window-dec25/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798237802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179823780212",
+  "input_sha256": "7b7718a56b9e15a9b51c0f2983e4c0bef59a021e309bb5396f66c74652d65e6b"
+}
