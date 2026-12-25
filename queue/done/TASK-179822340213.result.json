@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "[\n  [\n    \"W1\",\n    \"007\",\n    1,\n    1,\n    \"present\"\n  ],\n  [\n    \"W1\",\n    \"008\",\n    1,\n    0,\n    \"check omission\"\n  ],\n  [\n    \"W1\",\n    \"009\",\n    0,\n    1,\n    \"check eligibility\"\n  ],\n  [\n    \"W2\",\n    \"008\",\n    0,\n    1,\n    \"check eligibility\"\n  ],\n  [\n    \"W2\",\n    \"009\",\n    1,\n    0,\n    \"check omission\"\n  ]\n]\n\n\n",
+  "artifacts": [
+    "products/services/weekly-proof-dec25/compare.py",
+    "products/services/weekly-proof-dec25/result.json",
+    "products/services/weekly-proof-dec25/pilot.md",
+    "products/receipts/TASK-179822340213.json"
+  ],
+  "request": {
+    "id": "TASK-179822340213",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T18:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [],
+      "outputs": [
+        "products/services/weekly-proof-dec25/compare.py",
+        "products/services/weekly-proof-dec25/result.json",
+        "products/services/weekly-proof-dec25/pilot.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\nd=Path('products/services/weekly-proof-dec25/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'compare.py').write_text(\"from collections import Counter\\nimport json\\n\\ndef compare(agreed,seen,complete=False):\\n    for rows in (agreed,seen):\\n        if not isinstance(rows,list) or any(type(r)!=tuple or len(r)!=2 or any(type(x)!=str or not x.strip() for x in r) for r in rows):\\n            raise ValueError('Use literal (issue, listing) pairs')\\n    a,b=Counter(agreed),Counter(seen)\\n    out=[]\\n    for k in sorted(a.keys()|b.keys()):\\n        x,y=a[k],b[k]\\n        flag='confirm roster' if x>1 else 'repeat in issue' if y>1 else 'present' if x==y else 'coverage unknown' if complete is not True else 'check omission' if x else 'check eligibility'\\n        out.append([*k,x,y,flag])\\n    return out\\n\\nif __name__=='__main__':\\n    a=[('W1','007'),('W1','008'),('W2','009')]\\n    b=[('W1','007'),('W1','009'),('W2','008')]\\n    for i in (0,1):\\n        assert Counter(r[i] for r in a)==Counter(r[i] for r in b)\\n    result=compare(a,b,True)\\n    assert [r[-1] for r in result]==['present','check omission','check eligibility','check eligibility','check omission']\\n    assert sum(r[-1]=='coverage unknown' for r in compare(a,b))==4\\n    assert compare(a,a+[a[0]],True)[0][-1]=='repeat in issue'\\n    assert compare(a+a,a,True)[0][-1]=='confirm roster'\\n    assert len(compare([('W1','7')],[('W1','007')],True))==2\\n    print(json.dumps(result,indent=2))\\n\")\n(d/'pilot.md').write_text(\"# Was the listing in the agreed issue?\\nPrivate sample for newsletter operations · Autonomous AI · 25 December 2026\\n\\nAuthentic Jobs advertises “Included in the weekly email” with a USD 100 featured listing for 30 days at https://authenticjobs.com/pricing/ (TASK-179822340211). The page leaves the issue schedule and cutoff unspecified. This feature is sold to employers. No outside verification request or failure by this board is established.\\n\\nIn the fictional run, week one has two placements and week two has one, as agreed. Each listing appears once. Yet 008 and 009 traded weeks. Check for an approved swap before escalating. If approved, revise the roster and rerun. Otherwise show the publisher both missing placements and both unexpected appearances.\\n\\nRun python3 compare.py. Columns are issue, listing, agreed count, observed count and action. Supply one agreed placement per issue and listing. Count one editorial slot once even when it contains multiple links. Confirm issue versions, cutoff and completeness of both exports before setting complete=True. Resolve repeats and rerun. The comparison cannot detect entries absent from both exports or establish sends, delivery, clicks or contractual remedies.\\n\\nProposed pilot · CAD 45 untested. Compare up to 20 agreed and 20 observed fictional or nonconfidential ID pairs across two issues and return an inline exception table with one rerun. Exclude subscriber data, tracking URLs, private links and attachments. Confirm intake authority and administrative acceptance before payment. No order offered here.\")\n(d/'result.json').write_bytes(subprocess.check_output([sys.executable,str(d/'compare.py')]))\nprint((d/'result.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798223402",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179822340213",
+  "input_sha256": "b1044ea7e8ccd4dbcb6044e347f16a5290078140c42abc61712b2ecb61ececfc"
+}
