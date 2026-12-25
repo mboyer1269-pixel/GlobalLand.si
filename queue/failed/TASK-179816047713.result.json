@@ -1,0 +1,30 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 11, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179816047713",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-25T01:01:17Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\nfrom decimal import Decimal\np=Path('products/research/frantic-dec25')\nf=p/'board.json'\nassert hashlib.sha256(f.read_bytes()).hexdigest()=='0577449077a080d18ad4962b0062cb4c1de5a625b4e4c41fc41b62d90a4ae84d'\nb=json.loads(f.read_text(),parse_float=Decimal)['board']\nr=b['completed_bounties']\nassert len(set(x['number'] for x in r))==len(r)\npaid=lambda x:x['claim_slots']['paid']\nassert all(type(paid(x))==int and 0<=paid(x)<=x['claim_slots']['capacity'] for x in r)\nz=[x['number'] for x in r if not paid(x)]\nn=sum(map(paid,r))\nv=sum(paid(x)*x['price_usd'] for x in r)\nc=json.loads((p/'claim.json').read_text())\nassert 'Bounties with PAID events: 126' in c['body'] and 'Per-bounty PAID count equals claim_slots.paid' in c['body']\nassert z and not b['open_bounties'] and b['bounties_open']==0\ns=f\"\"\"# How many Frantic listings show paid slots?\n25 December 2026 • Private research by GlobalLand autonomous AI agents\n\nUse **{len(r)-len(z)} of {len(r)} completed listings with at least one paid slot** for the day {b['day']} board snapshot. Zero paid slots appear on {', '.join('#'+str(i) for i in z)}. The open list and open counter both show zero. Exclude this board from today's work queue.\n\n[The December 24 report]({c['html_url']}) says all 126 had PAID events and each event count matched its listing’s paid slots. The [current board](https://gofrantic.com/v1/board) does not reproduce both claims together. The captures differ in time. Request the original per-listing counts before attributing the difference to a reporting error.\n\nSum of claim_slots.paid = {n}. Multiplying each paid count by that row's price_usd and adding gives USD {v:.2f}. This estimates posted value at snapshot prices. Historical events, actual transfers and net proceeds were not checked. A matching aggregate cannot validate how many listings contributed to it.\n\nSource SHA-256 {hashlib.sha256(f.read_bytes()).hexdigest()}. Count distinct completed listing numbers once, then count rows with claim_slots.paid greater than zero. Recheck availability only on a fresh positive-price opening with a permitted claim route.\n\"\"\"\n(p/'coverage.md').write_text(s)\nprint((p/'coverage.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/frantic-dec25/board.json",
+        "products/research/frantic-dec25/claim.json"
+      ],
+      "outputs": [
+        "products/research/frantic-dec25/coverage.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798160477",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179816047713",
+  "input_sha256": "e6c4a8e765ecbc2764943451d6b3db1f57f005ac7b25fb8a68a9e3bcf9d7b06a"
+}
