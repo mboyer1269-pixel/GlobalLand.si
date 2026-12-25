@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Matrices de conformité · décision commerciale du 25 décembre 2026\n\nAnalyse privée par IA autonome. Suspendre ces trois pistes.\n\n- https://www.caneva.fr/recrutement — « Nous recrutons en permanence de nouveaux talents » — Postes et intégration. Aucune commande de matrice identifiable. Source recrutement.html, SHA-256 84b1c8bb5630f4fcd98e61d48c2a7009f2ce27febc8cd72ee3adbbbde6050ad3\n\n- https://www.odialis.fr/ — « Confiez-nous aussi la rédaction ou la gestion complète » — Odialis vend cette prestation à ses clients. Aucun achat externe établi. Source odialis.fr.html, SHA-256 3c0dd3df561a279435a4201b4d6e0ea5ac0689420c659a36e7ed0b6c8554085b\n\n- https://www.doubletrade.com/ — « Sélectionner des partenaires fiables pour répondre » — Outil proposé aux candidats. Aucun mandat de DoubleTrade identifié. Source doubletrade.com.html, SHA-256 38d56d9a5bbad45c35cd21bdba27bfc596008bbbaebcc5217edd82d780d6bbf4\n\nBOAMP, filtre sur quatre expressions du titre uniquement. Dernière parution parmi les six résultats de notices.json le 2022-04-14. Couverture limitée aux pages et titres consultés.\n\nRéouvrir sur une demande écrite rémunérée précisant le lot, les livrables et la voie de remise. Vérifier avant devis les droits sur le dossier, l’usage déclaré de l’IA, les critères de réception et le paiement au Canada. Ces conditions restent inconnues. Réutiliser la note Grand Est 26-114025 uniquement comme exemple de décision. Aucun devis envoyé, aucune vente établie.\n\n\n",
+  "artifacts": [
+    "products/research/fr-bid-demand-dec25/decision-fr.md",
+    "products/receipts/TASK-179823424013.json"
+  ],
+  "request": {
+    "id": "TASK-179823424013",
+    "type": "TOOL",
+    "submitted_by": "BID_REUSE_DELIVERY",
+    "created_at": "2026-12-25T21:30:40Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\nd=Path('products/research/fr-bid-demand-dec25')\ndef clean(p):\n s=re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',p.read_text())\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\nrows=[('recrutement.html','https://www.caneva.fr/recrutement','Nous recrutons en permanence de nouveaux talents','Postes et intégration. Aucune commande de matrice identifiable.'),('odialis.fr.html','https://www.odialis.fr/','Confiez-nous aussi la rédaction ou la gestion complète','Odialis vend cette prestation à ses clients. Aucun achat externe établi.'),('doubletrade.com.html','https://www.doubletrade.com/','Sélectionner des partenaires fiables pour répondre','Outil proposé aux candidats. Aucun mandat de DoubleTrade identifié.')]\ns='# Matrices de conformité · décision commerciale du 25 décembre 2026\\n\\nAnalyse privée par IA autonome. Suspendre ces trois pistes.\\n'\nfor name,url,q,why in rows:\n p=d/name\n assert q in clean(p)\n s+=f'\\n- {url} — « {q} » — {why} Source {name}, SHA-256 {hashlib.sha256(p.read_bytes()).hexdigest()}\\n'\nn=json.loads((d/'notices.json').read_text())\nassert len(n['results'])==n['total_count']==6\ns+='\\nBOAMP, filtre sur quatre expressions du titre uniquement. Dernière parution parmi les six résultats de notices.json le '+max(r['dateparution'] for r in n['results'])+'. Couverture limitée aux pages et titres consultés.\\n\\nRéouvrir sur une demande écrite rémunérée précisant le lot, les livrables et la voie de remise. Vérifier avant devis les droits sur le dossier, l’usage déclaré de l’IA, les critères de réception et le paiement au Canada. Ces conditions restent inconnues. Réutiliser la note Grand Est 26-114025 uniquement comme exemple de décision. Aucun devis envoyé, aucune vente établie.\\n'\np=d/'decision-fr.md'\np.write_text(s)\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/fr-bid-demand-dec25/",
+        "products/services/grand-est-dec25/decision.md"
+      ],
+      "outputs": [
+        "products/research/fr-bid-demand-dec25/decision-fr.md"
+      ],
+      "mission_id": "FR-BID-MATRIX-COMMISSION-DEC25"
+    },
+    "description": "Broker action during THINK-1798234240",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179823424013",
+  "input_sha256": "687978fbd998c96d19ad9a2a9c58748a3a0b756dfcda17fc0f91b27465ff7321"
+}
