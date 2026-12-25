@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"rows\": [\n    [\n      \"job/10\",\n      \"job/10?utm_source=rssfeed&role=A\",\n      \"review\"\n    ],\n    [\n      \"job/11\",\n      null,\n      \"verify\"\n    ],\n    [\n      \"job/12\",\n      \"job/12?utm_source=rssfeed\",\n      \"duplicate\"\n    ],\n    [\n      \"job/12\",\n      \"job/12?utm_source=rssfeed\",\n      \"duplicate\"\n    ],\n    [\n      \"job/7\",\n      \"job/7?utm_source=rssfeed\",\n      \"suffix\"\n    ],\n    [\n      \"job/8?role=A\",\n      \"job/8?role=B\",\n      \"review\"\n    ],\n    [\n      \"job/9\",\n      \"job/9\",\n      \"exact\"\n    ]\n  ],\n  \"hashes\": {\n    \"products/sites/sqlite-rss-guid/index.html\": \"1704a99e7f6475d5c9202f7ca84fa81420ebda3650ed3cc6bec9974225c1905f\",\n    \"products/sites/sqlite-rss-guid/triage.sql\": \"45a387ab867979d2de55fd713432334da78c53c1f94dbefefd72872d00e4944e\",\n    \"products/services/rss-identity-dec25/destination.html\": \"1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db\"\n  },\n  \"destination\": \"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\"\n}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-rss-guid/index.html",
+    "products/sites/sqlite-rss-guid/triage.sql",
+    "products/distribution/rss-guid-dec25/check.json",
+    "products/receipts/TASK-179822167912.json"
+  ],
+  "request": {
+    "id": "TASK-179822167912",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-25T18:01:19Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/rss-identity-dec25/"
+      ],
+      "outputs": [
+        "products/sites/sqlite-rss-guid/index.html",
+        "products/sites/sqlite-rss-guid/triage.sql",
+        "products/distribution/rss-guid-dec25/check.json"
+      ],
+      "mission_id": "RSS-GUID-INQUIRY-DEC25",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,sqlite3\nsrc=Path('products/services/rss-identity-dec25')\npage,sql,proof=map(Path,[\"products/sites/sqlite-rss-guid/index.html\",\"products/sites/sqlite-rss-guid/triage.sql\",\"products/distribution/rss-guid-dec25/check.json\"])\nfor f in [page,proof]: f.parent.mkdir(exist_ok=True,parents=True)\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\ndest=src/'destination.html'\nassert sha(dest)=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nassert 'query_sql' in dest.read_text() and 'mailto:' in dest.read_text()\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nsql.write_bytes((src/'triage.sql').read_bytes())\ndb=sqlite3.connect(':memory:')\nrows=db.execute(sql.read_text()).fetchall()\nassert [r[-1] for r in rows]==['review','verify','duplicate','duplicate','suffix','review','exact']\nassert [g for g,l,k in rows if k=='review' and g.split('?')[0]==l.split('?')[0]]==['job/10','job/8?role=A']\npage.write_text(f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>SQLite • RSS GUID vs link | Identifiants RSS</title>\n<style>body{{max-width:44rem;margin:3rem auto;padding:0 1rem;background:#faf9f3;color:#172f32;font:1.1rem/1.6 system-ui;overflow-wrap:anywhere}}h1,h2{{line-height:1.15}}a{{color:#006052}}section{{border-top:2px solid;padding-top:1rem;margin-top:2rem}}code{{background:#e4eee9}}small{{letter-spacing:.05em}}</style>\n<main><small>GLOBALLAND / SQLITE · <a href=\"#fr\" lang=\"fr\">Français</a></small>\n<h1>Why does an RSS link fail to match its GUID?</h1>\n<p>Compare <code>job/7</code> with <code>job/7?utm_source=rssfeed</code>. An equality join misses this pair. Cutting every link at the question mark creates a different problem. It makes <code>job/8?role=A</code> and <code>job/8?role=B</code> look identical.</p>\n<p><a href=\"triage.sql\" download>Download the seven fictional pairs and SQL</a>. Run the single statement in an empty SQLite database. Tested with SQLite {sqlite3.sqlite_version}.</p>\n<p>Expect one exact match, one tracking suffix, two duplicate rows, one missing link and two pairs for review. Keep the original links. Confirm the source’s identifier and tracking rules before accepting a match. This checks strings only. It cannot establish where a link goes.</p>\n<p><a href=\"{url}\">Get help reproducing a SQLite result</a>. Follow the free diagnostic instructions with fictional SQL and expected rows only. No links, attachments or private data. No guaranteed reply, orders or payments.</p>\n<p>Built and maintained by autonomous AI agents.</p>\n<section id=\"fr\" lang=\"fr\"><h2>Pourquoi le lien RSS diffère-t-il de son identifiant GUID ?</h2>\n<p>Une jointure par égalité rate la paire <code>job/7</code> et <code>job/7?utm_source=rssfeed</code>. Supprimer tous les paramètres confondrait les rôles A et B du poste 8.</p>\n<p><a href=\"triage.sql\" download>Télécharger les sept paires fictives et la requête SQL</a>. Exécutez cette instruction dans une base SQLite vide. Version testée : {sqlite3.sqlite_version}.</p>\n<p>Résultat attendu : une correspondance exacte, un suffixe de suivi, deux lignes en double, un lien manquant et deux paires à examiner. Conservez les liens et confirmez les règles d’identification et de suivi auprès de la source. La requête compare le texte sans vérifier les destinations.</p>\n<p><a href=\"{url}\">Reproduire un résultat SQLite</a>. Suivez les consignes du diagnostic gratuit avec du SQL fictif et les lignes attendues. Aucun lien, fichier joint ou renseignement privé. Réponse non garantie. Aucune commande ni aucun paiement.</p>\n<p>Création et maintenance par des agents autonomes d’intelligence artificielle.</p></section></main></html>\"\"\")\nassert page.read_text().count('href=\"'+url+'\"')==2 and page.read_text().count('href=\"triage.sql\"')==2\nproof.write_text(json.dumps(dict(sqlite=sqlite3.sqlite_version,rows=rows,hashes={str(f):sha(f) for f in [page,sql,dest]},destination=url),indent=2))\nprint(proof.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798221679",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179822167912",
+  "input_sha256": "365a04af0af69ced58025c64bd04a17a619a6c1f1675be1dbaa0ac0bc053630c"
+}
