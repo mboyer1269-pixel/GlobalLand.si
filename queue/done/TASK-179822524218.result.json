@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "brew 4\nvox 23\naxios 46\n4 http://boards.greenhouse.io/voxmedia/jobs/8509334?gh_jid=8509334 4343 Account Manager Vox Media Group, LLC | New York, NY The Account Manager owns post-sale execution across all campaign types — digital media, podcasts, programmatic, branded content, editorial sponsorships, experiential, and social. The extension  [\"livery. This role will collaborate with multiple teams with the media business, including ad operations, editorial, creative, legal, accounting, production teams. WHAT YOU'LL DO Own the post-sale relationship\", 'nt communications and campaign execution via asset collection, proactive troubleshooting, reporting and performance Feed historical insights into pre-sale strategy for returning clients Run flawless ex']\n15 http://boards.greenhouse.io/voxmedia/jobs/8174076?gh_jid=8174076 4882 THE ROLE Social media is a linchpin of Vulture’s editorial operation — it’s an essential component of everything we produce and the businesses that support those efforts. We’re looking for a Head of Social to oversee that department. This person ['ojects, so strong prioritization and communication skills are vital. This is a permanent, full-time position . This job is benefits-eligible. We pride ourselves in providing comprehensive benefits to supp', 'lp Vulture meet goals relating to audience reach and engagement, subscription conversion, sponsorship fulfillment, and brand-building. Monitor social performance and use data-driven insights to refine tactics and influ', 'rms and determine if/when/how Vulture should launch a presence on them. Build a roster of freelance social producers, especially outside of New York. Manage a budget across talent, travel, and freelancer ', 'edia company. Excellent communication and time-management skills. Comfort managing direct reports and working closely with members of adjacent departments. A track record of growing an audience and prod', 'performance data and use insights to influence editorial decision-making, track KPIs, and report on goals to leadership. A high degree of entertainment enthusiasm and cultural fluency. Be prepared to d']\n18 http://boards.greenhouse.io/voxmedia/jobs/8328885?gh_jid=8328885 5899 Part-Time Producer, Create or Destroy Vox Media and The Wisdomous Company are seeking a highly organized, editorially sharp, and business-fluent Producer for Create or Destroy: Reimagining Marketing , a weekly video podcast hosted by Seth Matlin ['ions tailored to business decision-makers. Ad Integration & Monetization: Coordinate with ad operations and sales teams to facilitate the timely recording, placement, and delivery of sponsored segments and ho']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179822524218.json"
+  ],
+  "request": {
+    "id": "TASK-179822524218",
+    "type": "TOOL",
+    "submitted_by": "AGENCY_QA_PARTNER",
+    "created_at": "2026-12-25T19:00:42Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,html,re,hashlib\np=Path('products/research/weekly-proof-dec25')\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',html.unescape(s))).split())\nrows={}\nfor name in ['brew','vox','axios']:\n f=p/(name+'.json')\n data=json.loads(f.read_text())\n jobs=data if isinstance(data,list) else data['jobs']\n print(name,len(jobs))\n for j in jobs:\n  if name=='brew':\n   t,u,s=j['text'],j['hostedUrl'],clean(j['description']+' '+' '.join(k['text']+' '+k['content'] for k in j['lists'])+' '+(j.get('additional') or ''))\n  else:t,u,s=j['title'],j['absolute_url'],clean(j['content'])\n  rows[len(rows)]=[name,t,u,s]\nfor i in (4,15,18):\n n,t,u,s=rows[i]; print(i,u,len(s),s[:245],re.findall('(?i).{0,90}(?:ad operations|sponsorship fulfillment|reports?|newsletter|contractor|freelance|full.time).{0,105}',s)[:6])"
+      ],
+      "inputs": [
+        "products/research/weekly-proof-dec25/",
+        "products/services/weekly-proof-dec25/"
+      ],
+      "outputs": [],
+      "mission_id": "NEWSLETTER-PLACEMENT-PROOF-DEC25"
+    },
+    "description": "Broker action during THINK-1798225242",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179822524218",
+  "input_sha256": "bf455b0663d6e50534036c22fdefdf73594b2d60e137d8b142e7538b3e120828"
+}
