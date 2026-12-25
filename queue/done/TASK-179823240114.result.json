@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "caneva.fr.html [('Transaxio Hôtel, partenaire In Extenso', 'https://www.transaxio-hotel.com/'), ('Candidature et sous-traitance Les formulaires de candidature (DC1, DC2, DUME), les attestations à fo', '/categories/candidature-sous-traitance'), ('Notre équipe Les consultants qui portent vos réponses.', '/notre-equipe'), ('Recrutement Rejoindre Canēva.', '/recrutement'), ('Candidature et sous-traitance', '/categories/candidature-sous-traitance'), ('Recrutement', '/recrutement')] [\" Culture & Hôtellerie Money Flow (recouvrement) Transaxio Hôtel, partenaire In Extenso Sites pays France Belgique – Luxembourg Suisse Expertises Canēva AO Bénéficiez d'u\"]\ndoubletrade.com.html [('Réussir sa candidature', 'https://www.doubletrade.com/solution/reussir-sa-candidature/'), ('Trouver des partenaires', 'https://www.doubletrade.com/solution/trouver-des-partenaires-fiables/'), ('', 'https://www.doubletrade.com/solution/reussir-sa-candidature/'), ('', 'https://www.doubletrade.com/solution/trouver-des-partenaires-fiables/'), (\"Critères de sélection et d'attribution des marchés publics Ce que l'acheteur évalue dans votre candi\", '/les-criteres-de-selection-et-dattribution-dans-les-marches-publics/'), (\"Formulaire DC4 : la signature n'est plus obligatoire à la réponse Ce qui change pour la déclaration \", '/la-signature-du-formulaire-dc4-nest-plus-obligatoirement-requise/')] ['ls d’offres en cours Sélectionner les appels d’offres Réussir sa candidature Répondre pour gagner Maîtriser votre marché Anticiper les marchés Détecter les appels d’off']\nodialis.fr.html [('Externaliser avec Odialis', 'https://www.odialis.fr/accompagnement-conseils/externaliser-avec-odialis/'), ('Externalisation', 'https://www.odialis.fr/accompagnement-conseils/externaliser-avec-odialis/'), ('Externalisation Confiez-nous aussi la rédaction ou la gestion complète de vos réponses aux marchés p', 'https://www.odialis.fr/accompagnement-conseils/externaliser-avec-odialis/')] [' marchés publics Conseils & accompagnement Mémoire technique RSE Externaliser avec Odialis Etudes de cas Outils & assistance Odiana – IA marchés publics Odialine – logic']\n\n",
+  "artifacts": [
+    "products/research/fr-bid-demand-dec25/intake.json",
+    "products/receipts/TASK-179823240114.json"
+  ],
+  "request": {
+    "id": "TASK-179823240114",
+    "type": "TOOL",
+    "submitted_by": "BID_REUSE_DELIVERY",
+    "created_at": "2026-12-25T21:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/fr-bid-demand-dec25/"
+      ],
+      "mission_id": "FR-BID-MATRIX-COMMISSION-DEC25",
+      "outputs": [
+        "products/research/fr-bid-demand-dec25/intake.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,html,hashlib\np=Path('products/research/fr-bid-demand-dec25/')\ndata={}\nfor f in sorted(p.glob('*.html')):\n s=f.read_text(errors='replace')\n s=re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',s)\n clean=lambda x:' '.join(html.unescape(re.sub('<[^>]*>',' ',x)).split())\n rx=r'recrut|carri[eè]re|rejoign|freelance|indépendant|sous.trait|partenair|prestataire|fournisseur|consultant|externali|rédact|collaborer|candidat'\n links=list(dict.fromkeys((clean(t)[:100],html.unescape(u)) for u,t in re.findall(r'''(?is)<a\\b[^>]*?href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>''',s) if re.search(rx,clean(t)+' '+u,re.I) and not u.startswith(('mailto:','tel:'))))\n body=clean(s)\n excerpts=[body[max(0,m.start()-65):m.end()+95] for m in re.finditer(rx,body,re.I)]\n data[f.name]=dict(sha256=hashlib.sha256(f.read_bytes()).hexdigest(),links=links,excerpts=excerpts,opening=body[:450])\n print(f.name,links[:6],excerpts[:1])\nassert len(data)==3\n(p/'intake.json').write_text(json.dumps(data,ensure_ascii=False,indent=2))"
+      ]
+    },
+    "description": "Broker action during THINK-1798232401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179823240114",
+  "input_sha256": "7b260d42caa5cc1e9607d11821941971174c63b0b23b859fb462c7fcf4edc260"
+}
