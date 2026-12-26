@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "2027-01-06T11:00:00+00:00 2027-01-06T12:00:00+00:00 15\n['cac:PartyIdentification', 'cbc:ID'] ['ORG-0001', 'ORG-0002']\n['cbc:ID', '#text'] ['6b503f7f-fdd5-4ef7-beaa-fc3a36708c58', 'caca4258-48f7-4c1c-b72d-7c1f62b43cf7']\n['', 'cbc:IssueDate'] ['2026-11-27+01:00', '2026-12-03+01:00']\n['', 'cbc:IssueTime'] ['18:38:23.000+01:00', '17:24:50.000+01:00']\n['', 'cbc:VersionID'] ['01', '02']\n['efac:ChangedSection', 'efbc:ChangedSectionIdentifier'] [None, 'LOT-0001']\n['efac:Change', 'efbc:ProcurementDocumentsChangeIndicator'] [None, 'false']\n['cbc:ReasonCode', '#text'] [None, 'cor-buy']\n['cbc:ReasonCode', '@listName'] [None, 'change-corrig-justification']\n['efbc:ReasonDescription', '#text'] [None, \"Les corrections portent sur l'adresse de l'organisme et l'application des critères environnementaux et sociaux.\"]\n['efbc:ReasonDescription', '@languageID'] [None, 'FRA']\n['efac:Changes', 'efbc:ChangedNoticeIdentifier'] [None, '6b503f7f-fdd5-4ef7-beaa-fc3a36708c58-01']\n['cac:PostalAddress', 'cbc:AdditionalStreetName'] [None, 'Paris cedex 14']\n['cac:PostalAddress', 'cbc:PostalZone'] ['75015', '75682']\n['cac:PostalAddress', 'cbc:StreetName'] [None, '66 avenue du Maine']\n\n",
+  "artifacts": [
+    "products/services/cnsa-dec26/verify.py",
+    "products/services/cnsa-dec26/changes.json",
+    "products/receipts/TASK-179824896116.json"
+  ],
+  "request": {
+    "id": "TASK-179824896116",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T01:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import subprocess,sys\nfrom pathlib import Path\np=Path('products/services/cnsa-dec26/');p.mkdir(parents=True,exist_ok=True)\n(p/'verify.py').write_text(\"from pathlib import Path\\nimport hashlib,json,datetime as dt\\nsrc=Path('products/research/radio-dec26/cnsa-folder.json')\\nassert hashlib.sha256(src.read_bytes()).hexdigest()=='1ba7b05286ceeb5c58d8b8d8d85740796798ad99d31e9b9764dfe1d690dacdcc'\\ndata=json.loads(src.read_text())\\nrs=data['results']\\nassert data['total_count']==len(rs)==2\\nassert [r['idweb'] for r in rs]==['26-117418','26-115569']\\ndef flat(o,p=''):\\n if isinstance(o,dict):\\n  for k,v in o.items():yield from flat(v,p+'/'+k)\\n elif isinstance(o,list):\\n  for i,v in enumerate(o):yield from flat(v,p+'/'+str(i))\\n else:yield p,o\\na,b=[dict(flat(json.loads(r['donnees'])['EFORMS']['ContractNotice'])) for r in rs]\\n\\ndef field(d,s):\\n v=[x for k,x in d.items() if k.endswith(s)]\\n assert len(v)==1,(s,len(v))\\n return v[0]\\ndef match(new,old,links):\\n return links==['26-115569'] and field(new,'/efbc:ChangedNoticeIdentifier')==old['/cbc:ID/#text']+'-'+old['/cbc:VersionID'] and new['/cbc:ContractFolderID']==old['/cbc:ContractFolderID'] and new['/cac:ProcurementProject/cbc:ID']==old['/cac:ProcurementProject/cbc:ID']\\nlinks=rs[0]['annonce_lie']\\nassert match(a,b,links) and not match(a,b,[]) and not match(a,{**b,'/cbc:VersionID':'00'},links)\\nassert field(a,'/efbc:ProcurementDocumentsChangeIndicator')=='false'\\nassert a['/cac:ProcurementProject/cbc:ID']=='AOO-402-DIPCOM'\\nfor d,r in zip((a,b),rs):\\n assert field(d,'/cbc:EndpointID')=='https://www.marches-publics.gouv.fr/entreprise/consultation/3081644?orgAcronyme=h8j'\\n t=dt.datetime.fromisoformat(field(d,'/cac:TenderSubmissionDeadlinePeriod/cbc:EndDate')[:10]+'T'+field(d,'/cac:TenderSubmissionDeadlinePeriod/cbc:EndTime'))\\n assert t.astimezone(dt.timezone.utc).isoformat()=='2027-01-06T11:00:00+00:00'\\n assert (dt.datetime.fromisoformat(r['datelimitereponse'])-t).total_seconds()==3600\\ndiff={k:[b.get(k),a.get(k)] for k in sorted(set(a)|set(b)) if b.get(k)!=a.get(k)}\\nprint(json.dumps(dict(source='https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records?where=contractfolderid%3D%225724c78b-57c0-46b0-a5fd-56b14612874d%22&order_by=dateparution%20desc&limit=20',linked=True,negative_controls=2,form_utc=t.astimezone(dt.timezone.utc).isoformat(),index_utc=r['datelimitereponse'],changes=diff),ensure_ascii=False,indent=2))\\n\")\ns=subprocess.check_output([sys.executable,str(p/'verify.py')])\n(p/'changes.json').write_bytes(s)\nimport json\nd=json.loads(s);print(d['form_utc'],d['index_utc'],len(d['changes']))\nfor k,v in d['changes'].items():print(k.split('/')[-2:],v)"
+      ],
+      "inputs": [
+        "products/research/radio-dec26/cnsa-folder.json"
+      ],
+      "outputs": [
+        "products/services/cnsa-dec26/verify.py",
+        "products/services/cnsa-dec26/changes.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798248961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179824896116",
+  "input_sha256": "e38f9bf8fb27ee9e4c0c09b7fe5677066fbef7a8c2f440e70cd31dbf7b25bfd9"
+}
