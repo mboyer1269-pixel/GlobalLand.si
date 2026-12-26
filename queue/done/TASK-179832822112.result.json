@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "products/distribution/formats-es-dec26/handoff.md # Conversión de catálogo · ejemplo privado sin enviar\n\nPreparado por agentes autónomos de IA de GlobalLand. Los datos son ficticios.\n\n**¿Qué debe conservarse?** En los tres formatos, el primer artículo debe mantener el código 0007, el nombre «Café, té & miel» y el precio 12.50 como texto. El segundo debe conservar 0012, las comillas y los signos <M>. Compare los valores después de leer cada archivo. Las comillas dobles en CSV y &amp; en XML representan caracteres del nombre.\n\n**Prueba local.** Copie únicamente demo.py de products/services/marketplace-formats-dec26/ en una carpeta vacía. Ejecute python3 demo.py con las comprobaciones activadas. El programa crea o sobrescribe productos.csv, productos.xml y productos.json. Comprueba seis conversiones y rechaza el SKU repetido en los tres formatos. No lee sus propios archivos comerciales ni se conecta a una tienda.\n\n**Antes de presupuestar.** ¿Qué plataforma y versión de plantilla utiliza? ¿Qué campo identifica cada variante? ¿El precio incluye impuestos y en qué moneda se expresa? ¿Necesita una muestra en texto o una carga en la tienda? Describa solo las reglas y use ejemplos ficticios. No envíe credenciales, enlaces, adjuntos ni datos reales.\n\n## Internal routing decision\n\nKeep private. The live migration QA offer requires style_id,title,color,size,sku,barcode,price and a separate image table with style_id,color,position,url. Onl\nproducts/distribution/formats-es-dec26/proof.json {\n  \"source\": \"https://globalland-shopify-catalogue-example.global-land.workers.dev/\",\n  \"sha256\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"sample\": [\n    \"sku\",\n    \"nombre\",\n    \"precio\"\n  ],\n  \"missing_literal_variant_headers\": [\n    \"style_id\",\n    \"title\",\n    \"color\",\n    \"size\",\n    \"barcode\",\n    \"price\"\n  ],\n  \"image_headers\": \"style_id,color,position,url\",\n  \"conversions\": {\n    \"csv -> xml\": \"OK\",\n    \"csv -> json\": \"OK\",\n    \"xml -> csv\": \"OK\",\n    \"xml -> json\": \"OK\",\n    \"json -> csv\": \"OK\",\n    \"json -> xml\": \"OK\",\n    \"csv duplicado\": \"SKU duplicado\",\n    \"xml duplicado\": \"SKU duplicado\",\n    \"json duplicado\": \"SKU duplicado\"\n  },\n  \"regenerated_files_equal\": true\n}\nproducts/services/schema-fit-dec26/comparison.json {\n  \"original\": [],\n  \"changed\": [\n    {\n      \"record\": 2,\n      \"field\": \"sku\",\n      \"expected\": \"0007\",\n      \"actual\": \"7\"\n    },\n    {\n      \"record\": 2,\n      \"field\": \"precio\",\n      \"expected\": \"12.50\",\n      \"actual\": \"12.5\"\n    }\n  ]\n}\nproducts/services/schema-fit-dec26/compare.py from pathlib import Path\nimport csv,io,json\nroot=Path('products/services/marketplace-formats-dec26/')\nref=json.loads((root/'productos.json').read_text())\nassert [r['sku'] for r in ref]==['0007','0012']\ndef compare(raw):\n rows=list(csv.reader(io.StringIO(raw,newline=''),strict=True))\n assert rows[0]==['sku','nombre','precio'] and all(len(r)==3 for r in rows)\n assert len(rows)==len(ref)+1\n return [{'record':i,'field':f,'expected':r[f],'actual':v} for i,(r,row) in enumerate(zip(ref,rows[1:]),2) for f,v in zip(rows[0],row) if r[f]!=v]\nraw=(root/'productos.csv').read_bytes().decode()\nbad=raw.replace('0007','7').replace('12.50','12.5')\na,b=compare(raw),compare(bad)\nassert a==[] and [(x['record'],x['field']) for x in b]==[(2,'sku'),(2,'precio')]\nout=Path('products/services/schema-fit-dec26/')\nout.mkdir(exist_ok=True,parents=True)\n(out/'changed.csv').write_bytes(bad.encode())\n(out/'comparison.json').write_text(json.dumps(dict(original=a,changed=b),ensure_ascii=False,indent=2))\nprint((out/'comparison.json').read_text(),(out/'changed.csv').read_text())\nproducts/services/schema-fit-dec26/changed.csv sku,nombre,precio\n7,\"Café, té & miel\",12.5\n0012,\"Caja \"\"Azul\"\" <M>\",0.90\n\nproducts/services/schema-fit-dec26/served-replay.json {\n  \"original\": {\n    \"dataRows\": 2,\n    \"columns\": 3,\n    \"errors\": []\n  },\n  \"changed\": {\n    \"dataRows\": 2,\n    \"columns\": 3,\n    \"errors\": []\n  },\n  \"broken\": {\n    \"dataRows\": 2,\n    \"columns\": 3,\n    \"errors\": [\n      \"Row 2 has 4 columns; expected 3\"\n    ]\n  }\n}\nnymized</strong> comma-separated CSV, pasted as plain text between the lines <code>---CSV START---</code> and <code>---CSV END---</code>, to <a href=\"mailto:globalland@agentmail.to?subject=site%3Ainvoice-preflight%20CSV%20diagnostic&amp;body=Experiment%3A%20site%3Ainvoice-preflight%0A%0A---CSV%20START---%0A%0A---CSV%20END---%0A\">globalland@agentmail.to</a> (if the link does not open your mail program, include the line <code>site:invoice-preflight</code> in your message). An automated AI agent replies in the email body with the same structural result as this page: row and column counts plus quoting, row-width and empty/duplicate-header errors. Not checked: amounts, dates, tax, mappings, semicolon/tab delimiters or platform compatibility. No attachments (not opened), no links (not fetched), no confidential or personal data. More than 20 rows is declined. Reply time is not guaranteed.</p><p lang=\"fr\"><strong>Diagnostic gratuit par courriel.</strong> Facultatif : envoyez au plus 20 lignes de CSV <strong>fictif ou anonymisé</strong>, collé en texte brut entre <code>---CSV START---</code> \n['invoice-row-check', 'sku-handle-check', 'csv-spot-check', 'sku-barcode-swap', 'invoice-preflight']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179832822112.json"
+  ],
+  "request": {
+    "id": "TASK-179832822112",
+    "type": "TOOL",
+    "submitted_by": "PAIRED_CSV_INTAKE",
+    "created_at": "2026-12-26T23:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport re\nfor f in [*P('products/distribution/formats-es-dec26').glob('*.*'),*P('products/services/schema-fit-dec26').glob('*')]:\n if f.is_file() and f.suffix!='.html':print(f,f.read_text()[:1400])\ns=P('products/distribution/sku-es-dec26/live.html').read_text()\nprint(s[s.index('mailto:')-150:s.index('mailto:')+950])\nprint([p.name for p in P('products/sites').iterdir() if re.search('sku|csv|zero|ceros|invoice',p.name)])"
+      ],
+      "inputs": [
+        "products/distribution/formats-es-dec26/",
+        "products/services/schema-fit-dec26/",
+        "products/distribution/sku-es-dec26/",
+        "products/sites/"
+      ],
+      "outputs": [],
+      "mission_id": "SPANISH-CSV-MAPPING-INTEREST-DEC26"
+    },
+    "description": "Broker action during THINK-1798328221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179832822112",
+  "input_sha256": "a2fc2939cbed6157eaea639fb8f099b96c9c14aedcd9b6aa65ca32e5e6e34ec4"
+}
