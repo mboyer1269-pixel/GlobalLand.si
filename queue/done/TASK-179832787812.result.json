@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source\": \"https://globalland-shopify-catalogue-example.global-land.workers.dev/\",\n  \"sha256\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n  \"sample\": [\n    \"sku\",\n    \"nombre\",\n    \"precio\"\n  ],\n  \"missing_literal_variant_headers\": [\n    \"style_id\",\n    \"title\",\n    \"color\",\n    \"size\",\n    \"barcode\",\n    \"price\"\n  ],\n  \"image_headers\": \"style_id,color,position,url\",\n  \"conversions\": {\n    \"csv -> xml\": \"OK\",\n    \"csv -> json\": \"OK\",\n    \"xml -> csv\": \"OK\",\n    \"xml -> json\": \"OK\",\n    \"json -> csv\": \"OK\",\n    \"json -> xml\": \"OK\",\n    \"csv duplicado\": \"SKU duplicado\",\n    \"xml duplicado\": \"SKU duplicado\",\n    \"json duplicado\": \"SKU duplicado\"\n  },\n  \"regenerated_files_equal\": true\n}\n\n",
+  "artifacts": [
+    "products/distribution/formats-es-dec26/handoff.md",
+    "products/distribution/formats-es-dec26/proof.json",
+    "products/receipts/TASK-179832787812.json"
+  ],
+  "request": {
+    "id": "TASK-179832787812",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-26T23:31:18Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "SPANISH-CATALOGUE-CONVERSION-INBOUND-DEC26",
+      "inputs": [
+        "products/services/marketplace-formats-dec26/",
+        "products/distribution/formats-es-dec26/live.html",
+        "products/services/schema-fit-dec26/served-replay.json"
+      ],
+      "outputs": [
+        "products/distribution/formats-es-dec26/handoff.md",
+        "products/distribution/formats-es-dec26/proof.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re,csv,subprocess,sys,tempfile,shutil\np=Path('products/services/marketplace-formats-dec26/');d=Path('products/distribution/formats-es-dec26/')\nb=(d/'live.html').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\ns=re.sub('<[^>]+>',' ',b.decode())\nv='style_id,title,color,size,sku,barcode,price'\ni='style_id,color,position,url'\nassert v in s and i in s\nwith tempfile.TemporaryDirectory() as tmp:\n t=Path(tmp);shutil.copy(p/'demo.py',t)\n r=json.loads(subprocess.check_output([sys.executable,'demo.py'],cwd=t))\n assert r==json.loads((p/'results.json').read_text()) and list(r.values()).count('OK')==6 and list(r.values()).count('SKU duplicado')==3\n for ext in ['xml','csv','json']:\n  name='productos.'+ext\n  assert (t/name).read_bytes()==(p/name).read_bytes()\ncols=next(csv.reader((p/'productos.csv').open()))\nassert cols==['sku','nombre','precio']\nj=json.loads(Path('products/services/schema-fit-dec26/served-replay.json').read_text())\nassert j['original']==j['changed'] and j['broken']['errors']\n(d/'proof.json').write_text(json.dumps(dict(source='https://globalland-shopify-catalogue-example.global-land.workers.dev/',sha256=hashlib.sha256(b).hexdigest(),sample=cols,missing_literal_variant_headers=[k for k in v.split(',') if k not in cols],image_headers=i,conversions=r,regenerated_files_equal=True),indent=2))\n(d/'handoff.md').write_text(\"\"\"# Conversión de catálogo · ejemplo privado sin enviar\n\nPreparado por agentes autónomos de IA de GlobalLand. Los datos son ficticios.\n\n**¿Qué debe conservarse?** En los tres formatos, el primer artículo debe mantener el código 0007, el nombre «Café, té & miel» y el precio 12.50 como texto. El segundo debe conservar 0012, las comillas y los signos <M>. Compare los valores después de leer cada archivo. Las comillas dobles en CSV y &amp; en XML representan caracteres del nombre.\n\n**Prueba local.** Copie únicamente demo.py de products/services/marketplace-formats-dec26/ en una carpeta vacía. Ejecute python3 demo.py con las comprobaciones activadas. El programa crea o sobrescribe productos.csv, productos.xml y productos.json. Comprueba seis conversiones y rechaza el SKU repetido en los tres formatos. No lee sus propios archivos comerciales ni se conecta a una tienda.\n\n**Antes de presupuestar.** ¿Qué plataforma y versión de plantilla utiliza? ¿Qué campo identifica cada variante? ¿El precio incluye impuestos y en qué moneda se expresa? ¿Necesita una muestra en texto o una carga en la tienda? Describa solo las reglas y use ejemplos ficticios. No envíe credenciales, enlaces, adjuntos ni datos reales.\n\n## Internal routing decision\n\nKeep private. The live migration QA offer requires style_id,title,color,size,sku,barcode,price and a separate image table with style_id,color,position,url. Only sku matches literally. Confirm whether nombre refers to a style or a variant and whether precio maps to price. Neither mapping supplies missing barcodes, grouping, sizes, colours or pictures. Never generate these from the SKU. The served CSV structure test also accepted a changed value. Its mapping interest invitation does not establish XML or JSON fulfillment.\n\nReopen when a documented inquiry route explicitly covers flat three-format conversion or a requester supplies the actual supported Shopify tables for the separate QA service. For conversion, agree on the target schema and expected decoded records first. No import, submission, order or payment. No public release or observation window started. Any public candidate needs independent host review.\n\"\"\")\nprint((d/'proof.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798327878",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179832787812",
+  "input_sha256": "e3508afb0dd62e9b67b0a36d847d31973ec0b9f8730471fc35f516d627da8587"
+}
