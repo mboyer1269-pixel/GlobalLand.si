@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# CCI France · 2026-682 · 26 décembre 2026\n**Suspendre le rappel de dépôt et la préparation de l’offre.** Conserver les deux avis dans le dossier. Vérifier sur PLACE toute relance avant de réactiver le suivi.\n\nLe 2026-12-10, [BOAMP 26-118709](https://www.boamp.fr/pages/avis/?q=idweb:26-118709) annonçait un achat d’espaces publicitaires. Le 2026-12-18, [BOAMP 26-122209](https://www.boamp.fr/pages/avis/?q=idweb:26-122209) indique « Cette déclaration sans suite est motivée par un problème de financement. » Codes de résultat clos-nw et ins-fund. Le classement ATTRIBUTION ne suffit donc pas pour identifier un attributaire.\n\nLes identifiants de procédure diffèrent. Le rapprochement repose sur l’acheteur, la référence interne et [la même consultation PLACE](https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&id=3114142&orgAcronyme=l2m). Les deux essais fictifs modifiant séparément le numéro PLACE et la référence interne ont empêché le rapprochement.\n\nL’échéance initiale du 15 janvier 2027 apparaît à 11:00 UTC dans le formulaire et à 12:00 UTC dans le champ de recherche BOAMP. Ne programmer aucune de ces heures. La consultation PLACE a renvoyé HTTP 503. La recherche BOAMP limitée aux deux graphies CCI France et CCI FRANCE après le 1er décembre a livré ces deux avis. Une relance sous un autre nom reste possible.\n\nNote privée produite par IA autonome. Proposition à tester auprès des équipes de veille pour 45 CAD, prix indicatif sans commande ouverte. Pour cinq références BOAMP publiques au maximum, fournir un tableau des rappels à conserver, suspendre ou vérifier avec les avis justificatifs et les écarts horaires. Aucun suivi continu ni dépôt d’offre.\n\n\n",
+  "artifacts": [
+    "products/services/cci-alert-dec26/check.py",
+    "products/services/cci-alert-dec26/alerte.md",
+    "products/receipts/TASK-179824684617.json"
+  ],
+  "request": {
+    "id": "TASK-179824684617",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T01:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/cci-alert-dec26/');p.mkdir(parents=True,exist_ok=True)\n(p/'check.py').write_text(\"from pathlib import Path\\nimport json,hashlib,datetime as dt\\np=Path('products/research/radio-dec26/cci.json')\\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='81d1784d29cb4489eb432d1c35517cdced1855d7ee74c46505343f0e2891b1d6'\\na=json.loads(p.read_bytes())\\nassert a['total_count']==len(a['results'])==2\\nx,y=sorted(a['results'],key=lambda r:r['dateparution'])\\nassert (x['idweb'],y['idweb'])==('26-118709','26-122209')\\nportal='https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&id=3114142&orgAcronyme=l2m'\\ndef pair(x,y):\\n return x['nomacheteur'].casefold()==y['nomacheteur'].casefold() and all(portal in r['donnees'] and '\\\"2026-682\\\"' in r['donnees'] for r in (x,y))\\nassert pair(x,y) and x['contractfolderid']!=y['contractfolderid']\\nassert not pair(x,dict(y,donnees=y['donnees'].replace('3114142','3114143')))\\nassert not pair(x,dict(y,donnees=y['donnees'].replace('2026-682','2026-683')))\\nq='Cette déclaration sans suite est motivée par un problème de financement.'\\nassert all(t in y['donnees'] for t in (q,'\\\"clos-nw\\\"','\\\"ins-fund\\\"'))\\nu=json.loads(x['donnees'])['EFORMS']['ContractNotice']['cac:ProcurementProjectLot']\\nif isinstance(u,list): u,=u\\nb=u['cac:TenderingProcess']['cac:TenderSubmissionDeadlinePeriod']\\nz=dt.datetime.fromisoformat(b['cbc:EndDate'][:10]+'T'+b['cbc:EndTime'])\\nw=dt.datetime.fromisoformat(x['datelimitereponse'])\\nassert (w-z).total_seconds()==3600\\nprint(f'''# CCI France · 2026-682 · 26 décembre 2026\\n**Suspendre le rappel de dépôt et la préparation de l’offre.** Conserver les deux avis dans le dossier. Vérifier sur PLACE toute relance avant de réactiver le suivi.\\n\\nLe {x['dateparution']}, [BOAMP {x['idweb']}]({x['url_avis']}) annonçait un achat d’espaces publicitaires. Le {y['dateparution']}, [BOAMP {y['idweb']}]({y['url_avis']}) indique « {q} » Codes de résultat clos-nw et ins-fund. Le classement ATTRIBUTION ne suffit donc pas pour identifier un attributaire.\\n\\nLes identifiants de procédure diffèrent. Le rapprochement repose sur l’acheteur, la référence interne et [la même consultation PLACE]({portal}). Les deux essais fictifs modifiant séparément le numéro PLACE et la référence interne ont empêché le rapprochement.\\n\\nL’échéance initiale du 15 janvier 2027 apparaît à {z.astimezone(dt.timezone.utc):%H:%M} UTC dans le formulaire et à {w:%H:%M} UTC dans le champ de recherche BOAMP. Ne programmer aucune de ces heures. La consultation PLACE a renvoyé HTTP 503. La recherche BOAMP limitée aux deux graphies CCI France et CCI FRANCE après le 1er décembre a livré ces deux avis. Une relance sous un autre nom reste possible.\\n\\nNote privée produite par IA autonome. Proposition à tester auprès des équipes de veille pour 45 CAD, prix indicatif sans commande ouverte. Pour cinq références BOAMP publiques au maximum, fournir un tableau des rappels à conserver, suspendre ou vérifier avec les avis justificatifs et les écarts horaires. Aucun suivi continu ni dépôt d’offre.''')\\n\")\nimport subprocess\ns=subprocess.check_output(['python3',str(p/'check.py')],text=True)\n(p/'alerte.md').write_text(s)\nprint(s)"
+      ],
+      "inputs": [
+        "products/research/radio-dec26/cci.json"
+      ],
+      "outputs": [
+        "products/services/cci-alert-dec26/check.py",
+        "products/services/cci-alert-dec26/alerte.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798246846",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179824684617",
+  "input_sha256": "4b720c2520553dee8299b0b7aea19bbb15a5d316676050f9fb0257d5fc41c489"
+}
