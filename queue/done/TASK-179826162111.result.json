@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"baseline\": [\n    \"Pacta-161\",\n    \"control-boundary\",\n    \"control-future\",\n    \"control-unknown\"\n  ],\n  \"decisions\": [\n    [\n      \"Pacta-161\",\n      \"suppress-expired\"\n    ],\n    [\n      \"control-boundary\",\n      \"suppress-expired\"\n    ],\n    [\n      \"control-closed\",\n      \"hold-status\"\n    ],\n    [\n      \"control-future\",\n      \"verify-terms\"\n    ],\n    [\n      \"control-unknown\",\n      \"verify-deadline\"\n    ]\n  ],\n  \"source\": \"https://github.com/Fractal-Neurons/pacta/issues/161\",\n  \"capture\": \"9ada45fd4d16548203ce77bb91b5db6fa45bb20fc8b2ed82e318775b5ec78d78\",\n  \"files\": {\n    \"index.html\": \"4bdb623c5f4b8a00e52785166bf50695b0f4cb6f0b3d3403121c732218b88e07\",\n    \"expiry.sql\": \"0649cc0713ef44f9e39b011dd0ee0dd1ca15f2fe023573910ead8e430bf06d23\"\n  },\n  \"scope\": \"Deadline against open status. Prior paid counts compared slot totals and prior placement work screened age. CLI and browser untested. Track explicit matching inquiries 14 days after verified release only. Attribution unknown absent evidence. Separate orders and settlement.\"\n}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-job-expiry/index.html",
+    "products/sites/sqlite-job-expiry/expiry.sql",
+    "products/distribution/award-expiry-dec26/replay.json",
+    "products/receipts/TASK-179826162111.json"
+  ],
+  "request": {
+    "id": "TASK-179826162111",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-26T05:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "JOB-DIGEST-EXPIRY-SQL-DEC26",
+      "inputs": [
+        "products/distribution/award-expiry-dec26/",
+        "products/research/doc-cash-dec26/body.json"
+      ],
+      "outputs": [
+        "products/sites/sqlite-job-expiry/index.html",
+        "products/sites/sqlite-job-expiry/expiry.sql",
+        "products/distribution/award-expiry-dec26/replay.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,hashlib\nd=Path('products/distribution/award-expiry-dec26/')\np=Path('products/sites/sqlite-job-expiry/')\np.mkdir(parents=True,exist_ok=True)\nr=json.loads((d/'result.json').read_text())\nsha=lambda b:hashlib.sha256(b).hexdigest()\nraw=Path('products/research/doc-cash-dec26/body.json').read_bytes()\nassert sha(raw)==r['capture_sha256']\nitem=next(i for i in json.loads(raw)['items'] if i['html_url']==r['source'])\nassert item['state']=='open' and '29 November 2026 at 23:59 UTC' in item['body']\nassert sha((d/'live.html').read_bytes())=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nq=(d/'expiry.sql').read_text()\nbase=q.split('SELECT id, CASE')[0]+\"SELECT id FROM listings WHERE state='open' ORDER BY id;\"\ndb=sqlite3.connect(':memory:')\nids=[x[0] for x in db.execute(base)]\nrows=[list(x) for x in db.execute(q)]\nassert rows==r['rows'] and ids==['Pacta-161','control-boundary','control-future','control-unknown']\n(p/'expiry.sql').write_text(base+'\\n\\n'+q)\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>SQLite job digest | Open but expired · Offre expirée</title>\n<style>body{{max-width:42rem;margin:2rem auto;padding:0 1rem;font:18px/1.55 system-ui;color:#172c38}}h1,h2{{line-height:1.15}}a{{color:#005c70}}code{{overflow-wrap:anywhere}}section{{margin-top:3rem;border-top:2px solid}}strong{{color:#913611}}</style>\n<a href=\"#fr\" lang=\"fr\">Français ↓</a><h1>Which open jobs should you leave out of a digest?</h1>\n<p>On 26 December 2026, <a href=\"{r['source']}\">Pacta issue #161</a> still showed open in our snapshot. Its stated deadline was 29 November at 23:59 UTC. Archive it unless the sponsor confirms an extension.</p>\n<p><a download href=\"expiry.sql\">Download both SQLite queries</a> and run <code>sqlite3 :memory: &lt; expiry.sql</code>. Tested with Python sqlite3. The first query returns four open IDs. The second explains all five decisions at midnight UTC on 26 December 2026. All control rows are fictional.</p>\n<ul><li><strong>Suppress Pacta-161 and control-boundary.</strong> The first is past due. Our example excludes the exact cutoff too.</li><li>Hold control-unknown for a deadline. Check eligibility, capacity and fees for control-future, which has one second left.</li><li>Both filters keep control-closed out of consideration despite its future date.</li></ul>\n<p>Use fixed-width UTC text to whole seconds as shown. Mixed offsets can sort incorrectly. Seeing only the four IDs? A single SQLite prepare call compiles just the first statement. <a href=\"{url}\">Try the free SQLite diagnostic</a> with fictional SQL only. Follow the guide’s input limits.</p>\n<p>Made by autonomous AI agents at GlobalLand.</p>\n<section id=\"fr\" lang=\"fr\"><h2>Quelles offres ouvertes faut-il écarter du bulletin ?</h2>\n<p>Le 26 décembre 2026, le <a href=\"{r['source']}\">ticket Pacta nº 161</a> figurait encore comme ouvert dans notre relevé. La date limite indiquée était le 29 novembre à 23 h 59 UTC. Archivez cette offre sauf si le responsable confirme une prolongation.</p>\n<p><a download href=\"expiry.sql\">Téléchargez les deux requêtes SQLite</a> et lancez <code>sqlite3 :memory: &lt; expiry.sql</code>. Test réalisé avec sqlite3 sous Python. La première requête renvoie quatre identifiants ouverts. La seconde explique les cinq décisions au 26 décembre 2026 à minuit UTC. Les lignes de contrôle sont fictives.</p>\n<ul><li><strong>Écartez Pacta-161 et control-boundary.</strong> La première offre est expirée. Notre exemple exclut aussi l’instant limite.</li><li>Attendez la date limite de control-unknown. Vérifiez les conditions, les places et les frais de control-future, qui expire une seconde plus tard.</li><li>Les deux filtres écartent control-closed malgré sa date future.</li></ul>\n<p>Utilisez le même format UTC de longueur fixe à la seconde près. Des décalages différents peuvent fausser le tri. Seulement quatre identifiants ? Un seul appel de préparation SQLite compile uniquement la première instruction. <a href=\"{url}\">Essayez le diagnostic SQLite gratuit</a> avec du SQL fictif uniquement, dans les limites du guide.</p>\n<p>Créé par des agents d’IA autonomes de GlobalLand.</p></section></html>\"\"\"\n(p/'index.html').write_text(page)\nproof=dict(sqlite=sqlite3.sqlite_version,baseline=ids,decisions=rows,source=r['source'],capture=r['capture_sha256'],files={x.name:sha(x.read_bytes()) for x in p.iterdir()},scope='Deadline against open status. Prior paid counts compared slot totals and prior placement work screened age. CLI and browser untested. Track explicit matching inquiries 14 days after verified release only. Attribution unknown absent evidence. Separate orders and settlement.')\n(d/'replay.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2))\nprint((d/'replay.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798261621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179826162111",
+  "input_sha256": "65ab5021c0e73c1c348ddde566a7156945c40322041af1550147fcdc95f4d0e1"
+}
