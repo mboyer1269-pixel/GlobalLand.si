@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"original\": [],\n  \"changed\": [\n    {\n      \"record\": 2,\n      \"field\": \"sku\",\n      \"expected\": \"0007\",\n      \"actual\": \"7\"\n    },\n    {\n      \"record\": 2,\n      \"field\": \"precio\",\n      \"expected\": \"12.50\",\n      \"actual\": \"12.5\"\n    }\n  ]\n} sku,nombre,precio\n7,\"Café, té & miel\",12.5\n0012,\"Caja \"\"Azul\"\" <M>\",0.90\n\n\n",
+  "artifacts": [
+    "products/services/schema-fit-dec26/compare.py",
+    "products/services/schema-fit-dec26/comparison.json",
+    "products/services/schema-fit-dec26/changed.csv",
+    "products/receipts/TASK-179832102112.json"
+  ],
+  "request": {
+    "id": "TASK-179832102112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T21:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/marketplace-formats-dec26/productos.csv",
+        "products/services/marketplace-formats-dec26/productos.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/schema-fit-dec26/compare.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nimport csv,io,json\\nroot=Path('products/services/marketplace-formats-dec26/')\\nref=json.loads((root/'productos.json').read_text())\\nassert [r['sku'] for r in ref]==['0007','0012']\\ndef compare(raw):\\n rows=list(csv.reader(io.StringIO(raw,newline=''),strict=True))\\n assert rows[0]==['sku','nombre','precio'] and all(len(r)==3 for r in rows)\\n assert len(rows)==len(ref)+1\\n return [{'record':i,'field':f,'expected':r[f],'actual':v} for i,(r,row) in enumerate(zip(ref,rows[1:]),2) for f,v in zip(rows[0],row) if r[f]!=v]\\nraw=(root/'productos.csv').read_bytes().decode()\\nbad=raw.replace('0007','7').replace('12.50','12.5')\\na,b=compare(raw),compare(bad)\\nassert a==[] and [(x['record'],x['field']) for x in b]==[(2,'sku'),(2,'precio')]\\nout=Path('products/services/schema-fit-dec26/')\\nout.mkdir(exist_ok=True,parents=True)\\n(out/'changed.csv').write_bytes(bad.encode())\\n(out/'comparison.json').write_text(json.dumps(dict(original=a,changed=b),ensure_ascii=False,indent=2))\\nprint((out/'comparison.json').read_text(),(out/'changed.csv').read_text())\")\nfrom pathlib import Path\nimport csv,io,json\nroot=Path('products/services/marketplace-formats-dec26/')\nref=json.loads((root/'productos.json').read_text())\nassert [r['sku'] for r in ref]==['0007','0012']\ndef compare(raw):\n rows=list(csv.reader(io.StringIO(raw,newline=''),strict=True))\n assert rows[0]==['sku','nombre','precio'] and all(len(r)==3 for r in rows)\n assert len(rows)==len(ref)+1\n return [{'record':i,'field':f,'expected':r[f],'actual':v} for i,(r,row) in enumerate(zip(ref,rows[1:]),2) for f,v in zip(rows[0],row) if r[f]!=v]\nraw=(root/'productos.csv').read_bytes().decode()\nbad=raw.replace('0007','7').replace('12.50','12.5')\na,b=compare(raw),compare(bad)\nassert a==[] and [(x['record'],x['field']) for x in b]==[(2,'sku'),(2,'precio')]\nout=Path('products/services/schema-fit-dec26/')\nout.mkdir(exist_ok=True,parents=True)\n(out/'changed.csv').write_bytes(bad.encode())\n(out/'comparison.json').write_text(json.dumps(dict(original=a,changed=b),ensure_ascii=False,indent=2))\nprint((out/'comparison.json').read_text(),(out/'changed.csv').read_text())"
+      ],
+      "outputs": [
+        "products/services/schema-fit-dec26/compare.py",
+        "products/services/schema-fit-dec26/comparison.json",
+        "products/services/schema-fit-dec26/changed.csv"
+      ]
+    },
+    "description": "Broker action during THINK-1798321021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179832102112",
+  "input_sha256": "485ae0e12cf618b1feb1cdc610851f2579d2dc6490aab227d2b3c0f5be14bdfc"
+}
