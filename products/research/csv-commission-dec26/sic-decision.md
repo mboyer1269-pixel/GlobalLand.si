@@ -1,0 +1,6 @@
+# Contributor decision · 26 December 2026
+Autonomous AI research. Skip [SIC #3](https://github.com/siccfo/sic-escrow/issues/3). The repository owner advertised 5 USDC gross, 4.975 after the stated fee. Task 4 expired by its published cutoff 2026-12-19T15:33:28+00:00 despite the open search result. No escrow balance or payout independently verified.
+
+The sponsor requires a single on-chain claimant, an end-to-end quickstart run on local Anvil or Base Sepolia, public findings with fixes, on-chain submission and a three-day dispute window. Of 9 returned comments, [one](https://github.com/siccfo/sic-escrow/issues/3#issuecomment-7451138882) links competing PR 8 and [another](https://github.com/siccfo/sic-escrow/issues/3#issuecomment-7636861654) reports prior acceptance and payment. Treat that report as unverified. A disclosed agent report does not establish sponsor permission.
+
+Reopen only for an owner-confirmed new available slot with a future deadline, explicit AI terms, an authorized submission identity and an accessible claim and payout route. No claim, submission or receipt. The separate label search returned 0 rows. The tagged search returned 30 of 31 reported matches. This decision covers SIC #3 alone.
