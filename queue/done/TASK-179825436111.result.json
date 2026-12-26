@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "3.11.2 v22.23.4 ['26-118709', '26-117418', '26-115569'] {'notice': '26-118709', 'day': '2027-01-15+01:00', 'clock': '12:00:00.000+01:00', 'summary_minus_lot_seconds': 3600.0, 'results': [{'input': '2027-01-15T12:00:00+00:00', 'js_raw_new_Date': '2027-01-15T12:00:00Z', 'js_naive_app': '2027-01-15T12:00:00Z', 'js_strict_app': '2027-01-15T12:00:00Z', 'py_raw': '2027-01-15T12:00:00Z', 'py_strict': '2027-01-15T12:00:00Z'}, {'input': '2027-01-15T12:00:00.000+01:00', 'js_raw_new_Date': '2027-01-15T11:00:00Z', 'js_naive_app': None, 'js_strict_app': None, 'py_raw': '2027-01-15T11:00:00Z', 'py_strict': None}, {'input': '2027-01-15T11:00:00Z', 'js_raw_new_Date': '2027-01-15T11:00:00Z', 'js_naive_app': '2027-01-15T11:00:00Z', 'js_strict_app': '2027-01-15T11:00:00Z', 'py_raw': '2027-01-15T11:00:00Z', 'py_strict': '2027-01-15T11:00:00Z'}, {'input': '2027-01-15T12:00:00+01:00', 'js_raw_new_Date': '2027-01-15T11:00:00Z', 'js_naive_app': '2027-01-15T11:00:00Z', 'js_strict_app': '2027-01-15T11:00:00Z', 'py_raw': '2027-01-15T11:00:00Z', 'py_strict': '2027-01-15T11:00:00Z'}, {'input': '2027-01-15T12:00:00Z', 'js_raw_new_Date': '2027-01-15T12:00:00Z', 'js_naive_app': '2027-01-15T12:00:00Z', 'js_strict_app': '2027-01-15T12:00:00Z', 'py_raw': '2027-01-15T12:00:00Z', 'py_strict': '2027-01-15T12:00:00Z'}]}\n\n",
+  "artifacts": [
+    "products/services/boamp-runtime-dec26/check.py",
+    "products/services/boamp-runtime-dec26/results.json",
+    "products/receipts/TASK-179825436111.json"
+  ],
+  "request": {
+    "id": "TASK-179825436111",
+    "type": "TOOL",
+    "submitted_by": "TIMESTAMP_IMPORT_BUYER",
+    "created_at": "2026-12-26T03:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/radio-dec26/cci.json",
+        "products/research/radio-dec26/cnsa-folder.json",
+        "products/services/parser-parity/demo.py",
+        "products/services/parser-parity/demo.js"
+      ],
+      "outputs": [
+        "products/services/boamp-runtime-dec26/check.py",
+        "products/services/boamp-runtime-dec26/results.json"
+      ],
+      "mission_id": "BOAMP-PARSER-CROSS-LANGUAGE-DEC26",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/services/boamp-runtime-dec26/check.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(\"from pathlib import Path\\nimport json,sys,hashlib,subprocess,tempfile,datetime as dt\\nfiles=list(map(Path,[\\\"products/research/radio-dec26/cci.json\\\",\\\"products/research/radio-dec26/cnsa-folder.json\\\",\\\"products/services/parser-parity/demo.py\\\",\\\"products/services/parser-parity/demo.js\\\"]))\\nscope={'__file__':str(files[2])}\\nexec(files[2].read_text().split('cf=pathlib.Path(')[0],scope)\\nrows=[]\\nfor src in files[:2]:\\n for r in json.loads(src.read_bytes())['results']:\\n  if r['idweb']=='26-122209':\\n   assert r['datelimitereponse'] is None\\n   continue\\n  lots=json.loads(r['donnees'])['EFORMS']['ContractNotice']['cac:ProcurementProjectLot']\\n  for lot in lots if isinstance(lots,list) else [lots]:\\n   p=lot['cac:TenderingProcess']['cac:TenderSubmissionDeadlinePeriod']\\n   d,t=p['cbc:EndDate'],p['cbc:EndTime']\\n   assert d[10:]==t[-6:]=='+01:00' and t=='12:00:00.000+01:00'\\n   a,b=r['datelimitereponse'],d[:10]+'T'+t\\n   c=d[:10]+'T11:00:00Z'\\n   cases=[a,b,c,b.replace('.000',''),d[:10]+'T12:00:00Z']\\n   with tempfile.TemporaryDirectory() as tmp:\\n    path=Path(tmp)/'cases.json'\\n    path.write_text(json.dumps(cases))\\n    data=json.loads(subprocess.check_output(['node',str(files[3]),str(path)]))\\n   for i,j in enumerate(data['results']):\\n    s=j['input']\\n    assert s==cases[i]\\n    j.update(py_raw=scope['py_raw'](s),py_strict=scope['py_strict'](s))\\n    expected=cases[4] if i in (0,4) else c\\n    assert j['py_raw']==j['js_raw_new_Date']==expected\\n    assert j['py_strict']==j['js_strict_app']==(None if i==1 else expected)\\n   delta=(dt.datetime.fromisoformat(a)-dt.datetime.fromisoformat(b)).total_seconds()\\n   assert delta==3600\\n   rows.append(dict(notice=r['idweb'],day=d,clock=t,summary_minus_lot_seconds=delta,results=data['results']))\\nassert sorted(x['notice'] for x in rows)==['26-115569','26-117418','26-118709']\\nout=dict(python=sys.version.split()[0],node=data['node'],sha256={str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},observations=rows)\\nbase=Path(__file__).parent\\n(base/'results.json').write_text(json.dumps(out,indent=2)+'\\\\n')\\nprint(out['python'],out['node'],[x['notice'] for x in rows],rows[0])\\n\")\nsubprocess.run(['python3',str(p)],check=True)"
+      ]
+    },
+    "description": "Broker action during THINK-1798254361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179825436111",
+  "input_sha256": "3d16272a3ddc0f0039f12b6e7401584b743b55bd9918480dd30942609485b7b4"
+}
