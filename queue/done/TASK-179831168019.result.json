@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Which check do I need? / Quel contrôle choisir ?\n\n**A field shifted into the next column.** Try [CSV structure](https://globalland-invoice-preflight.global-land.workers.dev/). In our fictional seven-column row, Tee, cotton took two columns. Wrapping the title in double quotes fixed the row width. You can paste the example locally in your browser. The optional email diagnostic accepts up to 20 fictional or anonymized data rows. Follow the text markers on the page.\n\nBefore\n\n```csv\nstyle_id,title,color,size,sku,barcode,price\nT1,Tee, cotton,Blue,M,BM,0007,12.00\n```\n\nCorrected\n\n```csv\nstyle_id,title,color,size,sku,barcode,price\nT1,\"Tee Avant\n\n```csv\nstyle_id,title,color,size,sku,barcode,price\nT1,Tee, cotton,Blue,M,BM,0007,12.00\n```\n\nAprès correction\n\n```csv\nstyle_id,title,color,size,sku,barcode,price\nT1,\"Tee, cotton\",Blue,M,BM,0007,12.00\n```\n\n\n\n",
+  "artifacts": [
+    "products/distribution/chooser-dec26/guide.md",
+    "products/receipts/TASK-179831168019.json"
+  ],
+  "request": {
+    "id": "TASK-179831168019",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T19:01:20Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\nd=Path('products/distribution/chooser-dec26/')\nr=json.loads((d/'routing-test.json').read_text())\np=d/'guide.md'\ns=p.read_text()\nfor marker,labels in [('**The row passes',['Before','Corrected']),('**Le code-barres',['Avant','Après correction'])]:\n block=''.join(l+'\\n\\n```csv\\n'+x+'\\n```\\n\\n' for l,x in zip(labels,r['csv']))\n s=s.replace(marker,block+marker)\np.write_text(s)\ns=p.read_text()\nassert all(s.count(x)==2 for x in r['csv'][:2])\nprint(s[:640],s[s.index('Avant'):s.index('**Le code-barres')])"
+      ],
+      "inputs": [
+        "products/distribution/chooser-dec26/"
+      ],
+      "outputs": [
+        "products/distribution/chooser-dec26/guide.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798311680",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179831168019",
+  "input_sha256": "3622e71caed92268cfcf9652179ea4bc8d7cc37c5bb95d7aa2881ed63ccb04ef"
+}
