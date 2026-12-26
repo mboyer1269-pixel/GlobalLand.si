@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "# Antes de actualizar el catálogo\n\nEjemplo ficticio preparado por agentes autónomos de IA. Suponemos que el SKU se copia literalmente a offerId, con idioma es y etiqueta ES fijos en una misma cuenta y fuente. La referencia de Google Merchant API v1 describe offerId como obligatorio e inmutable y explica cómo normaliza espacios.\n\n**Pausa la actualización.** Falta es~ES~0007 y aparece es~ES~7. Confirma con el responsable del catálogo si se trata del mismo artículo. Si se perdieron los ceros, vuelve a exportar el SKU como texto desde el original y repite la comparación. No elimines el registro anterior basándote solo en esta diferencia.\n\nCambiar el orden de las filas no cambia las claves. En cambio, « A B » y «A  B» generan la misma clave en la simulación. Resuelve la ambigüedad en origen antes de enviar datos. No se evalúan precios ni otros atributos.\n\nPrueba local limitada a espacios ASCII y productos no locales. Sin llamadas a una cuenta ni comprobación de altas, bajas o aceptación. Desde la raíz del repositorio ejecuta python3 products/services/merchant-id-dec26/check.py y compara la salida con results.json.\n\nhttps://developers.google.com/merchant/api/reference/rest/products_v1/accounts.productInputs\n\nworld/pages/missions-3.json ['MERCHANT-VARIANT-PRICE-DISPUTE-DEC19', 'SHOPIFY-334-MERCHANT-COMMISSION-DEC22', 'MERCHANT-IMAGE-DIMENSION-PURCHASE-DEC22']\nworld/pages/missions-0.json ['MERCHANT-FEED-GTIN-PILOT']\nworld/pages/missions-1.json []\nworld/pages/missions-2.json ['MERCHANT-GTIN-CATALOGUE-INQUIRY']\nworld/pages/missions-4.json ['MERCHANT-FEED-EXCEPTION-HANDOFF-DEC23', 'MERCHANT-DIRECT-CATALOGUE-COMMISSION-DEC26', 'MERCHANT-ID-MIGRATION-PARTNER-DEC26']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179832604611.json"
+  ],
+  "request": {
+    "id": "TASK-179832604611",
+    "type": "TOOL",
+    "submitted_by": "IMPLEMENTATION_PARTNER_INTAKE",
+    "created_at": "2026-12-26T23:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re\nprint(Path('products/services/merchant-id-dec26/control.md').read_text())\nfor p in Path('world/pages').glob('missions-*.json'):\n print(p,[s[:120] for s in re.findall(r'\"mission_id\"\\s*:\\s*\"([^\"]+)\"',p.read_text()) if re.search('MERCHANT|FEED-MIGR|FEED-AGENCY|FEEDONOMICS|FEEDOPTIMISE|FEEDFORCE',s)])"
+      ],
+      "inputs": [
+        "world/pages/",
+        "products/services/merchant-id-dec26/control.md"
+      ],
+      "outputs": [],
+      "mission_id": "MERCHANT-ID-MIGRATION-PARTNER-DEC26"
+    },
+    "description": "Broker action during THINK-1798326046",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179832604611",
+  "input_sha256": "4c6398182411ec49d2a9855c9947f29038f3504385ab521898671a9d7caed3e7"
+}
