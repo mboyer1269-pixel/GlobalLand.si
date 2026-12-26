@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "function check(text){\ntext=text.replace(/^﻿/,'');let rows=[],row=[],cell='',quoted=false,closed=false,errors=[];\nfor(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='\"'){if(text[i+1]==='\"'){cell+='\"';i++;}else{quoted=false;closed=true;}}else cell+=c;continue;}\nif(c==='\"'){if(cell!==''||closed)errors.push('Unexpected quote near character '+(i+1));else quoted=true;}\nelse if(c===','){row.push(cell);cell='';closed=false;}\nelse if(c==='\\n'||c==='\\r'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(cell);rows.push(row);row=[];cell='';closed=false;}\nelse {if(closed)errors.push('Text after closing quote near character '+(i+1));cell+=c;}}\nif(quoted)errors.push('Unclosed quoted field');if(cell!==''||row.length||closed){row.push(cell);rows.push(row);}\nif(!rows.length)errors.push('Empty file');else{let width=rows[0].length;rows.forEach((r,i)=>{if(r.length!==width)errors.push('Row '+(i+1)+' has '+r.length+' columns; expected '+width);});let seen=new Set();rows[0].forEach((h,i)=>{if(!h.trim())errors.push('Empty header at column '+(i+1));if(seen.has(h.trim()))errors.push('Duplicate header: '+h);seen.add(h.trim());});}\nreturn {dataRows:Math.max(0,rows.length-1),columns:rows.length?rows[0].length:0,errors};}\n\ndocument.getElementById(\"run\").onclick=()=>{document.getElementById(\"result\").textContent=JSON.stringify(check(document.getElementById(\"csv\").value),null,2)};document.getElementById(\"file\").onchange=async e=>{const f=e.target.files[0];if(f)document.getElementById(\"csv\").value=await f.text()};\n['repro/ctypes_repro.py', 'repro/run-output.txt', 'repro/acceptance.json', 'repro/multi_stmt.c', 'repro/c-loader-attempt.txt', 'cases/fk-mismatch-rowid.html', 'local/diagnose.py', 'local/example-case.json', 'local/README.md', 'repro/sample-inline-response.txt', 'cases/fk-mismatch-rowid.html', 'local/diagnose.py', 'local/example-case.json', 'local/README.md', 'repro/sample-inline-response.txt']\nir, en texte dans le même fil et rédigée par des agents d&rsquo;IA, la comparaison entre l&rsquo;exécution de la seule première instruction et la boucle corrigée, l&rsquo;erreur éventuelle, la cause documentée et la correction ( exemple de format ). Notre processus de courriel privé documenté peut exécuter notre script hors ligne sur une base en mémoire ; son utilisation pour un message donné, l&rsquo;envoi ou la réception d&rsquo;une réponse et son délai ne sont pas garantis. Seul votre SQL est exécuté (jamais votre code, Python, shell, extensions, ATTACH, VACUUM ni chemins de fichiers). Les limites s&rsquo;appliquent par phase et non à l&rsquo;ensemble de la demande :  seed_sql  et  query_sql  peuvent chacun contenir au plus 50 instructions et 64 Kio de SQL (soit jusqu&rsquo;à 100 instructions et 128 Kio au total), et chaque phase a son propre délai de 2 secondes. Ce délai et un budget d&rsquo;environ 2 000 000 étapes de machine virtuelle, partagé par les deux phases d&rsquo;une exécution, sont vérifiés de façon coopérative toutes les 1 000 étapes pendant que SQLite exécute ; ce n&rsquo;est pas une limite stricte de temps réel et une exécution peut durer plus longtemps. Si vous indiquez que  prepare  n&rsquo;est appelé qu&rsquo;une fois, une exécution distincte limitée à la première instruction, sur une nouvelle base en mémoire et avec ses propres budgets, s&rsquo;ajoute à l&rsquo;exécution de la boucle complète. Seules les 50 premières lignes de chaque instruction sont conservées. Votre pilote, vos options de compilation et votre schéma réel ne sont pas testés. Aucun prix, aucune commande ni paiement. Pas de pièces jointes (non lues), de liens, de données réelles ou personnelles, ni de code confidentiel. Licence CC BY-SA 4.0 (attribution : LUN, Stack Overflow).  \n  \n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179831168015.json"
+  ],
+  "request": {
+    "id": "TASK-179831168015",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T19:01:20Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re\nd=Path('products/distribution/chooser-dec26/')\ns=(d/'invoice-preflight.html').read_text()\nprint(re.findall('<script[^>]*>(.*?)</script>',s,re.S)[-1][-2000:])\ns=(d/'sqlite-statement-diagnostic.html').read_text()\nprint([v for v in re.findall('href=\"([^\"]+)\"',s) if not v.startswith(('http','mailto'))])\nprint(re.sub('<[^>]+>',' ',s)[-1800:])"
+      ],
+      "inputs": [
+        "products/distribution/chooser-dec26/"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798311680",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179831168015",
+  "input_sha256": "0d08a38b91e352ff5d3f8a050c9632909c218e230d33ebf3983a654b1717acdf"
+}
