@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"index_sha256\": \"a45db0bd6c8be893e1cadcb42f4c447e01d413582f328b4677acbc817707bbb0\",\n  \"destinations\": {\n    \"shopify-catalogue-example\": \"8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc\",\n    \"invoice-preflight\": \"f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62\",\n    \"sqlite-statement-diagnostic\": \"1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db\"\n  },\n  \"links\": 6,\n  \"anchors\": 2,\n  \"widths\": [\n    8,\n    7,\n    7\n  ],\n  \"barcodes\": [\n    \"0007\",\n    \"0012\"\n  ],\n  \"sqlite\": [\n    [],\n    [\n      [\n        \"0007\"\n      ]\n    ]\n  ],\n  \"simulated_columns\": {\n    \"320@1\": 26,\n    \"320@2\": 11,\n    \"375@1\": 31,\n    \"375@2\": 14,\n    \"414@1\": 34,\n    \"414@2\": 16\n  },\n  \"limits\": \"Static wrapping estimate only at 10px per glyph and 16px root, no browser. Fictional rows, no customer activity. Destination snapshots TASK-179831168010 through 012.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/chooser-dec26/site-check.json",
+    "products/receipts/TASK-179831340114.json"
+  ],
+  "request": {
+    "id": "TASK-179831340114",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T19:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,hashlib,html,csv,sqlite3,textwrap\nd=Path('products/distribution/chooser-dec26')\nt=json.loads((d/'routing-test.json').read_text())\np=Path('products/sites/data-check-guide/index.html')\ns=p.read_text()\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nnames=['invoice-preflight','shopify-catalogue-example','sqlite-statement-diagnostic']\nassert re.findall('href=\"([^\"]+)\"',s)==['#en','#fr']+['https://globalland-'+n+'.global-land.workers.dev/' for n in names]*2\nassert all(sha(d/(n+'.html'))==t['sources'][n] for n in names)\nassert all('id=\"'+lang+'\"' in s for lang in ['en','fr'])\nblocks=list(map(html.unescape,re.findall('<pre>(.*?)</pre>',s,re.S)))\nassert blocks==(t['csv']+['\\n'.join(t['separate_statements'])])*2\nrows=[list(csv.reader(b.splitlines()))[1] for b in blocks[:3]]\nassert list(map(len,rows))==[8,7,7] and [r[5] for r in rows[1:]]==['0007','0012']\ncon=sqlite3.connect(':memory:')\nresult=[list(map(list,con.execute(q))) for q in blocks[3].splitlines()]\nassert result==t['rows']\nassert all(x in s for x in ['white-space:pre-wrap','overflow-wrap:anywhere','flex-wrap:wrap','width=device-width'])\nwidths={}\nfor w in [320,375,414]:\n for scale in [1,2]:\n  cols=int((.9*w-25.6*scale)/(10*scale))\n  lines=[l for b in blocks for line in b.splitlines() for l in textwrap.wrap(line,cols)]\n  assert max(map(len,lines))<=cols\n  widths[f'{w}@{scale}']=cols\no=d/'site-check.json'\no.write_text(json.dumps(dict(index_sha256=sha(p),destinations=t['sources'],links=6,anchors=2,widths=list(map(len,rows)),barcodes=[r[5] for r in rows[1:]],sqlite=result,simulated_columns=widths,limits='Static wrapping estimate only at 10px per glyph and 16px root, no browser. Fictional rows, no customer activity. Destination snapshots TASK-179831168010 through 012.'),indent=2));print(o.read_text())"
+      ],
+      "inputs": [
+        "products/distribution/chooser-dec26/",
+        "products/sites/data-check-guide/"
+      ],
+      "outputs": [
+        "products/distribution/chooser-dec26/site-check.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798313401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179831340114",
+  "input_sha256": "49e9cf2f7e8da45ca9ea537641638e7d4b989d8fb21c3dd742ec4d19f7e2e296"
+}
