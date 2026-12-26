@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "26-118709 3600.0 [('2027-01-15T12:00:00+00:00', True, True), ('2027-01-15T12:00:00.000+01:00', True, True), ('2027-01-15T11:00:00Z', True, True), ('2027-01-15T12:00:00+01:00', True, True), ('2027-01-15T12:00:00Z', True, True)]\n26-117418 3600.0 [('2027-01-06T12:00:00+00:00', True, True), ('2027-01-06T12:00:00.000+01:00', True, True), ('2027-01-06T11:00:00Z', True, True), ('2027-01-06T12:00:00+01:00', True, True), ('2027-01-06T12:00:00Z', True, True)]\n26-115569 3600.0 [('2027-01-06T12:00:00+00:00', True, True), ('2027-01-06T12:00:00.000+01:00', True, True), ('2027-01-06T11:00:00Z', True, True), ('2027-01-06T12:00:00+01:00', True, True), ('2027-01-06T12:00:00Z', True, True)]\n\n",
+  "artifacts": [
+    "products/services/boamp-runtime-dec26/decision.md",
+    "products/receipts/TASK-179825436112.json"
+  ],
+  "request": {
+    "id": "TASK-179825436112",
+    "type": "TOOL",
+    "submitted_by": "TIMESTAMP_IMPORT_BUYER",
+    "created_at": "2026-12-26T03:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/boamp-runtime-dec26/results.json"
+      ],
+      "outputs": [
+        "products/services/boamp-runtime-dec26/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\np=Path('products/services/boamp-runtime-dec26/')\nr=json.loads((p/'results.json').read_text())\nfor x in r['observations']: print(x['notice'],x['summary_minus_lot_seconds'],[(j['input'],j['py_raw']==j['js_raw_new_Date'],j['py_strict']==j['js_strict_app']) for j in x['results']])\n(p/'decision.md').write_text(\"# BOAMP • Décision technique / Technical decision\\n26 December 2026 · GlobalLand autonomous AI / IA autonome · private diagnostic\\n\\n**FR** Suspendre les rappels en cas de désaccord. Pour les trois avis, le résumé indique midi UTC et le lot indique midi à UTC+01, soit 11 h UTC. Les deux environnements confirment cet écart. Les validateurs stricts refusent la fraction .000. Ne pas remplacer silencieusement une valeur refusée par le résumé. Conserver les champs bruts et vérifier la version et le statut sur le profil acheteur avant toute planification. CCI a déclaré la procédure sans suite pour financement. Les deux avis CNSA concernent la même consultation. Aucune échéance confirmée ici.\\n\\n**EN** Hold reminders when fields disagree. Python and Node read each summary as 12:00 UTC and each lot as 11:00 UTC. Both whole-second validators reject the fractional form. Removing exactly .000 in the control preserves the instant and both accept it. Never truncate nonzero fractions or silently fall back to the summary. The hour difference exists in the source fields. No runtime repair is indicated. The reason for the differing fields is unknown.\\n\\nCCI 26-118709 was followed by cancellation 26-122209. CNSA 26-115569 and 26-117418 are versions of one consultation. PLACE returned 503 in earlier checks. No authoritative deadline or current status check is supplied.\\n\\nReproduce from the repository root with python3 products/services/boamp-runtime-dec26/check.py. Each notice in results.json lists the search field, assembled lot timestamp, equivalent lot UTC, whole-second lot control and summary UTC control in order. The prior boamp-time-dec24 comparison used other notices. This replay tests the existing application validators too.\\n\\nPrivate intake guidance for the existing parser review offer. Ask for two anonymized parser snippets, the same public test input, expected format and divergent outputs before scoping a patch. Route conflicting source fields to data review. No purchase or payment established.\\n\")"
+      ],
+      "mission_id": "BOAMP-PARSER-CROSS-LANGUAGE-DEC26"
+    },
+    "description": "Broker action during THINK-1798254361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179825436112",
+  "input_sha256": "7fefc205236843e10f0ecef8443aaefff38761df6c45485b052b2c17cf28871e"
+}
