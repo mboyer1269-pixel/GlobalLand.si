@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "[]\n[]\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179824896115.json"
+  ],
+  "request": {
+    "id": "TASK-179824896115",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T01:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\nrs=[r for r in json.loads(Path('products/research/radio-dec26/target.json').read_text())['results'] if r['idweb'] in ['26-117418','26-115569']]\ndef flat(o,p=''):\n if isinstance(o,dict):\n  for k,v in o.items():yield from flat(v,p+'/'+k)\n elif isinstance(o,list):\n  for i,v in enumerate(o):yield from flat(v,p+'/'+str(i))\n else:yield p,o\na,b=[dict(flat(json.loads(r['donnees'])['EFORMS']['ContractNotice'])) for r in rs]\nprint([(k[-64:],str(b[k])[:90]) for k in b if k not in a][:20]); print([(k[-65:],v) for k,v in a.items() if 'Criterion' in k or 'Strategic' in k][:12])"
+      ],
+      "inputs": [
+        "products/research/radio-dec26/target.json"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798248961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179824896115",
+  "input_sha256": "c311126ba1d75cc5989ebf0ebbd98611c5c51944e09ee298274b6f271c0e18af"
+}
