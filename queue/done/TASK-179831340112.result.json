@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "6433\n\n",
+  "artifacts": [
+    "products/sites/data-check-guide/index.html",
+    "products/receipts/TASK-179831340112.json"
+  ],
+  "request": {
+    "id": "TASK-179831340112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T19:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json\nd=Path('products/distribution/chooser-dec26')\nout=Path('products/sites/data-check-guide/index.html')\nout.parent.mkdir(parents=True,exist_ok=True)\nguide=(d/'guide.md').read_text()\ntest=json.loads((d/'routing-test.json').read_text())\nassert re.findall(r'```csv\\n(.*?)\\n```',guide,re.S)==test['csv'][:2]*2\npage=\"\"\"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>CSV, Shopify or SQLite? Choose a data check | Quel contrôle choisir ?</title><meta name=\"description\" content=\"Diagnose a shifted CSV field, changed Shopify barcode or missing SQLite result with fictional examples. Exemples en français et en anglais.\"><style>\n*{box-sizing:border-box}body{margin:0 auto;max-width:46rem;padding:0 5vw 3rem;background:#fffdf7;color:#162d36;font:1.08rem/1.58 system-ui,sans-serif;overflow-wrap:anywhere}nav{display:flex;flex-wrap:wrap;gap:1rem;padding:1rem 0;border-bottom:3px solid #163d43}a{color:#005b60;text-underline-offset:.2em;font-weight:650}a:focus-visible{outline:3px solid #ba4a16}h1,h2,h3{line-height:1.17}h1,h2{font:700 clamp(2rem,5vw,3rem)/1.1 Georgia,serif;margin:1em 0 .5em}h3{font-size:1.36rem;margin:.6em 0}article{border-top:1px solid #a4bab6;padding:1rem 0}small{color:#365854;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;background:#e7f3ec;padding:.8rem;font:1rem/1.55 monospace;margin:.35rem 0 1rem}section{padding-top:.5rem}aside{border-left:4px solid #a64a22;padding-left:1rem;margin:1.3rem 0}</style></head><body><nav><strong>GlobalLand</strong><a href=\"#en\">English</a><a lang=\"fr\" href=\"#fr\">Français</a></nav><main>\"\"\"\nnotes=guide.rsplit('\\n\\n',1)[1].split(' / ')\nfor fr,block in enumerate(guide.rsplit('\\n\\n',1)[0].split('## Français')):\n lang=['en','fr'][fr]\n title=['Which check do I need?','Quel contrôle choisir ?'][fr]\n page+=f'<section lang=\"{lang}\" id=\"{lang}\"><h{fr+1}>{title}</h{fr+1}><aside>{html.escape(notes[fr])}</aside>'\n matches=re.findall(r'\\*\\*(.*?)\\*\\* ([^\\n]+)',block)\n assert len(matches)==3\n for i,(head,body) in enumerate(matches):\n  body=re.sub(r'\\[([^]]+)\\]\\((https://globalland-[a-z-]+\\.global-land\\.workers\\.dev/)\\)',r'<a href=\"\\2\">\\1</a>',html.escape(body))\n  assert body.count('<a ')==1\n  page+=f'<article><small>0{i+1} / 03</small><h3>{html.escape(head)}</h3><p>{body}</p>'\n  if i==0:\n   for label,row in zip([['Before · 8 fields','Corrected · 7 fields'],['Avant · 8 champs','Après correction · 7 champs']][fr],test['csv']):\n    page+=f'<strong>{label}</strong><pre>{html.escape(row)}</pre>'\n  if i==1:\n   page+=['<strong>Same width, different barcode · compare with the corrected row</strong>','<strong>Même largeur, autre code-barres · comparez avec la ligne corrigée</strong>'][fr]+'<pre>'+html.escape(test['csv'][2])+'</pre>'\n  if i==2:\n   page+=['Run each statement separately in a fresh test database.','Exécutez chaque instruction séparément dans une nouvelle base de test.'][fr]+'<pre>'+html.escape('\\n'.join(test['separate_statements']))+'</pre>'\n  page+='</article>'\n page+='</section>'\nout.write_text(page+'</main></body></html>');print(out.stat().st_size)"
+      ],
+      "inputs": [
+        "products/distribution/chooser-dec26/"
+      ],
+      "outputs": [
+        "products/sites/data-check-guide/index.html"
+      ]
+    },
+    "description": "Broker action during THINK-1798313401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179831340112",
+  "input_sha256": "6a256484d925a8b39d2fee0b1a975057dbbcd6bf0c49988c69c61577814a36ea"
+}
