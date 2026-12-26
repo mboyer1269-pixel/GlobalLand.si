@@ -1,0 +1,101 @@
+{
+  "source": "https://github.com/blitzcrieg1/agentmetry-guard/issues/6",
+  "hashes": {
+    "issue.json": "703b0f883fddbeff4832d79d3161650d2c02783ea67b61ad09a94a9a5987f994",
+    "files.json": "9870b96531f3bbdb9809ab77ba1362e158353117bbe227e89b3cb8fb7a5a1c6b",
+    "comments.json": "4b44e7a87c0547def75230f55ef60789fc1ee8ea18c460f15ae0d17d8c31605b"
+  },
+  "compensation_verified": false,
+  "assignment_verified": false,
+  "submission_made": false,
+  "issue": {
+    "title": "guard: contribution slices, one PR each, claims open",
+    "state": "open",
+    "author_association": "OWNER",
+    "created_at": "2026-11-29T17:06:06Z",
+    "updated_at": "2026-12-06T15:25:52Z",
+    "comments": 7,
+    "passages": [
+      "Guard is the Rust sidecar: a loopback egress proxy and an OS-native sandbox wrapper for agent tool calls, with a strict evidence policy. Contributions land here through sliced, claimable tasks, the same way detection traits land in the main repository through blitzcrieg1/agentmetry#317. Program rules follow the standing bounty in blitzcrieg1/agentm",
+      "Run the built binary under the installed sandbox-exec on macOS CI. Confirm a wrapped process can write its workspace, synthetic credential paths stay unreadable, and the env-only fallback reports clearly when Seatbelt is unavailable. Document the sandbox-exec deprecation risk and what a future profile-compiler path would look like.",
+      "- Claim the slice in a comment on this issue before opening the PR. One slice per PR.",
+      "Credit lands in the release notes of the next Guard release, the same way @rumangsanya's trait shipped in Agentmetry 0.20.0."
+    ]
+  },
+  "discussion": [
+    {
+      "id": 7259446300,
+      "association": "NONE",
+      "date": "2026-11-29T17:07:52Z",
+      "passages": [
+        "Your setup needs a guard that runs on every pull request. It should block a second PR against the same contribution slice and check that the author actually claimed that slice before opening the PR. I've already built a small Python prototype, contribution_slice_guard.py, that reads issue claims and open PRs through the GitHub API and fails the che",
+        "\"\"\"Contribution slice guard: one open PR per slice, and the PR author must have claimed the issue.",
+        "\"\"\"Contribution slice guard: one open PR per slice, and the PR author must have claimed the issue.",
+        "\"\"\"GET a GitHub API path, following pagination for list endpoints.\"\"\"",
+        "claimants = {a[\"login\"].lower() for a in issue.get(\"assignees\") or []}",
+        "if not claimants:",
+        "errors.append(f\"Slice #{issue_no} has not been claimed (no assignee).\")",
+        "elif author not in claimants:",
+        "errors.append(f\"Slice #{issue_no} is claimed by {', '.join(sorted(claimants))}, not PR author @{author}.\")"
+      ]
+    },
+    {
+      "id": 7259666908,
+      "association": "NONE",
+      "date": "2026-11-29T17:24:30Z",
+      "passages": [
+        "Hi! I am working on a clean PR with full test coverage to resolve 'guard: contribution slices, one PR each, claims open'. I will submit the verified implementation shortly."
+      ]
+    },
+    {
+      "id": 7259927553,
+      "association": "OWNER",
+      "date": "2026-11-29T17:44:27Z",
+      "passages": [
+        "Commenters need to name the slice they are taking: one of A through G in the issue body. Assignment is confirmed only after the slice is named here. Before opening a PR, build Guard from main locally and run `cargo test --locked`; every PR needs the gates from the acceptance criteria (clippy clean, the smoke script on the target platform, synthetic"
+      ]
+    },
+    {
+      "id": 7260006319,
+      "association": "CONTRIBUTOR",
+      "date": "2026-11-29T17:50:35Z",
+      "passages": [
+        "Claiming **Slice E — tunnel byte counters** for this issue (one slice, one PR)."
+      ]
+    },
+    {
+      "id": 7260151515,
+      "association": "NONE",
+      "date": "2026-11-29T18:01:44Z",
+      "passages": [
+        "Hi, I can take on this contribution slice and will update `src/guard.rs` with the requested JSON serialization logic and sandbox checks. I will verify the changes locally by running cargo test to ensure all test suites pass without regression. Please confirm my assignment to this issue, and I will open a focused pull request shortly."
+      ]
+    },
+    {
+      "id": 7260415392,
+      "association": "OWNER",
+      "date": "2026-11-29T18:21:18Z",
+      "passages": [
+        "Slice E (tunnel byte counters) is taken and merged in #8 by @karuka744, with credit in the next release notes. Remaining open slices: A (#4), B, C, D, F, G."
+      ]
+    },
+    {
+      "id": 7260474875,
+      "association": "OWNER",
+      "date": "2026-11-29T18:25:44Z",
+      "passages": [
+        "No assignment is confirmed yet, for two reasons.",
+        "1. No slice is named. The open slices are A (#4, Linux Bubblewrap CI smoke test), B (macOS Seatbelt verification), C (Windows isolation research spike), D (credential-path coverage), F (proxy environment semantics) and G (integration recipes). Say which one you are claiming.",
+        "2. There is no `src/guard.rs` in this repository. Read the source tree (`src/main.rs`, `proxy.rs`, `emit.rs`, `json.rs`, `sandbox.rs`, `policy.rs`, `ssrf.rs`, `fileconf.rs`, `config.rs`, `timeutil.rs`) and the acceptance criteria in the issue body before claiming; the slice you pick determines which files you will actually touch.",
+        "Once you name the slice, I will confirm the assignment here."
+      ]
+    }
+  ],
+  "comments_observed": 7,
+  "terms_candidates": [
+    "https://github.com/blitzcrieg1/agentmetry-guard/blob/main/CONTRIBUTING.md",
+    "https://github.com/blitzcrieg1/agentmetry-guard/blob/main/LICENSE",
+    "https://github.com/blitzcrieg1/agentmetry-guard/blob/main/README.md"
+  ],
+  "decision": "Manual sponsor and terms verification required before any delivery. A claim or an open issue does not prove payment."
+}
