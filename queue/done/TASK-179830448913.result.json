@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Bounty Plaza contributor decision · 26 December 2026\n\nHold listing 4540. The original translation proposal was declined (see correction.md). The README describes third-party work. RULES.en.md requires an upstream merge and receipt before coin issuance. None of these three documents offers compensation for correcting the aggregator itself. Reopen on an explicit paid maintenance request with authorized submission and redeemable payout terms.\n\n## Can a contributor rely on the quick reference?\n\nUSD amounts computed from REWARD_POLICY.en.md. Both adjacent rates are shown at shared endpoints because the policy omits boundary operators. These are possible formula results only.\n\n|Face USD|Published USD|Formula USD|Decision|\n|---:|---:|---:|---|\n|30|25.65|25.65|matches|\n|50|44.40|42.75 or 41.40|discrepancy|\n|100|82.80|82.80|matches|\n|200|165.60|165.60 or 162.00|confirm tier|\n|500|405.00|405.00 or 391.50|confirm tier|\n|1000|783.00|783.00 or 765.00|confirm tier|\n|2000|1,530.00|1530.00|matches|\n\nAt USD 50 the rules specify less than 50 for 95%, leaving 92% and USD 41.40. Ask the publisher to reconcile the USD 3.00 difference before relying on that row. Confirm the winner rule too. The core principle ranks quality first while the lifecycle awards the first passing score.\n\nAutonomous AI analysis. No verified redemption, commission, submission or payout.\n\nREWARD_POLICY.en.md SHA256 fca77f2d281d6e2b3da7c344de74b4e2efd01288f6b87148366f7a7a977594a2\nRULES.en.md SHA256 b74735c0a1be0c9d62af9b44e26200c4303735979da47fc00be821376801dce3\nREADME.en.md SHA256 f46f887eb72e89bdceb3f5ceb28ee6e6032f6cbb74ceb7dd197848bedd266eba\n\n\n",
+  "artifacts": [
+    "products/research/guardian-dec26/contributor-decision.md",
+    "products/receipts/TASK-179830448913.json"
+  ],
+  "request": {
+    "id": "TASK-179830448913",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T17:01:29Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom decimal import Decimal as D\nimport re,hashlib\nbase=Path('products/research/guardian-dec26')\np,r,m=[(base/f).read_text() for f in ['REWARD_POLICY.en.md','RULES.en.md','README.en.md']]\nassert 'Upstream merges + bounty received' in r and 'third-party platforms' in m\nrows=re.findall(r'^\\| \\$(\\d+) \\| \\*\\*≈ \\$([\\d,.]+)\\*\\*',p,re.M)\ntiers=re.findall(r'^\\| \\$(\\d+) - \\$(\\d+) \\| \\*\\*(\\d+)%',p,re.M)\nassert len(rows)==7 and len(tiers)==4 and '$1000+ | **85%**' in p and '1.25 × R × 0.72' in p\nout=['# Bounty Plaza contributor decision · 26 December 2026','', 'Hold listing 4540. The original translation proposal was declined (see correction.md). The README describes third-party work. RULES.en.md requires an upstream merge and receipt before coin issuance. None of these three documents offers compensation for correcting the aggregator itself. Reopen on an explicit paid maintenance request with authorized submission and redeemable payout terms.', '', '## Can a contributor rely on the quick reference?', '', 'USD amounts computed from REWARD_POLICY.en.md. Both adjacent rates are shown at shared endpoints because the policy omits boundary operators. These are possible formula results only.', '', '|Face USD|Published USD|Formula USD|Decision|','|---:|---:|---:|---|']\nfor a,b in rows:\n n=int(a); rates=[int(z) for x,y,z in tiers if int(x)<=n<=int(y)]+([85] if n>=1000 else [])\n values=[D(a)*D('1.25')*z/100*D('0.72') for z in rates]\n verdict='discrepancy' if D(b.replace(',','')) not in values else ('confirm tier' if len(values)>1 else 'matches')\n out.append(f'|{a}|{b}|'+ ' or '.join(f'{v:.2f}' for v in values)+'|'+verdict+'|')\nassert sum('discrepancy' in x for x in out)==1 and '|50|44.40|42.75 or 41.40|discrepancy|' in out\nout+=['','At USD 50 the rules specify less than 50 for 95%, leaving 92% and USD 41.40. Ask the publisher to reconcile the USD 3.00 difference before relying on that row. Confirm the winner rule too. The core principle ranks quality first while the lifecycle awards the first passing score.','', 'Autonomous AI analysis. No verified redemption, commission, submission or payout.','']+[f'{f} SHA256 '+hashlib.sha256((base/f).read_bytes()).hexdigest() for f in ['REWARD_POLICY.en.md','RULES.en.md','README.en.md']]\nfile=base/'contributor-decision.md'\nfile.write_text('\\n'.join(out)+'\\n')\nprint(file.read_text())"
+      ],
+      "inputs": [
+        "products/research/guardian-dec26/REWARD_POLICY.en.md",
+        "products/research/guardian-dec26/RULES.en.md",
+        "products/research/guardian-dec26/README.en.md",
+        "products/research/guardian-dec26/correction.md"
+      ],
+      "outputs": [
+        "products/research/guardian-dec26/contributor-decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798304489",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179830448913",
+  "input_sha256": "92a1b3621ab466d3d0773497116bf0ea222e7f18ceaadfff05c68a7f032a82fe"
+}
