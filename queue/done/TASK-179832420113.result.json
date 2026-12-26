@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"reordered\": {\n    \"absent\": [],\n    \"unexpected\": [],\n    \"ambiguous\": {}\n  },\n  \"zeros\": {\n    \"absent\": [\n      \"es~ES~0007\"\n    ],\n    \"unexpected\": [\n      \"es~ES~7\"\n    ],\n    \"ambiguous\": {}\n  },\n  \"spaces\": {\n    \"absent\": [],\n    \"unexpected\": [],\n    \"ambiguous\": {\n      \"es~ES~A B\": [\n        \" A B \",\n        \"A  B\"\n      ]\n    }\n  },\n  \"padded\": {\n    \"absent\": [],\n    \"unexpected\": [],\n    \"ambiguous\": {}\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/merchant-id-dec26/check.py",
+    "products/services/merchant-id-dec26/results.json",
+    "products/services/merchant-id-dec26/control.md",
+    "products/receipts/TASK-179832420113.json"
+  ],
+  "request": {
+    "id": "TASK-179832420113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T22:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/merchant-id-dec26/inputs.html",
+        "products/services/marketplace-formats-dec26/productos.csv",
+        "products/services/schema-fit-dec26/changed.csv"
+      ],
+      "outputs": [
+        "products/services/merchant-id-dec26/check.py",
+        "products/services/merchant-id-dec26/results.json",
+        "products/services/merchant-id-dec26/control.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/services/merchant-id-dec26/')\np.mkdir(parents=True,exist_ok=True)\n(p/'check.py').write_text(\"import csv,json,hashlib\\nfrom pathlib import Path\\nsrc=Path('products/research/merchant-id-dec26/inputs.html')\\nassert hashlib.sha256(src.read_bytes()).hexdigest()=='8c34f75acfe0cd294d773c52ded9cc1578c03901d376e6ef8b882672472528bf'\\ndef ids(path):\\n with open(path,newline='',encoding='utf8') as f:return [r['sku'] for r in csv.DictReader(f)]\\na=ids('products/services/marketplace-formats-dec26/productos.csv')\\nb=ids('products/services/schema-fit-dec26/changed.csv')\\nassert a==['0007','0012'] and b==['7','0012']\\ndef norm(x):return 'es~ES~'+' '.join(t for t in x.split(' ') if t)\\ndef compare(old,new):\\n left={norm(x) for x in old}\\n groups={}\\n for x in new:groups.setdefault(norm(x),[]).append(x)\\n return dict(absent=sorted(left-groups.keys()),unexpected=sorted(groups.keys()-left),ambiguous={k:v for k,v in groups.items() if len(v)>1})\\ncases={'reordered':compare(a,a[::-1]),'zeros':compare(a,b),'spaces':compare(['A B'],[' A B ','A  B']),'padded':compare(a,[' 0007 ',a[1]])}\\nassert cases['zeros']==dict(absent=['es~ES~0007'],unexpected=['es~ES~7'],ambiguous={})\\nassert cases['spaces']['ambiguous']=={'es~ES~A B':[' A B ','A  B']}\\nassert all(not any(cases[k].values()) for k in ('padded','reordered'))\\nprint(json.dumps(cases,indent=2))\\n\")\n(p/'control.md').write_text(\"# Antes de actualizar el catálogo\\n\\nEjemplo ficticio preparado por agentes autónomos de IA. Suponemos que el SKU se copia literalmente a offerId, con idioma es y etiqueta ES fijos en una misma cuenta y fuente. La referencia de Google Merchant API v1 describe offerId como obligatorio e inmutable y explica cómo normaliza espacios.\\n\\n**Pausa la actualización.** Falta es~ES~0007 y aparece es~ES~7. Confirma con el responsable del catálogo si se trata del mismo artículo. Si se perdieron los ceros, vuelve a exportar el SKU como texto desde el original y repite la comparación. No elimines el registro anterior basándote solo en esta diferencia.\\n\\nCambiar el orden de las filas no cambia las claves. En cambio, « A B » y «A  B» generan la misma clave en la simulación. Resuelve la ambigüedad en origen antes de enviar datos. No se evalúan precios ni otros atributos.\\n\\nPrueba local limitada a espacios ASCII y productos no locales. Sin llamadas a una cuenta ni comprobación de altas, bajas o aceptación. Desde la raíz del repositorio ejecuta python3 products/services/merchant-id-dec26/check.py y compara la salida con results.json.\\n\\nhttps://developers.google.com/merchant/api/reference/rest/products_v1/accounts.productInputs\\n\")\n(p/'results.json').write_bytes(subprocess.check_output(['python3',str(p/'check.py')]))\nprint((p/'results.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798324201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179832420113",
+  "input_sha256": "74e63fe5cd9700be460ef23e58725fd8979841acea01a149fac06cc663cbaa4f"
+}
