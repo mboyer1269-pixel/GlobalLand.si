@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "26-117251 https://www.boamp.fr/pages/avis/?q=idweb:26-117251 2027-01-08T11:00:00+00:00\nLOT-0001 Conseil en stratégie digitale, éditoriale et social media et production de contenus rédactionnels numériques Ce lot comprend des prestations d'audit, de conseil et d'accompagnement en stratégie digitale, éditoriale, de contenus et de réseaux sociaux. Il inclut la veille, l'analyse comparative et l'exploration de nouvelles plateformes et de nouveaux usages.\nIl couvre également la production de contenus rédactionnels numériques : articles, pages d'info-service, interviews, reportages, dossiers, pour les sites web, les réseaux sociaux ou newsletters du Département\nLOT-0002 Conseil et accompagnement en visibilité, référencement et performances numériques Le Département de Loire-Atlantique engage une migration du suivi statistique de ses sites web de Google Analytics vers Matomo. Ce lot comprend l'accompagnement à cette transition, l'élaboration de plans de marquage, la définition d'indicateurs de suivi et la création de tableaux de bord Matomo.\nIl couvre également un accompagnement à la mesure et l'analyse des audiences et des performances des sites web et des réseaux sociaux, ainsi que la formulation de recommandations d'amélioration.\nIl inclut enfin des prestations de conseil, de suivi et d'optimisation du référencement pour améliorer la visibilité des contenus dans les moteurs de recherche (SEO) et les moteurs génératifs (GEO)\nLOT-0003 Conception graphique et production de supports de communication et de services numériques Ce lot comprend des prestations de direction artistique, de conception graphique et de production de supports de communication et de services numériques. Il couvre la conception de l'expérience utilisateur et des parcours (UX), ainsi que celle des interfaces numériques (UI).\nIl inclut, le cas échéant, l'intégration et le développement de dispositifs web autonomes, hors de la solution Jalios.\nLes prestations graphiques comprennent la création, l'exécution et la déclinaison d'infographies, d'animations graphiques (motion design), d'illustrations, de bannières, de lettres d'information et de gabarits\nLOT-0004 Animation éditoriale du site Questions de parents Ce lot comprend l'animation éditoriale du site Questions de parents. Il couvre la rédaction et l'actualisation des contenus du site, notamment des articles d'information pratique sur les services, des dossiers thématiques et des interviews, ainsi que celle de la lettre d'information mensuelle.\nIl inclut l'animation et la modération du groupe Facebook « Parents en Loire-Atlantique », ainsi que le traitement des courriels reçus via le site parents.loire-atlantique.fr.\nÀ la demande du Département, le titulaire pourra également valoriser les contenus et assurer l'animation d'un nouveau canal de diffusion, en complément ou en remplacement du groupe Facebook\nLOT-0005 Conception et réalisation de vidéos Ce lot comprend la conception et la réalisation de vidéos, de l'écriture et de la rédaction des scripts au tournage, au montage et au sous-titrage.\nIl couvre la production de formats adaptés aux réseaux sociaux et à la communication institutionnelle : interviews, reportages et vidéos promotionnelles, notamment des clips, des teasers et des publicités.\nIl inclut également, de manière occasionnelle, la retransmission en direct d'événements ou de podcasts filmés\n26-114025 https://www.boamp.fr/pages/avis/?q=idweb:26-114025 2027-01-05T11:00:00+00:00\nLOT-0001 Lot n°1 : Prestations d'audit et de stratégie digitale Lot n°1 : Prestations d'audit et de stratégie digitale\nLOT-0002 Lot n°2 : Prestation de création de contenus pour les médias sociaux Lot n°2 : Prestation de création de contenus pour les médias sociaux\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179830984313.json"
+  ],
+  "request": {
+    "id": "TASK-179830984313",
+    "type": "TOOL",
+    "submitted_by": "AGENCY_QA_PARTNER",
+    "created_at": "2026-12-26T18:30:43Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\np=Path('products/research/syndication-dec26/')\ns=Path('products/services/syndication-dec26/')\nrows=json.loads((p/'two-notices.json').read_text())['results']\nassert hashlib.sha256((p/'two-notices.json').read_bytes()).hexdigest()=='f9d829b35a3eb1f440a1dee6ec0cdd0129e2a7b1d17bdfbbc7003ebca4fbd57f'\nfor k,v in json.loads((s/'destination-check.json').read_text()).items():\n if k in ['employer','evolution-share','rural-share']:\n  assert hashlib.sha256((p/(k+'.html')).read_bytes()).hexdigest()==v['sha256']\n  if k!='employer':assert v['expected_employer_words_present'] and v['matching_job_paths']\ndef val(x):return x.get('#text','') if isinstance(x,dict) else str(x)\nfor r in rows:\n print(r['idweb'],r['url_avis'],r['datelimitereponse'])\n d=json.loads(r['donnees'])['EFORMS']['ContractNotice']['cac:ProcurementProjectLot']\n for l in d if isinstance(d,list) else [d]:\n  t=l['cac:ProcurementProject']\n  print(val(l['cbc:ID']),val(t['cbc:Name']),val(t['cbc:Description']))\n"
+      ],
+      "inputs": [
+        "products/research/syndication-dec26/",
+        "products/services/syndication-dec26/"
+      ],
+      "outputs": [],
+      "mission_id": "SYNDICATION-PLACEMENT-COMMISSION-DEC26"
+    },
+    "description": "Broker action during THINK-1798309843",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179830984313",
+  "input_sha256": "7bc15b9c8bdecb5308bf82bc8b1afe6b38705080dcec88e6a0da17b02af2e03d"
+}
