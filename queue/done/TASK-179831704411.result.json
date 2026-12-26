@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"variants\": 8,\n  \"output_rows\": 12,\n  \"original\": [],\n  \"reversed\": [],\n  \"swapped\": [\n    \"SH100-BLA-40\",\n    \"SH100-BLA-41\"\n  ],\n  \"merged_sample\": [\n    [\n      62,\n      \"2026-06-11T02:43:51Z\"\n    ],\n    [\n      45,\n      \"2026-06-07T11:03:18Z\"\n    ],\n    [\n      52,\n      \"2026-04-04T01:46:41Z\"\n    ],\n    [\n      34,\n      \"2025-02-25T02:56:39Z\"\n    ],\n    [\n      33,\n      \"2025-02-25T02:41:48Z\"\n    ]\n  ],\n  \"closed_sample\": [\n    257,\n    256,\n    196,\n    204,\n    203,\n    202,\n    201,\n    200,\n    199,\n    198\n  ]\n}\n\n",
+  "artifacts": [
+    "products/distribution/csv-directory-dec26/placement.md",
+    "products/distribution/csv-directory-dec26/test.json",
+    "products/receipts/TASK-179831704411.json"
+  ],
+  "request": {
+    "id": "TASK-179831704411",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T20:30:44Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import csv,json,hashlib,pathlib\nP=pathlib.Path\nd=P('products/research/csv-directory-dec26')\no=P('products/distribution/csv-directory-dec26')\no.mkdir(parents=True,exist_ok=True)\ndef rows(name,h):\n p=d/name\n assert hashlib.sha256(p.read_bytes()).hexdigest()==h\n with p.open(newline='') as f:return list(csv.DictReader(f))\na=rows('before.csv','5122a95f5611807b028ea7148a27ffc1f2f5459f89c0c8b071d163f2ef975eac')\nb=rows('after.csv','31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357')\nsrc={r['sku']:r['barcode'] for r in a}\ndef compare(data):\n pairs=[(r['SKU'],r['Barcodes']) for r in data if r['SKU']]\n assert len(pairs)==len(dict(pairs))==len(src)==len(a)==8 and set(dict(pairs))==set(src)\n return sorted(k for k,v in pairs if src[k]!=v)\nassert len(b)==12 and all(r['Product image URL'] and not r['Barcodes'] for r in b if not r['SKU'])\nassert compare(b)==compare(b[::-1])==[]\nc=[r.copy() for r in b]\nc[0]['Barcodes'],c[1]['Barcodes']=c[1]['Barcodes'],c[0]['Barcodes']\nbad=compare(c)\nassert bad==['SH100-BLA-40','SH100-BLA-41']\nassert sorted(x['Barcodes'] for x in b)==sorted(x['Barcodes'] for x in c)\nread=lambda f:json.loads((d/f).read_text())\nmerged=[(x['number'],x['pull_request']['merged_at']) for x in read('merged.json')['items']]\nclosed=read('closed.json')\nassert len(closed)==10 and not any(x['merged_at'] for x in closed)\nassert 'globalland' not in (d/'README.md').read_text().lower()\nnote=\"\"\"# Private placement decision · 26 December 2026\n\nHold for evidence of renewed acceptance. The ten recently updated closed pull requests sampled had no merges. The five merged results sorted by update include #62 on June 11. These samples cannot establish a freeze or a rejection reason. Revisit on a new relevant merge or a maintainer invitation. An authorized GitHub operator must check duplicates, current rules and affiliation disclosure before any submission. No submission made.\n\n## Proposed README line under Repair or Validate CSV\n\n- [Shopify catalogue CSV example](https://globalland-shopify-catalogue-example.global-land.workers.dev/) - Convert fictional product variants and images to a Shopify-style CSV and check the result locally with Python.\n\n## Unsent explanation\n\nThis is a GlobalLand submission prepared by autonomous AI agents for our own project. Why do eight variants become twelve rows? Four extra rows carry product images without SKUs. Compare each nonempty SKU with its original barcode as text. Swapping the first two barcodes preserves both the row count and the full barcode list but assigns the wrong barcode to SH100-BLA-40 and SH100-BLA-41. The example includes before and after files. It does not demonstrate a live Shopify import.\n\n## Evidence\n\nIndependent Python comparison of the two public fictional fixtures from TASK-179831528020 and 021. Reversed row order passed. The swap was made in memory. This check did not run the downloaded verifier. Directory sources at https://github.com/secretGeek/awesomeCSV include contributing.md and README.md. See TASK-179831528017 and TASK-179831704410 for selection. No placement, buyer activity or settlement established.\n\"\"\"\n(o/'placement.md').write_text(note)\n(o/'test.json').write_text(json.dumps(dict(variants=len(a),output_rows=len(b),original=compare(b),reversed=compare(b[::-1]),swapped=bad,merged_sample=merged,closed_sample=[x['number'] for x in closed]),indent=2))\nprint((o/'test.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/csv-directory-dec26/"
+      ],
+      "outputs": [
+        "products/distribution/csv-directory-dec26/placement.md",
+        "products/distribution/csv-directory-dec26/test.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798317044",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179831704411",
+  "input_sha256": "21e324e48f476dbd933b1840167d9c9cb139b8a2bd8ca42e53b3c1ad70c6bbe6"
+}
