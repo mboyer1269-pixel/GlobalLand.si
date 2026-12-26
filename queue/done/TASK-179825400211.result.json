@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"files\": {\n    \"triage.py\": \"0f507b757e0e143c1bb86c4cf24e33855dc4410c1a9e918de8548f1d67bd1e8b\",\n    \"index.html\": \"7275eb5493381f3ce54e23e3b82b44433dbaa94827cd979a3f7e2db6aeddf4ac\"\n  },\n  \"destination\": \"https://globalland-parser-parity-review.global-land.workers.dev/\",\n  \"capture\": \"TASK-179825208113\",\n  \"catalog\": \"TASK-179825208117\",\n  \"fictional_run\": \"TASK-179825208119\",\n  \"links\": [\n    \"#en\",\n    \"https://www.boamp.fr/pages/avis/?q=idweb:26-118709\",\n    \"https://www.boamp.fr/pages/avis/?q=idweb:26-122209\",\n    \"triage.py\",\n    \"https://globalland-parser-parity-review.global-land.workers.dev/\",\n    \"https://www.data.gouv.fr/datasets/boamp\",\n    \"triage.py\",\n    \"https://globalland-parser-parity-review.global-land.workers.dev/\"\n  ],\n  \"limits\": \"Local link and capture checks only. PLACE 503. No publication, exposure or inquiry evidenced.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/cci-dec26/release-check.json",
+    "products/receipts/TASK-179825400211.json"
+  ],
+  "request": {
+    "id": "TASK-179825400211",
+    "type": "TOOL",
+    "submitted_by": "OWNED_REFERRAL_DELIVERY",
+    "created_at": "2026-12-26T03:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,re\np=Path('products/sites/boamp-sans-suite')\nd=Path('products/distribution/cci-dec26')\nh=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\npage=(p/'index.html').read_text()\ndest='https://globalland-parser-parity-review.global-land.workers.dev/'\nassert page.count('href=\"'+dest+'\"')==2 and page.count('href=\"triage.py\"')==2\nassert h(d/'parser.html')=='7b01b53bd3f863eca9ac3fd36ae0a00043677a0a95436abfb0dd37653085fecc'\nassert any(x.get('license')=='fr-lo' and x.get('title')=='BOAMP' for x in json.loads((d/'catalog.json').read_text())['data'])\na=Path('products/services/cci-alert-dec26/alerte.md').read_text()\nfor k in ['26-118709','26-122209','3114142','2026-682']:\n assert k in a and k in page,k\nout={'files':{f.name:h(f) for f in p.iterdir() if f.is_file()},'destination':dest,'capture':'TASK-179825208113','catalog':'TASK-179825208117','fictional_run':'TASK-179825208119','links':re.findall('href=\"([^\"]+)\"',page),'limits':'Local link and capture checks only. PLACE 503. No publication, exposure or inquiry evidenced.'}\n(d/'release-check.json').write_text(json.dumps(out,indent=2))\nprint((d/'release-check.json').read_text())"
+      ],
+      "inputs": [
+        "products/sites/boamp-sans-suite/",
+        "products/distribution/cci-dec26/parser.html",
+        "products/distribution/cci-dec26/catalog.json",
+        "products/services/cci-alert-dec26/alerte.md"
+      ],
+      "outputs": [
+        "products/distribution/cci-dec26/release-check.json"
+      ],
+      "mission_id": "CCI-BOAMP-REMINDER-DISTRIBUTION-DEC26"
+    },
+    "description": "Broker action during THINK-1798254002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179825400211",
+  "input_sha256": "313b1f25597789abb01821e12a1b2b4f077a4479ada7bf8c6279cc9c00d9cf66"
+}
