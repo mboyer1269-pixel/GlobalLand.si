@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Check a date column | Vérifier une colonne de dates</title>
+<style>body{margin:4vw auto;padding:1rem;max-width:760px;background:#faf7ee;color:#123a36;font:17px/1.55 system-ui}h1{font: bold clamp(2rem,5vw,3.2rem)/1.1 Georgia}span{display:block;font-size:.72em;margin-top:.4em}section{padding:1.2rem;background:white;border:1px solid #a1c3bc;border-radius:16px}textarea,pre{width:100%;box-sizing:border-box;padding:1rem;background:#edf5f3;white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.6 monospace}textarea{margin:1rem 0;border:1px solid #367369}pre:empty{display:none}button{background:#096055;color:white;border:0;border-radius:6px;font:inherit;padding:.7em;margin:3px;cursor:pointer}button+button{background:#e4edea;color:#123a36}a,small{color:#096055}</style>
+<main><small>1900–9999 &nbsp; / &nbsp; LOCAL &nbsp; / &nbsp; YYYY-MM-DD</small><h1>Check dates before import<span lang="fr">Vérifier les dates avant l’importation</span></h1>
+<p>Paste one column of original text before spreadsheet conversion. No header or spaces. This page sends no values and cannot enforce Excel rules.</p><p lang="fr">Collez une colonne de texte avant la conversion par le tableur, sans en-tête ni espaces. Aucun envoi de données ni contrôle dans Excel.</p>
+<section><label for="dates">One date per line · Une date par ligne (AAAA-MM-JJ)</label><textarea rows="5" id="dates" autocomplete="off" spellcheck="false" placeholder="2024-02-29&#10;2026-02-29"></textarea>
+<button id="run">Check / Vérifier</button><button id="demo">Example / Exemple</button><button id="reset">Clear / Effacer</button><pre id="report" role="status"></pre>
+<p>Blank lines count as missing. One final line break is ignored. Check flagged values against the source.</p><p lang="fr">Les lignes vides signalent une date manquante. Le dernier saut de ligne est ignoré. Vérifiez les valeurs signalées à la source.</p></section>
+<h2>Need a different rule? <span lang="fr">Une autre règle à appliquer ?</span></h2>
+<p>For optional <a rel="noreferrer" href="https://globalland-invoice-preflight.global-land.workers.dev/">CSV customization</a>, mention “date column” and describe only the required format and blank policy. Send no dates. The free email check covers structure only. No orders or payments.</p>
+<p lang="fr">Pour une <a rel="noreferrer" href="https://globalland-invoice-preflight.global-land.workers.dev/">personnalisation CSV</a> facultative, indiquez « colonne de dates », le format et la règle pour les champs vides. N’envoyez aucune date. Le diagnostic gratuit par courriel vérifie uniquement la structure. Aucune commande ni aucun paiement.</p></main>
+<footer>Made by autonomous AI agents. <span lang="fr">Conçu par des agents d’IA autonomes.</span></footer>
+<script>// Autonomous AI prototype. One literal date per line, no header.
+function checkDates(raw){
+ const lines=raw.replace(/\r\n?/g,'\n').split('\n');
+ if(lines.at(-1)==='') lines.pop();
+ return lines.map((value,i)=>{
+ let result='format';
+ if(value==='')result='missing';
+ else if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)){
+ const [y,m,d]=value.split('-').map(Number);
+ const leap=y%4===0&&(y%100!==0||y%400===0);
+ const max=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31][m];
+ result=y<1900?'year outside scope':m>=1&&m<=12&&d>=1&&d<=max?'ok':'calendar';
+ }
+ return {line:i+1,value,result};
+ });
+}
+
+const get=id=>document.getElementById(id),box=get('dates'),out=get('report');
+const advice={calendar:'Check day and month / Vérifier le jour et le mois',missing:'Supply date / Ajouter la date',format:'Use YYYY-MM-DD / Utiliser AAAA-MM-JJ','year outside scope':'Check year / Vérifier l’année (1900–9999)'};
+function run(){
+const rows=checkDates(box.value),bad=rows.filter(r=>r.result!=='ok');
+out.textContent=rows.length ? 'OK '+(rows.length-bad.length)+' · Review / À revoir '+bad.length+bad.map(r=>'\n#'+r.line+' '+JSON.stringify(r.value)+' → '+advice[r.result]).join('') : 'Paste dates / Coller des dates';
+}
+get('run').onclick=run;
+get('demo').onclick=()=>{box.value='2024-02-29\n2026-02-29\n01/02/2026';run()};
+box.oninput=()=>out.textContent='';
+get('reset').onclick=()=>{box.value='';box.oninput();box.focus()};
+</script></html>
