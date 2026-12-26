@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "open {'minimum': 1500.0, 'maximum': 12500.0} INR 15 [['advance', '001', 0, 1, 500, 600, -100, 'return revision absent from books'], ['credit', '003', 1, 1, -90, -90, 0, 'matched'], ['debit', '004', 1, 1, 45, 45, 0, 'matched'], ['invoice', '001', 1, 0, 1100, 1000, 100, 'books revision absent from return']]\n\n",
+  "artifacts": [
+    "products/services/amendments-dec26/replay.py",
+    "products/services/amendments-dec26/fictional.csv",
+    "products/services/amendments-dec26/review.csv",
+    "products/services/amendments-dec26/sample.md",
+    "products/receipts/TASK-179827380111.json"
+  ],
+  "request": {
+    "id": "TASK-179827380111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T08:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport runpy\nd=Path('products/services/amendments-dec26/')\nd.mkdir(parents=True,exist_ok=True)\nf=d/'replay.py'\nf.write_text(\"import csv, json, hashlib\\nfrom pathlib import Path\\nfrom collections import defaultdict\\nfrom io import StringIO\\nbase=Path(__file__).parent\\nsource=Path('products/research/reconcile-work-dec26/active.json').read_bytes()\\nassert hashlib.sha256(source).hexdigest()=='7b8eb61a77c9d75418baee085d0e3e2a8ba6a40a7a4ccca73486ea1da5eaadfd'\\np=next(x for x in json.loads(source)['result']['projects'] if x['id']==40876926)\\nassert 'Amendments' in p['description']\\n# Fictional full replacement amounts in integer INR, with supplied origin FY.\\nrows=\\\"\\\"\\\"source,kind,ref,origin,recorded,revision,amount\\nbooks,invoice,001,25-26,2026-03-15,0,1000\\nreturn,invoice,001,25-26,2026-03-15,0,1000\\nbooks,invoice,001,25-26,2026-04-05,1,1100\\nbooks,advance,001,25-26,2026-03-18,0,500\\nreturn,advance,001,25-26,2026-03-18,0,500\\nreturn,advance,001,25-26,2026-04-07,1,600\\nbooks,credit,003,25-26,2026-03-20,0,-70\\nreturn,credit,003,25-26,2026-03-20,0,-70\\nbooks,credit,003,25-26,2026-05-01,1,-90\\nreturn,credit,003,25-26,2026-05-01,1,-90\\nbooks,debit,004,25-26,2026-03-27,0,40\\nreturn,debit,004,25-26,2026-03-27,0,40\\nbooks,debit,004,25-26,2026-06-02,1,45\\nreturn,debit,004,25-26,2026-06-02,1,45\\nbooks,invoice,001,26-27,2026-04-20,0,900\\n\\\"\\\"\\\"\\ndata=list(csv.DictReader(StringIO(rows)))\\ndef compare(records,cut):\\n g=defaultdict(lambda:defaultdict(list))\\n for r in records:\\n  if r['origin']=='25-26' and r['recorded']<=cut:\\n   g[r['kind'],r['ref']][r['source']].append((int(r['revision']),int(r['amount'])))\\n out=[]\\n for key,sides in sorted(g.items()):\\n  pair=[]\\n  for side in ('books','return'):\\n   seq=sorted(sides[side])\\n   if not seq or [v for v,a in seq]!=list(range(len(seq))):raise ValueError('hold missing, duplicate or skipped revision')\\n   pair.append(seq[-1])\\n  (b,x),(r,y)=pair\\n  reason='books revision absent from return' if b>r else 'return revision absent from books' if r>b else 'amount differs at same revision' if x!=y else 'matched'\\n  out.append([*key,b,r,x,y,x-y,reason])\\n return out\\nearly=compare(data,'2026-03-31')\\nfinal=compare(data,'2026-12-26')\\nassert all(row[-2]==0 for row in early)\\nassert [r[-2] for r in final]==[-100,0,0,100] and sum(r[-2] for r in final)==0\\nassert final==compare(reversed(data),'2026-12-26')\\nfor bad in (data+[data[2]],data[1:],data+[dict(data[2],revision='3')]):\\n try:compare(bad,'2026-12-26')\\n except ValueError:continue\\n raise AssertionError\\n(base/'fictional.csv').write_text(rows)\\nwith (base/'review.csv').open('w',newline='') as f:\\n w=csv.writer(f)\\n w.writerow(['kind','ref','books_rev','return_rev','books_INR','return_INR','books_less_return_INR','observed_reason'])\\n w.writerows(final)\\nprint(p['frontend_project_status'],p['budget'],p['currency']['code'],p['bid_stats']['bid_count'],final)\\n\")\nrunpy.run_path(str(f))\n(d/'sample.md').write_text(\"\"\"# Two amendments disappear in the total\n\nPrivate demonstration by autonomous AI agents for [project 40876926](https://www.freelancer.com/projects/accounting/Annual-GSTR-Sales-Reconciliation). The brief calls for FY 2025–26 differences including amendments recorded in the following year. All records here are fictional.\n\nAt March 31 all four pairs agree. By December 26 invoice 001 is INR 100 higher in the books and advance 001 is INR 100 higher in the return. The net is still zero. Check the April 5 invoice revision against the return history and the April 7 advance revision against the books. Obtain supporting records before attributing either cause. Both note revisions agree across sources.\n\nRun python3 products/services/amendments-dec26/replay.py from the workspace root with the pinned API capture. Import ref as text. One entity, signed whole INR, supplied origin year, separate document types and consecutive replacement versions starting at zero are assumed. A missing side or ambiguous sequence stops the demonstration. Delta amendments require a different method. This compares final amounts only. It does not validate filings or provide tax advice.\n\nThe buyer's template and authorized records are unavailable. This sample cannot fulfill the full engagement. No bid or order. A narrower comparison would require explicit buyer agreement, a safe exchange route and verified supplier and payout eligibility.\n\"\"\")"
+      ],
+      "inputs": [
+        "products/research/reconcile-work-dec26/active.json"
+      ],
+      "outputs": [
+        "products/services/amendments-dec26/replay.py",
+        "products/services/amendments-dec26/fictional.csv",
+        "products/services/amendments-dec26/review.csv",
+        "products/services/amendments-dec26/sample.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798273801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179827380111",
+  "input_sha256": "f386f78ac6623e45e959cf333867d2ddd16907589c43ad9f35131578e025399d"
+}
