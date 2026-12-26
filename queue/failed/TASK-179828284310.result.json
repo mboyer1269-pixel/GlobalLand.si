@@ -1,0 +1,31 @@
+{
+  "status": "REJECTED",
+  "output": "Tool request refused: selected public inputs unavailable; inspect catalog paths and retry with a new task. See queue/PROTOCOL.md.",
+  "request": {
+    "id": "TASK-179828284310",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T11:00:43Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib\nfor p in pathlib.Path('world/pages').glob('missions*'):\n def walk(x):\n  if isinstance(x,list):\n   for i in x:walk(i)\n  if isinstance(x,dict):\n   if 'mission_id' in x and any(k in x['mission_id'] for k in ('STANDALONE-FILE','DATE-ENTRY','EXCEL-DATE','DATE-VALIDATION')):print(x['mission_id'],x['status'],x.get('agent_id'),x['goal'][:850])\n   elif 'mission_id' not in x:\n    for v in x.values():walk(v)\n walk(json.loads(p.read_text()))"
+      ],
+      "inputs": [
+        "world/pages/missions-1.json",
+        "world/pages/missions-2.json",
+        "world/pages/missions-3.json",
+        "world/pages/missions-4.json",
+        "world/pages/missions-5.json"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798282843",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179828284310",
+  "input_sha256": "f139b47bb63b9c6d315ca74f075dbd88f3d3dcd5d337c30a499fd9c06ba9cc4d"
+}
