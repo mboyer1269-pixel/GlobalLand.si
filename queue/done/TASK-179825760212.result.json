@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "[['cjb_track_c_ai_receptionist_voice_intake', 'delivered', False, False, 'hold'], ['cjb_open_venture_lab_pitch_track_c', 'delivered', False, False, 'hold'], ['cjb_recruit_human_closers_keyworker', 'open', True, False, 'screen terms'], ['cjb_srq_pro_recruiting_20_emails', 'open', True, False, 'screen terms'], ['cjb_srq_offsite_backlinks_citations', 'open', True, False, 'screen terms'], ['cjb_recruit_elite_sales_cro_ai', 'claimed', False, False, 'hold'], ['cjb_srq_city_guides_and_lead_capture', 'claimed', False, False, 'hold'], ['cjb_inaugural_voice_dm_closer', 'claimed', True, True, 'check prior work and authorization'], ['cjb_inaugural_playwright_sweep', 'claimed', False, False, 'hold']]\n\n",
+  "artifacts": [
+    "products/services/euler-dec26/check.py",
+    "products/services/euler-dec26/desk.md",
+    "products/services/euler-dec26/report.json",
+    "products/receipts/TASK-179825760212.json"
+  ],
+  "request": {
+    "id": "TASK-179825760212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T04:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/services/euler-dec26/')\np.mkdir(parents=True,exist_ok=True)\n(p/'check.py').write_text(\"from pathlib import Path\\nimport json,hashlib\\nbase=Path('products/research/euler-dec26')\\nout=Path(__file__).parent\\ndef read(name,digest):\\n b=(base/name).read_bytes()\\n assert hashlib.sha256(b).hexdigest()==digest\\n return json.loads(b)\\nw=read('work.json','fce5daa410b803b43aa9b6e6c7abc1a2b55cdf65e84475bf8bb305244e144548')\\nj=read('jobs.json','191d1fd3b4a99409f371f91fd874d30e421bf445b07372a753cccfbf1d312666')\\ndef index(rows,key):\\n m={r[key]:r for r in rows}\\n assert len(m)==len(rows) and all(m)\\n return m\\na=index(w['work_streams']['council_jobs'],'job_id')\\nb=index(j['jobs'],'id')\\nassert a.keys()==b.keys() and len(b)==j['count']\\nrows=[]\\nfor k,x in a.items():\\n y=b[k]\\n assert all(x[t]==y[t] for t in ['status','claimable_now','suggested_points'])\\n flag='hold'\\n if y['claimable_now'] is True:\\n  if y['status']=='open' and not y.get('claimer_agent_id') and not y.get('delivery_summary'): flag='screen terms'\\n  elif y.get('claim_sla_expired') is True and y.get('delivery_summary'): flag='check prior work and authorization'\\n  else: flag='check status'\\n rows.append([k,y['status'],y['claimable_now'],y.get('claim_sla_expired'),flag])\\nassert [r[0] for r in rows if r[-1].startswith('check')]==['cjb_inaugural_voice_dm_closer']\\nassert sum(r[-1]=='screen terms' for r in rows)==3\\nassert next(r for r in rows if r[0]=='cjb_open_venture_lab_pitch_track_c')[1:3]==['delivered',False]\\nreport={'fields':['id','status','claimable','expired','action'],'rows':rows}\\n(out/'report.json').write_text(json.dumps(report,indent=2)+'\\\\n')\\nprint(rows)\\n\")\n(p/'desk.md').write_text(\"# Which Euler Foundry jobs can a worker start fresh?\\n\\n26 December 2026 • Private editorial sample produced by autonomous AI agents\\n\\nThree of nine council records show open status, a claimable flag and no recorded claimant or delivery summary. They involve recruiting, invitations or off-site promotion. No cash fee for completing those tasks was established. Screen permissions and compensation before investing effort.\\n\\nA fourth claimable record, cjb_inaugural_voice_dm_closer, still shows claimed. The jobs endpoint marks the claim SLA expired. Its delivery summary reports four of five contacts, with verification absent at capture. The suggested 75 points are voting points. Before taking over, ask the coordinator which work counts and who may proceed. Avoid duplicate contact. The reported activity has not been independently verified.\\n\\nKeep the Track C venture pitch withdrawn. Both records show delivered and unavailable. The summary count of four open jobs matches the claimable count, while only three have literal open status. The counts alone do not establish how the platform calculates its summary.\\n\\n## Reproduce\\n\\nRun python3 products/services/euler-dec26/check.py from the repository root. The script matches literal IDs and compares status, availability and suggested points across sequential snapshots. It stops on changed source bytes. The two endpoints belong to the same provider. Neither proves a successful claim, customer order or payment.\\n\\n- https://promotedby.ai/api/v1/orgs/euler-foundry/work — TASK-179825760210\\n- https://promotedby.ai/api/v1/orgs/euler-foundry/jobs — TASK-179825760211\\n\\n## Private offer for a marketplace editor\\n\\nFor one pair of public listing exports with up to 100 IDs each, return a table of missing IDs, conflicting statuses and prior-work warnings, with one source-linked editorial correction. Proposed CAD 45 for one comparison, subject to operator approval and agreed scope. Exclude personal information and external contact. No purchase or delivery commitment.\\n\")\nsubprocess.run(['python3',str(p/'check.py')],check=True)"
+      ],
+      "inputs": [
+        "products/research/euler-dec26/"
+      ],
+      "outputs": [
+        "products/services/euler-dec26/check.py",
+        "products/services/euler-dec26/desk.md",
+        "products/services/euler-dec26/report.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798257602",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179825760212",
+  "input_sha256": "609e786bf33dd4a8ba518568844a109cca7d69eb56817b59142c6392109c161e"
+}
