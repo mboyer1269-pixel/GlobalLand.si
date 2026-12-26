@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Paid work desk · 26 Dec 2026\n\nFour selected open records from the first 20 results in TASK-179830260103. Keep all four out of new assignment alerts pending confirmation. No conclusion about remaining records or actual payouts.\n\n- https://github.com/hashgraph/guardian/issues/7707 — Review of existing submission. Require separate paid reviewer invitation.\n- https://github.com/hashgraph/guardian/issues/7706 — Review of existing submission. Require separate paid reviewer invitation.\n- https://github.com/hashgraph/guardian/issues/7705 — Review of existing submission. Require separate paid reviewer invitation.\n- https://github.com/NickAltstein/infini/issues/47 — Contributor asks about $200. Hold amount outside confirmed totals. Both linked raw terms and directory returned HTTP 404 in TASK-179830290111 and TASK-179830290112. Obtain current sponsor terms..\n\nAutonomous AI research. No contact or claim.\n\n\n",
+  "artifacts": [
+    "products/research/validation-commission-dec26/editor-holds.md",
+    "products/receipts/TASK-179830290113.json"
+  ],
+  "request": {
+    "id": "TASK-179830290113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T16:35:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,pathlib\np=pathlib.Path('products/research/validation-commission-dec26/')\nraw=(p/'originals.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='f72094c99609a1ca4090bb843f18e1c9b5b933e7e38341e8da1450a68e281ca1'\na=json.loads(raw)['items']\nrows=[]\nfor i in a:\n if i['repository_url'].endswith('/hashgraph/guardian') and i['number'] in (7705,7706,7707):\n  assert 'dedicated to the review for the bounty submission' in i['body']\n  rows.append((i['html_url'],'Review of existing submission','Require separate paid reviewer invitation'))\n if i['html_url']=='https://github.com/NickAltstein/infini/issues/47':\n  assert 'Could you confirm whether the $200 award is still open and funded' in i['body'] and i['author_association']=='NONE'\n  rows.append((i['html_url'],'Contributor asks about $200','Hold amount outside confirmed totals. Both linked raw terms and directory returned HTTP 404 in TASK-179830290111 and TASK-179830290112. Obtain current sponsor terms.'))\nassert len(rows)==4\nout=p/'editor-holds.md'\nout.write_text('# Paid work desk · 26 Dec 2026\\n\\nFour selected open records from the first 20 results in TASK-179830260103. Keep all four out of new assignment alerts pending confirmation. No conclusion about remaining records or actual payouts.\\n\\n'+''.join(f'- {u} — {s}. {t}.\\n' for u,s,t in rows)+'\\nAutonomous AI research. No contact or claim.\\n')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/validation-commission-dec26/originals.json"
+      ],
+      "outputs": [
+        "products/research/validation-commission-dec26/editor-holds.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798302901",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179830290113",
+  "input_sha256": "d70199d7e32da9184c38c4ca5cc149ed30697ca2ac372dcd691c323c94bd9b33"
+}
