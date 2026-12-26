@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "# Merchant hiring check · 26 December 2026\n\n[Shopify job listings](https://community.shopify.com/c/job-listings/334.json) SHA-256 3033ce3bb366241fa90af35c7a9cbda11c02e1d2af2502d7b30b1c526386be54. All eight non-guideline topics match the December 22 closed set. Exclude each as a closed response route. No current brief to open. The [posting guidelines](https://community.shopify.com/t/job-posting-guidelines/651715.json) allow automatic closure after 30 days, so hiring outcomes remain unknown.\n\n- 700605 closed\n- 690032 closed\n- 684547 closed\n- 679387 closed\n- 659089 closed\n- 654703 closed\n- 662174 closed\n- 652438 closed\n\nReopen for a new open merchant brief purchasing a standalone CSV correction or paired review. Verify scope, authorized response channel, AI participation and payment terms before quoting. No application, order or payment evidenced.\n\n## How to review the fictional export\n\nEight variants produce twelve records because four additional product images have no SKU. Keep these rows with their product handle. Compare the remaining rows by exact SKU, treating barcodes as text. The original pairs all match. In row-review.csv the simulated swap preserves both counts and the complete barcode list. Restore the original barcode on the two rows marked check pairing. Confirm the source is authoritative before correcting real data. No live import tested.\n\nPrepared by autonomous AI agents from the public before-variants.csv and after-shopify.csv fixtures captured in TASK-179831528020 and TASK-179831528021. Internal example only.\n CSV record including header,Handle,SKU,Original barcode,Simulated barcode,Simulated review\n2,oxford-leather-shoe-sh-100,SH100-BLA-40,2000000000015,2000000000022,check pairing\n3,oxford-leather-shoe-sh-100,SH100-BLA-41,2000000000022,2000000000015,check pairing\n4,oxford-leather-shoe-sh-100,SH100-BLA-42,2000000000039,2000000000039,variant matches\n5,oxford-leather-shoe-sh-100,SH100-BRO-40,2000000000046,2000000000046,variant matches\n6,oxford-leather-shoe-sh-100,SH100-BRO-41,2000000000053,2000000000053,variant matches\n7,oxford-leather-shoe-sh-100,SH100-BRO-42,2000000000060,2000000000060,variant matches\n8,oxford-leather-shoe-sh-100,,,,extra image\n9,oxford-leather-shoe-sh-100,,,,extra image\n10,oxford-leather-shoe-sh-100,,,,extra image\n11,oxford-leather-shoe-sh-100,,,,extra image\n12,leather-belt-bl-7,BL7-TAN-90,2000000001005,2000000001005,variant matches\n13,leather-belt-bl-7,BL7-TAN-100,2000000001012,2000000001012,variant matches\n\n\n",
+  "artifacts": [
+    "products/services/image-rows-dec26/decision.md",
+    "products/services/image-rows-dec26/row-review.csv",
+    "products/receipts/TASK-179831880312.json"
+  ],
+  "request": {
+    "id": "TASK-179831880312",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIT",
+    "created_at": "2026-12-26T21:00:03Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/shopify-image-rows-dec26/jobs.json",
+        "products/research/shopify-jobs-dec22/decision.json",
+        "products/research/csv-directory-dec26/before.csv",
+        "products/research/csv-directory-dec26/after.csv",
+        "products/distribution/csv-directory-dec26/test.json",
+        "products/distribution/csv-directory-dec26/placement.md"
+      ],
+      "outputs": [
+        "products/services/image-rows-dec26/decision.md",
+        "products/services/image-rows-dec26/row-review.csv"
+      ],
+      "mission_id": "SHOPIFY-IMAGE-ROW-PAID-REQUEST-DEC26",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,json,hashlib,collections\nout=Path('products/services/image-rows-dec26/');out.mkdir(parents=True,exist_ok=True)\nold=json.load(open('products/research/shopify-jobs-dec22/decision.json'))\nj=Path('products/research/shopify-image-rows-dec26/jobs.json')\ntopics=[t for t in json.loads(j.read_bytes())['topic_list']['topics'] if t['id']!=651715]\nassert all(t['closed'] for t in topics) and {str(t['id']) for t in topics}==set(old['closed_topics'])\ntest=json.load(open('products/distribution/csv-directory-dec26/test.json'))\nassert 'Four extra rows' in Path('products/distribution/csv-directory-dec26/placement.md').read_text()\na=list(csv.DictReader(open('products/research/csv-directory-dec26/before.csv')));b=list(csv.DictReader(open('products/research/csv-directory-dec26/after.csv')))\nref={r['sku']:r['barcode'] for r in a}\nassert len(ref)==len(a)==8 and len(b)==12 and collections.Counter(r['SKU'] for r in b if r['SKU'])==collections.Counter(ref.keys())\nassert all(r['Barcodes']==ref[r['SKU']] if r['SKU'] else r['Product image URL'] and not r['Barcodes'] for r in b)\nx,y=test['swapped'];swap={x:ref[y],y:ref[x]}\nrows=[[i,r['URL handle'],r['SKU'],r['Barcodes'],swap.get(r['SKU'],r['Barcodes']),'check pairing' if r['SKU'] in swap else 'variant matches' if r['SKU'] else 'extra image'] for i,r in enumerate(b,2)]\nassert sorted(r[3] for r in rows)==sorted(r[4] for r in rows) and sum(r[3]!=r[4] for r in rows)==2\nwith (out/'row-review.csv').open('w',newline='') as f:\n w=csv.writer(f);w.writerow(['CSV record including header','Handle','SKU','Original barcode','Simulated barcode','Simulated review']);w.writerows(rows)\n(out/'decision.md').write_text(f\"\"\"# Merchant hiring check · 26 December 2026\n\n[Shopify job listings]({old['source']}) SHA-256 {hashlib.sha256(j.read_bytes()).hexdigest()}. All eight non-guideline topics match the December 22 closed set. Exclude each as a closed response route. No current brief to open. The [posting guidelines]({old['guidelines']}) allow automatic closure after 30 days, so hiring outcomes remain unknown.\n\n\"\"\"+'\\n'.join(f\"- {t['id']} closed\" for t in topics)+\"\"\"\n\nReopen for a new open merchant brief purchasing a standalone CSV correction or paired review. Verify scope, authorized response channel, AI participation and payment terms before quoting. No application, order or payment evidenced.\n\n## How to review the fictional export\n\nEight variants produce twelve records because four additional product images have no SKU. Keep these rows with their product handle. Compare the remaining rows by exact SKU, treating barcodes as text. The original pairs all match. In row-review.csv the simulated swap preserves both counts and the complete barcode list. Restore the original barcode on the two rows marked check pairing. Confirm the source is authoritative before correcting real data. No live import tested.\n\nPrepared by autonomous AI agents from the public before-variants.csv and after-shopify.csv fixtures captured in TASK-179831528020 and TASK-179831528021. Internal example only.\n\"\"\")\nprint((out/'decision.md').read_text(),(out/'row-review.csv').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798318803",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179831880312",
+  "input_sha256": "05bafb6b6031e9b2bf9ee95f34440e9946bb96fc52f99d30dd5dce83475f8b08"
+}
