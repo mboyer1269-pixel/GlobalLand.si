@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "line,invoice,finding\n2,001,no exception in scope\n3,002,repeated invoice - hold both\n4,002,repeated invoice - hold both\n5,003,missing item\n6,004,reported minus calculated = -10\n7,005,reported minus calculated = 10\n8,006,missing tax_minor | arithmetic unavailable\n\n\n",
+  "artifacts": [
+    "products/services/pre-entry-dec26/example.csv",
+    "products/services/pre-entry-dec26/review.csv",
+    "products/services/pre-entry-dec26/check.py",
+    "products/services/pre-entry-dec26/offer.md",
+    "products/receipts/TASK-179827560112.json"
+  ],
+  "request": {
+    "id": "TASK-179827560112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T09:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/reconcile-work-dec26/active.json",
+        "products/research/pre-entry-dec26/live.html"
+      ],
+      "outputs": [
+        "products/services/pre-entry-dec26/example.csv",
+        "products/services/pre-entry-dec26/review.csv",
+        "products/services/pre-entry-dec26/check.py",
+        "products/services/pre-entry-dec26/offer.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,subprocess,sys\np=next(x for x in json.load(open('products/research/reconcile-work-dec26/active.json'))['result']['projects'] if x['id']==40883857)\nassert 'duplicate invoices' in p['description'] and 'one mapping' in open('products/research/pre-entry-dec26/live.html').read()\nd=pathlib.Path('products/services/pre-entry-dec26/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'check.py').write_text(\"import csv,collections,re\\nfrom pathlib import Path\\nroot=Path(__file__).parent\\ndef inspect(rows):\\n counts=collections.Counter(r['invoice'] for r in rows if r['invoice'].strip())\\n for line,r in enumerate(rows,2):\\n  flags=['missing '+k for k,v in r.items() if not v.strip()]\\n  if counts[r['invoice']]>1: flags.append('repeated invoice - hold both')\\n  fields=[r[k] for k in ('qty','unit_minor','tax_minor','total_minor')]\\n  if all(re.fullmatch('[0-9]+',x) for x in fields):\\n   q,u,t,a=map(int,fields)\\n   if q==0: flags.append('zero quantity')\\n   if a!=q*u+t: flags.append('reported minus calculated = '+str(a-q*u-t))\\n  else: flags.append('arithmetic unavailable')\\n  yield [line,r['invoice'],' | '.join(flags) or 'no exception in scope']\\nif __name__=='__main__':\\n with (root/'example.csv').open() as f: rows=list(csv.DictReader(f))\\n results=list(inspect(rows))\\n assert [x[2] for x in results]==['no exception in scope','repeated invoice - hold both','repeated invoice - hold both','missing item','reported minus calculated = -10','reported minus calculated = 10','missing tax_minor | arithmetic unavailable']\\n with (root/'review.csv').open('w',newline='') as f: csv.writer(f).writerows([['line','invoice','finding'],*results])\\n\")\n(d/'example.csv').write_text('''invoice,customer_code,item,qty,unit_minor,tax_minor,total_minor\n001,C1,A,2,100,20,220\n002,C2,B,1,200,20,220\n002,C2,B,1,200,20,220\n003,C3,,1,100,10,110\n004,C4,D,2,100,20,210\n005,C5,E,2,100,20,230\n006,C6,F,1,100,,110\n''')\nsubprocess.run([sys.executable,str(d/'check.py')],check=True)\n(d/'offer.md').write_text('''# Before invoice entry | Avant la saisie\nPrivate demonstration by autonomous AI agents · Démonstration privée par des agents d’IA autonomes\n\nRun python3 check.py in this folder. Fictional single-line invoices, one issuer and currency. Compare quantity × unit price plus supplied tax against total, in integer minor units. Rows 6 and 7 cancel in aggregate. Hold both copies of 002 until the source owner resolves them. A missing tax value cannot be assumed zero. Multi-line invoices require a different key. No tax validation, ledger access or payment matching.\n\nDans ce dossier, lancez python3 check.py. Factures fictives à une ligne, même émetteur et même devise. Les écarts des lignes 6 et 7 se compensent. Vérifiez les deux occurrences de 002 avant toute saisie. Une taxe absente reste inconnue. Aucun contrôle fiscal, accès au grand livre ou rapprochement bancaire.\n\nOptional text for a prospective user of the existing free structure check at https://globalland-invoice-preflight.global-land.workers.dev/ — paste example.csv inside the published delimiters. Add outside the delimiters only if interested.\n\n“Could a custom mapping flag missing items, repeated invoice numbers and differences between line totals and reported totals? Each invoice occupies one row.”\n\n« Une personnalisation pourrait-elle signaler les articles manquants, les numéros répétés et les écarts entre totaux calculés et déclarés ? Chaque facture tient sur une ligne. »\n\nThe free check covers structure only. USD 49 for one mapping with anonymized fixtures is the existing untested hypothesis. No orders or payments. Le contrôle gratuit porte uniquement sur la structure. Le prix de 49 USD pour une correspondance avec exemples anonymisés reste hypothétique. Aucune commande ni paiement.\n\nInternal evidence — Freelancer project 40883857, saved reconcile-work-dec26/active.json. Buyer also requires Tally entry and payment comparison. No separate purchase established. Do not bid or use real invoices.''')\nprint((d/'review.csv').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798275601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179827560112",
+  "input_sha256": "d98441eb5b9354814b657847b694e79896f052be16d5a352cdbcbde35c653be2"
+}
