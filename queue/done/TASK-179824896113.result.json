@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "2 ['26-117418', '26-115569']\nnsion/efac:Changes/efac:ChangeReason/efbc:ReasonDescription/#text Les corrections portent sur l'adresse de l'organisme et l'application des critères environnementaux et sociaux.\n/cac:ContractingParty/cbc:BuyerProfileURI https://www.marches-publics.gouv.fr/entreprise\n/cac:ProcurementProject/cbc:ID AOO-402-DIPCOM\nersDocumentReference/cac:Attachment/cac:ExternalReference/cbc:URI https://www.marches-publics.gouv.fr/entreprise/consultation/3081644?orgAcronyme=h8j\nectLot/cac:TenderingTerms/cac:TenderRecipientParty/cbc:EndpointID https://www.marches-publics.gouv.fr/entreprise/consultation/3081644?orgAcronyme=h8j\n/cac:ProcurementProjectLot/cac:ProcurementProject/cbc:ID AOO-402-DIPCOM\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179824896113.json"
+  ],
+  "request": {
+    "id": "TASK-179824896113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T01:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\nrs=[r for r in json.loads(Path('products/research/radio-dec26/target.json').read_text())['results'] if r['idweb'] in ['26-117418','26-115569']]\ndef flat(o,p=''):\n if isinstance(o,dict):\n  for k,v in o.items():yield from flat(v,p+'/'+k)\n elif isinstance(o,list):\n  for i,v in enumerate(o):yield from flat(v,p+'/'+str(i))\n else:yield p,o\na,b=[dict(flat(json.loads(r['donnees'])['EFORMS']['ContractNotice'])) for r in rs]\nd=json.loads(Path('products/research/radio-dec26/cnsa-folder.json').read_text());print(d['total_count'],[r['idweb'] for r in d['results']])\nfor k,v in a.items():\n if any(x in str(v).lower() for x in ['environ','socia','http','green','sustain']) or 'Strategic' in k or 'AwardCriterion' in k or 'ProcurementProject/cbc:ID' in k:print(k[-65:],str(v)[:180])"
+      ],
+      "inputs": [
+        "products/research/radio-dec26/target.json",
+        "products/research/radio-dec26/cnsa-folder.json"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798248961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179824896113",
+  "input_sha256": "708a0e19e642071f467742da582e2f0ea4305ad63a2ed7fe2b7d3e5302167404"
+}
