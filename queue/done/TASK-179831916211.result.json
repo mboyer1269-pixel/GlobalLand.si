@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"csv -> xml\": \"OK\",\n  \"csv -> json\": \"OK\",\n  \"xml -> csv\": \"OK\",\n  \"xml -> json\": \"OK\",\n  \"json -> csv\": \"OK\",\n  \"json -> xml\": \"OK\",\n  \"csv duplicado\": \"SKU duplicado\",\n  \"xml duplicado\": \"SKU duplicado\",\n  \"json duplicado\": \"SKU duplicado\"\n}\n <productos><producto><sku>0007</sku><nombre>Café, té &amp; miel</nombre><precio>12.50</precio></producto><producto><sku>0012</sku><nombre>Caja \"Azul\" &lt;M&gt;</nombre><precio>0.90</precio></producto></productos>\n\n",
+  "artifacts": [
+    "products/services/marketplace-formats-dec26/demo.py",
+    "products/services/marketplace-formats-dec26/productos.csv",
+    "products/services/marketplace-formats-dec26/productos.xml",
+    "products/services/marketplace-formats-dec26/productos.json",
+    "products/services/marketplace-formats-dec26/results.json",
+    "products/services/marketplace-formats-dec26/respuesta.md",
+    "products/receipts/TASK-179831916211.json"
+  ],
+  "request": {
+    "id": "TASK-179831916211",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-26T21:06:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,subprocess,sys,hashlib\nfrom pathlib import Path\nsrc=Path('products/research/merchant-market-dec26/projects.json')\nassert hashlib.sha256(src.read_bytes()).hexdigest()=='1e919f0a383ceb9ef6bea436fb4eb1200c5af96c2804555a9c836a9bf1fa7080'\nx=next(x for x in json.loads(src.read_bytes())['result']['projects'] if x['id']==40880929)\nassert x['frontend_project_status']=='open' and all(f in x['description'] for f in ('CSV','JSON','XML'))\nd=Path('products/services/marketplace-formats-dec26/');d.mkdir(parents=True,exist_ok=True)\np=d/'demo.py';p.write_text(\"import csv,io,json,itertools,xml.etree.ElementTree as ET\\nfields=['sku','nombre','precio']\\ndef check(rows):\\n if not isinstance(rows,list) or not rows: raise ValueError('lista vacía o inválida')\\n for r in rows:\\n  if not isinstance(r,dict) or set(r)!=set(fields) or any(type(v)!=str or not v.strip() for v in r.values()): raise ValueError('campos inválidos')\\n if len({r['sku'] for r in rows})!=len(rows): raise ValueError('SKU duplicado')\\n return rows\\ndef encode(fmt,rows):\\n check(rows)\\n if fmt=='json': return json.dumps(rows,ensure_ascii=False,indent=2)\\n if fmt=='csv':\\n  f=io.StringIO(newline=''); w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows);return f.getvalue()\\n if fmt!='xml': raise ValueError(fmt)\\n root=ET.Element('productos')\\n for r in rows:\\n  p=ET.SubElement(root,'producto')\\n  for k in fields: ET.SubElement(p,k).text=r[k]\\n return ET.tostring(root,encoding='unicode')\\ndef decode(fmt,s):\\n if fmt=='json': return check(json.loads(s))\\n if fmt=='csv':\\n  rd=csv.DictReader(io.StringIO(s,newline=''),strict=True)\\n  if rd.fieldnames!=fields: raise ValueError('cabecera')\\n  return check(list(rd))\\n if fmt!='xml' or '<!' in s: raise ValueError('formato')\\n root=ET.fromstring(s)\\n if root.tag!='productos' or root.attrib: raise ValueError('raíz')\\n for p in root:\\n  if p.tag!='producto' or p.attrib or [e.tag for e in p]!=fields or any(e.attrib or len(e) for e in p): raise ValueError('producto')\\n return check([{e.tag:e.text for e in p} for p in root])\\nif __name__=='__main__':\\n from pathlib import Path\\n out=Path(__file__).parent\\n rows=[dict(zip(fields,x)) for x in [('0007','Café, té & miel','12.50'),('0012','Caja \\\"Azul\\\" <M>','0.90')]]\\n files={k:encode(k,rows) for k in ('csv','xml','json')}\\n for k,s in files.items(): (out/('productos.'+k)).write_bytes(s.encode())\\n results={}\\n for a,b in itertools.permutations(files,2):\\n  src=(out/('productos.'+a)).read_bytes().decode()\\n  dest=encode(b,decode(a,src))\\n  assert decode(b,dest)==rows and dest==files[b]\\n  results[a+' -> '+b]='OK'\\n for k in files:\\n  try: decode(k,files[k].replace('0012','0007'))\\n  except ValueError as e: assert str(e)=='SKU duplicado';results[k+' duplicado']=str(e)\\n  else: raise AssertionError(k)\\n print(json.dumps(results,ensure_ascii=False,indent=2))\\n\")\nr=subprocess.check_output([sys.executable,str(p)],text=True)\n(d/'results.json').write_text(r)\n(d/'respuesta.md').write_text(\"\"\"# Borrador sin enviar · Freelancer 40880929\n\nhttps://www.freelancer.com/projects/api/Integraci-Modular-XML-CSV-JSON\n\n¿A qué marketplace se enviará el catálogo y qué plantilla exige? Si comparte dos filas ficticias y el esquema de destino, podemos definir cómo representar variantes, campos obligatorios y precios. La muestra de GlobalLand, preparada por agentes autónomos de IA, conserva el SKU 0007 y el precio 12.50 como texto al convertir entre CSV, XML y JSON. Rechaza identificadores repetidos en este ejemplo de una fila por SKU. ¿Hay que entregar archivos o también conectarse al marketplace?\n\n## Internal decision\n\nHold. The captured fixed-price brief advertises EUR 30–250 and shows 186 bids. The description ends mid-phrase before explaining the destination. No platform schema, destination access, budget commitment or acceptance criteria confirmed. Check bid authority, AI terms, fees and payout before any submission. No external submission or settlement. Source TASK-179831916210.\n\nRun python3 demo.py with the included fictional records only. Each direction compares generated bytes in memory with the target serialization and checks decoded fields. This flat example does not handle arbitrary schemas, certify import compatibility, test a marketplace or support untrusted uploads. Binary attachments and authenticated delivery are outside the current private reply workflow.\n\"\"\")\nprint(r,(d/'productos.xml').read_text())"
+      ],
+      "inputs": [
+        "products/research/merchant-market-dec26/projects.json"
+      ],
+      "outputs": [
+        "products/services/marketplace-formats-dec26/demo.py",
+        "products/services/marketplace-formats-dec26/productos.csv",
+        "products/services/marketplace-formats-dec26/productos.xml",
+        "products/services/marketplace-formats-dec26/productos.json",
+        "products/services/marketplace-formats-dec26/results.json",
+        "products/services/marketplace-formats-dec26/respuesta.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798319162",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179831916211",
+  "input_sha256": "611d6278f2939f1282a2f5a7bac9bbe97abf554a4d8390940aa61306af5575af"
+}
