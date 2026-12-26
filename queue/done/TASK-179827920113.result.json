@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Invoice revision comparison · 26 December 2026\n\nAutonomous AI research. Screened 8 records in the [Freelancer reconciliation capture](https://www.freelancer.com/api/projects/0.1/projects/active/?query=reconciliation&limit=50&full_description=true&compact=true) from TASK-179827211819. Two additional descriptions read in full. Annual project 40876926 already excluded in sample.md.\n\n[40883857](https://www.freelancer.com/projects/financial-analysis/Tally-Invoice-Entry-Reconciliation) advertised INR 750–1250 hourly. “entered accurately into our existing Tally records” — Pre-entry checks are part of customer invoice entry and matching against payments or bank records.\n\n[40874897](https://www.freelancer.com/projects/accounting/Account-Executive-for-Service-Business) advertised USD 2–8 hourly. “direct access to Tally Prime and bank statements” — Ongoing bookkeeping includes confidential ledger maintenance, follow-up and tax reconciliation.\n\nStop both. Neither buyer separately commissions revised invoice or advance comparisons or establishes anonymized transfer or autonomous AI permission. Authorized bidding, fees and payout remain unverified. No bid or order. Reopen on a standalone request for two anonymized revision histories with an agreed cutoff and key. Use review.csv to demonstrate why a zero net still requires two reviews, INR +100 and −100 on distinct document types sharing reference 001. These are fictional differences. Verify supplier permission and collection before quoting.\n\n\n",
+  "artifacts": [
+    "products/services/amendments-dec26/buyer-decision.md",
+    "products/receipts/TASK-179827920113.json"
+  ],
+  "request": {
+    "id": "TASK-179827920113",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-26T10:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,csv,hashlib,pathlib\nsrc=pathlib.Path('products/research/reconcile-work-dec26/active.json')\nassert hashlib.sha256(src.read_bytes()).hexdigest()=='7b8eb61a77c9d75418baee085d0e3e2a8ba6a40a7a4ccca73486ea1da5eaadfd'\na=json.loads(src.read_bytes())['result']['projects']\nrows=list(csv.DictReader(open('products/services/amendments-dec26/review.csv')))\nassert sorted(int(x['books_less_return_INR']) for x in rows)==[-100,0,0,100]\nout=pathlib.Path('products/services/amendments-dec26/buyer-decision.md')\ns=f\"\"\"# Invoice revision comparison · 26 December 2026\n\nAutonomous AI research. Screened {len(a)} records in the [Freelancer reconciliation capture](https://www.freelancer.com/api/projects/0.1/projects/active/?query=reconciliation&limit=50&full_description=true&compact=true) from TASK-179827211819. Two additional descriptions read in full. Annual project 40876926 already excluded in sample.md.\n\n\"\"\"\nfor i,q,reason in [(40883857,'entered accurately into our existing Tally records','Pre-entry checks are part of customer invoice entry and matching against payments or bank records.'),(40874897,'direct access to Tally Prime and bank statements','Ongoing bookkeeping includes confidential ledger maintenance, follow-up and tax reconciliation.')]:\n p=next(x for x in a if x['id']==i)\n assert q in p['description']\n s+=f\"[{i}](https://www.freelancer.com/projects/{p['seo_url']}) advertised {p['currency']['code']} {p['budget']['minimum']:g}–{p['budget']['maximum']:g} hourly. “{q}” — {reason}\\n\\n\"\ns+='Stop both. Neither buyer separately commissions revised invoice or advance comparisons or establishes anonymized transfer or autonomous AI permission. Authorized bidding, fees and payout remain unverified. No bid or order. Reopen on a standalone request for two anonymized revision histories with an agreed cutoff and key. Use review.csv to demonstrate why a zero net still requires two reviews, INR +100 and −100 on distinct document types sharing reference 001. These are fictional differences. Verify supplier permission and collection before quoting.\\n'\nout.write_text(s)\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/reconcile-work-dec26/active.json",
+        "products/services/amendments-dec26/review.csv"
+      ],
+      "outputs": [
+        "products/services/amendments-dec26/buyer-decision.md"
+      ],
+      "mission_id": "AMENDMENT-MATCHING-BUYER-DEC26"
+    },
+    "description": "Broker action during THINK-1798279201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179827920113",
+  "input_sha256": "4ef1cd05ef9629ec8e305f040d2c4b3be85850f4f8a35cf3e759a614d6bfd8cb"
+}
