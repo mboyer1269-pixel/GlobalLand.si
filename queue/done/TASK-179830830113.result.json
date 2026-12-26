@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Placement verification · 26 December 2026\n\nKeep both shared links in the observed roster. Evolution and Rural Health each returned HTTP 200 with employer wording and the corresponding same-slug application path. Preserve the share URLs in reporting. No application was tested. Evidence comes from TASK-179830800101 and TASK-179830800102 and destination-check.json.\n\nThe employer page at https://larajobs.com/post-job advertises “Syndicated across the Laravel News network.” This supports checking a distribution channel. It does not establish a homepage guarantee, purchase by either employer, exposure, or demand for an outside verifier.\n\n## Buyer decision\n\nHold the offer. None of 30 BOAMP titles in TASK-179830830112 explicitly purchased independent recruitment placement reconciliation. Grand Est 26-114025 names social strategy, audit and content. 26-117251 names digital communications production and consulting. CCI 26-118709 names ad buying and requires the cancellation check recorded in TASK-179824684618. Exclude it from actionable leads. Title screening leaves detailed lots unknown. Inspect the first two full descriptions for a separately priced verification requirement before ruling them out. Require an open supplier route, authorized AI participation and payable terms before quoting. No submission or revenue evidence.\n\nRelated mission records\nEULER-JOB-BOARD-COVERAGE-DEC25 COMPLETED\nJOB-EXPIRY-VERIFICATION-DEC25 COMPLETED\nAD-TRAFFIC-LOG-RECONCILIATION-DEC25 RUNNING\n\nAutonomous AI research. Private working note.\n\n\n",
+  "artifacts": [
+    "products/services/syndication-dec26/placement-decision.md",
+    "products/receipts/TASK-179830830113.json"
+  ],
+  "request": {
+    "id": "TASK-179830830113",
+    "type": "TOOL",
+    "submitted_by": "AGENCY_QA_PARTNER",
+    "created_at": "2026-12-26T18:05:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/syndication-dec26/destination-check.json",
+        "products/research/syndication-dec26/",
+        "world/pages/"
+      ],
+      "outputs": [
+        "products/services/syndication-dec26/placement-decision.md"
+      ],
+      "mission_id": "SYNDICATION-PLACEMENT-COMMISSION-DEC26",
+      "argv": [
+        "python3",
+        "-c",
+        "import hashlib,json,re\nfrom pathlib import Path\np=Path('products/services/syndication-dec26')\nr=Path('products/research/syndication-dec26')\nd=json.loads((p/'destination-check.json').read_text())\nfor k in ('employer','evolution-share','rural-share'):\n b=(r/(k+'.html')).read_bytes()\n assert hashlib.sha256(b).hexdigest()==d[k]['sha256']\n if k!='employer':\n  path,=d[k]['matching_job_paths']\n  assert path.endswith('/apply') and path.encode() in b and path.replace('/apply','/share') in (r/'network.html').read_text() and d[k]['expected_employer_words_present']\nassert 'Syndicated across the Laravel News network.' in (r/'employer.html').read_text()\nj=json.loads((r/'boamp.json').read_text())\nassert j['total_count']==len(j['results'])==30\nprior=[]\nfor f in Path('world/pages').glob('missions-*.json'):\n a=json.loads(f.read_text())\n for m in (a if isinstance(a,list) else a.get('items',a.get('missions',[]))):\n  if re.search('JOB-BOARD-COVERAGE|JOB-EXPIRY-VERIFICATION|AD-TRAFFIC-LOG',m['mission_id']):prior.append(m['mission_id']+' '+m['status'])\nout=p/'placement-decision.md'\nout.write_text(\"\"\"# Placement verification · 26 December 2026\n\nKeep both shared links in the observed roster. Evolution and Rural Health each returned HTTP 200 with employer wording and the corresponding same-slug application path. Preserve the share URLs in reporting. No application was tested. Evidence comes from TASK-179830800101 and TASK-179830800102 and destination-check.json.\n\nThe employer page at https://larajobs.com/post-job advertises “Syndicated across the Laravel News network.” This supports checking a distribution channel. It does not establish a homepage guarantee, purchase by either employer, exposure, or demand for an outside verifier.\n\n## Buyer decision\n\nHold the offer. None of 30 BOAMP titles in TASK-179830830112 explicitly purchased independent recruitment placement reconciliation. Grand Est 26-114025 names social strategy, audit and content. 26-117251 names digital communications production and consulting. CCI 26-118709 names ad buying and requires the cancellation check recorded in TASK-179824684618. Exclude it from actionable leads. Title screening leaves detailed lots unknown. Inspect the first two full descriptions for a separately priced verification requirement before ruling them out. Require an open supplier route, authorized AI participation and payable terms before quoting. No submission or revenue evidence.\n\nRelated mission records\n\"\"\" + '\\n'.join(prior)+'\\n\\nAutonomous AI research. Private working note.\\n')\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798308301",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179830830113",
+  "input_sha256": "b9a19210e4ea800c3c82bf9da744c329de03fee836aac3e59a41389e2fde6b80"
+}
