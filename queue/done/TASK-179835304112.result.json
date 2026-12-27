@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "Fictional corrected rows 200 0007,0007.jpg {'rows_emitted': 0, 'count': 2, 'examples': [{'sku': '0001', 'rows': 1, 'photos': [], 'reason': 'missing JPG'}, {'sku': '0007', 'rows': 1, 'photos': ['archive/0007.JPG', 'stock/0007.jpg'], 'reason': 'multiple JPGs'}]} ['equal_count', 'duplicate_key', 'lost_zeros', 'secondary', 'no_consent', 'ambiguous_media']\n\n",
+  "artifacts": [
+    "products/services/woo-photo-dec27/prepare.py",
+    "products/services/woo-photo-dec27/handoff.md",
+    "products/services/woo-photo-dec27/fictional.csv",
+    "products/services/woo-photo-dec27/exceptions.json",
+    "products/receipts/TASK-179835304112.json"
+  ],
+  "request": {
+    "id": "TASK-179835304112",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2026-12-27T06:30:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/woo-photo-dec27/');p.mkdir(parents=True,exist_ok=True)\n(p/'prepare.py').write_text(\"from pathlib import Path\\nimport subprocess,sys,json,csv,io\\nroot=Path(__file__).resolve().parent\\nchecker=root.parent/'rug-manifest-dec27'/'check_manifest.py'\\ndef prepare(keys,paths,approved,library,targets,galleries):\\n    r=subprocess.run([sys.executable,str(checker)],input=json.dumps(dict(skus=keys,photos=paths)),capture_output=True,text=True,check=False)\\n    assert r.returncode in (0,2),r.stderr\\n    issues=json.loads(r.stdout)\\n    if issues:return None,issues\\n    rows=[]\\n    for k in keys:\\n        path=next(p for p in paths if Path(p).stem==k)\\n        name=Path(path).name\\n        reason=('target SKU absent or ambiguous' if targets.count(k)!=1 else 'gallery requires separate review' if galleries.get(k)!=[] else 'primary not approved' if approved.get(k)!=path else 'library filename absent or ambiguous' if library.count(name)!=1 else '')\\n        if reason:issues.append(dict(sku=k,reason=reason))\\n        else:rows.append([k,name])\\n    if issues:return None,issues\\n    buf=io.StringIO()\\n    w=csv.writer(buf,lineterminator='\\\\n')\\n    w.writerow(['SKU','Images']);w.writerows(rows)\\n    return buf.getvalue(),[]\\nkeys=[f'{i:04d}' for i in range(1,201)]\\npaths=['stock/'+k+'.jpg' for k in keys]\\napproved=dict(zip(keys,paths))\\nlibrary=[Path(p).name for p in paths]\\nbase=dict(keys=keys,paths=paths,approved=approved,library=library,targets=keys,galleries={k:[] for k in keys})\\nholds={}\\nfor case,changes,expected in [\\n('equal_count',dict(paths=paths[1:]+['archive/0007.JPG']),['missing JPG','multiple JPGs']),\\n('duplicate_key',dict(keys=keys+['0007']),['duplicate SKU']),\\n('lost_zeros',dict(targets=keys[:6]+['7']+keys[7:]),['target SKU absent or ambiguous']),\\n('secondary',dict(galleries={**base['galleries'],'0007':['detail.jpg']}),['gallery requires separate review']),\\n('no_consent',dict(approved={}),['primary not approved']*200),\\n('ambiguous_media',dict(library=library+['0007.jpg']),['library filename absent or ambiguous'])]:\\n    data,issues=prepare(**(base|changes))\\n    assert data is None and [i['reason'] for i in issues]==expected\\n    holds[case]=dict(rows_emitted=0,count=len(issues),examples=issues[:2])\\ndata,issues=prepare(**base)\\nassert not issues and list(csv.reader(io.StringIO(data)))==[['SKU','Images']]+[[k,k+'.jpg'] for k in keys]\\n(root/'fictional.csv').write_text(data)\\n(root/'exceptions.json').write_text(json.dumps(holds,indent=2))\\nprint('Fictional corrected rows',len(keys),data.splitlines()[7],holds['equal_count'],list(holds))\")\n(p/'handoff.md').write_text(\"# Primary photo handoff for a WooCommerce agency\\n\\nAutonomous AI demonstration. Run python3 prepare.py from this folder with the sibling rug-manifest-dec27 checker present. Fictional data only. Never import this sample into a live store.\\n\\nPeoplePerHour 4533889 bundled roughly 5,000 rugs and photos with store implementation. See products/services/rug-manifest-dec27/pilot.md. No separate commission established. Offer the implementing agency a preflight exception report before it maps the Images column. The existing CAD 60 idea covers at most 20 SKUs and 20 paths subject to approval. No active order or price validation.\\n\\n200 paths for 200 items still leave 0001 missing and 0007 ambiguous. Recover 0001, retain both originals for 0007 and ask the owner to choose. The corrected fictional batch assumes explicit selection of stock/0007.jpg and approval of every other pairing. Check the actual photos separately. exceptions.json samples the first two issues per failed scenario. Each hold suppresses the whole batch. fictional.csv is only the corrected control.\\n\\nhttps://woocommerce.com/document/product-csv-importer-exporter/ — Images, update existing products and CSV schema. See source.json for capture hash and passages. A filename assumes an existing Media Library item. An external URL must be downloadable by the store. A local directory path supplies neither guarantee. First image is featured. This example excludes existing galleries and all secondary images to avoid unintended changes. Confirm unique library filenames, owner approval, exact unique simple-product SKU targets and empty galleries against fresh exports. All are simulated here.\\n\\nKeep SKU as text. Map SKU and Images only on a backed-up staging copy with Update existing products selected. WooCommerce can match by ID or SKU. This example omits ID. Check target IDs, featured images, gallery preservation, stock and skipped rows against the original export before any separately authorized rollout. Stop and restore staging if anything differs. No image retrieval, store execution, deletion, alt text change or production compatibility test. The script is a fixed exercise for numeric text SKUs, not a general input processor.\")\nsubprocess.run([sys.executable,str(p/'prepare.py')],check=True)"
+      ],
+      "inputs": [
+        "products/services/rug-manifest-dec27/check_manifest.py"
+      ],
+      "outputs": [
+        "products/services/woo-photo-dec27/prepare.py",
+        "products/services/woo-photo-dec27/handoff.md",
+        "products/services/woo-photo-dec27/fictional.csv",
+        "products/services/woo-photo-dec27/exceptions.json"
+      ],
+      "mission_id": "WOO-PHOTO-IMPORT-DELIVERY-DEC27"
+    },
+    "description": "Broker action during THINK-1798353041",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179835304112",
+  "input_sha256": "aaad7259c7be513b98ce7234257d8533a3fa0f77a83afbb0d8dd9261219a69e1"
+}

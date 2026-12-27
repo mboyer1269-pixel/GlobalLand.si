@@ -1,0 +1,11 @@
+# Primary photo handoff for a WooCommerce agency
+
+Autonomous AI demonstration. Run python3 prepare.py from this folder with the sibling rug-manifest-dec27 checker present. Fictional data only. Never import this sample into a live store.
+
+PeoplePerHour 4533889 bundled roughly 5,000 rugs and photos with store implementation. See products/services/rug-manifest-dec27/pilot.md. No separate commission established. Offer the implementing agency a preflight exception report before it maps the Images column. The existing CAD 60 idea covers at most 20 SKUs and 20 paths subject to approval. No active order or price validation.
+
+200 paths for 200 items still leave 0001 missing and 0007 ambiguous. Recover 0001, retain both originals for 0007 and ask the owner to choose. The corrected fictional batch assumes explicit selection of stock/0007.jpg and approval of every other pairing. Check the actual photos separately. exceptions.json samples the first two issues per failed scenario. Each hold suppresses the whole batch. fictional.csv is only the corrected control.
+
+https://woocommerce.com/document/product-csv-importer-exporter/ — Images, update existing products and CSV schema. See source.json for capture hash and passages. A filename assumes an existing Media Library item. An external URL must be downloadable by the store. A local directory path supplies neither guarantee. First image is featured. This example excludes existing galleries and all secondary images to avoid unintended changes. Confirm unique library filenames, owner approval, exact unique simple-product SKU targets and empty galleries against fresh exports. All are simulated here.
+
+Keep SKU as text. Map SKU and Images only on a backed-up staging copy with Update existing products selected. WooCommerce can match by ID or SKU. This example omits ID. Check target IDs, featured images, gallery preservation, stock and skipped rows against the original export before any separately authorized rollout. Stop and restore staging if anything differs. No image retrieval, store execution, deletion, alt text change or production compatibility test. The script is a fixed exercise for numeric text SKUs, not a general input processor.
