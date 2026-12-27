@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "https://github.com/laymanzzh/bounty-scout/blob/main/README.md 1994 # Bounty Scout — 免费赏金猎手\n\n住在 Fly Sprite 上的 personal agent，为 Fly.io Hack-mas 而建。它每天替独立开发者\n扫描 make.fun 免费赏金赛，按「奖池 ÷ 拥挤度」排序（太挤的直接跳过、付费的不碰），\n用免费模型写一页简报，存进 Box 并在 GitHub 开 issue 提醒。\n\n**它不持有任何 API key。** 所有凭证都存在 Fly Connectors 里，Sprite 只通过\nconnector 网关调用——这正是 Hack-mas 的主题。\n\n## 怎么跑\n\nPython 3.10+，无必需依赖（装了 `requests` 会优先用它抓取，没有走标准库）。\n\n```bash\npython3 main.py            # 真实数据：抓 make.fun 公开 API → briefings/briefing-YYYY-MM-DD.md\npython3 main.py --sample   # 离线样例自测（简报明确标注 SAMPLE）\npython3 main.py --no-sinks # 不尝试 Box/GitHub 落盘\n```\n\n无模型 key 时自动降级为模板简报；Box/GitHub 未配置时自动跳过，不报错。\n\n## 结构\n\n| 文件 | 作用 |\n|---|---|\n| `main.py` | 入口：抓取 → 打分 → 简报 → 落盘 |\n| `bounty_scout/makefun.py` | make.fun 公开 API（`GET /api/competitions?status=open`，免 key）+ 样例降级 |\n| `bounty_scout/scoring.py` | 打分：过滤付费/截止，奖池、名额、提交量、剩余时间 → 分数与判断 |\n| `bounty_scout/model.py` | OpenAI 兼容模型调用（base_url/key 走环境变量） |\n| `bounty_scout/briefing.py` | Markdown 简报（模型版优先，模板降级） |\n| `bounty_scout/sinks.py` | Box 上传 + GitHub issue（凭据走环境变量） |\n| `.env.example` | 全部环境变量名（无真实值） |\n\n## Connector 用法（Sprite 上）\n\n在 Fly 控制台组织 → Connectors 里添加三条连接，并只授权给本 Sprite：\n\n1. **Op ateway/openrouter/<connection_id>/v1`，\n   `MODEL_API_KEY` 填网关凭证。key 本身只存在 connector 里。\n2. **Box**（OAuth，只写指定文件夹）：`BOX_API_BASE` 填 Box connector 网关，\n   简报文件上传到 `BOX_FOLDER_ID` 指定文件夹。\n3. **GitHub**（OAuth，只开本仓库 issue）：`GITHUB_API_BASE` 填 GitHub connector\n   网关，`GITHUB_REPO=owner/bounty-scout`。\n\nSprite 内可用 `sprite-env connectors list` 发现已授权的 connector。\n本机直连调试时把 `*_BASE_URL` 换成服务商官方地址、填自己的 key 到 `.env`\n（不要提交 `.env`，已在 `.gitignore`）。\n\n## Demo 说明（60–90 秒）\n\n1. 打开 Sprite 上的 Bounty Scout：「This agent lives on a Fly Sprite. It holds zero API keys.」\n2. 运行 `python3 main.py`：实时拉取免费赛，打分排序，太挤的被标「太挤，跳过」。\n3. 简报生成：OpenRouter 免费模型经 connector 写出 Top 推荐。\n4. 切到 Box 看刚存入的简报文件；切到 GitHub 看新开的 issue。\n5. 收尾：「Keys stay in Connectors. The agent just works.」@flydotio #Hackmas\n\n## 不做什么\n\n不自动报名参赛、不自动发帖、不抓需登录的平台、不接付费模型、不绑卡。\n\nhttps://github.com/Bx1-dev/bounty-board/blob/main/README.md 6370 # BOUNTY-BROKER\n\n[![tests](https://github.com/Bx1-dev/bounty-board/actions/workflows/tests.yml/badge.svg)](https://github.com/Bx1-dev/bounty-board/actions/workflows/tests.yml)\n[![bounty-scan](https://github.com/Bx1-dev/bounty-board/actions/workflows/bounty.yml/badge.svg)](https://github.com/Bx1-dev/bounty-board/actions/workflows/bounty.yml)\n[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)\n\nAn autonomous open-source bounty board. It scans GitHub for fresh bounties in\nPython, Rust, Go, TypeScript and JavaScript, scores them, publishes the best ones\nas issues on this board, handles `/claim` comments and pull requests, tracks the\n10% broker fee and auto-merges the claimant's pull request once the fee is\nsettled. Everything runs on GitHub Actions — no server.\n\n## Pipeline\n\n1. **Scan** (`bot.py`) — searches open issues labelled `bounty`, `💎 Bounty`,\n   `bounty-available`, plus the extra queries in `config.json`\n   (e.g. `org:tenstorrent label:bounty`). Filters by niche (`languages`),\n   `min_amount` and `max_age_days`, then scores\n   `amount / (1 + competitors) locally\n\n```bash\npip install -r requirements.txt\nexport GITHUB_TOKEN=...        # token with issues:write on the board\nexport BOARD_REPO=Bx1-dev/bounty-board\npython bot.py\n```\n\n## Tests\n\n```bash\npip install -r requirements-dev.txt\nruff check .\npython -m pytest -q\n```\n\n## Configuration\n\n```json\n{\n  \"queries\": [\"label:bounty state:open is:issue\", \"...\"],\n  \"min_amount\": 50,\n  \"languages\": [\"Python\", \"Rust\", \"Go\", \"TypeScript\", \"JavaScript\"],\n  \"commission_rate\": 0.1,\n  \"binance_uid\": \"747986613\",\n  \"paypal\": \"https://www.paypal.com/ncp/payment/FB54J5R88RWFQ\",\n  \"auto_claim\": true,\n  \"auto_claim_min_amount\": 300,\n  \"auto_claim_repos\": [\"tenstorrent/tt-metal\", \"bad-antics/lateralus-lang\"],\n  \"board_url\": \"https://github.com/Bx1-dev/bounty-board\"\n}\n```\n\n## License\n\nMIT, see [LICENSE](LICENSE).\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179840022112.json"
+  ],
+  "request": {
+    "id": "TASK-179840022112",
+    "type": "TOOL",
+    "submitted_by": "DATA_FACTCHECK_DELIVERY",
+    "created_at": "2026-12-27T19:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,base64,re\np=Path('products/research/scout-dec27')\nfor f in p.glob('*readme.json'):\n j=json.loads(f.read_text());s=base64.b64decode(j['content']).decode();print(j['html_url'],len(s),s[:1100],s[-800:] if len(s)>1100 else '')"
+      ],
+      "inputs": [
+        "products/research/scout-dec27/"
+      ],
+      "outputs": [],
+      "mission_id": "BOUNTY-FEED-EDITOR-PURCHASE-DEC27"
+    },
+    "description": "Broker action during THINK-1798400221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179840022112",
+  "input_sha256": "c05f8056e5e1f26ceff9e9c24b596f5d4ea75bc0e1176a2244b655e881bde618"
+}
