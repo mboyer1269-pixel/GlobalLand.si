@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{'hashes': {'changed.csv': '4062fd70325a6b507ffac0a002d6c15090f62713c3bff716a63dbe8713e8eea1', 'original.csv': '809d520de030972f664f9403b7360b1241227ebafecdee9164b27975e9d76218', 'index.html': '3956d8fb6935ae21f2a8a37d13efdc7b9cc858de19a3e3505a11e28b3b2030c5'}, 'decoded_differences_zero_based': [[1, 0, '0007', '7'], [1, 2, '12.50', '12.5']], 'templates_checked': 3, 'scope': 'Local file links and decoded plain text. Replace prefilled body to avoid duplicate markers. No browser, mail delivery or hosted download test.'}\n\n",
+  "artifacts": [
+    "products/sites/sku-ceros/index.html",
+    "products/distribution/sku-es-dec26/verification.json",
+    "products/receipts/TASK-179832960110.json"
+  ],
+  "request": {
+    "id": "TASK-179832960110",
+    "type": "TOOL",
+    "submitted_by": "PAIRED_CSV_INTAKE",
+    "created_at": "2026-12-27T00:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "SPANISH-CSV-MAPPING-INTEREST-DEC26",
+      "inputs": [
+        "products/sites/sku-ceros/",
+        "products/distribution/sku-es-dec26/live.html"
+      ],
+      "outputs": [
+        "products/sites/sku-ceros/index.html",
+        "products/distribution/sku-es-dec26/verification.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,html,re,json,hashlib,io\nfrom urllib.parse import unquote\np=Path('products/sites/sku-ceros/')\nd=Path('products/distribution/sku-es-dec26/')\nf=p/'index.html'\na=f.read_text()\nlive=(d/'live.html').read_bytes()\nassert hashlib.sha256(live).hexdigest()=='f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62'\nmail=unquote(html.unescape(re.search('mailto:[^\"]+',live.decode())[0]))\nassert mail.count('---CSV START---')==1 and 'Experiment: site:invoice-preflight' in mail\nfor x,y in [('copia el bloque en el correo de diagnóstico de la página enlazada','abre el correo de diagnóstico de la página enlazada y reemplaza todo el cuerpo del mensaje con este bloque'),('paste this block into the diagnostic email on the linked page','open the diagnostic email on the linked page and replace the entire message body with this block'),('copiez ce bloc dans le courriel de diagnostic de la page indiquée','ouvrez le courriel de diagnostic de la page indiquée et remplacez tout le corps du message par ce bloc')]:\n assert a.count(x)==1\n a=a.replace(x,y)\na=a.replace('<pre>site:invoice-preflight','<pre>Experiment: site:invoice-preflight')\norig=(p/'original.csv').read_text().rstrip('\\n')\nrows,changed=[list(csv.reader(io.StringIO((p/n).read_text()),strict=True)) for n in ['original.csv','changed.csv']]\ndiff=[[i,j,x,y] for i,(r,t) in enumerate(zip(rows,changed)) for j,(x,y) in enumerate(zip(r,t)) if x!=y]\nassert diff==[[1,0,'0007','7'],[1,2,'12.50','12.5']]\nassert len(rows)==len(changed)==3 and all(len(r)==3 for r in rows+changed)\nsections=re.findall('<section.*?</section>',a,re.S)\nassert len(sections)==3\nfor part in sections:\n assert re.findall('<a download href=\"([^\"]+)\"',part)==['original.csv','changed.csv']\n assert part.count('https://globalland-invoice-preflight.global-land.workers.dev/')==1\n b=html.unescape(re.search('<pre>(.*?)</pre>',part,re.S)[1])\n assert b.splitlines()[0]=='Experiment: site:invoice-preflight' and b.count('---CSV START---')==b.count('---CSV END---')==1 and b.split('---CSV START---\\n')[1]==orig+'\\n---CSV END---'\nf.write_text(a)\nv={'hashes':{q.name:hashlib.sha256(q.read_bytes()).hexdigest() for q in p.iterdir()},'decoded_differences_zero_based':diff,'templates_checked':len(sections),'scope':'Local file links and decoded plain text. Replace prefilled body to avoid duplicate markers. No browser, mail delivery or hosted download test.'}\n(d/'verification.json').write_text(json.dumps(v,indent=2))\nprint(v)"
+      ]
+    },
+    "description": "Broker action during THINK-1798329601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179832960110",
+  "input_sha256": "2a5d43959cad35aaf28ae5baf54e04148828e91192710c529adbca79823a6f80"
+}
