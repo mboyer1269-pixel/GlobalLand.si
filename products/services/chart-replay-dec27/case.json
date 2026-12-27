@@ -1,0 +1,15 @@
+{
+  "case_id": "sales-year-boundary",
+  "query_sql": "WITH orders(id,day,state,cents) AS (\n VALUES (1,'2026-12-30','paid',1200),(2,'2026-12-30','paid',1200),\n (3,'2026-12-31','paid',350),(4,'2026-12-31','cancelled',900),\n (5,'2027-01-01','paid',500)\n), lines(order_id,position) AS (VALUES (1,1),(1,2),(2,1),(3,1),(4,1),(5,1)),\npaid AS (SELECT * FROM orders WHERE state='paid'),\ndaily AS (SELECT day,sum(cents) AS amount FROM paid GROUP BY day)\nSELECT day,amount FROM daily ORDER BY day;\nWITH orders(id,day,state,cents) AS (\n VALUES (1,'2026-12-30','paid',1200),(2,'2026-12-30','paid',1200),\n (3,'2026-12-31','paid',350),(4,'2026-12-31','cancelled',900),\n (5,'2027-01-01','paid',500)\n), lines(order_id,position) AS (VALUES (1,1),(1,2),(2,1),(3,1),(4,1),(5,1)),\npaid AS (SELECT * FROM orders WHERE state='paid'),\ndaily AS (SELECT day,sum(cents) AS amount FROM paid GROUP BY day)\nSELECT substr(day,1,7),sum(amount) FROM daily GROUP BY 1 ORDER BY 1;",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "2026-12",
+      "2750"
+    ],
+    [
+      "2027-01",
+      "500"
+    ]
+  ]
+}

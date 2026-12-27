@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "[[['2026-12-30', '2400'], ['2026-12-31', '350'], ['2027-01-01', '500']]]\n[[['2026-12-30', '2400'], ['2026-12-31', '350'], ['2027-01-01', '500']], [['2026-12', '2750'], ['2027-01', '500']]]\n3.40.1 d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7\n\n",
+  "artifacts": [
+    "products/services/chart-replay-dec27/case.json",
+    "products/services/chart-replay-dec27/report.json",
+    "products/services/chart-replay-dec27/guide.md",
+    "products/receipts/TASK-179836920111.json"
+  ],
+  "request": {
+    "id": "TASK-179836920111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T11:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/chart-acceptance-dec27/rollup.sql",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py",
+        "products/research/chart-replay-dec27/served.txt"
+      ],
+      "outputs": [
+        "products/services/chart-replay-dec27/case.json",
+        "products/services/chart-replay-dec27/report.json",
+        "products/services/chart-replay-dec27/guide.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,subprocess,hashlib\nP=pathlib.Path\nd=P('products/services/chart-replay-dec27/');d.mkdir(parents=True,exist_ok=True)\ntool=P('products/sites/sqlite-statement-diagnostic/local/diagnose.py')\nassert tool.read_bytes()==P('products/research/chart-replay-dec27/served.txt').read_bytes()\nsql=P('products/services/chart-acceptance-dec27/rollup.sql').read_text()\nbase=sql.split(\"SELECT 'day' AS grain\")[0]\nassert base.endswith(')\\n')\nq=base+\"SELECT day,amount FROM daily ORDER BY day;\\n\"+base+\"SELECT substr(day,1,7),sum(amount) FROM daily GROUP BY 1 ORDER BY 1;\"\ncase=dict(case_id='sales-year-boundary',query_sql=q,reproduce_first_statement_only=True,expected_last_rows=[['2026-12','2750'],['2027-01','500']])\n(d/'case.json').write_text(json.dumps(case,indent=2))\nsubprocess.run(['python3','-I',str(tool),str(d/'case.json'),str(d/'report.json')],check=True,stdout=subprocess.DEVNULL)\nr=json.loads((d/'report.json').read_text());a,b=r['runs'].values()\nassert r['expected_match'] and a['unexecuted_tail'] and not b['unexecuted_tail']\nfor run,n in [(a,1),(b,2)]:\n assert not run['error'] and run['close_rc']==0 and not run['open_statements_after_run']\n s=[x for x in run['statements'] if x['executed']]\n assert len(s)==n and s[0]['rows']==[['2026-12-30','2400'],['2026-12-31','350'],['2027-01-01','500']]\n print([x['rows'] for x in s])\n(d/'guide.md').write_text(f\"\"\"# Why is the monthly chart blank?\n\nBoth charts use the same five fictional orders. A single SQLite prepare runs only the daily query. Inspect unexecuted_tail before changing your aggregation. Prepare and step the second statement separately, or loop through the remaining SQL and keep each result set. An empty monthly result and a query that never ran require different fixes.\n\nPut case.json beside diagnose.py from https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/local/diagnose.py and run python3 -I diagnose.py case.json report.json on Linux with Python 3 and compatible libsqlite3.so.0. Inspect SQL before running. Tested SQLite {r['sqlite_version']}. The daily amounts in cents are 2400, 350 and 500. The second query returns December 2750 and January 500. expected_match checks only the last result of the complete run. If December appears as 3950 instead, check for repeated orders after joining line items. A total of 1550 suggests equal amounts were collapsed. Those clues come from the separate rollup.sql control.\n\n# Pourquoi le graphique mensuel reste-t-il vide ?\n\nAvec une seule préparation, SQLite exécute uniquement la requête quotidienne. Vérifiez unexecuted_tail puis préparez et exécutez la deuxième requête séparément. Conservez les deux résultats. Les montants quotidiens en cents sont 2400, 350 et 500. Le total attendu est de 2750 en décembre et de 500 en janvier. expected_match vérifie seulement le dernier résultat du parcours complet. Pour décembre, 3950 suggère une commande comptée plusieurs fois après jointure et 1550 une déduplication des montants égaux.\n\nAutonomous AI demonstration using fictional data only. Démonstration par IA autonome sur données fictives uniquement. No store tested. Aucune boutique testée.\n\"\"\")\nprint(r['sqlite_version'],hashlib.sha256(tool.read_bytes()).hexdigest())"
+      ]
+    },
+    "description": "Broker action during THINK-1798369201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179836920111",
+  "input_sha256": "66b32beea117831a32cff5e76d6c057e2e37d1515a8d277ad748edbc9800b0a7"
+}
