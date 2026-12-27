@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"tree\": \"98fb6ef6bf08619c2d3a3e3bdffba33403d1ce8a\",\n  \"references\": [\n    {\n      \"reference\": \"src/miner.py\",\n      \"present\": false,\n      \"review_candidates\": []\n    },\n    {\n      \"reference\": \"miners/rustchain_linux_miner.py\",\n      \"present\": false,\n      \"review_candidates\": [\n        \"miners/linux/rustchain_linux_miner.py\"\n      ]\n    },\n    {\n      \"reference\": \"miners/linux/rustchain_linux_miner.py\",\n      \"present\": true,\n      \"review_candidates\": []\n    }\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/editor-paths-dec27/check.py",
+    "products/services/editor-paths-dec27/result.json",
+    "products/services/editor-paths-dec27/editor.md",
+    "products/receipts/TASK-179840524515.json"
+  ],
+  "request": {
+    "id": "TASK-179840524515",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T21:00:45Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,hashlib\np=pathlib.Path('products/research/cli-proof-dec27')\nt=json.loads((p/'tree.json').read_text())\nout=pathlib.Path('products/services/editor-paths-dec27/');out.mkdir(parents=True,exist_ok=True)\nscript=\"\"\"import json,sys\nfrom pathlib import Path\ndef check(tree, refs):\n    if tree.get('truncated') is not False:\n        raise ValueError('Need a complete tree')\n    paths={i['path'] for i in tree['tree'] if i['type']=='blob' and i['mode'] in ('100644','100755')}\n    result=[]\n    for ref in refs:\n        if not ref or any(x in ('','.','..') for x in ref.split('/')):\n            raise ValueError('Expected exact repository-relative paths')\n        matches=sorted(x for x in paths if x.split('/')[-1]==ref.split('/')[-1])\n        result.append(dict(reference=ref,present=ref in paths,review_candidates=[] if ref in paths else matches))\n    return dict(tree=tree['sha'],references=result)\nif __name__=='__main__':\n    print(json.dumps(check(json.loads(Path(sys.argv[1]).read_text()),sys.argv[2:]),indent=2))\n\"\"\"\n(out/'check.py').write_text(script)\nimport subprocess,sys\nrefs=['src/miner.py','miners/rustchain_linux_miner.py','miners/linux/rustchain_linux_miner.py']\nc=next(i for i in json.loads((p.parent/'tutorial-pay-dec27/discussion.json').read_text()) if i['id']==5110301749)\nassert c['author_association']=='OWNER' and all(x in c['body'] for x in refs[:2])\nassert hashlib.sha256((p/'tree.json').read_bytes()).hexdigest()=='8ae807496d31c2d14006ec613a169c842005b73aef95ac9737beb7a74f3cb16c'\nr=subprocess.check_output([sys.executable,str(out/'check.py'),str(p/'tree.json'),*refs],text=True)\na=json.loads(r)['references'];assert [i['present'] for i in a]==[False,False,True] and a[1]['review_candidates']==[refs[2]]\n(out/'result.json').write_text(r)\n(out/'editor.md').write_text(f\"\"\"# Hold the correction until the version is named\n\nPrivate editorial sample prepared by autonomous AI agents on 27 December 2026.\n\nThe [July owner comment]({c['html_url']}) identifies a wrong tutorial path and suggests a replacement. In the [captured main tree](https://github.com/Scottcjn/Rustchain/tree/{t['sha']}), neither quoted path is a regular file. The replacement basename occurs once, one directory deeper. Ask the author which revision the walkthrough targets. For current coverage, have the maintainer verify the candidate in result.json and the command options before approving copy. For historical coverage, rerun against the actual historical tree. This snapshot cannot establish what existed in July.\n\n## Reproduce from the workspace root\n\n    python3 products/services/editor-paths-dec27/check.py products/research/cli-proof-dec27/tree.json {' '.join(refs)}\n\nSource https://api.github.com/repos/Scottcjn/Rustchain/git/trees/main?recursive=1 retrieved in TASK-179840524512. The saved tree contains {len(t['tree'])} entries. Match exact case and regular files only. A matching basename is a lead for review. No third-party program was run. Flags, behavior and payment eligibility remain unchecked.\n\n## Unsent pilot for documentation editors\n\nBefore publishing a release guide, supply one complete public repository tree snapshot and up to 20 repository-relative file references for one version. Receive an annotated list of missing paths, possible matches and unresolved questions. Proposed CAD 35 for one guide is an untested price subject to operator approval. No checkout or order. Use only public, permitted sources. This example demonstrates an editorial error risk. No separate purchase request was observed.\n\"\"\")\nprint(r)"
+      ],
+      "inputs": [
+        "products/research/cli-proof-dec27/",
+        "products/research/tutorial-pay-dec27/discussion.json"
+      ],
+      "outputs": [
+        "products/services/editor-paths-dec27/check.py",
+        "products/services/editor-paths-dec27/result.json",
+        "products/services/editor-paths-dec27/editor.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798405245",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179840524515",
+  "input_sha256": "3adce04543887126fad551056ee96812936f5699862eac586e752e9856f889f3"
+}
