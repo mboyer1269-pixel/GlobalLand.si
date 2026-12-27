@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "2 NONE 0 [] At a84220ef659446a8f06cf64d8da1a2bfe4aa8f7f, the CSV parser in packages/shopverse-migrate/src/csv.ts discards every unquoted carriage return. When a file uses CR alone as its record separator, the product rows become part of the header.\n\n### Reproduction\n\nI ran this with Node 24.22.2 again\n7 COLLABORATOR 0 ['bug', 'client'] ## Description\n\n`--csv` reads `bounty.title` and `bounty.reward`, which don't exist, so those columns are empty. `typecheck` and `build` fail because the tests use `formatBountyCsv`, `retryRpc` and an `rpc` watch option that the client doesn't provide.\n\n## Tasks\n\n- Use `issue_ref` and `amo\n15 NONE 0 [] I found a CSV export that exits successfully but changes the number of records when read back. A carriage return (`\\r`) inside a field is written unquoted. The requirement is to preserve the field and its record boundary. The example keeps the writer’s existing LF row terminator.\n\n### Repr\n19 OWNER 26 ['bounty', 'open', 'micro', 'ecosystem'] > **RustChain** is a Proof-of-Antiquity blockchain that rewards real vintage hardware (PowerPC G4/G5, 68K Macs, SPARC, etc.) with higher mining multipliers than modern machines. The network uses 6 hardware fingerprint checks to prevent VMs and emulators from earning rewards. There are curr\n29 NONE 2 ['bug'] ## Reproduced behavior\n\nAt main commit `d63e7e438588aff29c2b819ff6c34abb7ed6a0ac`, `git-hooks/pre-commit.py::sort_csv_by_slug()` opens CSV text without specifying its encoding. On Windows with Python 3.12.14, `locale=cp1252` and `utf8_mode=0`, a new, valid UTF-8 CSV containing a closing cu\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179839088112.json"
+  ],
+  "request": {
+    "id": "TASK-179839088112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T17:01:21Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path('products/research/export-bounty-dec27/')\nj=json.loads((p/'issues.json').read_text())['items']\nfor i in [2,7,15,19,29]:\n x=j[i];print(i,x['author_association'],x['comments'],[l['name'] for l in x['labels']],x['body'][:290])"
+      ],
+      "inputs": [
+        "products/research/export-bounty-dec27/issues.json"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798390881",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179839088112",
+  "input_sha256": "da33e7159977dc77251018613712975275b85598754411267b72e5094736d2a4"
+}
