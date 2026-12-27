@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{'open': False, 'budget': 100, 'expiry_dt': '2026-10-10 10:32:25', 'proposalCount': 48, 'isPreFundedJob': False} 9c7d5998625e37ed8f8695192d5f5d10fdb79056bdedeac71f503e761303b626\nsupplier,SKU_text,current_max_W,supplier_max_W,preview_max_W,decision\nA,0007,40,60,60,propose\nA,0009,,30,30,propose\nA,0012,40,40,40,unchanged\nA,0015,40,40,40,unchanged\nB,0010,40,,40,missing SKU\nB,0013,40,40,40,unchanged\nB,7,40,40,40,unchanged\nC,0008,40,50 | 55,40,ambiguous SKU\nC,0011,40,,40,blank supplier value\nC,0014,40,25,25,propose\n\n\n",
+  "artifacts": [
+    "products/services/lighting-dec27/demo.py",
+    "products/services/lighting-dec27/preview.csv",
+    "products/receipts/TASK-179834580210.json"
+  ],
+  "request": {
+    "id": "TASK-179834580210",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T04:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/lighting-dec27/demo.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from collections import defaultdict, Counter\\nimport csv,json,hashlib\\nfrom pathlib import Path\\nd=Path(__file__).parent\\nsource=Path('products/research/woo-price-dec27/csv.html').read_bytes()\\na=json.JSONDecoder().raw_decode(source.decode().split('\\\"4520769\\\":{\\\"id\\\":\\\"4520769\\\",\\\"type\\\":\\\"projects\\\",\\\"attributes\\\":',1)[1])[0]\\nassert a['open']==False and a['budget']==100 and '10-product test' in a['proj_desc']\\nprint({k:a[k] for k in ('open','budget','expiry_dt','proposalCount','isPreFundedJob')},hashlib.sha256(source).hexdigest())\\nkeys=['0007','7','0008','0009','0010','0011','0012','0013','0014','0015']\\nshop=[dict(supplier='ABC'[i%3],sku=k,watts='40' if i!=3 else '',seo='Protected '+k,handle='lamp-'+k,image=k+'.jpg',description='Demo',collection='Lights',meta='Original') for i,k in enumerate(keys)]\\nfeed=[(r['supplier'],r['sku'],w) for r,w in zip(shop,['60','40','50','30','40','','40','40','25','40'])]\\nfeed.pop(4)\\nfeed.extend([('C','0008','55'),('B','0007','90')])\\nidx=defaultdict(list)\\nfor s,k,v in feed:idx[s,k].append(v)\\nrows=[]\\nfor r in shop:\\n s,k,old=r['supplier'],r['sku'],r['watts']\\n vals=idx[s,k]\\n state='missing SKU' if not vals else 'ambiguous SKU' if len(vals)>1 else 'blank supplier value' if not vals[0] else 'unchanged' if vals[0]==old else 'propose'\\n new=vals[0] if state=='propose' else old\\n preview=dict(r,watts=new)\\n assert {f for f in r if r[f]!=preview[f]} <= {'watts'}\\n rows.append([s,k,old,' | '.join(vals),new,state])\\nassert Counter(x[-1] for x in rows)=={'missing SKU':1,'blank supplier value':1,'ambiguous SKU':1,'propose':3,'unchanged':4}\\nassert rows[0][4]=='60' and rows[1][4]=='40'\\nwith (d/'preview.csv').open('w',newline='') as f:\\n w=csv.writer(f);w.writerow(['supplier','SKU_text','current_max_W','supplier_max_W','preview_max_W','decision']);w.writerows(sorted(rows))\\nwith (d/'preview.csv').open(newline='') as f:assert list(csv.reader(f))[1:]==sorted(rows)\\nprint((d/'preview.csv').read_text())\")\nimport runpy;runpy.run_path(str(p))"
+      ],
+      "inputs": [
+        "products/research/woo-price-dec27/csv.html"
+      ],
+      "outputs": [
+        "products/services/lighting-dec27/demo.py",
+        "products/services/lighting-dec27/preview.csv"
+      ]
+    },
+    "description": "Broker action during THINK-1798345802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179834580210",
+  "input_sha256": "e3f7c33d0995f6f5a6a84bd13923abc91b65ea4b6432cb94e71114820c78337d"
+}
