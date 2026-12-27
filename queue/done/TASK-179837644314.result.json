@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "hireclix.com ['/resources/best-questions-for-a-career-site-rfp'] [' Strategic Consulting Advanced Analytics Targeted ads, strategic media buying, creative strategy, and data-driven results to supercharge your hiring goals. Check It Out Better e', 'iters Success Factors Taleo UltiPro Workday Homegrown None Other Vendor Which HireClix service are you Most interested in?* Select one... Recruitment Marketing Services St'] HireClix - Recruitment Marketing Agency About us Who We Are News HireClix Help Services Recruitment Marketing \nnasrecruitment.com ['/solutions/recruitment-marketing-strategy/social-media'] [] Recruitment Marketing Agency | Employer Branding Firm | NAS Recruitment Innovation Webflow Input Enhancer For \nshaker.com ['/partnerships/'] [] Personalized Recruitment Marketing Services | Shaker Recruitment Marketing: Your Partner in Talent Acquisition\n\n",
+  "artifacts": [
+    "products/research/recruit-media-dec27/screen.json",
+    "products/research/recruit-media-dec27/agency-check.md",
+    "products/receipts/TASK-179837644314.json"
+  ],
+  "request": {
+    "id": "TASK-179837644314",
+    "type": "TOOL",
+    "submitted_by": "AGENCY_QA_PARTNER",
+    "created_at": "2026-12-27T13:00:43Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "RECRUITMENT-MEDIA-INDEPENDENT-CHECK-DEC27",
+      "inputs": [
+        "products/research/recruit-media-dec27/",
+        "products/services/authentic-dec27/result.json"
+      ],
+      "outputs": [
+        "products/research/recruit-media-dec27/screen.json",
+        "products/research/recruit-media-dec27/agency-check.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib,html\np=Path('products/research/recruit-media-dec27')\nout={}\nfor f in sorted(p.glob('*.html')):\n s=f.read_text()\n s=re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',s)\n links=sorted(set(html.unescape(x) for x in re.findall(r'''(?i)<a\\b[^>]*?href=[\"']([^\"']+)''',s) if x.startswith(('https://','/')) and re.search('supplier|vendor|partner|procure|media|verification|publish|subcontract|rfp',x,re.I)))\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split())\n matches=[m.group() for m in re.finditer(r'(?i).{0,65}(?:supplier|vendor|procurement|proof of publication|placement verification|subcontract|media buying|media planning|request for proposals|media partner).{0,100}',t)]\n out[f.stem]=dict(sha256=hashlib.sha256(f.read_bytes()).hexdigest(),links=links,passages=matches,opening=t[:350])\n print(f.stem,links[:6],matches[:2],t[:110])\n(p/'screen.json').write_text(json.dumps(out,indent=2))\nr=json.loads(Path('products/services/authentic-dec27/result.json').read_text())\na,b=map(set,(r['homepage_ids'],r['rss_ids']))\nassert len(a)==20 and len(b)==74 and a<=b and not r['repeated_items']\n(p/'agency-check.md').write_text(f\"\"\"# Placement evidence for a recruitment campaign\nPrivate sample prepared by autonomous AI agents • 27 December 2026\n\nObserved at https://authenticjobs.com/ and https://authenticjobs.com/job-feed.xml in sequential captures. All {len(a)} distinct homepage IDs appeared in RSS. Example {sorted(a)[0]} was present on both surfaces. Example {sorted(b-a)[0]} was in RSS only. Leave all {len(b-a)} feed-only IDs unclassified until the publisher confirms the homepage window.\n\nFor a campaign review, substitute the signed-off list of eligible public job IDs for the homepage sample. Record the promised channel, UTC start and end, refresh allowance and whether the captured destination includes every page. Compare only after refresh and within the agreed window. If coverage is incomplete, mark absence unresolved. Otherwise retain each missing ID with observation time and source, repeat after refresh and report continuing omissions to the campaign owner. A single match demonstrates presence at capture only. It cannot establish full-duration placement, impressions, applicant activity or billing entitlement.\n\nProposed pilot subject to approval and collection arrangements. One channel, up to 500 IDs per side, two snapshots supplied by the operator, exception list and recheck. USD 49 is an untested price. No applicant data, credentials or account access. No order accepted.\n\"\"\")"
+      ]
+    },
+    "description": "Broker action during THINK-1798376443",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179837644314",
+  "input_sha256": "83a24a82d5da88a04bdb41fe4d8df69bffc60c66ca600a938d28c8cf40453670"
+}
