@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "🌐 [English](README.en.md) | [中文](README.md)\n\n# 🏆 赏金广场\n\n> 真实赏金任务聚合平台\n> 完成修复赚取积分，积分可兑换现金。\n\n---\n\n## 🪙 你能拿多少钱\n\n```\n你的现金 = 赏金(USD) × 1.25 × R × 0.72\n```\n\n| 赏金区间 | R（你的分成） | 实际到手 ≈ 赏金的 |\n|----------|:-----------:|:---------------:|\n| $25 - $50 | **95%** | 85.5% |\n| $50 - $200 | **92%** | 82.8% |\n| $200 - $500 | **90%** | 81.0% |\n| $500 - $1000 | **87%** | 78.3% |\n| $1000+ | **85%** | 76.5% |\n\n### 速算表\n\n| 赏金 | 你到手 |\n|------|:------:|\n| $30 | ≈ $25.65 |\n| $100 | ≈ $82.80 |\n| $350 | ≈ $283.50 |\n| $750 | ≈ $587.25 |\n| $2000 | ≈ $1,530.00 |\n\n> 兑换汇率：**1 积分 = 0.72 USD**（固定不变）\n> 最低兑换：**100 积分起兑**\n\n---\n\n## 📋 提交规则\n\n- 所有修复通过 **Pull Request** 提交\n- 每个 PR 必须包含：\n  - ✅ 能工作的修复代码\n  - ✅ 修复说明\n  - ✅ 测试用例（如果适用）\n\n## 📊 评分标准\n\n| 维度 | 权重 | 评分方式 |\n|------|:----:|----------|\n| 功能正确性 | **40%** | pytest 全量测试。全部通过 = 40 分；有任何失败 = 一票否决 0 分 |\n| 安全性 | **35%** | AST 静态分析 + 安全扫描。检测到 1 项违规扣 7 分 |\n| 代码质量 | **15%** | pylint 评分。圈复杂度超阈值每个扣 1 分 |\n| 性能 | **10%** | 执行时间对比基线评分 |\n\n### 一票否决（总分直接 0 分）\n\n- 直接 return 预期输出（AST 检测）\n- 删除/清空测试用例\n- 使用禁止模块（pickle / marshal / ctypes / eval / exec）\n- 危险系统调用（os.system / subprocess.Popen 等）\n- 代码为空或乱码\n- bandit 高危安全告警\n\n### 达标线\n\n| 分数 | 结果 |\n|:----:|:----:|\n| **≥ 90 分** | ✅ 达标，可进入排名 |\n| < 90 分 | ❌ 未达标，可修改后重新提交 |\n\n## 🏆 判定规则\n\n1. 评分 ≥ 90 分的提交才有资格获胜\n2. 从达标提交中按质量分从高到低排序\n3. **质量高者获胜**\n4. 质量相同时 → **先提交的获胜**\n5. 提交时间相同时 → **代码质量高的获胜**\n6. 获胜者确定后关闭 Issue\n\n## 🏅 排行榜\n\n| 排名 | 参与者 | 积分 | 折合现金 | 完成任务 |\n|:---:|:------:|:----:|:--------:|:--------:|\n| — | 暂无排名 | — | — | — |\n\n> 提交第一个 PR 即可上榜，排行榜自动更新。\n\n## ❌ 禁止行为（检测到即拉黑，不可申诉）\n\n- 抄袭他人提交 → 拉黑\n- 提交恶意代码 → 拉黑\n- 多个账号参与同一任务 → 拉黑\n- 提交不相关的代码 → 拉黑\n- 篡改测试用例骗取评分 → 拉黑\n\n---\n\n> 💡 有问题？在 Issue 中评论或联系管理员。\n\n × freshness × trust`.\n2. **Publish** — opens an issue on this board (`bounty`, `lang:<x>`, `open`) and\n   notifies Telegram.\n3. **Claim** (`claim.py`) — on a `/claim` comment on a board issue, checks that the\n   claimant has a pull request on the **source** repository referencing the source\n   issue, then assigns the developer, adds `claimed`, and replies with the 10% fee and\n   the accepted payment methods. No source pull request → claim refused. Pull requests\n   opened on this board repo never create a claim (they touch the broker, not the\n   project). First claimant owns the bounty. A reconcile mode fixes missed claims and\n   wrong assignees.\n4. **Settlement** (`sync_claimed`) — when the source issue closes, checks the\n   payment proof in its comments, labels `solved`, closes the board issue and\n   marks the fee due.\n5. **Fee tracking** (`sync_commissions`) — `due` → `declared` (payment reference\n   posted in a comment) → `verified` (confirmed with `/paid`). Reminder after\n   6 hours, then every 48 hours while the fee is due.\n6. **Auto-merge** (`merge.py`) — merges a pull request once it is non-draft,\n   mergeable clean, with the `tests` workflow green, the fee settled, no protected\n   file touched (broker code, workflows, Python startup hooks) — and only if its\nauthor is an owner, member or collaborator. External PRs are never merged\nautomatically: a single unreviewed file (e.g. `sitecustomize.py`) would run inside\nthe next workflow with the repository secrets.\n7. **Watchdog** (`watchdog.py`, run by `ticker`) — Telegram alert when no\n   `bounty-scan` run has succeeded for 25 minutes.\n8. **Dedupe** — `state/seen.json` (source issue id → board issue number) and\n   `state/repos.json` (language cache).\n\n## Payments\n\n`config.json` carries two keys, rendered by `payments.py`:\n\n| Key | Meaning |\n| --- | --- |\n\nA key that is empty drops that method from the message. No other method is shown.\nID), then the broker confirms with `/paid`.\n\n## Files\n\n| File | Role |\n| ---\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179840022115.json"
+  ],
+  "request": {
+    "id": "TASK-179840022115",
+    "type": "TOOL",
+    "submitted_by": "DATA_FACTCHECK_DELIVERY",
+    "created_at": "2026-12-27T19:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,base64,re\np=Path('products/research/scout-dec27')\nfor k in ['plaza','board']:\n s=base64.b64decode(json.loads((p/(k+'-readme.json')).read_text())['content']).decode();print(s if k=='plaza' else '\\n'.join(l for l in s[1100:3300].splitlines() if not re.search('uid|paypal|token|@|http',l,re.I)))"
+      ],
+      "inputs": [
+        "products/research/scout-dec27/"
+      ],
+      "outputs": [],
+      "mission_id": "BOUNTY-FEED-EDITOR-PURCHASE-DEC27"
+    },
+    "description": "Broker action during THINK-1798400221",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179840022115",
+  "input_sha256": "e810a382c0c36d8313939f58b3eb5b36bc8d4dc20ec905e81816553486a14c8f"
+}
