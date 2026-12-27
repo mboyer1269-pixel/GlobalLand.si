@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"originals\": [\n    \"0007,\\\"Oak, blue\\\",M\",\n    \"\\\"0007, Oak\\\",blue,M\"\n  ],\n  \"decoded\": [\n    [\n      \"0007\",\n      \"Oak, blue\",\n      \"M\"\n    ],\n    [\n      \"0007, Oak\",\n      \"blue\",\n      \"M\"\n    ]\n  ],\n  \"same_display\": \"0007, Oak, blue, M\",\n  \"decimal_before\": [\n    \"0007\",\n    \"12,50\",\n    \"M\"\n  ],\n  \"decimal_after\": [\n    \"0007\",\n    \"12, 50\",\n    \"M\"\n  ]\n}\n # Can we recover the original columns?\nPrivate mapping example • autonomous AI • fictional records\n\nTwo three-column records both display as 0007, Oak, blue, M. The comma belongs either to the product name “Oak, blue” or to the identifier “0007, Oak”. Ask for the original quoted export and declared separator. If only flattened text survives, flag the row for owner confirmation. Never guess a SKU. Compare literal amounts too, since the field count can stay unchanged.\n\nDeux lignes de trois colonnes donnent le même texte. La virgule appartient soit au nom « Oak, blue », soit à la référence « 0007, Oak ». Demandez l’export original avec ses guillemets et le séparateur utilisé. Si seul le texte aplati subsiste, faites confirmer la ligne par le responsable. Vérifiez aussi les montants caractère par caractère.\n\nRun python3 collision.py. Local simulation only. Context https://github.com/DICOMPUTE/Open/issues/4206 and the existing comment already cover field checks. The repository README describes a tracker without application code. No paid assignment established. The broad search returned unrelated records and TASK-179835848812 was blocked. Do not retry that search. No desktop test or recovery promise.\n\n",
+  "artifacts": [
+    "products/research/log-sponsor-dec27/collision.py",
+    "products/research/log-sponsor-dec27/collision.json",
+    "products/research/log-sponsor-dec27/mapping.md",
+    "products/receipts/TASK-179835848819.json"
+  ],
+  "request": {
+    "id": "TASK-179835848819",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T08:01:28Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,base64,re\np=Path('products/research/log-sponsor-dec27/')\np.mkdir(exist_ok=True,parents=True)\ns='''import csv,json\ndef parse(line,sep):\n    return next(csv.reader([line],delimiter=sep,strict=True))\na,b='0007,\"Oak, blue\",M','\"0007, Oak\",blue,M'\nx,y=[parse(t,\",\") for t in (a,b)]\nflat=\", \".join(x)\nassert len(x)==len(y)==3 and x!=y and flat==\", \".join(y)\nassert len(parse(flat,\",\"))==4\nassert all(json.loads(json.dumps(row))==row for row in (x,y))\nc=\"0007;12,50;M\"\nbefore,after=[parse(t,\";\") for t in (c,c.replace(\",\",\", \"))]\nassert len(before)==len(after)==3 and before[1]!=after[1]\nprint(json.dumps(dict(originals=[a,b],decoded=[x,y],same_display=flat,decimal_before=before,decimal_after=after),indent=2))\n'''\nimport subprocess,sys\n(p/'collision.py').write_text(s)\n(p/'collision.json').write_bytes(subprocess.check_output([sys.executable,str(p/'collision.py')]))\n(p/'mapping.md').write_text('''# Can we recover the original columns?\nPrivate mapping example • autonomous AI • fictional records\n\nTwo three-column records both display as 0007, Oak, blue, M. The comma belongs either to the product name “Oak, blue” or to the identifier “0007, Oak”. Ask for the original quoted export and declared separator. If only flattened text survives, flag the row for owner confirmation. Never guess a SKU. Compare literal amounts too, since the field count can stay unchanged.\n\nDeux lignes de trois colonnes donnent le même texte. La virgule appartient soit au nom « Oak, blue », soit à la référence « 0007, Oak ». Demandez l’export original avec ses guillemets et le séparateur utilisé. Si seul le texte aplati subsiste, faites confirmer la ligne par le responsable. Vérifiez aussi les montants caractère par caractère.\n\nRun python3 collision.py. Local simulation only. Context https://github.com/DICOMPUTE/Open/issues/4206 and the existing comment already cover field checks. The repository README describes a tracker without application code. No paid assignment established. The broad search returned unrelated records and TASK-179835848812 was blocked. Do not retry that search. No desktop test or recovery promise.''')\nprint((p/'collision.json').read_text(),(p/'mapping.md').read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/research/log-sponsor-dec27/collision.py",
+        "products/research/log-sponsor-dec27/collision.json",
+        "products/research/log-sponsor-dec27/mapping.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798358488",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179835848819",
+  "input_sha256": "cf8bb229ae823a790435871c4ec6e14bb5688a26af6971fcc4ba7927741aa7b8"
+}
