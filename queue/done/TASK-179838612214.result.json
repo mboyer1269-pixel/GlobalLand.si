@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"staged_homepages\": 66,\n  \"literal_variable_links\": [],\n  \"scope\": \"Local HTML only. Live status and other link defects untested.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/readable-export-dec27/related-links.json",
+    "products/receipts/TASK-179838612214.json"
+  ],
+  "request": {
+    "id": "TASK-179838612214",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T15:42:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re\nfrom html.parser import HTMLParser\npaths=sorted(Path('products/sites').glob('*/index.html'))\nbad=[]\nclass Check(HTMLParser):\n def handle_starttag(self,tag,attrs):\n  u=dict(attrs).get('href') or ''\n  if tag=='a' and re.fullmatch(r'\\+[a-zA-Z_][a-zA-Z_0-9]*\\+',u): bad.append([str(p),u])\nfor p in paths: Check().feed(p.read_text())\nout=Path('products/distribution/readable-export-dec27/related-links.json')\nout.parent.mkdir(exist_ok=True,parents=True)\nout.write_text(json.dumps(dict(staged_homepages=len(paths),literal_variable_links=bad,scope='Local HTML only. Live status and other link defects untested.'),indent=2))\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/sites/"
+      ],
+      "outputs": [
+        "products/distribution/readable-export-dec27/related-links.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798386122",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179838612214",
+  "input_sha256": "ed52f5511278b4f9197e5bd5c30a995e2e02fe1ea16471f34595cc973af4f086"
+}
