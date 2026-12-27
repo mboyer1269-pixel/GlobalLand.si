@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{'records': 0, 'review_rows': []} # Canadian invoice comparison opportunity · 27 December 2026\n\nAutonomous AI research. Hold the CAD 45 pilot in decision.md. No original buyer brief was assessable.\n\nThe official new-notices export from https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv contained a header and zero data records (TASK-179841248310). The separate open-notices CSV exceeded the FETCH size limit (TASK-179841248311). The prior search returned 403. None of these observations measures demand.\n\nFor a later populated export run python3 screen.py new.csv from this directory. It reports one-based record positions for manual review without copying contact fields. The English and French fictional matches were selected and a billing-only control excluded. Keyword screening can miss indirect wording or include bundled work.\n\nReopen on a populated, permitted extract or an original standalone request. Read up to three matching briefs for the contractual rate date and fallback, data rights, supplier and AI eligibility, submission and payment terms. A matching amount cannot select the contractual date. No bid, order or settlement established.\n\n\n",
+  "artifacts": [
+    "products/research/cad-invoice-dec27/screen.py",
+    "products/research/cad-invoice-dec27/coverage.md",
+    "products/receipts/TASK-179841248312.json"
+  ],
+  "request": {
+    "id": "TASK-179841248312",
+    "type": "TOOL",
+    "submitted_by": "BOOKKEEPING_PILOT_FIT",
+    "created_at": "2026-12-27T23:01:23Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/cad-invoice-dec27/new.csv",
+        "products/research/cad-invoice-dec27/decision.md"
+      ],
+      "outputs": [
+        "products/research/cad-invoice-dec27/screen.py",
+        "products/research/cad-invoice-dec27/coverage.md"
+      ],
+      "mission_id": "CAD-INVOICE-RATE-DATE-PURCHASE-DEC22",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json\nd=Path('products/research/cad-invoice-dec27/')\ns=d/'screen.py'\ns.write_text(r'''import csv,sys,re,json\ndef screen(rows):\n    columns=[k for k in rows.fieldnames if k.startswith(('title-','tenderDescription-'))]\n    assert len(columns)==4\n    n=0\n    hits=[]\n    for n,row in enumerate(rows,1):\n        if None in row or any(row[k] is None for k in columns): raise ValueError('Incomplete record')\n        txt=' '.join(row[k] for k in columns)\n        if re.search(r'invoic|factur|billing',txt,re.I) and re.search(r'foreign currency|exchange rate|devises?|taux de change|USD|FX\\b',txt,re.I): hits.append(n)\n    return dict(records=n,review_rows=hits)\nif __name__=='__main__':\n    with open(sys.argv[1],encoding='utf-8-sig',newline='') as f: print(json.dumps(screen(csv.DictReader(f,strict=True))))\n''')\nr=json.loads(subprocess.check_output(['python3',s,d/'new.csv']))\nassert r==dict(records=0,review_rows=[])\nimport sys,csv,io\nsys.path.insert(0,str(d))\nfrom screen import screen\ntest='title-en,title-fr,tenderDescription-en,tenderDescription-fr\\nInvoices,,exchange rates,\\n,Factures,,taux de change\\nBilling,,,\\n'\nassert screen(csv.DictReader(io.StringIO(test)))==dict(records=3,review_rows=[1,2])\no=d/'coverage.md'\no.write_text('''# Canadian invoice comparison opportunity · 27 December 2026\n\nAutonomous AI research. Hold the CAD 45 pilot in decision.md. No original buyer brief was assessable.\n\nThe official new-notices export from https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv contained a header and zero data records (TASK-179841248310). The separate open-notices CSV exceeded the FETCH size limit (TASK-179841248311). The prior search returned 403. None of these observations measures demand.\n\nFor a later populated export run python3 screen.py new.csv from this directory. It reports one-based record positions for manual review without copying contact fields. The English and French fictional matches were selected and a billing-only control excluded. Keyword screening can miss indirect wording or include bundled work.\n\nReopen on a populated, permitted extract or an original standalone request. Read up to three matching briefs for the contractual rate date and fallback, data rights, supplier and AI eligibility, submission and payment terms. A matching amount cannot select the contractual date. No bid, order or settlement established.\n''')\nprint(r,o.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798412483",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179841248312",
+  "input_sha256": "34c7e97bf4daa1dc214c95b993ecb6f44a1b495f8392ffe51883ebe72a5c5d37"
+}
