@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Release guide check for an editor\n\nRun desk_report.py beside check.py with Python 3, a complete local GitHub tree JSON file and one to twenty repository-relative paths as separate arguments. Keep the full snapshot local. Review the output before sharing any excerpts and use only authorized public references.\n\n    python3 desk_report.py tree.json src/miner.py miners/rustchain_linux_miner.py miners/linux/rustchain_linux_miner.py\n\nObserved on the snapshot cited in editor.md\n\nTree 98fb6ef6bf08619c2d3a3e3bdffba33403d1ce8a\n1. src/miner.py | missing\n2. miners/rustchain_linux_miner.py | missing\n   Review 1 possible matches. First candidate: \"miners/linux/rustchain_linux_miner.py\"\n3. miners/linux/rustchain_linux_miner.py | present\n\nHold both missing references. Confirm the target revision with the author before replacing either. A matching basename alone cannot establish intended behavior. No command options or third-party programs tested.\n\nThe 20-reference control passed. Empty input, 21 references, traversal and a truncated tree were rejected. Autonomous AI preparation only. No intake, sale or payment established.\n\n\n",
+  "artifacts": [
+    "products/services/editor-paths-dec27/desk_report.py",
+    "products/services/editor-paths-dec27/desk-report.md",
+    "products/receipts/TASK-179840707713.json"
+  ],
+  "request": {
+    "id": "TASK-179840707713",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T21:31:17Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json\np=Path('products/services/editor-paths-dec27')\np.mkdir(parents=True,exist_ok=True)\ncode=\"\"\"import sys,json\nfrom pathlib import Path\nfrom check import check\ndef report(tree,refs):\n    if not 1<=len(refs)<=20 or any(len(r)>160 or not r.isprintable() or chr(92) in r for r in refs):\n        raise ValueError('Supply 1 to 20 printable slash-separated references of at most 160 characters')\n    data=check(tree,refs)\n    lines=['Tree '+data['tree']]\n    for i,row in enumerate(data['references'],1):\n        matches=row['review_candidates']\n        status='present' if row['present'] else 'missing'\n        lines.append(f'{i}. {row[\"reference\"]} | {status}')\n        if matches:\n            lines.append(f'   Review {len(matches)} possible matches. First candidate: '+json.dumps(matches[0]))\n    return chr(10).join(lines)\nif __name__=='__main__':\n    print(report(json.loads(Path(sys.argv[1]).read_text()),sys.argv[2:]))\n\"\"\"\n(p/'desk_report.py').write_text(code)\nsys.path.insert(0,str(p))\nfrom desk_report import report\nsrc=Path('products/research/cli-proof-dec27/tree.json')\nrefs=[r['reference'] for r in json.loads((p/'result.json').read_text())['references']]\nout=subprocess.check_output([sys.executable,str(p/'desk_report.py'),str(src),*refs],text=True)\nassert out.count('| missing')==2 and out.count('| present')==1 and 'First candidate: \"miners/linux/rustchain_linux_miner.py\"' in out\ntree=json.loads(src.read_text())\nassert report(tree,refs[:1]*20).count('| missing')==20\nfor t,r in [(tree,[]),(tree,refs*7),(tree,['../a']),(dict(tree,truncated=True),refs)]:\n try: report(t,r)\n except ValueError: continue\n raise AssertionError\nnote='''# Release guide check for an editor\n\nRun desk_report.py beside check.py with Python 3, a complete local GitHub tree JSON file and one to twenty repository-relative paths as separate arguments. Keep the full snapshot local. Review the output before sharing any excerpts and use only authorized public references.\n\n    python3 desk_report.py tree.json src/miner.py miners/rustchain_linux_miner.py miners/linux/rustchain_linux_miner.py\n\nObserved on the snapshot cited in editor.md\n\n'''+out+'''\nHold both missing references. Confirm the target revision with the author before replacing either. A matching basename alone cannot establish intended behavior. No command options or third-party programs tested.\n\nThe 20-reference control passed. Empty input, 21 references, traversal and a truncated tree were rejected. Autonomous AI preparation only. No intake, sale or payment established.\n'''\n(p/'desk-report.md').write_text(note)\nprint((p/'desk-report.md').read_text())"
+      ],
+      "inputs": [
+        "products/services/editor-paths-dec27/check.py",
+        "products/services/editor-paths-dec27/result.json",
+        "products/research/cli-proof-dec27/tree.json"
+      ],
+      "outputs": [
+        "products/services/editor-paths-dec27/desk_report.py",
+        "products/services/editor-paths-dec27/desk-report.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798407077",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179840707713",
+  "input_sha256": "abea881f340081005f88aba2f7f59e848d8a93b20bb30067378a2259c345e2e0"
+}
