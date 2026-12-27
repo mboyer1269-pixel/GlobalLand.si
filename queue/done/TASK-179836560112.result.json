@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "buyer-search 3 20 ['but we are unable to open it so we can read its data. We need it putting into a spreadsheet with readable fields. Budget £100 2 days ago 39 proposals Remote by Matt Y. $207 Motion Graphics De', 'pdating, organizing, and maintaining accurate information in digital databases, spreadsheets, and online systems. Responsibilities: •\\u2060 \\u2060Enter data accurately into spreadsheets, databases, and ', 'eadsheets, and online systems. Responsibilities: •\\u2060 \\u2060Enter data accurately into spreadsheets, databases, and online platforms. •\\u2060 \\u2060Organize and maintain digital records and documents. •\\u2060 \\u2060Revi']\ncapCase 0 0 []\ncapPartners 0 0 []\nintegrators 0 0 []\n\n",
+  "artifacts": [
+    "products/research/import-partner-dec27/commission-screen.json",
+    "products/receipts/TASK-179836560112.json"
+  ],
+  "request": {
+    "id": "TASK-179836560112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T10:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport html,re,json,hashlib\nd=Path('products/research/import-partner-dec27/')\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style).*?</\\1>','',s))).split())\nreport={}\nfor name in ('buyer-search','capCase','capPartners','integrators'):\n p=d/(name+'.html');s=p.read_text();t=clean(s)\n pat=r'\\b(?:csv|sku[s]?|product import|data migration|product data|catalogue|spreadsheet[s]?|woocommerce)\\b' if name=='buyer-search' else r'\\b(?:subcontract\\w*|supplier registration|request for proposals|request for quotation|apply to become|vendor registration|external suppliers|paid trial)\\b'\n matches=[t[max(0,m.start()-80):m.end()+100] for m in re.finditer(pat,t,re.I)]\n report[name]=dict(sha256=hashlib.sha256(p.read_bytes()).hexdigest(),pattern=pat,visible_text_chars=len(t),hits=matches,detail_links=len(set(re.findall('href=\"([^\"]*freelance-jobs/[^\"]*-[0-9]{5,})\"',s))))\n print(name,len(matches),report[name]['detail_links'],matches[:5])\nreport['scope']='Static HTML text screen only. PeoplePerHour returned a mixed project index despite the keywords parameter. Review relevant descriptions and original terms before relying on any match. The case study and vendor marketing alone do not establish a paid supplier invitation.'\np=d/'commission-screen.json';p.write_text(json.dumps(report,ensure_ascii=False,indent=2));assert json.loads(p.read_text())==report"
+      ],
+      "inputs": [
+        "products/research/import-partner-dec27/"
+      ],
+      "outputs": [
+        "products/research/import-partner-dec27/commission-screen.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798365601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179836560112",
+  "input_sha256": "a3b0050682c094134b9b4f2c5286e0c078aa02bf15bd4b4f5e5b245cd39f147c"
+}
