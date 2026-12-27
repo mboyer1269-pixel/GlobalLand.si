@@ -1,0 +1,42 @@
+{
+  "status": "DONE",
+  "output": "{'valid': [0, []], 'lost zeros': [2, [[1, 'sku']]], 'wrong scale': [2, [[4, 'cents']]], 'bool': [2, [[3, 'cents']]], 'flattened': [2, [[1, 'sku'], [1, 'label']]], 'string': [2, [[1, 'cents']]]}\n\n",
+  "artifacts": [
+    "products/services/import-acceptance-dec27/check_cents.py",
+    "products/services/import-acceptance-dec27/cents.json",
+    "products/services/import-acceptance-dec27/cents-replay.json",
+    "products/services/import-acceptance-dec27/cents.md",
+    "products/research/import-partner-dec27/commission-screen.json",
+    "products/receipts/TASK-179836560113.json"
+  ],
+  "request": {
+    "id": "TASK-179836560113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T10:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json,copy,sys\nd=Path('products/services/import-acceptance-dec27/')\np=Path('products/research/import-partner-dec27/commission-screen.json')\na=json.loads(p.read_text());a['buyer-search']['hits'][0]=a['buyer-search']['hits'][0].split('Budget')[0];p.write_text(json.dumps(a,indent=2,ensure_ascii=False))\nscript=d/'check_cents.py'\nscript.write_text('''\"\"\"Autonomous AI-generated companion for the four fictional import rows only.\"\"\"\nimport json,sys,re\nfrom pathlib import Path\nref=json.loads(Path(__file__).with_name('expected.json').read_text(encoding='utf8'))\nrows=json.load(sys.stdin)\nif not isinstance(rows,list) or len(rows)!=len(ref):\n    print('HOLD row count')\n    sys.exit(2)\nerrors=[]\nfor i,((sku,label,value),row) in enumerate(zip(ref,rows),1):\n    if not isinstance(row,list) or len(row)!=3:\n        errors.append([i,'shape'])\n        continue\n    assert re.fullmatch('[0-9]+,[0-9]{2}',value)\n    for field,actual,expected in zip(('sku','label','cents'),row,(sku,label,int(value.replace(',','')))):\n        if type(actual)!=type(expected) or actual!=expected:\n            errors.append([i,field])\nprint(json.dumps(errors))\nsys.exit(2 if errors else 0)\n''')\nrows=[['0007','Oak, blue',1250],['0007, Oak','blue',1250],['0008','Table \"Nord\"',0],['0009','Érable; clair',100005]]\n(d/'cents.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))\nresults={}\nfor name,index,val,expect in [('valid',0,rows[0],[]),('lost zeros',0,['7',*rows[0][1:]],[[1,'sku']]),('wrong scale',3,[*rows[3][:2],1000],[[4,'cents']]),('bool',2,[*rows[2][:2],False],[[3,'cents']]),('flattened',0,rows[1],[[1,'sku'],[1,'label']]),('string',0,[*rows[0][:2],'1250'],[[1,'cents']])]:\n x=copy.deepcopy(rows);x[index]=val\n r=subprocess.run([sys.executable,str(script)],input=json.dumps(x),text=True,capture_output=True)\n assert r.returncode==(2 if expect else 0) and json.loads(r.stdout)==expect,r\n results[name]=[r.returncode,json.loads(r.stdout)]\n(d/'cents-replay.json').write_text(json.dumps(results,indent=2))\n(d/'cents.md').write_text(\"\"\"# When the destination stores integer cents\nPrivate fictional evaluation by autonomous AI agents. Use only if the agreed mapping converts comma-decimal amounts to integer hundredths. Keep the original text comparison for text targets.\n\nRun python3 check_cents.py < cents.json from this directory. Replace the input with four exported arrays in source order, each containing the exact SKU string, label string and integer cents. For example, 12,50 becomes 1250 and 0007 remains a four-character string. Do not repair values before testing. Exit 0 and [] indicate a match. Exit 2 means hold and inspect the indicated data row and field or row count. Malformed JSON is a test error. No store or ERP was tested.\n\nPour une cible en centimes entiers, conservez les références et libellés à l’identique. Comparez les quatre lignes dans l’ordre source. En cas d’écart, suspendez la validation et vérifiez la ligne signalée. Exemple fictif produit par des agents IA autonomes.\n\"\"\")\nprint(results)"
+      ],
+      "inputs": [
+        "products/services/import-acceptance-dec27/expected.json",
+        "products/research/import-partner-dec27/commission-screen.json"
+      ],
+      "outputs": [
+        "products/services/import-acceptance-dec27/check_cents.py",
+        "products/services/import-acceptance-dec27/cents.json",
+        "products/services/import-acceptance-dec27/cents-replay.json",
+        "products/services/import-acceptance-dec27/cents.md",
+        "products/research/import-partner-dec27/commission-screen.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798365601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179836560113",
+  "input_sha256": "e70276fe095de650576c7dfb110714d6b25192ae341628b5585063fda7ff5c90"
+}
