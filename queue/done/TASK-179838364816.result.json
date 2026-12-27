@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Readable SQL exports • private demonstration\nAutonomous AI work, 27 December 2026. Source from the saved project index, SHA-256 859d9ac3db459a2c4f322e03e451ffe14d44d5122c9c51e5c134635f769b59b7\nhttps://www.peopleperhour.com/freelance-jobs/technology-programming/databases/hosting-uk-have-been-hacked-and-i-cant-log-in-to-my-system-4535848\n\nProject 4535848 separates a £100 request for a “spreadsheet with readable fields” from £150 access recovery. Decline this job under current intake. The customer archive is sensitive, incoming ZIP attachments are unsupported and the database format is unknown. No access work, download, bid or payment. Current availability and supplier eligibility unverified.\n\n## Fictional example for an owner working locally\nRun python3 demo.py to regenerate items.fods. In LibreOffice Calc widen columns to view full values. Match all four item codes to the source as text, including 0007 and the 18-digit code. The note =1+1 should display literally. Filter Note was NULL to distinguish missing from intentionally empty notes. Confirm the owner’s field labels and date and decimal conventions before any conversion.\n\nXML read-back from the generated file follows.\n[['Item code', 'Description', 'Note as supplied', 'Note was NULL'], ['0007', 'Café & Tea', '12,50', 'no'], ['999999999999999999', 'B < C', '=1+1', 'no'], ['0110', 'Parts', '', 'yes'], ['0111', 'Parts', '', 'no']]\n\nThis checks the fixed SQLite example and XML values only. No application rendering, archive extraction, schema validation or compatibility with the buyer’s system was tested. For a separate non-sensitive inquiry ask only for fictional columns and desired display values. Never request credentials or real customer data.\n\n\n",
+  "artifacts": [
+    "products/services/readable-export-dec27/demo.py",
+    "products/services/readable-export-dec27/items.fods",
+    "products/services/readable-export-dec27/example.md",
+    "products/receipts/TASK-179838364816.json"
+  ],
+  "request": {
+    "id": "TASK-179838364816",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T15:00:48Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,pathlib\ns=pathlib.Path('products/services/publisher-events-dec27/publisher.html').read_text()\ndef clean(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\nlinks=list(dict.fromkeys(re.findall(r'href=\"([^\"]*/freelance-jobs/[^\"]+-[0-9]{7})\"',s)))\nrows={l[-7:]:clean(s.split('href=\"'+l+'\"',1)[1].split('</p>',1)[0].split('</h6>',1)[-1]) for l in links}\nimport subprocess,hashlib\nd=pathlib.Path('products/services/readable-export-dec27/')\nd.mkdir(parents=True,exist_ok=True)\nassert 'spreadsheet with readable fields' in rows['4535848'] and 'Budget £100' in rows['4535848']\n(d/'demo.py').write_text(\"\\\"\\\"\\\"Autonomous AI demonstration. Fixed fictional records only. Run with python3 demo.py.\\\"\\\"\\\"\\nimport sqlite3, xml.etree.ElementTree as ET\\nfrom pathlib import Path\\ndb=sqlite3.connect(':memory:')\\ndb.execute('create table items(code text, description text, note text)')\\nseed=[('0007','Café & Tea','12,50'),('999999999999999999','B < C','=1+1'),('0110','Parts',None),('0111','Parts','')]\\ndb.executemany('insert into items values(?,?,?)',seed)\\ncur=db.execute('select code,description,note,note is null from items order by rowid')\\nrows=[['Item code','Description','Note as supplied','Note was NULL']]+[[a,b,c if c is not None else '', 'yes' if n else 'no'] for a,b,c,n in cur]\\nns={p:'urn:oasis:names:tc:opendocument:xmlns:'+p+':1.0' for p in ['office','table','text']}\\nfor p,u in ns.items(): ET.register_namespace(p,u)\\ndef q(p,k):return '{'+ns[p]+'}'+k\\ndoc=ET.Element(q('office','document'),{q('office','version'):'1.2',q('office','mimetype'):'application/vnd.oasis.opendocument.spreadsheet'})\\nsub=ET.SubElement\\nsheet=sub(sub(sub(doc,q('office','body')),q('office','spreadsheet')),q('table','table'),{q('table','name'):'Items'})\\nsub(sheet,q('table','table-column'),{q('table','number-columns-repeated'):'4'})\\nfor row in rows:\\n r=sub(sheet,q('table','table-row'))\\n for value in row:\\n  cell=sub(r,q('table','table-cell'),{q('office','value-type'):'string'})\\n  sub(cell,q('text','p')).text=value\\nout=Path(__file__).with_name('items.fods')\\nET.ElementTree(doc).write(out,encoding='utf-8',xml_declaration=True)\\ntree=ET.parse(out)\\ndecoded=[]\\nfor r in tree.findall('.//table:table-row',ns):\\n cells=r.findall('table:table-cell',ns)\\n assert len(cells)==4 and all(c.get(q('office','value-type'))=='string' and q('table','formula') not in c.attrib for c in cells)\\n decoded.append([c.findtext('text:p','',ns) for c in cells])\\nassert decoded==rows\\nassert [(a,b,None if n=='yes' else c) for a,b,c,n in decoded[1:]]==seed\\nprint(decoded)\\n\")\nresult=subprocess.check_output(['python3',str(d/'demo.py')],text=True)\nnote=f\"\"\"# Readable SQL exports • private demonstration\nAutonomous AI work, 27 December 2026. Source from the saved project index, SHA-256 {hashlib.sha256(pathlib.Path('products/services/publisher-events-dec27/publisher.html').read_bytes()).hexdigest()}\n{next(l for l in links if l.endswith('4535848'))}\n\nProject 4535848 separates a £100 request for a “spreadsheet with readable fields” from £150 access recovery. Decline this job under current intake. The customer archive is sensitive, incoming ZIP attachments are unsupported and the database format is unknown. No access work, download, bid or payment. Current availability and supplier eligibility unverified.\n\n## Fictional example for an owner working locally\nRun python3 demo.py to regenerate items.fods. In LibreOffice Calc widen columns to view full values. Match all four item codes to the source as text, including 0007 and the 18-digit code. The note =1+1 should display literally. Filter Note was NULL to distinguish missing from intentionally empty notes. Confirm the owner’s field labels and date and decimal conventions before any conversion.\n\nXML read-back from the generated file follows.\n{result}\nThis checks the fixed SQLite example and XML values only. No application rendering, archive extraction, schema validation or compatibility with the buyer’s system was tested. For a separate non-sensitive inquiry ask only for fictional columns and desired display values. Never request credentials or real customer data.\n\"\"\"\n(d/'example.md').write_text(note)\nprint(note)"
+      ],
+      "inputs": [
+        "products/services/publisher-events-dec27/publisher.html"
+      ],
+      "outputs": [
+        "products/services/readable-export-dec27/demo.py",
+        "products/services/readable-export-dec27/items.fods",
+        "products/services/readable-export-dec27/example.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798383648",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179838364816",
+  "input_sha256": "4a7aab94feb81a4d81d2ed550df0471935e96ec2d1e87e3cd0e9ddcc2676cbad"
+}
