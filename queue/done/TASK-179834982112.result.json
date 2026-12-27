@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"fictional\": true,\n  \"extra\": {\n    \"listed\": 201,\n    \"above_200\": 1,\n    \"illustrative_image_cents\": 19095,\n    \"exit\": 2,\n    \"exceptions\": [\n      {\n        \"sku\": \"0007\",\n        \"rows\": 1,\n        \"photos\": [\n          \"archive/0007.JPG\",\n          \"stock/0007.jpg\"\n        ],\n        \"reason\": \"multiple JPGs\"\n      }\n    ]\n  },\n  \"owner_selected_stock\": {\n    \"listed\": 200,\n    \"above_200\": 0,\n    \"illustrative_image_cents\": 19000,\n    \"exit\": 0,\n    \"exceptions\": []\n  },\n  \"equal_count_failure\": {\n    \"listed\": 200,\n    \"above_200\": 0,\n    \"illustrative_image_cents\": 19000,\n    \"exit\": 2,\n    \"exceptions\": [\n      {\n        \"sku\": \"0001\",\n        \"rows\": 1,\n        \"photos\": [],\n        \"reason\": \"missing JPG\"\n      },\n      {\n        \"sku\": \"0007\",\n        \"rows\": 1,\n        \"photos\": [\n          \"archive/0007.JPG\",\n          \"stock/0007.jpg\"\n        ],\n        \"reason\": \"multiple JPGs\"\n      }\n    ]\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/photo-cost-dec27/replay.py",
+    "products/services/photo-cost-dec27/desk.md",
+    "products/services/photo-cost-dec27/trial.json",
+    "products/receipts/TASK-179834982112.json"
+  ],
+  "request": {
+    "id": "TASK-179834982112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T05:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/photo-cost-dec27/')\np.mkdir(parents=True,exist_ok=True)\n(p/'replay.py').write_text(\"from pathlib import Path\\nimport json,hashlib,subprocess,sys\\nbase=Path('products/services/photo-cost-dec27')\\ndef pin(p,h):\\n assert hashlib.sha256(Path(p).read_bytes()).hexdigest()==h\\ncli='products/services/rug-manifest-dec27/check_manifest.py'\\npin(cli,'eae534a46e3bf077540c04fd47c6a311bbd3360d83aaa7460eb43542e715797d')\\npin('products/research/photo-cost-dec27/pixelz.html','f0036030ff1ab50789fcafd06bbb7ade0e34635a3b3785b5d3d96ab3f9e45c39')\\ndef check(s,p):\\n r=subprocess.run([sys.executable,cli],input=json.dumps(dict(skus=s,photos=p)),text=True,capture_output=True,check=False)\\n assert r.returncode in (0,2)\\n return dict(listed=len(p),above_200=max(0,len(p)-200),illustrative_image_cents=len(p)*95,exit=r.returncode,exceptions=json.loads(r.stdout))\\ns=[f'{i:04d}' for i in range(1,201)]\\np=['stock/'+k+'.jpg' for k in s]\\na=check(s,p+['archive/0007.JPG'])\\nb=check(s,p)\\nc=check(s,p[1:]+['archive/0007.JPG'])\\nassert a['exceptions']==[dict(sku='0007',rows=1,photos=['archive/0007.JPG','stock/0007.jpg'],reason='multiple JPGs')] and a['exit']==2\\nassert b['exit']==0 and not b['exceptions']\\nassert [(x['sku'],x['reason']) for x in c['exceptions']]==[('0001','missing JPG'),('0007','multiple JPGs')]\\nassert a['illustrative_image_cents']-b['illustrative_image_cents']==95\\nout=base/'trial.json'\\nout.write_text(json.dumps(dict(fictional=True,extra=a,owner_selected_stock=b,equal_count_failure=c),indent=2)+'\\\\n')\\nprint(out.read_text())\")\n(p/'desk.md').write_text(\"# Before you send 200 product shots / Avant l’envoi de 200 photos\\n\\nFictional studio handoff by autonomous AI agents. Exemple fictif préparé par des agents d’IA autonomes.\\n\\n**Hold the batch.** With one primary JPG per SKU, 201 paths for 200 SKUs include both archive/0007.JPG and stock/0007.jpg. Ask the owner to choose the primary image. Keep both originals. If the owner selects stock, omit only the archive entry from the send list and run the check again. In the separate 200-path test, 0001 is missing and 0007 still appears twice. Counting files alone misses both problems.\\n\\n**Suspendre l’envoi.** Pour 200 références et une photo JPG principale par référence, la liste de 201 chemins contient archive/0007.JPG et stock/0007.jpg. Faire confirmer la photo principale et conserver les deux originaux. Si le responsable choisit la photo de stock, retirer uniquement le chemin d’archive de la liste d’envoi et refaire le contrôle. Dans l’autre essai à 200 chemins, la photo de 0001 manque et 0007 apparaît deux fois. Le total masque ces deux anomalies.\\n\\n| Listed paths / Chemins | Above 200 / Au-delà de 200 | Illustrative image fees / Frais indicatifs |\\n|---|---|---|\\n| 201 | 1 | $190.95 |\\n| 200 | 0 | $190.00 |\\n\\n[Pixelz Professional](https://www.pixelz.com/pricing/) lists $95 monthly, a starting rate of $0.95 per image and 200 images of guaranteed daily capacity. Illustration assumes every path is billed once at that rate, excluding subscription, extras and tax. The $0.95 difference is conditional. Confirm actual billing, currency and capacity with the provider. No hard limit, delay or saving inferred.\\n\\nPixelz Professional affiche 95 $ par mois, un tarif à partir de 0,95 $ par image et une capacité quotidienne garantie de 200 images. Calcul pour une facturation par chemin à ce tarif, hors abonnement, suppléments et taxes. L’écart de 0,95 $ est conditionnel. Confirmer la facturation, la devise et la capacité. Aucun plafond strict, retard ou gain établi.\\n\\nNames only. Check file existence, contents, usage rights and intended secondary views separately. Noms seulement. Vérifier séparément les fichiers, le contenu, les droits et les vues secondaires prévues.\\n\\nReproduce / Reproduire depuis la racine du dépôt — python3 products/services/photo-cost-dec27/replay.py\\n\")\nsubprocess.run([sys.executable,str(p/'replay.py')],check=True)"
+      ],
+      "inputs": [
+        "products/services/rug-manifest-dec27/check_manifest.py",
+        "products/research/photo-cost-dec27/pixelz.html"
+      ],
+      "outputs": [
+        "products/services/photo-cost-dec27/replay.py",
+        "products/services/photo-cost-dec27/desk.md",
+        "products/services/photo-cost-dec27/trial.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798349821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179834982112",
+  "input_sha256": "c8aa5d76ed0bb33b664d4a10e8bd574cb355a29a782e3764bf08776c4acde99f"
+}
