@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{'publisher': {'ids': ['4535772', '4535774', '4535782', '4535783', '4535795', '4535811', '4535816', '4535824', '4535828', '4535829', '4535830', '4535835', '4535838', '4535840', '4535847', '4535848', '4535854', '4535857', '4535871', '4535872'], 'visible_hash': '3d04d71337fccd51b6a92ddc2ec973c300493f7bff04a562666fb18c88c119eb', 'hits': {'reconcil': 0, 'payout': 0, 'publisher': 0, 'commission statement': 0, 'affiliate revenue': 0}}, 'affiliate': {'ids': ['4535772', '4535774', '4535782', '4535783', '4535795', '4535811', '4535816', '4535824', '4535828', '4535829', '4535830', '4535835', '4535838', '4535840', '4535847', '4535848', '4535854', '4535857', '4535871', '4535872'], 'visible_hash': '3d04d71337fccd51b6a92ddc2ec973c300493f7bff04a562666fb18c88c119eb', 'hits': {'reconcil': 0, 'payout': 0, 'publisher': 0, 'commission statement': 0, 'affiliate revenue': 0}}} [('bad_distinct', '2026-12', 1550), ('bad_distinct', '2027-01', 500), ('bad_join', '2026-12', 3950), ('bad_join', '2027-01', 500), ('day', '2026-12-30', 2400), ('day', '2026-12-31', 350), ('day', '2027-01-01', 500), ('month', '2026-12', 2750), ('month', '2027-01', 500)]\n{'clean': [], 'offset': [['2026-12-30', 'count difference', -2], ['2026-12-31', 'count difference', 2]], 'missing': [['2026-12-30', 'missing']], 'duplicate': [['2026-12-31', 'duplicate']], 'basis': [['2027-01-01', 'wrong basis', 'application', 'click']], 'rounding': [['2026-12-30', 'rate or rounding difference in cents', -1]]}\n\n",
+  "artifacts": [
+    "products/services/publisher-events-dec27/demo.py",
+    "products/services/publisher-events-dec27/report.json",
+    "products/services/publisher-events-dec27/source.json",
+    "products/receipts/TASK-179838180214.json"
+  ],
+  "request": {
+    "id": "TASK-179838180214",
+    "type": "TOOL",
+    "submitted_by": "STATIC_REPORT_BUYER",
+    "created_at": "2026-12-27T14:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,subprocess,sys,re,html,json,hashlib\np=Path('products/services/publisher-events-dec27/')\np.mkdir(parents=True,exist_ok=True)\nsql=Path('products/services/chart-acceptance-dec27/rollup.sql').read_text()\nprior=sqlite3.connect(':memory:').execute(sql).fetchall()\nassert ('month','2026-12',2750) in prior\nscreen={}\nfor name in ['publisher','affiliate']:\n s=(p/(name+'.html')).read_text()\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style).*?</\\1>','',s))).split())\n ids=sorted(set(re.findall(r'href=\"[^\"]+/freelance-jobs/[^\"]+-(\\d{6,})\"',s)))\n screen[name]=dict(ids=ids,visible_hash=hashlib.sha256(t.encode()).hexdigest(),hits={k:t.lower().count(k) for k in ['reconcil','payout','publisher','commission statement','affiliate revenue']})\nprint(screen,prior)\n(p/'source.json').write_text(json.dumps(dict(screen=screen,prior=prior)))\n(p/'demo.py').write_text(\"from decimal import Decimal as D, ROUND_HALF_UP\\nfrom collections import defaultdict\\nimport json\\nrates={'click':D('0.125'),'application':D('1.505')}\\ndef cents(n,b):\\n return int((n*rates[b]*100).quantize(D('1'),rounding=ROUND_HALF_UP))\\ndays=['2026-12-30','2026-12-31','2027-01-01']\\nevents=list(zip(days,['click','click','application'],[3,5,2]))\\nclean=[(d,b,n,cents(n,b)) for d,b,n in events]\\ndef check(rows):\\n groups=defaultdict(list)\\n for r in rows: groups[r[0]].append(r)\\n issues=[]\\n for d,b,n in events:\\n  g=groups[d]\\n  if len(g)!=1:\\n   issues.append([d,'duplicate' if g else 'missing'])\\n   continue\\n  _,basis,count,amount=g[0]\\n  if basis!=b:\\n   issues.append([d,'wrong basis',b,basis])\\n   continue\\n  if count!=n: issues.append([d,'count difference',count-n])\\n  if amount!=cents(count,b): issues.append([d,'rate or rounding difference in cents',amount-cents(count,b)])\\n for d in groups.keys()-set(days): issues.append([d,'unexpected'])\\n return dict(statement=rows,raw_statement_cents=sum(r[3] for r in rows),issues=issues)\\ncases={'clean':clean,'offset':[(days[0],'click',1,13),(days[1],'click',7,88),clean[2]],'missing':clean[1:],'duplicate':clean+[clean[1]],'basis':clean[:2]+[(days[2],'click',2,25)],'rounding':[(days[0],'click',3,37)]+clean[1:]}\\nresults={k:check(v) for k,v in cases.items()}\\nassert [len(r['issues']) for r in results.values()]==[0,2,1,1,1,1]\\nassert results['clean']['raw_statement_cents']==results['offset']['raw_statement_cents']==402\\nassert [r[2] for r in results['offset']['issues']]==[-2,2]\\nassert cents(8,'click')==100 and sum(r[3] for r in clean[:2])==101\\nprint(json.dumps(dict(fictional_daily_events=events,expected_cents=402,cases=results),indent=2))\\n\")\nresult=subprocess.check_output([sys.executable,str(p/'demo.py')],text=True)\n(p/'report.json').write_text(result)\nprint({k:r['issues'] for k,r in json.loads(result)['cases'].items()})"
+      ],
+      "inputs": [
+        "products/services/publisher-events-dec27/",
+        "products/services/chart-acceptance-dec27/rollup.sql"
+      ],
+      "outputs": [
+        "products/services/publisher-events-dec27/demo.py",
+        "products/services/publisher-events-dec27/report.json",
+        "products/services/publisher-events-dec27/source.json"
+      ],
+      "mission_id": "PUBLISHER-PAYOUT-STATEMENT-DEC27"
+    },
+    "description": "Broker action during THINK-1798381802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179838180214",
+  "input_sha256": "1b084b10292d372394a0b74930442c888eb5bf33019b4437b9299403013adfd9"
+}
