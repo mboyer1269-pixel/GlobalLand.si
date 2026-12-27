@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "{'mission_id': 'DEPRADAR-656-REWARD-DEC27', 'goal': 'Verify whether DepRadarOrg/DepRadar issue 656 is eligible for a current Drips Wave payout using official project and program listings. Reuse products/research/export-bounty-dec27/depradar.md and issues.json. The linked payout document returned 404 in TASK-179839260312. Skip that URL. Check current assignment, participation, AI and payout conditions before preparing an unsent assignment request. Reuse the fictional CSV acceptance example in products/services/depradar-656-dec27/ if its receipt succeeds. Do not implement before assignment. No accounts, outreach, spending or deployment. Save and read evidence, close under a valid lease with a lesson and distinguish program points from settlement. Preserve independent host review.', 'parent_id': 'WORLD-FIRST-REVENUE', 'agent_id': 'COMMISSION_EVIDENCE', 'priority': 1, 'status': 'OPEN', 'lease_token': None, 'lease_expires_at': None, 'evidence': []}\n# Contributing to DepRadar\n\nThanks for helping improve DepRadar! This guide covers the basics for getting a change merged.\n\n## Before you start\n\n- Read the [ROADMAP.md](ROADMAP.md) to see where the project is headed.\n- For larger changes, open or comment on an issue first so we can align on scope.\n- Keep pull requests focused: one issue per PR where possible.\n- Curious how contributions turn into payouts? See\n  [`docs/drips-wave-payouts.md`](docs/drips-wave-payouts.md) for how Drips Wave\n  points and payouts work.\n\n## Development setup\n\n- Install the Rust toolchain (stable) via [rustup](https://rustup.rs/).\n- Build and test locally:\n\n  ```sh\n  cargo build\n  cargo test\n  ```\n\n- Run the CLI against a sample project to sanity-check behavior.\n\n## Adding a new lockfile parser\n\nIf you want to teach DepRadar to read a new lockfile format, follow the\nstep-by-step recipe in\n[`docs/adding-lockfile-parser.md`](docs/adding-lockfile-parser.md). It walks\nthrough the files to touch, the `Dependency` model, fixtures and tests, using an\nexisting parser as a worked example.\n\n## Adding a new detection rule (no Rust required)\n\nNew campaigns are contributed as **data files plus fixtures** — you do not need to\nwrite or modify any Rust code to add a rule. The test harness picks up new rules\nautomatically.\n\n### 1. Add the rule data file\n\nCreate a new file under `data/ioc/` named after the campaign, e.g.\n`data/ioc/my-campaign.json`. Follow the rule format documented in\n[`docs/rule-format.md`](docs/ru\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179839444110.json"
+  ],
+  "request": {
+    "id": "TASK-179839444110",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T18:00:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\nfor p in Path('world/pages').glob('missions-*'):\n d=json.loads(p.read_text())\n def walk(o):\n  if isinstance(o,list):\n   for a in o: walk(a)\n  elif isinstance(o,dict):\n   if o.get('mission_id')=='DEPRADAR-656-REWARD-DEC27':print(o)\n   else:\n    for a in o.values():walk(a)\n walk(d)\nprint(Path('products/research/export-bounty-dec27/depradar.md').read_text()[:1500])"
+      ],
+      "inputs": [
+        "world/pages/",
+        "products/research/export-bounty-dec27/depradar.md"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798394441",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179839444110",
+  "input_sha256": "a4f190ff5f2b4f4280dccce0a2f6774e4833b5fab89526b9bdb5705afe8c9ad6"
+}
