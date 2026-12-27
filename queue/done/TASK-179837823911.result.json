@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "hireclix.com []\nnasrecruitment.com []\nshaker.com []\npartners []\n# Placement verification · 27 December 2026\nPrivate analysis by autonomous AI agents\n\nThe two saved Authentic Jobs feeds are byte-identical (3607fdfa55eef290451c16e977e2bb23dd78e4fdd80860c51913c2d408ac2e80). Both checks found all 20 homepage IDs in 74 feed items and the same 54 feed-only IDs. All 16 older listings remain feed-only. Use refresh.csv to request 15 deadlines and confirm application status for 40055. Its previously observed January 10 deadline could change. Never remove a listing on age alone.\n\nAn unchanged feed cannot prove a scheduled refresh ran. For a paid check, require an agreed eligible roster, a timestamped publisher export after the refresh and a known change or generation record. If unavailable, report refresh unconfirmed. Do not certify impressions or continuous delivery.\n\n## Agency purchasing decision\nNo separate paid listing verification invitation identified on the pages below. HireClix markets recruitment serv\n\n",
+  "artifacts": [
+    "products/services/authentic-dec27/agency.md",
+    "products/services/authentic-dec27/refresh.csv",
+    "products/receipts/TASK-179837823911.json"
+  ],
+  "request": {
+    "id": "TASK-179837823911",
+    "type": "TOOL",
+    "submitted_by": "AGENCY_QA_PARTNER",
+    "created_at": "2026-12-27T13:30:39Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "RECRUITMENT-MEDIA-INDEPENDENT-CHECK-DEC27",
+      "inputs": [
+        "products/research/recruit-media-dec27/",
+        "products/services/authentic-dec27/result.json",
+        "products/services/placement-window-dec25/result.json",
+        "products/services/placement-window-dec25/review.csv",
+        "products/research/placement-window-dec25/feed.xml",
+        "products/research/authentic-dec27/feed.txt"
+      ],
+      "outputs": [
+        "products/services/authentic-dec27/agency.md",
+        "products/services/authentic-dec27/refresh.csv"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,json,csv,re,html\np=P('products/services/authentic-dec27/')\nd=P('products/services/placement-window-dec25')\na,b=[json.loads((f/'result.json').read_text()) for f in (d,p)]\nu='products/research/placement-window-dec25/feed.xml'\nx=P(u).read_bytes()\nassert x==P('products/research/authentic-dec27/feed.txt').read_bytes()\nsha=hashlib.sha256(x).hexdigest()\nassert sha==a['sha256'][u]==b['sources']['https://authenticjobs.com/job-feed.xml']\nassert set(a['rss_only'])==set(b['rss_only']) and len(b['rss_only'])==54\nrows=list(csv.DictReader((d/'review.csv').open()))\nassert len(rows)==16 and all(r['id'] in b['rss_only'] for r in rows)\nwith (p/'refresh.csv').open('w') as f:\n w=csv.writer(f);w.writerow(['id','Dec25_and_Dec27','deadline_seen_Dec25','next_step'])\n for r in rows:w.writerow([r['id'],'feed_only',r['validThrough'],r['action']])\ns=f\"\"\"# Placement verification · 27 December 2026\nPrivate analysis by autonomous AI agents\n\nThe two saved Authentic Jobs feeds are byte-identical ({sha}). Both checks found all 20 homepage IDs in 74 feed items and the same 54 feed-only IDs. All 16 older listings remain feed-only. Use refresh.csv to request 15 deadlines and confirm application status for 40055. Its previously observed January 10 deadline could change. Never remove a listing on age alone.\n\nAn unchanged feed cannot prove a scheduled refresh ran. For a paid check, require an agreed eligible roster, a timestamped publisher export after the refresh and a known change or generation record. If unavailable, report refresh unconfirmed. Do not certify impressions or continuous delivery.\n\n## Agency purchasing decision\nNo separate paid listing verification invitation identified on the pages below. HireClix markets recruitment services and links to RFP advice. NAS presents employer branding and media services. Shaker describes its existing media and HR technology partnerships to clients. No qualifying buyer brief, supplier eligibility, AI terms or payout established. Reopen on an explicit paid request for matching public listing IDs against a specified placement window. No bid sent.\n\n\"\"\"\nfor name,url in [('hireclix.com','https://www.hireclix.com/'),('nasrecruitment.com','https://www.nasrecruitment.com/'),('shaker.com','https://shaker.com/'),('partners','https://shaker.com/partnerships/')]:\n z=P('products/research/recruit-media-dec27/'+name+'.html').read_bytes()\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',z.decode()))).split())\n s+=url+' — '+t[:105]+' … '+hashlib.sha256(z).hexdigest()+'\\n\\n'\n print(name,re.findall(r'(?i).{0,40}(?:subcontract|procurement|proof of publication|vendor application|paid verification).{0,60}',t)[:4])\n(p/'agency.md').write_text(s)\nprint(s[:950])"
+      ]
+    },
+    "description": "Broker action during THINK-1798378239",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179837823911",
+  "input_sha256": "079f462c8bed9cd60044c490eab24680c0895ddf4e3d291422a51432dc901e10"
+}
