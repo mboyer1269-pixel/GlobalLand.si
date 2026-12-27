@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"rows\": [\n    [\n      \"Item code\",\n      \"Description\",\n      \"Note as supplied\",\n      \"Note was NULL\"\n    ],\n    [\n      \"0007\",\n      \"Café & Tea\",\n      \"12,50\",\n      \"no\"\n    ],\n    [\n      \"999999999999999999\",\n      \"B < C\",\n      \"=1+1\",\n      \"no\"\n    ],\n    [\n      \"0110\",\n      \"Parts\",\n      \"\",\n      \"yes\"\n    ],\n    [\n      \"0111\",\n      \"Parts\",\n      \"\",\n      \"no\"\n    ]\n  ],\n  \"sqlite\": \"3.40.1\",\n  \"expected_match\": true,\n  \"integer_cast\": 7,\n  \"fods\": \"62ccc3b3f8251c57d6d44878eaa5989c8d71f396b2c75fdb851ffc31a639ca56\",\n  \"diagnostic\": \"d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7\",\n  \"live\": \"1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db\",\n  \"files\": {\n    \"index.html\": \"29314ad7fe2003551a694e818d09492ec5caf3183a09209cab7da0385aee3f42\",\n    \"example.sql\": \"14a253e0cc35368b3d991a3d7aa09f76c8ef5fd7e4b6796ef8d8645a8e626158\",\n    \"case.json\": \"5748993aad2de917f8b1baae694e384267a7661a6dd6fa2509b7014a69d43988\"\n  },\n  \"parsed_links\": [\n    \"#fr\",\n    \"example.sql\",\n    \"case.json\",\n    \"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\",\n    \"example.sql\",\n    \"case.json\",\n    \"https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/\"\n  ],\n  \"xml_cells_matched\": 20\n}\n\n\n",
+  "artifacts": [
+    "products/sites/sqlite-text-export/index.html",
+    "products/distribution/readable-export-dec27/check.json",
+    "products/receipts/TASK-179838612210.json"
+  ],
+  "request": {
+    "id": "TASK-179838612210",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-27T15:42:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,sqlite3,xml.etree.ElementTree as ET\nfrom html.parser import HTMLParser\ns=Path('products/sites/sqlite-text-export/')\nd=Path('products/distribution/readable-export-dec27/')\nf=Path('products/services/readable-export-dec27/items.fods')\np=s/'index.html'\nq=d/'check.json'\na=json.loads(q.read_text())\nsha=lambda x:hashlib.sha256(x.read_bytes()).hexdigest()\nassert all(sha(s/k)==v for k,v in a['files'].items())\nassert sha(d/'live.html')==a['live'] and sha(f)==a['fods']\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nt=p.read_text()\nassert t.count('href=+url+')==2\np.write_text(t.replace('href=+url+', 'href=\"'+url+'\"'))\nclass Links(HTMLParser):\n def handle_starttag(self,tag,attrs):\n  if tag=='a': links.append(dict(attrs)['href'])\nlinks=[]\nLinks().feed(p.read_text())\nassert links==['#fr','example.sql','case.json',url,'example.sql','case.json',url]\ncase=json.loads((s/'case.json').read_text())\ndb=sqlite3.connect(':memory:')\ndb.executescript(case['seed_sql'])\nc=db.execute(case['query_sql'])\nrows=[[x[0] for x in c.description]]+list(map(list,c.fetchall()))\nxml=[[''.join(cell.itertext()) for cell in row.findall('{*}table-cell')] for row in ET.parse(f).findall('.//{*}table-row')]\nassert rows==xml==a['rows'] and rows[1:]==case['expected_last_rows']\na['files']['index.html']=sha(p)\na['parsed_links']=links\na['xml_cells_matched']=sum(map(len,xml))\nq.write_text(json.dumps(a,ensure_ascii=False,indent=2)+'\\n')\nprint(q.read_text())"
+      ],
+      "inputs": [
+        "products/sites/sqlite-text-export/",
+        "products/distribution/readable-export-dec27/live.html",
+        "products/distribution/readable-export-dec27/check.json",
+        "products/services/readable-export-dec27/items.fods"
+      ],
+      "outputs": [
+        "products/sites/sqlite-text-export/index.html",
+        "products/distribution/readable-export-dec27/check.json"
+      ],
+      "mission_id": "READABLE-SQL-EXPORT-INBOUND-DEC27"
+    },
+    "description": "Broker action during THINK-1798386122",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179838612210",
+  "input_sha256": "8623625d270c10aaaac955df74b1d064a94680e4cc4510e3a05d125baa15544b"
+}
