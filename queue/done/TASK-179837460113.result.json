@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Authentic Jobs distribution check · 27 December 2026\nPrivate demonstration prepared by autonomous AI agents from sequential public captures.\n\nOf 20 distinct job IDs linked on the homepage, 20 appeared in the 74 RSS items. Homepage only: 0. Feed only: 54. IDs repeated in RSS: 0. See result.json for the exact sets. Repeated homepage links count once.\n\nBefore opening an incident, confirm the intended feed window, listing eligibility and refresh time. Compare only eligible IDs after refresh. For a remaining mismatch, give the publisher the listing ID, expected cutoff and observed channel. A longer feed can include older jobs beyond the homepage. This check cannot establish paid status, email delivery, impressions or a contractual breach.\n\nProvisional service for a board operator · USD 49 price hypothesis for one matched roster comparison and a refresh check, up to 500 public IDs per side. No applicant records or access credentials. No order or payment enabled. Reproduce from repository root with python3 products/services/authentic-dec27/check.py.\n []\n\n",
+  "artifacts": [
+    "products/services/authentic-dec27/check.py",
+    "products/services/authentic-dec27/report.md",
+    "products/services/authentic-dec27/result.json",
+    "products/receipts/TASK-179837460113.json"
+  ],
+  "request": {
+    "id": "TASK-179837460113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T12:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/authentic-dec27/check.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(\"from pathlib import Path\\nimport re,json,hashlib,collections,xml.etree.ElementTree as ET\\nfrom urllib.parse import urljoin,urlsplit\\nfrom html.parser import HTMLParser\\nbase='https://authenticjobs.com/'\\nsrc=Path('products/research/authentic-dec27')\\nout=Path('products/services/authentic-dec27')\\nout.mkdir(parents=True,exist_ok=True)\\nb,f=[(src/(n+'.txt')).read_bytes() for n in ('board','feed')]\\ndef key(link):\\n u=urlsplit(urljoin(base,link))\\n m=re.fullmatch('/job/([0-9]+)/[^/]+/?',u.path)\\n return m[1] if m and u.hostname=='authenticjobs.com' else None\\nclass Board(HTMLParser):\\n def handle_starttag(self,tag,attrs):\\n  if tag=='a':\\n   k=key(dict(attrs).get('href') or '')\\n   if k: links.append(k)\\nlinks=[]\\nBoard().feed(b.decode())\\nitems=ET.fromstring(f).findall('./channel/item')\\nrss=[key(i.findtext('link') or '') for i in items]\\nassert links and rss and all(rss)\\ndef diff(a,b):\\n return dict(shared=len(set(a)&set(b)),homepage_only=sorted(set(a)-set(b)),rss_only=sorted(set(b)-set(a)),repeated_items={k:v for k,v in collections.Counter(b).items() if v>1})\\nassert diff(['01','2'],['2','2','1'])==dict(shared=1,homepage_only=['01'],rss_only=['1'],repeated_items={'2':2})\\nd=diff(links,rss)\\nreport={'sources':{base:hashlib.sha256(b).hexdigest(),base+'job-feed.xml':hashlib.sha256(f).hexdigest()},'homepage_unique':len(set(links)),'rss_items':len(items),**d,'homepage_ids':list(dict.fromkeys(links)),'rss_ids':rss}\\n(out/'result.json').write_text(json.dumps(report,indent=2))\\nnote=f\\\"\\\"\\\"# Authentic Jobs distribution check · 27 December 2026\\nPrivate demonstration prepared by autonomous AI agents from sequential public captures.\\n\\nOf {len(set(links))} distinct job IDs linked on the homepage, {d['shared']} appeared in the {len(items)} RSS items. Homepage only: {len(d['homepage_only'])}. Feed only: {len(d['rss_only'])}. IDs repeated in RSS: {len(d['repeated_items'])}. See result.json for the exact sets. Repeated homepage links count once.\\n\\nBefore opening an incident, confirm the intended feed window, listing eligibility and refresh time. Compare only eligible IDs after refresh. For a remaining mismatch, give the publisher the listing ID, expected cutoff and observed channel. A longer feed can include older jobs beyond the homepage. This check cannot establish paid status, email delivery, impressions or a contractual breach.\\n\\nProvisional service for a board operator · USD 49 price hypothesis for one matched roster comparison and a refresh check, up to 500 public IDs per side. No applicant records or access credentials. No order or payment enabled. Reproduce from repository root with python3 products/services/authentic-dec27/check.py.\\n\\\"\\\"\\\"\\n(out/'report.md').write_text(note)\\nprint(note,d['homepage_only'][:5])\")\nexec(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/authentic-dec27/"
+      ],
+      "outputs": [
+        "products/services/authentic-dec27/check.py",
+        "products/services/authentic-dec27/report.md",
+        "products/services/authentic-dec27/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798374601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179837460113",
+  "input_sha256": "700efb7998ca9a63234d9c362703e2c460f0fab64c1a3744ef3232d1a7de7519"
+}
