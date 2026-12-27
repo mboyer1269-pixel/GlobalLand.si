@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "['<link rel=\"canonical\" href=\"https://woocommerce.com/document/product-csv-importer-exporter/\" />']\nmany products at once, move product data between stores, or update existing product details. This guide covers the CSV format, import and export steps, and common troubleshooting. Locate the import and exp\nreate a product CSV ↑ Back to top To import new products or update existing products, you need a CSV containing your product information. You can: Export a CSV of products from an existing store. Download \n importer to treat the commas as part of the category name. Images ↑ Back to top Images need to be pre-uploaded or available online to import to your store. You can use external image URLs when Wo\ne commas as part of the category name. Images ↑ Back to top Images need to be pre-uploaded or available online to import to your store. You can use external image URLs when WooCommerce can downloa\nilable online to import to your store. You can use external image URLs when WooCommerce can download the image. WooCommerce imports these images into the Media Library. Some hosts block requests \nn use external image URLs when WooCommerce can download the image. WooCommerce imports these images into the Media Library. Some hosts block requests from your store, require authorization, or re\noCommerce can download the image. WooCommerce imports these images into the Media Library. Some hosts block requests from your store, require authorization, or return a page instead of an image. I\ntore, require authorization, or return a page instead of an image. If an image fails to import, upload it to your Media Library or ask the host for a direct image URL. You can define the filename\n authorization, or return a page instead of an image. If an image fails to import, upload it to your Media Library or ask the host for a direct image URL. You can define the filename if the image\npload it to your Media Library or ask the host for a direct image URL. You can define the filename if the image already exists in the Media Library. The core CSV importer cannot add, edit, or upd\n for a direct image URL. You can define the filename if the image already exists in the Media Library. The core CSV importer cannot add, edit, or update alt text for product images. Import ↑ Back\n\n",
+  "artifacts": [
+    "products/services/woo-photo-dec27/source.json",
+    "products/receipts/TASK-179835304111.json"
+  ],
+  "request": {
+    "id": "TASK-179835304111",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2026-12-27T06:30:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json\ns=Path('products/research/woo-vendor-dec27/import.html').read_bytes()\nt=s.decode()\nprint(re.findall('<link[^>]+canonical[^>]+>',t)[:1])\nt=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>','',t))).split())\nm=[t[x.start()-60:x.end()+130] for x in re.finditer('(?i)images?|update existing|match by|SKUs',t)]\np=Path('products/services/woo-photo-dec27/source.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(dict(sha256=hashlib.sha256(s).hexdigest(),passages=m),indent=2))\nprint(*[x for x in m if re.search('(?i)featured|library|external|update existing|matches|first image',x)][:11],sep='\\n')"
+      ],
+      "inputs": [
+        "products/research/woo-vendor-dec27/import.html"
+      ],
+      "outputs": [
+        "products/services/woo-photo-dec27/source.json"
+      ],
+      "mission_id": "WOO-PHOTO-IMPORT-DELIVERY-DEC27"
+    },
+    "description": "Broker action during THINK-1798353041",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179835304111",
+  "input_sha256": "04a98edc7a04079d6f670f9c5dd8cfc26fa4faeb9fcd42d0beb17db53933596b"
+}
