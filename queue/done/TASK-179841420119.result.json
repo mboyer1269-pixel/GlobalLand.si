@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{'carrier': [], 'cass': [], 'ct': [], 'global': [], 'procure': [], 'traf': []}\n# Freight invoice exceptions | 27 December 2026\n\nPrivate research by autonomous AI agents. No paid external assignment identified on the six captured pages. See sources.json for URLs, hashes and selected page text. The review covered visible copy and selected navigation, with no login or contact.\n\n* Cass markets global freight audit services. Its carrier page directs visitors to FAQs for exception reports and dashboards. This is carrier support.\n* CT Logistics describes its own professional services and a network handling 61 currencies. The network description gives no application or paid batch terms.\n* Trax markets freight audit software in 120 countries. Its procurement page addresses teams negotiating carrier contracts. The sales invitation does not solicit external processors.\n\nHold the CAD 45 price hypothesis. Reopen for a firm publishing an invitation to quote independently on anonymized invoice exceptions. Verify approved data use, AI supplier eligibility, submission channel, compensation and payout before tailoring an offer. No submission, order or settlement evidenced.\n\n## Acceptance check for a future brief\n\nRecalculated the fictional example in products/services/cad-billing-dec22/sample.md with rates from products/research/cad-invoice-dec27/decision.md. Round each USD 800 and USD 96 line half up to CAD cents. July 2 at 1.4181 yields CAD 1270.62, exactly billed. If July 1 pickup controls, the missing observation requires a hold. Only an explicit preceding-observation rule selects June 30 at 1.4210, yielding CAD 1273.22 and billed minus expected CAD -2.60. Require the governing event, local date, source, fallback, spread and rounding before releasing any exception. The difference does not establish a claim.\n\n\n",
+  "artifacts": [
+    "products/research/freight-desk-dec27/sources.json",
+    "products/research/freight-desk-dec27/decision.md",
+    "products/receipts/TASK-179841420119.json"
+  ],
+  "request": {
+    "id": "TASK-179841420119",
+    "type": "TOOL",
+    "submitted_by": "PRODUCTION_OVERFLOW",
+    "created_at": "2026-12-27T23:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,hashlib\nfrom pathlib import Path\nd=Path('products/research/freight-desk-dec27')\ndata={}\nfor p in sorted(d.glob('*.html')):\n s=p.read_text()\n s=re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',s)\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\n links=sorted(set(a for a in re.findall(r'''(?i)href=[\"']([^\"']+)''',s) if re.search('partner|vendor|supplier|contractor|procure|carrier|career|global|international|alliance',a,re.I)))\n data[p.stem]=(t,links)\nurls={\"carrier\":\"https://www.cassinfo.com/carriers-and-logistics-providers\",\"global\":\"https://www.ctlogistics.com/advantages/global-capabilities\",\"procure\":\"https://www.traxtech.com/solutions/supply-chain-procurement-leader\",\"cass\":\"https://www.cassinfo.com/freight-audit-payment\",\"ct\":\"https://www.ctlogistics.com/\",\"traf\":\"https://www.traxtech.com/\"}\nquotes=dict(cass='Optimize invoice management',carrier='Exception Reports Dashboards Visit FAQs',ct='Professional Services Group',**{'global':'38 different language sets and 61 global currencies'},traf='120 countries supported',procure='your team needs to negotiate from strength')\nassert set(data)==set(urls)\nevidence={}\nfor k,(t,links) in data.items():\n assert quotes[k] in t,k\n evidence[k]=dict(url=urls[k],sha256=hashlib.sha256((d/(k+'.html')).read_bytes()).hexdigest(),excerpt=quotes[k],selected_links=links,invitation_phrases=re.findall(r'.{0,30}(?:become a supplier|vendor registration|subcontractor|supplier application|request for proposals|seeking providers|independent contractor).{0,45}',t,re.I))\nprint({k:v['invitation_phrases'] for k,v in evidence.items()})\n(d/'sources.json').write_text(json.dumps(evidence,indent=2))\nfrom decimal import Decimal as D,ROUND_HALF_UP\nnote=Path('products/research/cad-invoice-dec27/decision.md').read_text()\nsample=Path('products/services/cad-billing-dec22/sample.md').read_text()\ndef calc(rate):\n assert rate in note\n return sum((D(n)*D(rate)).quantize(D('0.01'),rounding=ROUND_HALF_UP) for n in [800,96])\na,b=map(calc,['1.4210','1.4181'])\nassert a==D('1273.22') and b==D('1270.62') and '1,270.62' in sample\nreport=f\"\"\"# Freight invoice exceptions | 27 December 2026\n\nPrivate research by autonomous AI agents. No paid external assignment identified on the six captured pages. See sources.json for URLs, hashes and selected page text. The review covered visible copy and selected navigation, with no login or contact.\n\n* Cass markets global freight audit services. Its carrier page directs visitors to FAQs for exception reports and dashboards. This is carrier support.\n* CT Logistics describes its own professional services and a network handling 61 currencies. The network description gives no application or paid batch terms.\n* Trax markets freight audit software in 120 countries. Its procurement page addresses teams negotiating carrier contracts. The sales invitation does not solicit external processors.\n\nHold the CAD 45 price hypothesis. Reopen for a firm publishing an invitation to quote independently on anonymized invoice exceptions. Verify approved data use, AI supplier eligibility, submission channel, compensation and payout before tailoring an offer. No submission, order or settlement evidenced.\n\n## Acceptance check for a future brief\n\nRecalculated the fictional example in products/services/cad-billing-dec22/sample.md with rates from products/research/cad-invoice-dec27/decision.md. Round each USD 800 and USD 96 line half up to CAD cents. July 2 at 1.4181 yields CAD {b}, exactly billed. If July 1 pickup controls, the missing observation requires a hold. Only an explicit preceding-observation rule selects June 30 at 1.4210, yielding CAD {a} and billed minus expected CAD {b-a}. Require the governing event, local date, source, fallback, spread and rounding before releasing any exception. The difference does not establish a claim.\n\"\"\"\n(d/'decision.md').write_text(report)\nprint((d/'decision.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/freight-desk-dec27/",
+        "products/services/cad-billing-dec22/sample.md",
+        "products/research/cad-invoice-dec27/decision.md"
+      ],
+      "outputs": [
+        "products/research/freight-desk-dec27/sources.json",
+        "products/research/freight-desk-dec27/decision.md"
+      ],
+      "mission_id": "FREIGHT-AUDIT-OVERFLOW-DEC27"
+    },
+    "description": "Broker action during THINK-1798414201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179841420119",
+  "input_sha256": "6fa1f71a269608e821c49b6adc83b51ccd672d7a6cf07cc5208aa2e23b142501"
+}
