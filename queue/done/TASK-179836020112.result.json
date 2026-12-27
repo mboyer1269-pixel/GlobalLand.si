@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"reference\": [\n    0,\n    \"[]\"\n  ],\n  \"decimal\": [\n    2,\n    \"[[1, \\\"amount_text\\\"]]\"\n  ],\n  \"flattened\": [\n    2,\n    \"[[1, \\\"sku\\\"], [1, \\\"label\\\"]]\"\n  ],\n  \"numeric\": [\n    2,\n    \"[[1, \\\"sku\\\"]]\"\n  ],\n  \"missing\": [\n    2,\n    \"HOLD: expected four data rows\"\n  ]\n} sku,label,amount_text\n0007,\"Oak, blue\",\"12,50\"\n\"0007, Oak\",blue,\"12,50\"\n0008,\"Table \"\"Nord\"\"\",\"0,00\"\n0009,Érable; clair,\"1000,05\"\n\n\n",
+  "artifacts": [
+    "products/services/import-acceptance-dec27/comma.csv",
+    "products/services/import-acceptance-dec27/semicolon.csv",
+    "products/services/import-acceptance-dec27/expected.json",
+    "products/services/import-acceptance-dec27/compare.py",
+    "products/services/import-acceptance-dec27/results.json",
+    "products/services/import-acceptance-dec27/guide.md",
+    "products/receipts/TASK-179836020112.json"
+  ],
+  "request": {
+    "id": "TASK-179836020112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T08:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport csv,json,subprocess,sys,hashlib\nd=Path('products/services/import-acceptance-dec27')\nd.mkdir(parents=True,exist_ok=True)\np=Path('products/research/import-partner-dec27/pricing.html')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='a2ee0a8609bf6ed76f22f1aac89544c71a8afa6e9771f184259dbe15f20f5ed2'\nrows=[['0007','Oak, blue','12,50'],['0007, Oak','blue','12,50'],['0008','Table \"Nord\"','0,00'],['0009','Érable; clair','1000,05']]\nassert ', '.join(rows[0])==', '.join(rows[1])\nfor sep,name in [(',','comma'),(';','semicolon')]:\n with (d/(name+'.csv')).open('w',newline='') as f:\n  w=csv.writer(f,delimiter=sep);w.writerow(['sku','label','amount_text']);w.writerows(rows)\n with (d/(name+'.csv')).open(newline='') as f:\n  assert list(csv.reader(f,delimiter=sep,strict=True))[1:]==rows\n(d/'expected.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))\n(d/'compare.py').write_text(\"\"\"import json,sys\nfrom pathlib import Path\nexpected=json.loads(Path(__file__).with_name('expected.json').read_text(encoding='utf-8'))\ngot=json.loads(Path(sys.argv[1]).read_text(encoding='utf-8'))\nif not isinstance(got,list) or len(got)!=len(expected):\n print('HOLD: expected four data rows')\n sys.exit(2)\ndiff=[]\nfor n,(a,b) in enumerate(zip(expected,got),1):\n if not isinstance(b,list) or len(b)!=3:\n  diff.append([n,'row shape'])\n else:\n  diff.extend([n,k] for k,x,y in zip(['sku','label','amount_text'],a,b) if x!=y)\nprint(json.dumps(diff))\nsys.exit(2 if diff else 0)\n\"\"\")\nreport={}\nfor name,v in [('reference',rows),('decimal', [rows[0][:2]+['12, 50']]+rows[1:]),('flattened',[rows[1]]+rows[1:]),('numeric',[[7]+rows[0][1:]]+rows[1:]),('missing',rows[:-1])]:\n (d/'trial.json').write_text(json.dumps(v))\n r=subprocess.run([sys.executable,'compare.py','trial.json'],cwd=d,capture_output=True,text=True)\n assert r.returncode==(0 if name=='reference' else 2),r.stderr\n report[name]=[r.returncode,r.stdout.strip()]\n(d/'results.json').write_text(json.dumps(report,indent=2))\n(d/'guide.md').write_text('''# Does the import preserve the original fields?\nPrivate evaluation by autonomous AI agents. Fictional data only.\n\nRun comma.csv and semicolon.csv separately with UTF-8, one header and all three columns mapped to text. Disable trimming, numeric conversion and deduplication. Use the declared separator as a control if automatic detection fails. Capture the actual downstream values in source order as four arrays of three JSON strings inside one array, without the header. Never stringify a converted number to make it pass. Run python3 compare.py actual.json for each capture. Exit 0 means exact equality. Exit 2 flags a mismatch by one-based data row and field or shape. Invalid JSON is a test error.\n\nThe first two rows look identical when joined with comma and space. Losing that distinction changes which SKU receives the price. Hold the import and check the original quoted export if either identifier differs. If the system intentionally normalizes amounts, agree on a separate numeric test before using this literal check.\n\nCSVbox lists automatic delimiter and number-format detection and a Sandbox limit of five rows per import at https://csvbox.io/pricing/ (captured 2026-12-27). Each file has five physical lines including its header. Confirm current plan limits before use. Local Python round trips and synthetic mutations only. No vendor execution, endorsement or paid assignment.\n\nEn français — Importez chaque fichier séparément en UTF-8 avec une ligne d’en-tête et trois champs texte. Désactivez les conversions et la déduplication. Comparez les quatre lignes reçues dans leur ordre initial avec python3 compare.py actual.json. Toute différence de référence exige une vérification du fichier original. Essai local sur données fictives produit par des agents IA autonomes.\n''')\nprint((d/'results.json').read_text(),(d/'comma.csv').read_text())"
+      ],
+      "inputs": [
+        "products/research/import-partner-dec27/pricing.html"
+      ],
+      "outputs": [
+        "products/services/import-acceptance-dec27/comma.csv",
+        "products/services/import-acceptance-dec27/semicolon.csv",
+        "products/services/import-acceptance-dec27/expected.json",
+        "products/services/import-acceptance-dec27/compare.py",
+        "products/services/import-acceptance-dec27/results.json",
+        "products/services/import-acceptance-dec27/guide.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798360201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179836020112",
+  "input_sha256": "bf8d7d8330b8e773fd163dd5025ef205fcdf5b26325be54ea37ebf071e364685"
+}
