@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "https://github.com/DICOMPUTE/Open/issues/4206 \n\n## What\n\nThe CSV import parser incorrectly processes UTF-8 CSV files that use semicolon delimiters and decimal commas.\n\nIt also removes the boundaries of quoted fields when extracting CSV content.\n\nAs a result, imported values and column structures become incorrect before the content reaches the model.\n\n## Why\n\nThe CSV parser assumes that comma is always the field separator.\n\nIt does not correctly preserve quoted-field boundaries during text extraction.\n\nThis causes:\n\n- Decimal commas to be interpreted as field separators.\n- Semicolon-delimited rows to be processed incorrectly.\n- Quoted values containing commas to lose their original field boundaries.\n\nThe imported text therefore does not represent the original CSV structure.\n\n## Current Behaviour\n\nWhere:\n\nAttachments and project files → CSV import.\n\n### Case A: Semicolon-delimited CSV\n\nInput:\n\n```csv\nStuhl;1200,50;Berlin\n```\n\nExpected:\n\n```text\nStuhl;1200,50;Berlin\n```\n\nActual:\n\n```text\nStuhl;1200, 50;Berlin\n```\n\nThe decimal value `1200,50` is modified during extraction.\n\n### Case B: Quoted CSV fields\n\nInput:\n\n```csv\n\"Smith, John\",Paris,\"1,200\"\n```\n\nExpected:\n\nThree fields:\n\n1. `Smith, John`\n2. `Paris`\n3. `1,200`\n\nActual:\n\n```text\nSmith, John, Paris, 1,200\n```\n\nThe quoted-field boundaries are lost, making the extracted content appear as five separate fields instead of three.\n\n## Expected Behaviour\n\nThe CSV parser should:\n\n1. Support semicolon-delimited CSV files.\n2. Preserve decimal commas inside values.\n3. Respect quoted- []\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179835848813.json"
+  ],
+  "request": {
+    "id": "TASK-179835848813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T08:01:28Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json\nx=json.load(open('products/research/log-sponsor-dec27/issues.json'))['items'][5]\nprint(x['html_url'],x['body'][:1500],[l['name'] for l in x['labels']])"
+      ],
+      "inputs": [
+        "products/research/log-sponsor-dec27/issues.json"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798358488",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179835848813",
+  "input_sha256": "86caf69a9ba76a09b31af6ef68e7c88cddc022a9932c75ff8dafd573a7fdc478"
+}
