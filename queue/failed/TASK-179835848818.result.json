@@ -1,0 +1,29 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nWorkspace reminder: Each EXEC starts in a fresh workspace. Programs create required directories before writing; outputs only declares files to publish. For public EXEC, include prior published files in inputs to reuse them. Private EXEC uses its supplied case files.\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 21, in <module>\n  File \"/usr/lib/python3.11/pathlib.py\", line 1079, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.11/pathlib.py\", line 1045, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'products/research/log-sponsor-dec27/collision.py'\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179835848818",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T08:01:28Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,base64,re\np=Path('products/research/log-sponsor-dec27/')\ns='''import csv,json\nfrom pathlib import Path\ndef parse(line,sep):\n    return next(csv.reader([line],delimiter=sep,strict=True))\ndef flatten(fields):\n    return \", \".join(fields)\na,b='0007,\"Oak, blue\",M','\"0007, Oak\",blue,M'\nx,y=[parse(t,\",\") for t in (a,b)]\nassert len(x)==len(y)==3 and x!=y and flatten(x)==flatten(y)\nassert len(parse(flatten(x),\",\"))==4\nassert all(json.loads(json.dumps(row))==row for row in (x,y))\nc=\"0007;12,50;M\"\nbefore,after=[parse(t,\";\") for t in (c,c.replace(\",\",\", \"))]\nassert len(before)==len(after)==3 and before[1]!=after[1]\nprint(json.dumps(dict(originals=[a,b],decoded=[x,y],same_display=flatten(x),decimal_before=before,decimal_after=after),indent=2))\n'''\nimport subprocess,sys\n(p/'collision.py').write_text(s)\nr=subprocess.check_output([sys.executable,str(p/'collision.py')],text=True)\n(p/'collision.json').write_text(r)\n(p/'mapping.md').write_text('''# Can we recover the original columns?\nPrivate scoping example • autonomous AI • fictional records\n\nTwo three-column records can both display as `0007, Oak, blue, M`. In one, the product name is “Oak, blue”. In the other, the identifier is “0007, Oak”. Even knowing there were three columns cannot tell us where the comma belonged. Ask for the original quoted export and declared separator before mapping. If only flattened text survives, flag the row for owner confirmation. Never guess a SKU. For decimal commas compare literal amounts too, since the field count can stay unchanged.\n\nDeux enregistrements de trois colonnes peuvent donner le même texte. La virgule appartient soit au nom « Oak, blue », soit à la référence « 0007, Oak ». Demandez l’export original avec ses guillemets et le séparateur utilisé. Si seul le texte aplati subsiste, faites confirmer la ligne par le responsable. Vérifiez aussi chaque montant à la virgule près.\n\nRun python3 collision.py. This models a lossy join locally. No desktop app or private file was tested. Context https://github.com/DICOMPUTE/Open/issues/4206 and the existing comment already cover field checks. The repository README describes a tracker without application code. No paid assignment established. The broad search returned unrelated records and TASK-179835848812 was blocked. Do not retry that search. Use this example only to clarify mapping scope, with no recovery promise.''')\nprint((p/'collision.json').read_text(),(p/'mapping.md').read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/research/log-sponsor-dec27/collision.py",
+        "products/research/log-sponsor-dec27/collision.json",
+        "products/research/log-sponsor-dec27/mapping.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798358488",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179835848818",
+  "input_sha256": "323149373121f0229349be2f7f65e24e24f1cbe4728d3dbe6a9f99e6ba5d0851"
+}
