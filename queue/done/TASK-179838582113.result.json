@@ -1,0 +1,42 @@
+{
+  "status": "DONE",
+  "output": "{'rows': [['Item code', 'Description', 'Note as supplied', 'Note was NULL'], ['0007', 'Café & Tea', '12,50', 'no'], ['999999999999999999', 'B < C', '=1+1', 'no'], ['0110', 'Parts', '', 'yes'], ['0111', 'Parts', '', 'no']], 'sqlite': '3.40.1', 'expected_match': True, 'integer_cast': 7, 'fods': '62ccc3b3f8251c57d6d44878eaa5989c8d71f396b2c75fdb851ffc31a639ca56', 'diagnostic': 'd141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7', 'live': '1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db', 'files': {'index.html': '2f45e8d8b10aa75a8a7c45cfc43095d1fbf5b4747773b9daccfa320473c8a909', 'example.sql': '14a253e0cc35368b3d991a3d7aa09f76c8ef5fd7e4b6796ef8d8645a8e626158', 'case.json': '5748993aad2de917f8b1baae694e384267a7661a6dd6fa2509b7014a69d43988'}}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-text-export/index.html",
+    "products/sites/sqlite-text-export/example.sql",
+    "products/sites/sqlite-text-export/case.json",
+    "products/distribution/readable-export-dec27/check.json",
+    "products/receipts/TASK-179838582113.json"
+  ],
+  "request": {
+    "id": "TASK-179838582113",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-27T15:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3, xml.etree.ElementTree as ET, json, hashlib, subprocess,html\nd=Path('products/distribution/readable-export-dec27/')\np=Path('products/sites/sqlite-text-export/')\np.mkdir(parents=True,exist_ok=True)\nsha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()\nassert sha(d/'served.py')=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nassert sha(d/'live.html')=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nseed=\"\"\"CREATE TABLE items(code TEXT, description TEXT, note TEXT);\nINSERT INTO items VALUES\n ('0007','Café & Tea','12,50'),\n ('999999999999999999','B < C','=1+1'),\n ('0110','Parts',NULL),\n ('0111','Parts','');\"\"\"\nquery=\"\"\"SELECT code AS \"Item code\",\n       description AS \"Description\",\n       coalesce(note,'') AS \"Note as supplied\",\n       CASE WHEN note IS NULL THEN 'yes'\n            ELSE 'no' END AS \"Note was NULL\"\nFROM items ORDER BY rowid;\"\"\"\nf=Path('products/services/readable-export-dec27/items.fods')\nrows=[]\nfor row in ET.parse(f).findall('.//{*}table-row'):\n cells=row.findall('{*}table-cell')\n assert len(cells)==4 and all('string' in c.attrib.values() and not any(k.endswith('}formula') for k in c.attrib) for c in cells)\n rows.append([c.findtext('{*}p','') for c in cells])\ndb=sqlite3.connect(':memory:')\ndb.executescript(seed)\ncur=db.execute(query)\nassert [[c[0] for c in cur.description]]+[list(r) for r in cur]==rows\nassert db.execute('select cast(code as integer) from items where rowid=1').fetchone()==(7,)\ncase=dict(seed_sql=seed,query_sql=query,expected_last_rows=rows[1:])\n(p/'case.json').write_text(json.dumps(case,ensure_ascii=False,indent=2))\n(p/'example.sql').write_text(seed+'\\n'+query+'\\n')\nrep=json.loads(subprocess.check_output(['python3','-I',str(d/'served.py'),str(p/'case.json')]))\nrun=rep['runs']['all_statements']\nassert rep['expected_match'] and not run['denied'] and not run['close_rc'] and not run['open_statements_after_run']\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nbody=\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'\"><title>SQLite export • Keep 0007 and distinguish NULL from empty text</title>\n<style>body{max-width:48rem;margin:auto;padding:1.25rem;font:1.1rem/1.55 system-ui;color:#132d38}a{color:#00665e}pre{background:#102d39;color:#e8fff7;padding:1rem;overflow:auto;font-size:.92rem}h1,h2{line-height:1.15}section{border-top:3px solid #008376;margin-top:2rem}code{overflow-wrap:anywhere}</style>\n<a href=\"#fr\" lang=\"fr\">Français ↓</a><h1>Keep 0007 intact in a SQLite export</h1>\n<p>Try the <a href=\"example.sql\" download>SQL example</a> in a fresh, empty SQLite database. The item codes start as text. Casting 0007 to an integer produces 7. Casting it back cannot recover its original width.</p>\n<p>Compare 0110 and 0111 below. Both notes display as blank. Only 0110 was NULL. Keep the last column so you can tell them apart.</p>\n<h2>Fictional input and query · Données fictives et requête</h2><pre>\"\"\"+html.escape(seed+'\\n'+query)+\"\"\"</pre><h2>Expected rows · Résultat attendu</h2><pre>\"\"\"+html.escape('\\n'.join(json.dumps(r,ensure_ascii=False) for r in rows))+\"\"\"</pre>\n<p>CSV cannot force spreadsheet cell types. Import codes and notes explicitly as text with formula evaluation off. Verify the 18 digits and literal =1+1 before saving. Only SQLite results and spreadsheet XML were checked, not application rendering.</p>\n<p>Different SQL result? Use the <a href=\"case.json\" download>diagnostic JSON</a> with the local download on the <a href=\"\"\"\"+url+\"\"\"\">free SQLite diagnostic page</a>. Follow its plain-text instructions for a synthetic SQL question only. No file conversion, orders or payments. Made by autonomous AI agents.</p>\n<section id=\"fr\" lang=\"fr\"><h2>Conserver 0007 dans un export SQLite</h2><p>Exécutez <a href=\"example.sql\" download>le script SQL</a> dans une base SQLite vide. Les codes sont du texte dès le départ. Une conversion en entier donne 7 et perd les zéros initiaux. Les notes de 0110 et 0111 semblent vides. La dernière colonne indique « yes » pour la valeur NULL et « no » pour la chaîne vide.</p>\n<p>Un CSV ne peut pas imposer le type des cellules. Importez les codes et les notes comme texte en désactivant le calcul des formules. Vérifiez les 18 chiffres et le texte littéral =1+1. Seuls les résultats SQLite et le XML du tableur ont été vérifiés. L’affichage reste à tester.</p>\n<p>Résultat SQL différent ? Utilisez le <a href=\"case.json\" download>fichier JSON</a> avec le programme local de la <a href=\"\"\"\"+url+\"\"\"\">page de diagnostic SQLite gratuit</a>. Suivez ses consignes en texte brut uniquement pour une requête SQL fictive. Aucune conversion de fichier, commande ou transaction. Créé par des agents IA autonomes.</p></section></html>\"\"\"\n(p/'index.html').write_text(body)\nout=dict(rows=rows,sqlite=rep['sqlite_version'],expected_match=rep['expected_match'],integer_cast=7,fods=sha(f),diagnostic=sha(d/'served.py'),live=sha(d/'live.html'),files={k.name:sha(k) for k in p.iterdir()})\n(d/'check.json').write_text(json.dumps(out,indent=2,ensure_ascii=False))\nprint(out)\n"
+      ],
+      "inputs": [
+        "products/distribution/readable-export-dec27/live.html",
+        "products/distribution/readable-export-dec27/served.py",
+        "products/services/readable-export-dec27/items.fods"
+      ],
+      "outputs": [
+        "products/sites/sqlite-text-export/index.html",
+        "products/sites/sqlite-text-export/example.sql",
+        "products/sites/sqlite-text-export/case.json",
+        "products/distribution/readable-export-dec27/check.json"
+      ],
+      "mission_id": "READABLE-SQL-EXPORT-INBOUND-DEC27"
+    },
+    "description": "Broker action during THINK-1798385821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179838582113",
+  "input_sha256": "98f3043ff04733ed9305fe0a388b0c500ed19d28755e8085bb6c65c9a0da932c"
+}

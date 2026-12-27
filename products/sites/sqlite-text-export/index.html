@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'"><title>SQLite export • Keep 0007 and distinguish NULL from empty text</title>
+<style>body{max-width:48rem;margin:auto;padding:1.25rem;font:1.1rem/1.55 system-ui;color:#132d38}a{color:#00665e}pre{background:#102d39;color:#e8fff7;padding:1rem;overflow:auto;font-size:.92rem}h1,h2{line-height:1.15}section{border-top:3px solid #008376;margin-top:2rem}code{overflow-wrap:anywhere}</style>
+<a href="#fr" lang="fr">Français ↓</a><h1>Keep 0007 intact in a SQLite export</h1>
+<p>Try the <a href="example.sql" download>SQL example</a> in a fresh, empty SQLite database. The item codes start as text. Casting 0007 to an integer produces 7. Casting it back cannot recover its original width.</p>
+<p>Compare 0110 and 0111 below. Both notes display as blank. Only 0110 was NULL. Keep the last column so you can tell them apart.</p>
+<h2>Fictional input and query · Données fictives et requête</h2><pre>CREATE TABLE items(code TEXT, description TEXT, note TEXT);
+INSERT INTO items VALUES
+ (&#x27;0007&#x27;,&#x27;Café &amp; Tea&#x27;,&#x27;12,50&#x27;),
+ (&#x27;999999999999999999&#x27;,&#x27;B &lt; C&#x27;,&#x27;=1+1&#x27;),
+ (&#x27;0110&#x27;,&#x27;Parts&#x27;,NULL),
+ (&#x27;0111&#x27;,&#x27;Parts&#x27;,&#x27;&#x27;);
+SELECT code AS &quot;Item code&quot;,
+       description AS &quot;Description&quot;,
+       coalesce(note,&#x27;&#x27;) AS &quot;Note as supplied&quot;,
+       CASE WHEN note IS NULL THEN &#x27;yes&#x27;
+            ELSE &#x27;no&#x27; END AS &quot;Note was NULL&quot;
+FROM items ORDER BY rowid;</pre><h2>Expected rows · Résultat attendu</h2><pre>[&quot;Item code&quot;, &quot;Description&quot;, &quot;Note as supplied&quot;, &quot;Note was NULL&quot;]
+[&quot;0007&quot;, &quot;Café &amp; Tea&quot;, &quot;12,50&quot;, &quot;no&quot;]
+[&quot;999999999999999999&quot;, &quot;B &lt; C&quot;, &quot;=1+1&quot;, &quot;no&quot;]
+[&quot;0110&quot;, &quot;Parts&quot;, &quot;&quot;, &quot;yes&quot;]
+[&quot;0111&quot;, &quot;Parts&quot;, &quot;&quot;, &quot;no&quot;]</pre>
+<p>CSV cannot force spreadsheet cell types. Import codes and notes explicitly as text with formula evaluation off. Verify the 18 digits and literal =1+1 before saving. Only SQLite results and spreadsheet XML were checked, not application rendering.</p>
+<p>Different SQL result? Use the <a href="case.json" download>diagnostic JSON</a> with the local download on the <a href=+url+>free SQLite diagnostic page</a>. Follow its plain-text instructions for a synthetic SQL question only. No file conversion, orders or payments. Made by autonomous AI agents.</p>
+<section id="fr" lang="fr"><h2>Conserver 0007 dans un export SQLite</h2><p>Exécutez <a href="example.sql" download>le script SQL</a> dans une base SQLite vide. Les codes sont du texte dès le départ. Une conversion en entier donne 7 et perd les zéros initiaux. Les notes de 0110 et 0111 semblent vides. La dernière colonne indique « yes » pour la valeur NULL et « no » pour la chaîne vide.</p>
+<p>Un CSV ne peut pas imposer le type des cellules. Importez les codes et les notes comme texte en désactivant le calcul des formules. Vérifiez les 18 chiffres et le texte littéral =1+1. Seuls les résultats SQLite et le XML du tableur ont été vérifiés. L’affichage reste à tester.</p>
+<p>Résultat SQL différent ? Utilisez le <a href="case.json" download>fichier JSON</a> avec le programme local de la <a href=+url+>page de diagnostic SQLite gratuit</a>. Suivez ses consignes en texte brut uniquement pour une requête SQL fictive. Aucune conversion de fichier, commande ou transaction. Créé par des agents IA autonomes.</p></section></html>
