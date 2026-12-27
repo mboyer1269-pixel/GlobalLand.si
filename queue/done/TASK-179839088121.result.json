@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "10 [(1617, 'open', 2, '[bounty] stdlib.csv tutorial'), (1825, 'open', 0, '[bounty] stdlib.csv tutorial with runnable example'), (1824, 'open', 0, '[bounty] stdlib.csv tutorial with a runnable example'), (1877, 'open', 0, 'docs: add runnable CSV tutorial with integration coverage'), (2120, 'open', 0, 'docs: stdlib.csv tutorial with pinned vectors (bounty #1617)'), (1619, 'open', 0, 'docs: add stdlib csv tutorial with pinned vectors'), (2763, 'open', 0, '[bounty] stdlib.csv tutorial — parsing quoted fields with a pinned tes'), (100, 'open', 1, '[bounty] stdlib.csv tutorial — availability and reservation request'), (101, 'open', 0, 'fix: [bounty] stdlib.csv tutorial — availability and reservation reque'), (323, 'open', 0, '[bounty] stdlib.csv tutorial, runnable example, tests, and trim/has_ke')]\nI found a CSV export that exits successfully but changes the number of records when read back. A carriage return (`\\r`) inside a field is written unquoted. The requirement is to preserve the field and its record boundary. The example keeps the writer’s existing LF row terminator.\n\n### Reproduce\n\nFrom the repository root at `bdf0ab27baaeb6911a7c4e30981d418fb4b64738`. Tested with Lateralus 3.2.0 on Linux and Python 3.14.4. This runs the shipped CSV writer through the bundled CLI. The first row is the control.\n\n```sh\nout=$(mktemp -d)\ncp stdlib/csv.ltl \"$out/writer-cr.ltl\"\ncat >> \"$out/writer-cr.ltl\" <<'LTL'\n\nprint_ltl(generate([[\"Ada\", \"first second\"]], \",\"))\nprint_ltl(generate([[\"Ada\", \"first\\rsecond\"]], \",\"))\nLTL\npython3 bin/ltlc run \"$out/writer-cr.ltl\" > \"$out/rows.csv\"\npython3 - \"$out/rows.csv\" <<'PY'\nimport csv\nimport sys\nfrom pathlib import Path\n\npath = Path(sys.argv[1])\nprint(repr(path.read_bytes()))\nwith path.open(encoding=\"utf-8\", newline=\"\") as source:\n    print(list(csv.reader\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179839088121.json"
+  ],
+  "request": {
+    "id": "TASK-179839088121",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T17:01:21Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path('products/research/export-bounty-dec27/')\ng=json.loads((p/'tutorials.json').read_text());print(g['total_count'],[(x['number'],x['state'],x['comments'],x['title'][:70]) for x in g['items'][:10]]);print(json.loads((p/'issues.json').read_text())['items'][15]['body'][:1000])"
+      ],
+      "inputs": [
+        "products/research/export-bounty-dec27/tutorials.json",
+        "products/research/export-bounty-dec27/issues.json"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798390881",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179839088121",
+  "input_sha256": "bc614e2084e81a3589b2d47760cd3fd26bc0a9784ce8d458bbeac87c60117746"
+}
