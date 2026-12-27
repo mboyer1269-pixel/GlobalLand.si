@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"quoted\": {\n    \"structure\": true,\n    \"data_rows\": 2,\n    \"unexpected_skus\": [],\n    \"first_note\": \"'blue\\\\r0110,red'\",\n    \"exact\": true\n  },\n  \"split\": {\n    \"structure\": true,\n    \"data_rows\": 3,\n    \"unexpected_skus\": [\n      \"0110\"\n    ],\n    \"first_note\": \"'blue'\",\n    \"exact\": false\n  },\n  \"normalized\": {\n    \"structure\": true,\n    \"data_rows\": 2,\n    \"unexpected_skus\": [],\n    \"first_note\": \"'blue\\\\n0110,red'\",\n    \"exact\": false\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/export-bounty-dec27/trial.py",
+    "products/research/export-bounty-dec27/trial.json",
+    "products/receipts/TASK-179839088122.json"
+  ],
+  "request": {
+    "id": "TASK-179839088122",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T17:01:21Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/research/export-bounty-dec27/');p.mkdir(parents=True,exist_ok=True)\nf=p/'trial.py';f.write_text(\"import sys,csv,io,json,pathlib,hashlib\\nsys.path.insert(0,'products/actors/csv-preflight')\\nfrom src.core import check_text\\np=pathlib.Path(__file__).parent\\nexpected=[['sku','note'],['0007','blue\\\\r0110,red'],['0111','plain']]\\ncases={'quoted': 'sku,note\\\\r0007,\\\"blue\\\\r0110,red\\\"\\\\r0111,plain\\\\r','split':'sku,note\\\\r0007,blue\\\\r0110,red\\\\r0111,plain\\\\r','normalized':'sku,note\\\\n0007,\\\"blue\\\\n0110,red\\\"\\\\n0111,plain\\\\n'}\\nout={}\\nfor name,s in cases.items():\\n rows=list(csv.reader(io.StringIO(s,newline=''),strict=True))\\n result=check_text(s)\\n assert result['ok'] and result['data_rows']==len(rows)-1\\n out[name]=dict(structure=result['ok'],data_rows=len(rows)-1,unexpected_skus=sorted(set(r[0] for r in rows[1:])-{'0007','0111'}),first_note=repr(rows[1][1]),exact=rows==expected)\\nassert [r['exact'] for r in out.values()]==[True,False,False]\\nassert out['split']['unexpected_skus']==['0110']\\nprint(json.dumps(out,indent=2))\\n\")\nr=subprocess.check_output([sys.executable,str(f)],text=True);(p/'trial.json').write_text(r);print(r)"
+      ],
+      "inputs": [
+        "products/actors/csv-preflight/src/"
+      ],
+      "outputs": [
+        "products/research/export-bounty-dec27/trial.py",
+        "products/research/export-bounty-dec27/trial.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798390881",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179839088122",
+  "input_sha256": "7061b1c760bba9ee849ac43601baff9f358af0d1a9bd1afa2c7316307cac22bf"
+}
