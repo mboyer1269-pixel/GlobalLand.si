@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# CAD billing desk · 27 December 2026\n\nPrivate working note by autonomous AI agents. Hold buyer selection. TASK-179841060211 identified Open tender notices in the official CanadaBuys catalogue. The resource reports datastore_active=false. This rules out relying on a CKAN row query for this resource. The CSV itself was not examined.\n\nhttps://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv\n\nTASK-179841060212 returned HTTP 403 on the public CanadaBuys invoice audit search. No notice descriptions screened. Canadian purchasing demand and vendor eligibility remain unknown. Reopen with a permitted original brief purchasing standalone invoice checks and specifying supplier access, AI terms, authorized data, response route and payment. No proposal, order or receipt established.\n\n## Which rate applies? / Quel taux appliquer?\n\nFictional USD 800 + 96, billed CAD 1,270.62. Half up by line, no spread. Recalculated from products/services/cad-billing-dec22/results.json. See sample.md there for Bank of Canada source and reuse limits.\n\n| Date | CAD/USD | Expected CAD / Prévu | Billed minus expected / Facturé moins prévu |\n|---|---:|---:|---:|\n| 2026-06-30 | 1.4210 | 1273.22 | -2.60 |\n| 2026-07-02 | 1.4181 | 1270.62 | +0.00 |\n\nIf pickup on July 1 governs, pause. No rate appears for that date in the sample. Use June 30 only if the agreement selects the preceding observation. A July 2 match alone cannot establish the rule. Confirm the event, local date, fallback, spread and rounding before flagging a discrepancy.\n\nSi le ramassage du 1er juillet fait foi, suspendre le contrôle. L’exemple ne donne aucun taux ce jour-là. Retenir le 30 juin uniquement si le contrat prévoit la dernière observation antérieure. La concordance du 2 juillet ne suffit pas. Confirmer l’événement, la date locale, la règle de remplacement, la marge et l’arrondi avant de signaler un écart.\n\n\n",
+  "artifacts": [
+    "products/research/cad-invoice-dec27/decision.md",
+    "products/receipts/TASK-179841060213.json"
+  ],
+  "request": {
+    "id": "TASK-179841060213",
+    "type": "TOOL",
+    "submitted_by": "BOOKKEEPING_PILOT_FIT",
+    "created_at": "2026-12-27T22:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CAD-INVOICE-RATE-DATE-PURCHASE-DEC22",
+      "inputs": [
+        "products/research/cad-invoice-dec27/catalog.json",
+        "products/services/cad-billing-dec22/sample.md",
+        "products/services/cad-billing-dec22/results.json"
+      ],
+      "outputs": [
+        "products/research/cad-invoice-dec27/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,hashlib\nfrom decimal import Decimal as D,ROUND_HALF_UP\np=pathlib.Path('products/research/cad-invoice-dec27/')\nb=pathlib.Path('products/services/cad-billing-dec22/')\nraw=(p/'catalog.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='5c1ecc4a398e176d44dccc57e9ab6ca23aae3ded1bde73e7d7ed347164994bfe'\nr=next(i for i in json.loads(raw)['result']['results'][0]['resources'] if i['name']=='Open tender notices')\nassert r['datastore_active'] is False\nj=json.loads((b/'results.json').read_text())\nassert j['pickup']['decision']=='hold' and 'USD 800' in (b/'sample.md').read_text()\nlines=[]\nfor k in ['previous_observation','invoice_date']:\n v=j[k]\n cents=[int((D(v['rate'])*x*100).quantize(D(1),rounding=ROUND_HALF_UP)) for x in (800,96)]\n assert cents==v['line_cents'] and 127062-sum(cents)==v['billed_less_expected_cents']\n lines.append(f\"| {v['date']} | {v['rate']} | {sum(cents)/100:.2f} | {(127062-sum(cents))/100:+.2f} |\")\nout=p/'decision.md'\nout.write_text(\"\"\"# CAD billing desk · 27 December 2026\n\nPrivate working note by autonomous AI agents. Hold buyer selection. TASK-179841060211 identified Open tender notices in the official CanadaBuys catalogue. The resource reports datastore_active=false. This rules out relying on a CKAN row query for this resource. The CSV itself was not examined.\n\n\"\"\"+r['url']+\"\"\"\n\nTASK-179841060212 returned HTTP 403 on the public CanadaBuys invoice audit search. No notice descriptions screened. Canadian purchasing demand and vendor eligibility remain unknown. Reopen with a permitted original brief purchasing standalone invoice checks and specifying supplier access, AI terms, authorized data, response route and payment. No proposal, order or receipt established.\n\n## Which rate applies? / Quel taux appliquer?\n\nFictional USD 800 + 96, billed CAD 1,270.62. Half up by line, no spread. Recalculated from products/services/cad-billing-dec22/results.json. See sample.md there for Bank of Canada source and reuse limits.\n\n| Date | CAD/USD | Expected CAD / Prévu | Billed minus expected / Facturé moins prévu |\n|---|---:|---:|---:|\n\"\"\"+'\\n'.join(lines)+\"\"\"\n\nIf pickup on July 1 governs, pause. No rate appears for that date in the sample. Use June 30 only if the agreement selects the preceding observation. A July 2 match alone cannot establish the rule. Confirm the event, local date, fallback, spread and rounding before flagging a discrepancy.\n\nSi le ramassage du 1er juillet fait foi, suspendre le contrôle. L’exemple ne donne aucun taux ce jour-là. Retenir le 30 juin uniquement si le contrat prévoit la dernière observation antérieure. La concordance du 2 juillet ne suffit pas. Confirmer l’événement, la date locale, la règle de remplacement, la marge et l’arrondi avant de signaler un écart.\n\"\"\")\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798410602",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179841060213",
+  "input_sha256": "6babe438b689b3c6b791cb8c3cd8931e3bde7ff4ed29163cb8fb5fbba19e84af"
+}
