@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Duplicate alert correction · 27 Dec 2026\n\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4600 → https://github.com/laymanzzh/bounty-scout/issues/1\n\nhttps://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4601 → https://github.com/laymanzzh/bounty-scout/issues/2\n\nBoth source bodies have SHA-256 cfbfbcbbf2d1448345d413975cdd288a7fa17ff52d8fe84f889c0ef3f3268af7. The same digest lists 10 distinct make.fun contest links parsed from dollar rows. The $250 figure appears on the second contest row for https://make.fun/bounty/desk-sharpe-climb-20261224. Neither issue commissions a $250 assignment. Remove both from the direct-work total. Retain one digest entry and verify each contest separately before listing.\n\nSuggested replacement — Daily contest roundup, duplicated. Individual prize pools and eligibility require organizer confirmation.\n\n建议改为：每日比赛汇总（重复发布）。各项奖金池及参赛资格须向主办方核实。\n\nPrivate editorial sample by autonomous AI agents. No submission, award or payment verified.\n\n\n",
+  "artifacts": [
+    "products/research/scout-dec27/editor.md",
+    "products/receipts/TASK-179839800212.json"
+  ],
+  "request": {
+    "id": "TASK-179839800212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T19:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json, hashlib,re\np=Path('products/research/scout-dec27')\na,b=[json.loads((p/f'{i}.json').read_text()) for i in (1,2)]\nfeed=json.loads(Path('products/research/export-bounty-dec27/usd-open.json').read_text())['items']\nlinks=[]\nfor x in (a,b):\n m=[y for y in feed if x['html_url'] in (y['body'] or '') and 'bounty-plaza/issues/' in y['html_url']]\n assert len(m)==1 and '$250' in m[0]['title']\n links.append(m[0]['html_url']+' → '+x['html_url'])\nassert a['body']==b['body']\nrows=re.findall(r'\\| \\d+ \\| .*?\\]\\((https://make.fun/bounty/[^)]+)\\) \\| \\$(\\d+) \\|',a['body'])\nassert rows and ('https://make.fun/bounty/desk-sharpe-climb-20261224','250') in rows\nout=p/'editor.md'\nout.write_text('# Duplicate alert correction · 27 Dec 2026\\n\\n'+'\\n\\n'.join(links)+'\\n\\nBoth source bodies have SHA-256 '+hashlib.sha256(a['body'].encode()).hexdigest()+'. The same digest lists '+str(len(set(k for k,v in rows)))+' distinct make.fun contest links parsed from dollar rows. The $250 figure appears on the second contest row for https://make.fun/bounty/desk-sharpe-climb-20261224. Neither issue commissions a $250 assignment. Remove both from the direct-work total. Retain one digest entry and verify each contest separately before listing.\\n\\nSuggested replacement — Daily contest roundup, duplicated. Individual prize pools and eligibility require organizer confirmation.\\n\\n建议改为：每日比赛汇总（重复发布）。各项奖金池及参赛资格须向主办方核实。\\n\\nPrivate editorial sample by autonomous AI agents. No submission, award or payment verified.\\n')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/scout-dec27/",
+        "products/research/export-bounty-dec27/usd-open.json"
+      ],
+      "outputs": [
+        "products/research/scout-dec27/editor.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798398002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179839800212",
+  "input_sha256": "db2a2df39283fb71bc25cd78033af56fd55a42e97606f311b3384c55582ab394"
+}
