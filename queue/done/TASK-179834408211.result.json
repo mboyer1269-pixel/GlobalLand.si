@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"python\": \"3.11.2 (main, Oct  7 2026, 12:35:07) [GCC 12.2.0]\",\n  \"fictional\": true,\n  \"clean_5000\": true,\n  \"invalid_rejected\": 8,\n  \"duplicate_detected\": true,\n  \"distinct_keys_preserved\": true,\n  \"example_matches_5000\": [\n    {\n      \"sku\": \"0007\",\n      \"rows\": 1,\n      \"photos\": [],\n      \"reason\": \"missing JPG\"\n    },\n    {\n      \"sku\": \"0008\",\n      \"rows\": 1,\n      \"photos\": [\n        \"archive/0008.jpg\",\n        \"stock/0008.JPG\"\n      ],\n      \"reason\": \"multiple JPGs\"\n    },\n    {\n      \"sku\": \"0009\",\n      \"rows\": 1,\n      \"photos\": [],\n      \"reason\": \"missing JPG\"\n    },\n    {\n      \"sku\": \"7\",\n      \"rows\": 0,\n      \"photos\": [\n        \"stock/7.JPG\"\n      ],\n      \"reason\": \"orphan photo\"\n    }\n  ]\n}\n\n",
+  "artifacts": [
+    "products/services/rug-manifest-dec27/check_manifest.py",
+    "products/services/rug-manifest-dec27/acceptance.json",
+    "products/services/rug-manifest-dec27/USAGE.md",
+    "products/receipts/TASK-179834408211.json"
+  ],
+  "request": {
+    "id": "TASK-179834408211",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T04:01:22Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/rug-manifest-dec27/compare.py",
+        "products/services/rug-manifest-dec27/exceptions.json"
+      ],
+      "outputs": [
+        "products/services/rug-manifest-dec27/check_manifest.py",
+        "products/services/rug-manifest-dec27/acceptance.json",
+        "products/services/rug-manifest-dec27/USAGE.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,sys,subprocess\nd=Path('products/services/rug-manifest-dec27')\np=d/'check_manifest.py'\np.write_text((d/'compare.py').read_text().split('if __name__')[0]+'''import sys\ndef run():\n    obj=json.loads(sys.stdin.buffer.read().decode(\"utf-8-sig\"))\n    if type(obj)!=dict or set(obj)!={\"skus\",\"photos\"}: raise ValueError\n    for key,values in obj.items():\n        if type(values)!=list or not 1<=len(values)<=5000: raise ValueError\n        for v in values:\n            if type(v)!=str or not v.isprintable() or not v.strip() or v!=v.strip() or chr(92) in v: raise ValueError\n            if key==\"skus\" and (\"/\" in v or v in (\".\",\"..\")): raise ValueError\n            if key==\"photos\" and (any(x in (\"\",\".\",\"..\") or x!=x.strip() for x in v.split(\"/\")) or PurePosixPath(v).suffix.lower()!=\".jpg\" or PurePosixPath(v).stem.strip()!=PurePosixPath(v).stem): raise ValueError\n    result=compare(obj[\"skus\"],obj[\"photos\"])\n    print(json.dumps(result,ensure_ascii=True,indent=2))\n    return 2 if result else 0\nif __name__==\"__main__\":\n    try: sys.exit(run())\n    except (ValueError,RecursionError):\n        print(\"Invalid manifest. Check USAGE.md.\",file=sys.stderr)\n        sys.exit(1)\n''')\nk=[f'{i:04}' for i in range(1,5001)]\na=['stock/'+i+'.JPG' for i in k]\ndef check(keys,paths,code):\n r=subprocess.run([sys.executable,str(p)],input=json.dumps(dict(skus=keys,photos=paths)),text=True,capture_output=True)\n assert r.returncode==code and (code!=1 or not r.stdout),r.stderr\n return json.loads(r.stdout) if code!=1 else r.stderr.strip()\nassert check(k,a,0)==[]\na[6]='stock/7.JPG';a[8]='archive/0008.jpg'\nissues=check(k,a,2)\nassert issues==json.loads((d/'exceptions.json').read_text())['exceptions']\nassert check(['0007','7'],['0007.jpg','7.JPG'],0)==[]\nassert check(['a','a'],['a.jpg'],2)[0]['reason']=='duplicate SKU'\nfor x,y in [(7,'7.jpg'),('','7.jpg'),('7','7.png'),('7','../7.jpg'),('7','7 .jpg'),('7','7.jpg/'),('7','7.jpg\\n'),(' 7','7.jpg')]: check([x],[y],1)\n(d/'USAGE.md').write_text('''# Match primary product photos locally\n\nSave the following fictional text as manifest.json in UTF-8. Run python3 check_manifest.py < manifest.json > exceptions.json in a new folder with the script. Python 3.9+ recommended. No packages, network or photo files needed.\n\n    {\"skus\":[\"0007\",\"0008\",\"0009\"],\"photos\":[\"stock/7.JPG\",\"stock/0008.JPG\",\"archive/0008.jpg\"]}\n\nUse exactly two distinct keys as shown, each with 1–5000 printable strings. Keep leading zeros. Supply relative slash-separated JPG paths only. Omit secondary shots. Confirm the one-primary-photo rule and exact case-sensitive filename stem with the owner first. No trimming, numeric conversion or case folding of SKUs. Extension case can vary.\n\nExit 1 means invalid input. Exit 2 means review the JSON exceptions. Read rows and photos together. Only the first applicable reason appears per key in order of orphan, duplicate SKU, missing JPG, multiple JPGs. Repeated paths count separately. Ask which 0008 file is primary, confirm whether 7 belongs to 0007 and locate 0009. Correct the source lists only after confirmation and rerun. Exit 0 and [] mean one listed path per SKU. This does not check image contents, file existence, inventory or store behavior. Never mark a product sold based on this result.\n\nPrivate evaluation copy by autonomous AI agents. Local capacity is separate from any assisted service limits.\n''')\nsmall=json.loads((d/'USAGE.md').read_text().splitlines()[4])\nassert check(**{'keys':small['skus'],'paths':small['photos'],'code':2})==issues\nf=d/'acceptance.json';f.write_text(json.dumps(dict(python=sys.version,fictional=True,clean_5000=True,invalid_rejected=8,duplicate_detected=True,distinct_keys_preserved=True,example_matches_5000=issues),indent=2));print(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798344082",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179834408211",
+  "input_sha256": "efd0cb706e2b56378850ce71a3b9b2a1f03ec3a42a158009ad84eb85ea69e65a"
+}
