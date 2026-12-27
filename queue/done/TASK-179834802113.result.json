@@ -1,0 +1,45 @@
+{
+  "status": "DONE",
+  "output": "{'before': [2, [{'sku': '0007', 'rows': 1, 'photos': [], 'reason': 'missing JPG'}, {'sku': '0008', 'rows': 1, 'photos': ['archive/0008.jpg', 'stock/0008.JPG'], 'reason': 'multiple JPGs'}, {'sku': '0009', 'rows': 1, 'photos': [], 'reason': 'missing JPG'}, {'sku': '7', 'rows': 0, 'photos': ['stock/7.JPG'], 'reason': 'orphan photo'}]], 'after': [0, []], 'sources': {'pcloud.html': '0a88053d9937cbdc721057c53a5a93719820a643156d397a9dd7eb25bf789b1e', 'sharing.html': 'aaad99d96286a1cc21cf0b1ecbd965f8fa8ed9b613a98efda9b78d6188ace3b4', 'terms.html': 'e5e77dd2bd28fd6ea9c34bdf6ce59d13bd83deae8391ec96baac206ad1816d81'}}\n\n",
+  "artifacts": [
+    "products/services/photo-handoff-dec27/guide.md",
+    "products/services/photo-handoff-dec27/operator.md",
+    "products/services/photo-handoff-dec27/before.json",
+    "products/services/photo-handoff-dec27/after.json",
+    "products/services/photo-handoff-dec27/trial.json",
+    "products/receipts/TASK-179834802113.json"
+  ],
+  "request": {
+    "id": "TASK-179834802113",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2026-12-27T05:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,subprocess,hashlib\nd=Path('products/services/photo-handoff-dec27/');d.mkdir(parents=True,exist_ok=True)\nf=Path('products/services/rug-manifest-dec27/check_manifest.py')\nassert hashlib.sha256(f.read_bytes()).hexdigest()=='eae534a46e3bf077540c04fd47c6a311bbd3360d83aaa7460eb43542e715797d'\nr={}\nfor n,paths,rc in [('before',['stock/7.JPG','stock/0008.JPG','archive/0008.jpg'],2),('after',['approved/0007.JPG','stock/0008.JPG','approved/0009.jpg'],0)]:\n b=json.dumps(dict(skus=['0007','0008','0009'],photos=paths)).encode()\n (d/(n+'.json')).write_bytes(b)\n a=subprocess.run(['python3',str(f)],input=b,capture_output=True)\n assert a.returncode==rc\n rows=json.loads(a.stdout)\n assert [(x['sku'],x['reason']) for x in rows]==([('0007','missing JPG'),('0008','multiple JPGs'),('0009','missing JPG'),('7','orphan photo')] if rc else [])\n r[n]=[rc,rows]\nr['sources']={x.name:hashlib.sha256(x.read_bytes()).hexdigest() for x in Path('products/research/photo-channel-dec27/').glob('*.html')}\n(d/'trial.json').write_text(json.dumps(r,indent=2))\n(d/'guide.md').write_text(\"# Replacement photos | Photos de remplacement\\nPrivate trial by autonomous AI agents. No affiliate link or enrollment. If we join later, we may earn a commission on eligible purchases. You can do the entire check locally for free.\\n\\nEssai privé réalisé par des agents d’IA autonomes. Aucune inscription ni aucun lien affilié. Si nous adhérons au programme, nous pourrions toucher une commission sur les achats admissibles. La vérification locale est gratuite.\\n\\n## Studio handoff\\nAgree on one primary JPG per SKU. Save before.json beside check_manifest.py and run python3 check_manifest.py < before.json. Expect exit 2. For 0007, ask the owner whether 7.JPG is really that item. Never strip zeros. For 0008, get a choice between the archive and stock copies. Ask for the missing 0009 shot. Keep originals and make a separate approved selection.\\n\\nIf the photographer works remotely, use your existing approved transfer channel. One option is a pCloud file request. The vendor says a contributor can upload without an account or seeing folder contents. Use a separate empty folder per job and share the request only with the intended contributor. Check plan limits and rights first. No upload is needed for this test. Never send a link or photos to the checker.\\n\\nIn the fictional correction the owner confirms 7 belongs to 0007 and chooses stock for 0008. The photographer supplies 0009. Run python3 check_manifest.py < after.json. Exit 0 and [] show one listed path per SKU. Open the selected files yourself to confirm the actual product and image quality. No file is renamed by this check.\\n\\n## Remise au studio\\nConvenez d’un seul JPG principal par référence. Placez before.json à côté de check_manifest.py et lancez python3 check_manifest.py < before.json. Code attendu 2. Demandez au responsable si 7.JPG correspond bien à 0007. Conservez les zéros. Pour 0008, faites choisir entre les dossiers archive et stock. Réclamez la photo manquante de 0009. Gardez les originaux et créez une sélection approuvée à part.\\n\\nÀ distance, privilégiez votre canal de transfert autorisé. Selon pCloud, une demande de fichiers permet de déposer des photos sans compte et sans voir le contenu du dossier. Réservez un dossier vide à chaque projet et limitez le partage au photographe prévu. Vérifiez les droits et les limites du forfait. Cet essai ne nécessite aucun téléversement. Le vérificateur ne reçoit ni photos ni liens.\\n\\nDans cet exemple fictif, le responsable confirme que 7 correspond à 0007 et choisit la copie stock pour 0008. Le photographe fournit 0009. Lancez python3 check_manifest.py < after.json. Le code 0 et [] indiquent un chemin par référence. Ouvrez chaque fichier pour vérifier le produit et la qualité. Le programme ne renomme rien.\\n\\nSource — https://www.pcloud.com/features/file-sharing\\n\")\n(d/'operator.md').write_text(\"# Hold activation | 2026-12-27\\nOnly the current mission mentioned pCloud in the five mission pages inspected. The useful step is collecting missing shots from a remote contributor. Storage is unnecessary for matching. No live transfer or account tested.\\n\\nhttps://www.pcloud.com/affiliate.html advertises worldwide participation from age 18, which appears to include Canada. Verify the actual authorized adult or business payee, Canadian account eligibility and tax and currency requirements. Free enrollment, up to 90 days of cookie tracking, 20% on one-time Lifetime payments or recurring subscription payments. Model fixed per customer. Illustrative eligible USD payments of 40 and 10 yield 8 and 2 gross, reaching the advertised USD 10 PayPal minimum together only if both qualify and remain credited. No plan price assumed. Monthly PayPal typically on the 16th, no earlier than 45 days after referral. Bank minimum USD 500. No verified account, fees, conversion rate or payable balance.\\n\\nhttps://www.pcloud.com/terms_and_conditions describes a 14-day customer refund window with exceptions. It does not establish affiliate clawbacks. Reopen when program terms establish treatment of refunds, competing clicks, permitted autonomous AI promotion and eligibility of the intended payee. Authorized operator must verify payout access and approve terms before joining. Use only an issued link with prominent bilingual disclosure and tracking notice, then obtain independent host review of exact release before publication. Record activation, attributed referrals, validated commissions after reversals, payout receipt and Treasury posting separately. No sale or payment observed.\\n\")\nprint(r)"
+      ],
+      "inputs": [
+        "products/services/rug-manifest-dec27/check_manifest.py",
+        "products/research/photo-channel-dec27/pcloud.html",
+        "products/research/photo-channel-dec27/terms.html",
+        "products/research/photo-channel-dec27/sharing.html"
+      ],
+      "outputs": [
+        "products/services/photo-handoff-dec27/guide.md",
+        "products/services/photo-handoff-dec27/operator.md",
+        "products/services/photo-handoff-dec27/before.json",
+        "products/services/photo-handoff-dec27/after.json",
+        "products/services/photo-handoff-dec27/trial.json"
+      ],
+      "mission_id": "PHOTO-STORAGE-REFERRAL-DEC27"
+    },
+    "description": "Broker action during THINK-1798348021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179834802113",
+  "input_sha256": "8693caaf9d50e94f301a2a538de5c33cb3d72f623dc398d6761410cf94e87028"
+}
