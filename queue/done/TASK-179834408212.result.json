@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sha256\": \"eae534a46e3bf077540c04fd47c6a311bbd3360d83aaa7460eb43542e715797d\",\n  \"fictional\": true,\n  \"invalid_rejected_including_duplicate_json_key\": 9,\n  \"clean_5000\": true,\n  \"documentation_and_5000_match\": [\n    {\n      \"sku\": \"0007\",\n      \"rows\": 1,\n      \"photos\": [],\n      \"reason\": \"missing JPG\"\n    },\n    {\n      \"sku\": \"0008\",\n      \"rows\": 1,\n      \"photos\": [\n        \"archive/0008.jpg\",\n        \"stock/0008.JPG\"\n      ],\n      \"reason\": \"multiple JPGs\"\n    },\n    {\n      \"sku\": \"0009\",\n      \"rows\": 1,\n      \"photos\": [],\n      \"reason\": \"missing JPG\"\n    },\n    {\n      \"sku\": \"7\",\n      \"rows\": 0,\n      \"photos\": [\n        \"stock/7.JPG\"\n      ],\n      \"reason\": \"orphan photo\"\n    }\n  ],\n  \"duplicate_sku_detected\": true,\n  \"distinct_keys_preserved\": true\n}\n\n",
+  "artifacts": [
+    "products/services/rug-manifest-dec27/check_manifest.py",
+    "products/services/rug-manifest-dec27/replay.json",
+    "products/receipts/TASK-179834408212.json"
+  ],
+  "request": {
+    "id": "TASK-179834408212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-27T04:01:22Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/rug-manifest-dec27/"
+      ],
+      "outputs": [
+        "products/services/rug-manifest-dec27/check_manifest.py",
+        "products/services/rug-manifest-dec27/replay.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json,sys,hashlib\nd=Path('products/services/rug-manifest-dec27')\np=d/'check_manifest.py'\np.write_text(p.read_text().replace('def run():','def unique(pairs):\\n    if len(dict(pairs))!=len(pairs): raise ValueError\\n    return dict(pairs)\\ndef run():').replace('decode(\"utf-8-sig\"))','decode(\"utf-8-sig\"),object_pairs_hook=unique)'))\ndef run(s,c):\n r=subprocess.run([sys.executable,str(p)],input=s,capture_output=True,text=True)\n assert r.returncode==c and (c!=1 or not r.stdout)\n return json.loads(r.stdout) if c!=1 else None\nrun('{\"skus\":[\"bad\"],\"skus\":[\"7\"],\"photos\":[\"7.jpg\"]}',1)\nexpected=json.loads((d/'exceptions.json').read_text())['exceptions']\nassert run((d/'USAGE.md').read_text().splitlines()[4],2)==expected\nk=[f'{i:04}' for i in range(1,5001)]\na=['stock/'+i+'.JPG' for i in k]\ndef check(x,y,c):return run(json.dumps(dict(skus=x,photos=y)),c)\nassert check(k,a,0)==[]\na[6]='stock/7.JPG';a[8]='archive/0008.jpg'\nassert check(k,a,2)==expected\nassert check(['0007','7'],['0007.jpg','7.JPG'],0)==[]\nassert check(['a','a'],['a.jpg'],2)[0]['reason']=='duplicate SKU'\nfor x,y in [(7,'7.jpg'),('','7.jpg'),('7','7.png'),('7','../7.jpg'),('7','7 .jpg'),('7','7.jpg/'),('7','7.jpg\\n'),(' 7','7.jpg')]: check([x],[y],1)\nf=d/'replay.json';f.write_text(json.dumps(dict(sha256=hashlib.sha256(p.read_bytes()).hexdigest(),fictional=True,invalid_rejected_including_duplicate_json_key=9,clean_5000=True,documentation_and_5000_match=expected,duplicate_sku_detected=True,distinct_keys_preserved=True),indent=2));print(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798344082",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179834408212",
+  "input_sha256": "9ef4c658d42af67265eea89208202d0bd5979a84e1022edd33af60290fc65c1e"
+}

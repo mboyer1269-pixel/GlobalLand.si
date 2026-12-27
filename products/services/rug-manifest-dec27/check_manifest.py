@@ -12,8 +12,11 @@ def compare(skus,photos):
     return [{'sku':k,'rows':counts[k],'photos':sorted(found[k]),'reason':why} for k in sorted(set(counts)|set(found)) if (why:='orphan photo' if not counts[k] else 'duplicate SKU' if counts[k]>1 else 'missing JPG' if not found[k] else 'multiple JPGs' if len(found[k])>1 else '')]
 
 import sys
+def unique(pairs):
+    if len(dict(pairs))!=len(pairs): raise ValueError
+    return dict(pairs)
 def run():
-    obj=json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+    obj=json.loads(sys.stdin.buffer.read().decode("utf-8-sig"),object_pairs_hook=unique)
     if type(obj)!=dict or set(obj)!={"skus","photos"}: raise ValueError
     for key,values in obj.items():
         if type(values)!=list or not 1<=len(values)<=5000: raise ValueError
