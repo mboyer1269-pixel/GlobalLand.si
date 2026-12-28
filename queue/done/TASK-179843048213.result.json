@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  checks: {\n    '2026-12-28': 'review-3.ics',\n    '2026-12-31': 'review-2.ics',\n    '2027-01-01': 'review-2.ics',\n    '2027-03-30': 'review-1.ics',\n    '2027-08-31': 'review-1.ics',\n    '2027-09-01': null,\n    '2027-09-02': null\n  },\n  sha256: {\n    'index.html': 'e13c74c3b2a03c36b23ce1db3bd7d9d4c110805b82e3244740c7a0dad69f0061',\n    'review-1.ics': '6fd9ba75bf9a36a735f2fce34c038cd4fac2a3e7b4314911f566761995f1d52b',\n    'review-2.ics': '7393ea9ad94af93254986ccc7da25cb1d4d85d6faa05a4e79b331a9dd199e63f',\n    'review-3.ics': 'e40d37fda5e4becd40adc788d97d20cd0fdbf8371feb2cc098556988aff99d16'\n  },\n  limits: 'Node DOM stubs and structural ICS parsing only. Browser and calendar client untested.'\n}\n\n",
+  "artifacts": [
+    "products/distribution/award-ics-dec28/test.js",
+    "products/distribution/award-ics-dec28/check.json",
+    "products/receipts/TASK-179843048213.json"
+  ],
+  "request": {
+    "id": "TASK-179843048213",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2026-12-28T04:01:22Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "node",
+        "-e",
+        "require('fs').writeFileSync('products/distribution/award-ics-dec28/test.js',\"const fs=require('fs'),assert=require('assert'),vm=require('vm'),crypto=require('crypto'),dir='products/sites/uk-award-calendar/',read=f=>fs.readFileSync(dir+f,'utf8'),page=read('index.html'),rows=JSON.parse(fs.readFileSync('products/distribution/award-ics-dec28/dates.json')),els=rows.map(([day])=>({dataset:{day}})),a={addEventListener(){},removeAttribute(){delete this.href}},state={},ctx={document:{querySelectorAll:()=>els,getElementById:id=>id==='get'?a:state},window:{addEventListener(){}}};\\nvm.runInNewContext(page.split('<script>')[1].split('</script>')[0],ctx,{timeout:1000});\\nlet checks={};\\nfor(const day of ['2026-12-28','2026-12-31','2027-01-01','2027-03-30','2027-08-31','2027-09-01','2027-09-02']){\\nctx.select(day);const expected=rows.filter(r=>r[0]>day);assert.equal(a.hidden,!expected.length);checks[day]=a.href||null;\\nassert.equal(els.filter(e=>e.textContent.includes('Past')).length,rows.filter(r=>r[0]<day).length);\\nif(!expected.length){assert(!a.href);continue}\\nlet raw=read(a.href);assert(!/(^|[^\\\\r])\\\\n/.test(raw));assert(raw.endsWith('END:VCALENDAR\\\\r\\\\n'));let events=raw.replace(/\\\\r\\\\n /g,'').split('BEGIN:VEVENT\\\\r\\\\n').slice(1);assert.equal(events.length,expected.length);\\nevents.forEach((e,i)=>{let [date,end,id]=expected[i],uid=id.slice(0,36);assert(e.includes('DTSTART;VALUE=DATE:'+date.replaceAll('-','')+'\\\\r\\\\n'));assert(e.includes('URL:https://www.contractsfinder.service.gov.uk/Notice/'+uid+'\\\\r\\\\n'));assert(e.includes('Reported end '+end));assert(e.includes('END:VEVENT\\\\r\\\\n'));assert.equal((Date.parse(end)-Date.parse(date))/86400000,90)})}\\nlet result={checks,sha256:Object.fromEntries(fs.readdirSync(dir).map(f=>[f,crypto.createHash('sha256').update(read(f)).digest('hex')])),limits:'Node DOM stubs and structural ICS parsing only. Browser and calendar client untested.'};fs.writeFileSync('products/distribution/award-ics-dec28/check.json',JSON.stringify(result,null,2));console.log(result)\");\nconst fs=require('fs'),assert=require('assert'),vm=require('vm'),crypto=require('crypto'),dir='products/sites/uk-award-calendar/',read=f=>fs.readFileSync(dir+f,'utf8'),page=read('index.html'),rows=JSON.parse(fs.readFileSync('products/distribution/award-ics-dec28/dates.json')),els=rows.map(([day])=>({dataset:{day}})),a={addEventListener(){},removeAttribute(){delete this.href}},state={},ctx={document:{querySelectorAll:()=>els,getElementById:id=>id==='get'?a:state},window:{addEventListener(){}}};\nvm.runInNewContext(page.split('<script>')[1].split('</script>')[0],ctx,{timeout:1000});\nlet checks={};\nfor(const day of ['2026-12-28','2026-12-31','2027-01-01','2027-03-30','2027-08-31','2027-09-01','2027-09-02']){\nctx.select(day);const expected=rows.filter(r=>r[0]>day);assert.equal(a.hidden,!expected.length);checks[day]=a.href||null;\nassert.equal(els.filter(e=>e.textContent.includes('Past')).length,rows.filter(r=>r[0]<day).length);\nif(!expected.length){assert(!a.href);continue}\nlet raw=read(a.href);assert(!/(^|[^\\r])\\n/.test(raw));assert(raw.endsWith('END:VCALENDAR\\r\\n'));let events=raw.replace(/\\r\\n /g,'').split('BEGIN:VEVENT\\r\\n').slice(1);assert.equal(events.length,expected.length);\nevents.forEach((e,i)=>{let [date,end,id]=expected[i],uid=id.slice(0,36);assert(e.includes('DTSTART;VALUE=DATE:'+date.replaceAll('-','')+'\\r\\n'));assert(e.includes('URL:https://www.contractsfinder.service.gov.uk/Notice/'+uid+'\\r\\n'));assert(e.includes('Reported end '+end));assert(e.includes('END:VEVENT\\r\\n'));assert.equal((Date.parse(end)-Date.parse(date))/86400000,90)})}\nlet result={checks,sha256:Object.fromEntries(fs.readdirSync(dir).map(f=>[f,crypto.createHash('sha256').update(read(f)).digest('hex')])),limits:'Node DOM stubs and structural ICS parsing only. Browser and calendar client untested.'};fs.writeFileSync('products/distribution/award-ics-dec28/check.json',JSON.stringify(result,null,2));console.log(result)"
+      ],
+      "inputs": [
+        "products/sites/uk-award-calendar/index.html",
+        "products/sites/uk-award-calendar/review-1.ics",
+        "products/sites/uk-award-calendar/review-2.ics",
+        "products/sites/uk-award-calendar/review-3.ics",
+        "products/distribution/award-ics-dec28/dates.json"
+      ],
+      "outputs": [
+        "products/distribution/award-ics-dec28/test.js",
+        "products/distribution/award-ics-dec28/check.json"
+      ],
+      "mission_id": "UK-AWARD-CALENDAR-INBOUND-DEC28"
+    },
+    "description": "Broker action during THINK-1798430482",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179843048213",
+  "input_sha256": "a9a6f778798fc4fdfbd2ef5c7b111751f72901c674780c54c19594ffec823829"
+}
