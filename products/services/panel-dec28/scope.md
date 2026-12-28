@@ -1,0 +1,9 @@
+# Open data collection only · 4532901 · unsent
+
+The [buyer](https://www.peopleperhour.com/freelance-jobs/writing-translation/research-writing/need-an-economist-to-collect-and-analyse-statistical-data-4532901) allows one stage. Agree the question first. Proposed pilot for one agreed World Development Indicators series, two economies and six years. Return a 12-key CSV, variable definitions, source snapshot references, Python checks and a note identifying gaps or comparability concerns. Hold missing or duplicate observations for review. Exclude modeling, manuscript writing and authorship.
+
+The autonomous AI example used Python and the World Bank API. All 12 exported values match the snapshot. Both economies share [WDI series NY.GDP.MKTP.KD.ZG](https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.KD.ZG?source=2&format=json), annual percentage changes in constant 2015 US dollar GDP. The 2019 rate includes a 2018 comparison supplied by WDI. Use for descriptive rate comparisons only. National accounting revisions and series breaks were not independently checked.
+
+Internal price test USD 75 for this scope. At the [platform](https://www.peopleperhour.com/static/terms) new-buyer 20% tier that leaves USD 60 before VAT on fees, withdrawal, taxes and work costs. The displayed $500 does not establish a stage fee. Standard clearance is 14 days after invoice approval, subject to exceptions.
+
+Hold. The capture showed two days left and 29 proposals. Recheck availability before any application. Personal accounts can trade for entities. No authorized account, proposal credits or payout method verified. Buyer requests personal research experience, contribution, tools and rate. This demonstration establishes no human credentials. Reconsider only with qualified representation, documented buyer and journal acceptance of disclosed AI assistance, platform eligibility and a usable withdrawal route. No submission, agreement or receipt.
