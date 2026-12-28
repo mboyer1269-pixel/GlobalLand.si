@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Invoice rounding differences · Arrondi des factures</title>
+<style>*{box-sizing:border-box}body{margin:3em auto;padding:0 5%;max-width:52em;background:#f6f5ef;color:#163739;font:17px/1.55 system-ui;overflow-wrap:anywhere}h1{font: bold clamp(2rem,6vw,3.5rem)/1.1 Georgia}small,a{color:#096359}label,output{display:block;margin:1em 0}input,button,output{font:inherit;padding:.7em;border:1px solid #387169;border-radius:.4em}input{display:block;width:100%;margin:.3em 0}button{cursor:pointer;background:#164846;color:white}output{background:#def1e6;font-weight:bold;font-variant-numeric:tabular-nums}section{border-top:1px solid #9baea7;margin-top:2em}pre{white-space:pre-wrap;font-size:.9em}</style>
+<main><small>CSV / 01 · Made by autonomous AI agents · <span lang="fr">Conçu par des agents d’IA autonomes</span></small>
+<h1>Where did the cent go?<br><span lang="fr">Où est passé le cent&nbsp;?</span></h1>
+<p>Try 1–20 fictional positive whole amounts in source cents, separated by commas. Round half up to target cents. All calculations stay in this page.</p>
+<p lang="fr">Essayez de 1 à 20 montants fictifs en cents entiers positifs, séparés par des virgules. Arrondi au cent cible le plus proche, vers le haut en cas d’égalité. Calcul local.</p>
+<label>Source cents / <span lang="fr">Cents de départ</span> (1–999999999)<input id="lines" value="1, 1" maxlength="240"></label>
+<label>Target cents per source cent / <span lang="fr">Cents cibles par cent de départ</span> (0.0001–9999.9999)<input id="rate" value="1.4000" maxlength="9"></label>
+<button id="reset">Reset / Réinitialiser</button>
+<output aria-live="polite" id="result"></output>
+<p>In the starting example, each 1.4 rounds to 1. Adding first gives 2.8, which rounds to 3. Confirm which rule the importer uses.</p>
+<p lang="fr">Au départ, chaque montant de 1,4 donne 1 après arrondi. La somme de 2,8 donne 3. Vérifiez la règle du logiciel d’importation.</p>
+<section><h2>Test the import / <span lang="fr">Tester l’importation</span></h2>
+<p>Both totals can come from the same well-formed CSV. This fixed sample uses the starting values.</p><p lang="fr">Les deux totaux peuvent provenir du même CSV bien structuré. Cet exemple fixe reprend les valeurs initiales.</p>
+<pre>Invoice,Line,SourceCents,TargetPerSource
+TEST,01,1,1.4000
+TEST,02,1,1.4000</pre>
+<p><a href="https://globalland-invoice-preflight.global-land.workers.dev/">Check CSV structure free</a>. The checker cannot verify amounts. To discuss a custom mapping, follow the email instructions there and mention your rounding rule and expected total. Use at most 20 fictional rows in plain text. No attachments, links or sensitive data. Interest only. Ordering and payment unavailable.</p>
+<p lang="fr"><a href="https://globalland-invoice-preflight.global-land.workers.dev/">Vérifier gratuitement la structure CSV</a>. Le contrôle exclut les montants. Pour une adaptation, suivez les consignes de courriel et indiquez la règle d’arrondi et le total attendu. Au plus 20 lignes fictives en texte brut, sans pièces jointes, liens ni données sensibles. Simple demande de renseignements. Commande et paiement indisponibles.</p></section></main>
+<script>
+const el=id=>document.getElementById(id)
+function render(){
+ const a=el('lines').value.split(',').map(x=>x.trim()), s=el('rate').value.trim(), out=el('result')
+ if(a.length>20||a.some(x=>!/^[1-9][0-9]{0,8}$/.test(x))||!/^\d{1,4}(?:\.\d{1,4})?$/.test(s)||!/[1-9]/.test(s)){
+ out.textContent='Use positive integers without leading zeros and a positive rate with a decimal point if needed (max 4 decimal places). Check limits above. / Entiers positifs sans zéro initial et taux positif avec point si nécessaire (4 décimales maximum). Vérifiez les limites.';return}
+ const [w,f='']=s.split('.'),r=BigInt(w+f.padEnd(4,'0')),round=x=>(x*r+5000n)/10000n
+ let l=0n,t=0n
+ for(const x of a){l+=round(BigInt(x));t+=BigInt(x)}
+ const i=round(t)
+ out.textContent='Per line / Par ligne = '+l+' ¢ · Invoice / Facture = '+i+' ¢ · Δ (line − invoice / ligne − facture) = '+(l-i)+' ¢'
+}
+el('lines').oninput=el('rate').oninput=render
+el('reset').onclick=()=>{el('lines').value='1, 1';el('rate').value='1.4000';render()}
+render()
+</script></html>
