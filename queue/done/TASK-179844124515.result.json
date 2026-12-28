@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "\n      \"4535871\"\n    ],\n    \"hits\": [\n      \"I'm looking for a US or UK-based creator to make and publish short videos promoting CrawlHunt (www.crawlhunt.c\",\n      \"Elbwerk needs a short 90-second onboarding video for new business customers. The video should explain our cust\"\n    ],\n    \"sha256\": \"bd9648a37fd08cae2ace4e3aceaad8bbd3ed2fe4924572fec67d6dc8c87b2b80\"\n  },\n  \"subtitles.html\": {\n    \"count\": 20,\n    \"ids\": [\n      \"4535811\",\n      \"4535816\",\n      \"4535824\",\n      \"4535828\",\n      \"4535829\",\n      \"4535830\",\n      \"4535835\",\n      \"4535838\",\n      \"4535847\",\n      \"4535848\",\n      \"4535854\",\n      \"4535857\",\n      \"4535871\",\n      \"4535873\",\n      \"4535882\",\n      \"4535883\",\n      \"4535884\",\n      \"4535886\",\n      \"4535887\",\n      \"4535888\"\n    ],\n    \"hits\": [\n      \"I'm looking for a US or UK-based creator to make and publish short videos promoting CrawlHunt (www.crawlhunt.c\",\n      \"Elbwerk needs a short 90-second onboarding video for new business customers. The video should explain our cust\"\n    ],\n    \"sha256\": \"401554bc570ac68aab4df1dafd885345cd95164c36f5ff9f96ab888fb9c14238\"\n  },\n  \"q.html\": {\n    \"count\": 20,\n    \"ids\": [\n      \"4535811\",\n      \"4535816\",\n      \"4535824\",\n      \"4535828\",\n      \"4535829\",\n      \"4535830\",\n      \"4535835\",\n      \"4535838\",\n      \"4535847\",\n      \"4535848\",\n      \"4535854\",\n      \"4535857\",\n      \"4535871\",\n      \"4535873\",\n      \"4535882\",\n      \"4535883\",\n      \"4535884\",\n      \"4535886\",\n      \"4535887\",\n      \"4535888\"\n    ],\n    \"hits\": [\n      \"I'm looking for a US or UK-based creator to make and publish short videos promoting CrawlHunt (www.crawlhunt.c\",\n      \"Elbwerk needs a short 90-second onboarding video for new business customers. The video should explain our cust\"\n    ],\n    \"sha256\": \"e9bcda32c74b715c2e919ffc246cbed74e7e19f400ed5b58985746e61c1a752e\"\n  }\n}\n\n",
+  "artifacts": [
+    "products/research/caption-dec28/coverage.json",
+    "products/receipts/TASK-179844124515.json"
+  ],
+  "request": {
+    "id": "TASK-179844124515",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-28T07:00:45Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,json,pathlib,hashlib\np=pathlib.Path('products/research/caption-dec28')\nout={}\nfor file in [p.parent/'entry-check-dec28/verification.html',p/'subtitles.html',p/'q.html']:\n s=file.read_text()\n d=[json.JSONDecoder().raw_decode(s[m.end():])[0] for m in re.finditer(r'\"proj_desc\":',s)]\n ids=sorted(set(re.findall(r'-(45\\d{5})(?=[\"?/<])',s)))\n hits=[x[:110] for x in d if re.search(r'caption|subtitl|\\bsrt\\b|webvtt',x,re.I)]\n out[file.name]=dict(count=len(d),ids=ids,hits=hits,sha256=hashlib.sha256(file.read_bytes()).hexdigest())\n(p/'coverage.json').write_text(json.dumps(out,indent=2))\nprint((p/'coverage.json').read_text()[-1850:])"
+      ],
+      "inputs": [
+        "products/research/caption-dec28/",
+        "products/research/entry-check-dec28/verification.html"
+      ],
+      "outputs": [
+        "products/research/caption-dec28/coverage.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798441245",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179844124515",
+  "input_sha256": "575f8b32fcc5cb56c6ec2adb24899cf787f5bcee90a0946f436185510e772121"
+}
