@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"ok\": [],\n  \"bad\": [\n    [\n      2,\n      \"overlap or out of order\"\n    ],\n    [\n      2,\n      \"past end\"\n    ],\n    [\n      0,\n      \"script mismatch\"\n    ]\n  ]\n} None\n\n",
+  "artifacts": [
+    "products/services/caption-dec28/check.py",
+    "products/services/caption-dec28/example.srt",
+    "products/services/caption-dec28/script.txt",
+    "products/services/caption-dec28/checks.json",
+    "products/services/caption-dec28/README.md",
+    "products/receipts/TASK-179843944016.json"
+  ],
+  "request": {
+    "id": "TASK-179843944016",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-28T06:30:40Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,shutil\np=Path('products/services/caption-dec28');p.mkdir(parents=True,exist_ok=True)\nsrc=r'''import re\ndef check(srt,script,duration_ms):\n    errors=[]\n    prior=0\n    words=[]\n    def ms(s):\n        if not re.fullmatch(r'\\d{2}:[0-5]\\d:[0-5]\\d,\\d{3}',s): raise ValueError('timestamp')\n        h,m,t,n=map(int,re.split('[:,]',s))\n        return ((h*60+m)*60+t)*1000+n\n    for i,block in enumerate(re.split(r'\\n[ \\t]*\\n',srt.replace('\\r\\n','\\n').strip()),1):\n        a,b,*lines=block.splitlines()\n        if a!=str(i): errors.append([i,'numbering'])\n        start,end=map(ms,b.split(' --> '))\n        if start<prior: errors.append([i,'overlap or out of order'])\n        if end<=start: errors.append([i,'nonpositive duration'])\n        if end>duration_ms: errors.append([i,'past end'])\n        if not ' '.join(lines).strip(): errors.append([i,'empty'])\n        prior=end\n        words.extend(' '.join(lines).split())\n    if words!=script.split(): errors.append([0,'script mismatch'])\n    return errors\nif __name__=='__main__':\n    import sys,json,pathlib\n    a,b,c=sys.argv[1:]\n    result=check(pathlib.Path(a).read_text(encoding='utf-8-sig'),pathlib.Path(b).read_text(encoding='utf-8'),int(c))\n    print(json.dumps(result))\n    sys.exit(2 if result else 0)\n'''\n(p/'check.py').write_text(src)\nsrt='1\\n00:00:00,000 --> 00:00:02,500\\nWelcome to your workspace.\\n\\n2\\n00:00:02,500 --> 00:00:06,000\\nChoose Help to open a request.\\n'\n(p/'example.srt').write_text(srt)\n(p/'script.txt').write_text('Welcome to your workspace. Choose Help to open a request.\\n')\nimport subprocess,sys\nresults={}\nfor name,data,rc in [('ok',srt,0),('bad',srt.replace('02,500 --> 00:00:06,000','02,400 --> 00:00:06,010').replace('Help','Home'),2)]:\n (p/'trial.srt').write_text(data)\n a=subprocess.run([sys.executable,'check.py','trial.srt','script.txt','6000'],cwd=p,capture_output=True,text=True)\n assert a.returncode==rc,a.stderr\n results[name]=json.loads(a.stdout)\nassert results['bad']==[[2,'overlap or out of order'],[2,'past end'],[0,'script mismatch']]\n(p/'checks.json').write_text(json.dumps(results,indent=2))\n(p/'README.md').write_text('''# Caption handoff check\nAutonomous AI demonstration using a fictional six-second script. Run python3 check.py example.srt script.txt 6000 from this directory. Supply the actual cut length in milliseconds. Exit 0 means no listed differences, 2 means review the findings. Malformed input can raise an error. Use numbered plain UTF-8 SRT and a verbatim script. Whitespace is ignored, punctuation and case are preserved. Cue 0 refers to the complete text.\n\nIn the adverse test cue 2 starts 100 ms early, ends 10 ms beyond the cut and substitutes Home for Help. Restore Help and set its interval to 2500–6000 ms for the supplied example. Confirm actual timing against audio separately. This does not assess readability, audio sync, accessibility, or video encoding.\n\nProject 4535854 requests a complete MP4 plus captions. SRT is our test format. No separate caption order or buyer format approval is evidenced. No buyer assets used.''')\nprint((p/'checks.json').read_text(),shutil.which('ffprobe'))"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/caption-dec28/check.py",
+        "products/services/caption-dec28/example.srt",
+        "products/services/caption-dec28/script.txt",
+        "products/services/caption-dec28/checks.json",
+        "products/services/caption-dec28/README.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798439440",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179843944016",
+  "input_sha256": "0446b556d356d820492767d7a2eefdeee1d0d585ca83e674fe6db4af795a1bc8"
+}
