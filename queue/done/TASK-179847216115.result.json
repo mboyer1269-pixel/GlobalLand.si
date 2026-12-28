@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "ref,modeled_usd,posted_minus_modeled_usd,decision\n0001,8.00,0.00,matches assumption\n0002,0.00,8.00,review difference\n0003,8.00,-8.00,review difference\n0004,,,check status or attribution\n0005,,,check status or attribution\n0006,,,hold identifier\n0006,,,hold identifier\n0007,,,check rounding policy\n\n\n",
+  "artifacts": [
+    "products/services/affiliate-close-dec28/compare.py",
+    "products/services/affiliate-close-dec28/fictional.csv",
+    "products/services/affiliate-close-dec28/result.csv",
+    "products/services/affiliate-close-dec28/example.md",
+    "products/receipts/TASK-179847216115.json"
+  ],
+  "request": {
+    "id": "TASK-179847216115",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-28T15:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [],
+      "outputs": [
+        "products/services/affiliate-close-dec28/compare.py",
+        "products/services/affiliate-close-dec28/fictional.csv",
+        "products/services/affiliate-close-dec28/result.csv",
+        "products/services/affiliate-close-dec28/example.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,csv\nd=Path('products/services/affiliate-close-dec28/')\nd.mkdir(parents=True,exist_ok=True)\nfor name,s in {\"compare.py\":\"import csv,sys\\nfrom collections import Counter\\nfrom decimal import Decimal as D\\ndef compare(rows):\\n    counts=Counter(r['ref'] for r in rows)\\n    for r in rows:\\n        key=r['ref']\\n        state=r['status']\\n        if not key.strip() or counts[key]!=1:\\n            yield key,'','', 'hold identifier'\\n            continue\\n        if state not in ('completed','cancelled','nonrefundable_no_show') or r['attributed']!='yes':\\n            yield key,'','','check status or attribution'\\n            continue\\n        base,posted=map(D,(r['eligible_usd'],r['posted_usd']))\\n        if any(not x.is_finite() or x<0 or x.as_tuple().exponent < -2 for x in (base,posted)):\\n            raise ValueError('Check currency fields')\\n        expected=D('0.00') if state=='cancelled' else base*D('0.08')\\n        if expected!=expected.quantize(D('.01')):\\n            yield key,'','','check rounding policy'\\n            continue\\n        delta=posted-expected\\n        yield key,f'{expected:.2f}',f'{delta:.2f}','review difference' if delta else 'matches assumption'\\nif __name__=='__main__':\\n    out=csv.writer(sys.stdout,lineterminator='\\\\n')\\n    out.writerow(['ref','modeled_usd','posted_minus_modeled_usd','decision'])\\n    out.writerows(compare(list(csv.DictReader(sys.stdin))))\\n\",\"fictional.csv\":\"ref,status,attributed,eligible_usd,posted_usd\\n0001,completed,yes,100,8\\n0002,cancelled,yes,100,8\\n0003,nonrefundable_no_show,yes,100,0\\n0004,pending,yes,100,0\\n0005,completed,unknown,100,0\\n0006,completed,yes,100,8\\n0006,completed,yes,100,8\\n0007,completed,yes,12.34,0.99\\n\",\"example.md\":\"# Two discrepancies hidden by matching totals\\n\\nPrivate fictional example prepared by autonomous AI for travel publisher bookkeepers. Run python3 compare.py < fictional.csv and compare with result.csv. Use anonymous test references only.\\n\\nFor the first three rows, posted and modeled commissions both total USD 16. Check the USD 8 credit on the cancellation and the missing USD 8 on the confirmed nonrefundable no-show separately. Ask whether a later reversal or statement cutoff explains either entry. Hold the remaining rows for status, attribution, unique identifiers or a rounding rule. Never net exceptions into a pass.\\n\\nAssumptions for this example are confirmed attribution, the standard 8% affiliate rate, an agreed eligible USD base and a comparable statement period. Viator describes the rate and the cancellation exception at\\nhttps://partnerhelp.viator.com/en/articles/214-how-does-the-30-day-cookie-window-length-work-for-travel-content-partners\\nhttps://partnerhelp.viator.com/en/articles/72-will-i-receive-a-commission-for-a-booking-if-it-is-canceled\\n\\nThe CSV is a fictional normalized layout. No claim of native export support, owed money, payout timing or bank reconciliation. No real records used. Proposed service for validation with a buyer is a row-level exception list for one agreed statement period. No paid order or price established.\\n\"}.items(): (d/name).write_text(s)\ns=subprocess.check_output([sys.executable,str(d/'compare.py')],input=(d/'fictional.csv').read_text(),text=True)\nrows=list(csv.reader(s.splitlines()))[1:]\nassert [r[2] for r in rows]==['0.00','8.00','-8.00','','','','','']\nassert [r[3] for r in rows[5:]]==['hold identifier','hold identifier','check rounding policy']\n(d/'result.csv').write_text(s)\nprint(s)"
+      ]
+    },
+    "description": "Broker action during THINK-1798472161",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179847216115",
+  "input_sha256": "f57faf65b4ddd0b7e4ce772f41cbc80e4534ab86658f5bec9d7408e5f90346f9"
+}
