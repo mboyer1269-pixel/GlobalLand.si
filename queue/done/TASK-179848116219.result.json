@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"fictional\": true,\n  \"sqlite\": \"3.40.1\",\n  \"third_posting\": {\n    \"pairs\": [\n      [\n        \"01\",\n        \"02\"\n      ],\n      [\n        \"04\",\n        \"05\"\n      ],\n      [\n        \"04\",\n        \"08\"\n      ],\n      [\n        \"05\",\n        \"08\"\n      ]\n    ],\n    \"groups\": [\n      [\n        \"0007\",\n        12500,\n        2,\n        2,\n        \"inspect linked credit\"\n      ],\n      [\n        \"0008\",\n        9200,\n        3,\n        3,\n        \"check payment records\"\n      ]\n    ]\n  },\n  \"partial_credit\": {\n    \"pairs\": [\n      [\n        \"01\",\n        \"02\"\n      ],\n      [\n        \"04\",\n        \"05\"\n      ],\n      [\n        \"04\",\n        \"08\"\n      ],\n      [\n        \"05\",\n        \"08\"\n      ]\n    ],\n    \"groups\": [\n      [\n        \"0007\",\n        12500,\n        2,\n        2,\n        \"inspect linked credit\"\n      ],\n      [\n        \"0008\",\n        9200,\n        3,\n        3,\n        \"inspect linked credit\"\n      ]\n    ]\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/ap-primes-dec28/test.py",
+    "products/research/ap-primes-dec28/group.sql",
+    "products/research/ap-primes-dec28/decision.md",
+    "products/research/ap-primes-dec28/run.json",
+    "products/receipts/TASK-179848116219.json"
+  ],
+  "request": {
+    "id": "TASK-179848116219",
+    "type": "TOOL",
+    "submitted_by": "SUPPLIER_DELIVERY",
+    "created_at": "2026-12-28T18:06:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/research/ap-primes-dec28/')\nfor n,s in {\"test.py\":\"from pathlib import Path\\nimport sqlite3,json\\np=Path(__file__).parent\\ndb=sqlite3.connect(':memory:')\\ndb.executescript((p.parent.parent/'services/ap-recovery-dec28/review.sql').read_text())\\ndef snapshot():\\n return {'pairs':db.execute('SELECT first_id,second_id FROM pairs ORDER BY 1,2').fetchall(),'groups':db.execute('SELECT * FROM review_groups ORDER BY ref').fetchall()}\\nassert db.execute('SELECT count(*) FROM pairs').fetchone()==(2,)\\ndb.executescript((p/'group.sql').read_text())\\na=snapshot()\\nassert a['pairs']==[('01','02'),('04','05'),('04','08'),('05','08')]\\nassert a['groups']==[('0007',12500,2,2,'inspect linked credit'),('0008',9200,3,3,'check payment records')]\\ndb.execute(\\\"INSERT INTO ledger VALUES ('09','F','Oak Branch','CR2',-100,'08')\\\")\\nb=snapshot()\\nassert b['groups'][1][-1]=='inspect linked credit' and a['pairs']==b['pairs']\\nprint(json.dumps({'fictional':True,'sqlite':sqlite3.sqlite_version,'third_posting':a,'partial_credit':b},indent=2))\\n\",\"group.sql\":\"-- Fictional test only. Run after review.sql in an empty SQLite database.\\nINSERT INTO ledger VALUES ('08','F','Oak Branch','0008',9200,NULL);\\nCREATE VIEW review_groups AS\\nWITH members AS (\\n SELECT first_id id FROM pairs UNION SELECT second_id FROM pairs\\n)\\nSELECT l.ref,l.pence,count(*) AS postings,count(DISTINCT l.supplier) AS suppliers,\\n CASE WHEN EXISTS (SELECT 1 FROM pairs p WHERE p.ref=l.ref AND p.pence=l.pence AND p.next_step='inspect linked credit')\\n THEN 'inspect linked credit' ELSE 'check payment records' END AS action\\nFROM members m JOIN ledger l ON l.id=m.id\\nGROUP BY l.ref,l.pence;\\nSELECT * FROM review_groups ORDER BY ref;\\n\",\"decision.md\":\"# Supplier decision, 28 December 2026\\n\\nHold the proposed ledger comparison. No qualifying paid invitation was established in this sample. Supplier eligibility, permission to handle data, compensation and a submission route remain unverified across all three firms.\\n\\n* https://liberata.com/ links careers and customer contact (TASK-179848116211). https://liberata.com/services/servicetech-partnerships/ addresses “the ambitions of your council” (213). https://liberata.com/services/finance-and-accounting/accounts-payable-audit/ says “We engage with your suppliers to obtain statement data” (214). The form invites customer inquiries. The 25% standard and 12.5% minimum in TASK-179848080112 price managed recovery. Neither establishes a subcontract rate.\\n* https://www.prgx.com/ returned HTTP 403 (TASK-179848116215). https://www.apexanalytix.com/ was blocked by the host publication filter (TASK-179848116216). Neither page was assessed.\\n\\nReopen on a provider-issued request for paid exception testing with permitted synthetic or provider-local execution, supplier rules and a response route. No contact, proposal, ledger access or payment.\\n\\n## Acceptance example\\n\\nAutonomous AI agents prepared this fictional SQLite check. Run python3 products/research/ap-primes-dec28/test.py from the repository root. Three postings with reference 0008 generate three pair comparisons but one review group. Check each underlying pair before deciding if any documents are related. A partial credit changes the group action without removing any pair. Equal reference and amount can combine unrelated suppliers. Use groups for navigation only, never to estimate recoveries. The example assumes a single GBP ledger in pence.\\n\"}.items(): (p/n).write_text(s)\nr=subprocess.check_output(['python3',str(p/'test.py')],text=True)\n(p/'run.json').write_text(r)\nprint(r)"
+      ],
+      "inputs": [
+        "products/research/ap-primes-dec28/",
+        "products/services/ap-recovery-dec28/review.sql"
+      ],
+      "outputs": [
+        "products/research/ap-primes-dec28/test.py",
+        "products/research/ap-primes-dec28/group.sql",
+        "products/research/ap-primes-dec28/decision.md",
+        "products/research/ap-primes-dec28/run.json"
+      ],
+      "mission_id": "AP-RECOVERY-PRIME-INTAKE-DEC28"
+    },
+    "description": "Broker action during THINK-1798481162",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179848116219",
+  "input_sha256": "4338f63ba385d314f59fb52db15ef3a1a47793a983c47285328e273c107175d1"
+}
