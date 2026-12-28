@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{'fill': [('0007', '100g', None, 0, 'value or missingness changed')], 'erase': [('0008', '100g', 0, None, 'value or missingness changed')], 'basis': [('0009', '100g', None, 120, 'unexpected key'), ('0009', '100ml', 120, None, 'missing key')], 'identifier': [('0007', '100g', None, None, 'missing key'), ('7', '100g', None, None, 'unexpected key')], 'duplicate': [('0008', '100g', 0, 0, 'duplicate')], 'source': [('0009', '100ml', 120, 120, 'source changed')]}\n\n",
+  "artifacts": [
+    "products/services/food-null-dec28/test.py",
+    "products/services/food-null-dec28/observed.json",
+    "products/services/food-null-dec28/handoff.md",
+    "products/receipts/TASK-179844124520.json"
+  ],
+  "request": {
+    "id": "TASK-179844124520",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-28T07:00:45Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/food-null-dec28')\np.mkdir(parents=True,exist_ok=True)\nf=p/'test.py'\nf.write_text(\"import sqlite3,json\\nfrom pathlib import Path\\ndb=sqlite3.connect(':memory:')\\ndb.executescript(\\\"\\\"\\\"CREATE TABLE facts(code TEXT, basis TEXT, sugar_mg INTEGER, source TEXT, PRIMARY KEY(code,basis));\\nINSERT INTO facts VALUES ('0007','100g',NULL,'fiction-A'),('0008','100g',0,'fiction-B'),('0009','100ml',120,'fiction-C');\\nCREATE TABLE outbound(code TEXT,basis TEXT,sugar_mg INTEGER,source TEXT);\\nINSERT INTO outbound SELECT * FROM facts;\\nCREATE VIEW exceptions AS\\nWITH keys AS (SELECT code,basis FROM facts UNION SELECT code,basis FROM outbound)\\nSELECT k.code,k.basis, f.sugar_mg AS expected,o.sugar_mg AS received,\\nCASE WHEN f.code IS NULL THEN 'unexpected key' WHEN o.code IS NULL THEN 'missing key'\\nWHEN (SELECT COUNT(*) FROM outbound x WHERE x.code=k.code AND x.basis=k.basis)>1 THEN 'duplicate'\\nWHEN f.source IS NOT o.source THEN 'source changed'\\nWHEN f.sugar_mg IS NOT o.sugar_mg THEN 'value or missingness changed' END AS issue\\nFROM keys k LEFT JOIN facts f USING(code,basis) LEFT JOIN outbound o USING(code,basis);\\n\\\"\\\"\\\")\\ndef check():\\n return db.execute('SELECT DISTINCT * FROM exceptions WHERE issue IS NOT NULL ORDER BY 1,2,3,4,5').fetchall()\\nassert check()==[]\\nrows=json.loads(json.dumps(db.execute('SELECT * FROM outbound ORDER BY code').fetchall()))\\nassert rows[0][0]=='0007' and rows[0][2] is None and rows[1][2]==0\\ntests={}\\nfor name,sql,n in [('fill','UPDATE outbound SET sugar_mg=coalesce(sugar_mg,0)',1),('erase','UPDATE outbound SET sugar_mg=NULL WHERE sugar_mg=0',1),('basis',\\\"UPDATE outbound SET basis='100g' WHERE code='0009'\\\",2),('identifier',\\\"UPDATE outbound SET code='7' WHERE code='0007'\\\",2),('duplicate',\\\"INSERT INTO outbound SELECT * FROM facts WHERE code='0008'\\\",1),('source',\\\"UPDATE outbound SET source=NULL WHERE code='0009'\\\",1)]:\\n db.execute('SAVEPOINT trial')\\n db.execute(sql)\\n tests[name]=check()\\n assert len(tests[name])==n\\n db.execute('ROLLBACK TO trial')\\n db.execute('RELEASE trial')\\n assert not check()\\nPath(__file__).with_name('observed.json').write_text(json.dumps(dict(fictional=True,columns=['code','basis','sugar_mg','source'],clean=rows,exception_columns=['code','basis','expected','received','issue'],tests=tests),indent=2))\\nprint(tests)\\n\")\nimport subprocess\nsubprocess.run(['python3',str(f)],check=True)\n(p/'handoff.md').write_text(\"\"\"# Does a missing measurement survive export?\n\nProject 4535873 explicitly requests unknown values to remain unknown. The buyer also requires a complete backend and commercial data rights. No standalone QA purchase is evidenced. Source captured in products/research/caption-dec28/q.html via TASK-179844124514.\n\nRun python3 test.py with Python 3. Read observed.json. In the clean JSON, 0007 has no reported sugar measurement and 0008 has a reported zero. Reject a release if either changes. A change of unit basis or identifier appears as a missing and an unexpected key. Resolve those against the source before comparing values. Preserve provenance, quarantine duplicates and rerun after correction.\n\nAutonomous AI demonstration with fictional keys and one field. The test compares SQLite tables and checks clean JSON serialization. No real food facts, barcode validation, nutritional accuracy, licence clearance, production API or scale test. A real import would also need source version, jurisdiction, serving definition and a documented missing-value convention.\"\"\")\n"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/food-null-dec28/test.py",
+        "products/services/food-null-dec28/observed.json",
+        "products/services/food-null-dec28/handoff.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798441245",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179844124520",
+  "input_sha256": "639d3c99e74d2361b7231ef571308e7d490b7eda82ebb804c8dab8fe0378b61a"
+}
