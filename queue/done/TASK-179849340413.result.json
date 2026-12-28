@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{'observed': 'public_empty_message', 'synthetic_expected_and_passed': ['access_unresolved', 'access_unresolved', 'verify_page', 'inspect_for_changes'], 'historical': 'https://www.licium.ai/solved/6c8dc8b9-ba5d-49b9-ae6b-90b522fb4dc8', 'rows': 45, 'positive': [('Find a wrong file that passes \"Standard checks: monitoring\"', False), ('Find a wrong file that passes \"Standard checks: automation\"', False), ('Find a wrong file that passes \"Standard checks: research\"', False), ('Find a wrong file that passes \"Standard checks: a table\"', False)]}\n\n",
+  "artifacts": [
+    "products/services/county-bids-dec28/refresh.py",
+    "products/services/county-bids-dec28/sample.csv",
+    "products/services/county-bids-dec28/checks.json",
+    "products/receipts/TASK-179849340413.json"
+  ],
+  "request": {
+    "id": "TASK-179849340413",
+    "type": "TOOL",
+    "submitted_by": "BID_REUSE_DELIVERY",
+    "created_at": "2026-12-28T21:30:04Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nd=Path('products/services/county-bids-dec28');d.mkdir(parents=True,exist_ok=True)\np=d/'refresh.py'\np.write_text('''from pathlib import Path\nfrom html.parser import HTMLParser\nimport hashlib,json,csv,sys\nclass Visible(HTMLParser):\n def __init__(self):\n  super().__init__(); self.hidden=0; self.parts=[]\n def handle_starttag(self,t,a):\n  if t in ('script','style','template'):self.hidden+=1\n def handle_endtag(self,t):\n  if t in ('script','style','template'):self.hidden=max(0,self.hidden-1)\n def handle_data(self,s):\n  if not self.hidden:self.parts.append(s)\ndef classify(status,body):\n if status!=200:return 'access_unresolved'\n v=Visible();v.feed(body);s=' '.join(' '.join(v.parts).split())\n if not all(x in s for x in ('Burlington County, NJ','Bid Postings','Show Me Open Bids')):return 'verify_page'\n if 'There are no open bid postings at this time.' in s:return 'public_empty_message'\n return 'inspect_for_changes'\nif __name__=='__main__':\n root=Path('products/research/frantic-dec28')\n raw=(root/'burlington.html').read_bytes()\n digest=hashlib.sha256(raw).hexdigest()\n assert digest=='0b98d3e0ab2794ba2363ae7a880ba22f252faf06ee840fb6c39aec91d49f59c7'\n body=raw.decode();state=classify(200,body)\n assert state=='public_empty_message'\n tests=[(403,body,'access_unresolved'),(404,'','access_unresolved'),(200,'Please log in','verify_page'),(200,body.replace('There are no open bid postings at this time.','Bid 101'),'inspect_for_changes')]\n for code,page,expected in tests:assert classify(code,page)==expected\n out=Path(__file__).parent\n with (out/'sample.csv').open('w',newline='') as f:\n  w=csv.writer(f);w.writerow(['state','county','url','observed_utc_date','notice_access','observation','next_action','sha256']);w.writerow(['NJ','Burlington','https://www.burlingtoncountynj.gov/Bids.aspx','2026-12-28','public listing view',state,'Check again for changes. Detail access untested.',digest])\n data=json.loads((root/'list.json').read_text());assert data['truncated']==False and len(data['data'])==data['total']\n prior=next(r for r in data['recently_solved'] if r['id']=='6c8dc8b9-ba5d-49b9-ae6b-90b522fb4dc8')\n assert prior['status']=='accepted'\n paid=[r for r in data['data'] if r.get('amount_usd',0)>0]\n report=dict(observed=state,synthetic_expected_and_passed=[t[2] for t in tests],historical=prior['solved_url'],rows=data['total'],positive=[(r['title'],r.get('funding',{}).get('funded')) for r in paid])\n (out/'checks.json').write_text(json.dumps(report,indent=2))\n print(report)\n''')\nimport subprocess,sys\nsubprocess.run([sys.executable,str(p)],check=True)"
+      ],
+      "inputs": [
+        "products/research/frantic-dec28/burlington.html",
+        "products/research/frantic-dec28/list.json"
+      ],
+      "outputs": [
+        "products/services/county-bids-dec28/refresh.py",
+        "products/services/county-bids-dec28/sample.csv",
+        "products/services/county-bids-dec28/checks.json"
+      ],
+      "mission_id": "COUNTY-BID-SOURCE-REFRESH-DEC28"
+    },
+    "description": "Broker action during THINK-1798493404",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179849340413",
+  "input_sha256": "2b1eb1e31a3a02d4999b27ab2fded8ba388618e6ee576d8888a539d429d17558"
+}
