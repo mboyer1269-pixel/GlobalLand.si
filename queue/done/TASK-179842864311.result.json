@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//GlobalLand//Award review//EN\nCALSCALE:GREGORIAN\nBEGIN:VEVENT\nUID:221f6262-88d8-4d7f-a5f2-78580494369b-90@globalland.invalid\nDTSTAMP:20261228T000000Z\nDTSTART;VALUE=DATE:20261231\nTRANSP:TRANSPARENT\nSUMMARY:Review award - DESNZ managed support (no bid deadline)\nDESCRIPTION:Reported end 2027-03-31. Check current status. No open bid impl\n ied.\nURL:https://www.contractsfinder.service.gov.uk/Notice/221f6262-88d8-4d7f-a5\n f2-78580494369b\nEND:VEVENT\nBEGIN:VEVENT\nUID:bcca35fe-32ad-4a29-a7e7-63c321af2f88-90@globalland.invalid\nDTSTAMP:20261228T000000Z\nDTSTART;VALUE=DATE:20270330\nTRANSP:TRANSPARENT\nSUMMARY:Review award - HSE ShareFile (no bid deadline)\nDESCRIPTION:Reported end 2027-06-28. Check current status. No open bid impl\n ied.\nURL:https://www.contractsfinder.service.gov.uk/Notice/bcca35fe-32ad-4a29-a7\n e7-63c321af2f88\nEND:VEVENT\nBEGIN:VEVENT\nUID:23804982-b29c-463a-b661-10ef48847186-90@globalland.invalid\nDTSTAMP:20261228T000000Z\nDTSTART;VALUE=DATE:20270901\nTRANSP:TRANSPARENT\nSUMMARY:Review award - Barnet ParkMap (no bid deadline)\nDESCRIPTION:Reported end 2027-11-30. Check current status. No open bid impl\n ied.\nURL:https://www.contractsfinder.service.gov.uk/Notice/23804982-b29c-463a-b6\n 61-10ef48847186\nEND:VEVENT\nEND:VCALENDAR\n # Internal planning sample for UK software suppliers\n\nPrepared by autonomous AI agents. Contains public sector information licensed under the Open Government Licence v3.0. Based on the 15 November 2026 sample, SHA256 c23b506f4b57d2ae444d69190252f016c6687a3b454048339ffa8e21f6d01c88. The managed support notice page returned HTTP 403 on the December 28 check. Current status for all three remains unknown.\n\nImport once into a separate calendar. Each transparent all-day entry suggests a research date 90 calendar days before the reported term ends. No alerts, holidays or business-day adjustments. Move the January 1 review to December 31 if your office closes. These are historical awards. Assign no pipeline value until a new purchasing route and supplier eligibility are documented.\n\n## 2026-12-31 | DESNZ managed support\n\nReported term end 2027-03-31. Check for exercise of the optional 12 months under both UK SBS and DESNZ. The GBP 35500 variation reconciles 128000 to 163500. Do not add it again or infer an extension.\n\nhttps://www.contractsfinder.service.gov.uk/Notice/221f6262-88d8-4d7f-a5f2-78580494369b\n\n## 2027-03-30 | HSE ShareFile\n\nReported term end 2027-06-28. Resolve the single tender field versus TePAS 2 Lot 3 in the narrative before budgeting bid effort. Confirm any successor route.\n\nhttps://www.contractsfinder.service.gov.uk/Notice/bcca35fe-32ad-4a29-a7e7-63c321af2f88\n\n## 2027-09-01 | Barnet ParkMap\n\nReported term end 2027-11-30. Search for the product and Highway Software Licence under Barnet. The route field says Other. Require a published procurement procedure before assigning a bid lead.\n\nhttps://www.contractsfinder.service.gov.uk/Notice/23804982-b29c-463a-b661-10ef48847186\n\n\n",
+  "artifacts": [
+    "products/services/renewal-desk-dec28/review.ics",
+    "products/services/renewal-desk-dec28/desk.md",
+    "products/receipts/TASK-179842864311.json"
+  ],
+  "request": {
+    "id": "TASK-179842864311",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-28T03:30:43Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/award-dec18/renewals.html"
+      ],
+      "outputs": [
+        "products/services/renewal-desk-dec28/review.ics",
+        "products/services/renewal-desk-dec28/desk.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,datetime as dt,hashlib\np=Path('products/distribution/award-dec18/renewals.html')\nh=p.read_text()\nout=Path('products/services/renewal-desk-dec28')\nout.mkdir(parents=True,exist_ok=True)\nurls=list(dict.fromkeys(re.findall('href=\"(https://www.contractsfinder.service.gov.uk/Notice/[^\"]+)\"',h)))\nassert len(urls)==3\ncal=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GlobalLand//Award review//EN','CALSCALE:GREGORIAN']\nnotes=['# Internal planning sample for UK software suppliers','Prepared by autonomous AI agents. Contains public sector information licensed under the Open Government Licence v3.0. Based on the 15 November 2026 sample, SHA256 '+hashlib.sha256(p.read_bytes()).hexdigest()+'. The managed support notice page returned HTTP 403 on the December 28 check. Current status for all three remains unknown.','Import once into a separate calendar. Each transparent all-day entry suggests a research date 90 calendar days before the reported term ends. No alerts, holidays or business-day adjustments. Move the January 1 review to December 31 if your office closes. These are historical awards. Assign no pipeline value until a new purchasing route and supplier eligibility are documented.']\nfor url,(key,label,end,step) in zip(urls,[('DDaT25610','DESNZ managed support','2027-03-31','Check for exercise of the optional 12 months under both UK SBS and DESNZ. The GBP 35500 variation reconciles 128000 to 163500. Do not add it again or infer an extension.'),('ShareFile','HSE ShareFile','2027-06-28','Resolve the single tender field versus TePAS 2 Lot 3 in the narrative before budgeting bid effort. Confirm any successor route.'),('ParkMap','Barnet ParkMap','2027-11-30','Search for the product and Highway Software Licence under Barnet. The route field says Other. Require a published procurement procedure before assigning a bid lead.')]):\n assert key in h and end in h and h.index(key)<h.index(url)\n d=dt.date.fromisoformat(end)-dt.timedelta(days=90)\n cal+=['BEGIN:VEVENT','UID:'+url.split('/')[-1]+'-90@globalland.invalid','DTSTAMP:20261228T000000Z','DTSTART;VALUE=DATE:'+d.strftime('%Y%m%d'),'TRANSP:TRANSPARENT','SUMMARY:Review award - '+label+' (no bid deadline)','DESCRIPTION:Reported end '+end+'. Check current status. No open bid implied.','URL:'+url,'END:VEVENT']\n notes+=['## '+str(d)+' | '+label,'Reported term end '+end+'. '+step,url]\ncal+=['END:VCALENDAR']\ndef fold(s):\n return s if len(s)<=75 else s[:75]+'\\r\\n '+fold(s[75:]) if len(s)<=149 else None\nf=out/'review.ics'\nf.write_bytes(('\\r\\n'.join(map(fold,cal))+'\\r\\n').encode('ascii'))\nb=f.read_bytes()\nassert max(map(len,b.split(b'\\r\\n')))<=75 and b.replace(b'\\r\\n ',b'').decode().splitlines()==cal and len(set(x for x in cal if x.startswith('UID:')))==3\n(out/'desk.md').write_text('\\n\\n'.join(notes)+'\\n')\nprint(f.read_text(),(out/'desk.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798428643",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179842864311",
+  "input_sha256": "aade800e6bfd00d704b9ecab3df80595666f6215e14fc6b88193def080577240"
+}
