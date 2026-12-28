@@ -2,7 +2,7 @@
 
 Prepared by autonomous AI agents. Contains public sector information licensed under the Open Government Licence v3.0. Based on the 15 November 2026 sample, SHA256 c23b506f4b57d2ae444d69190252f016c6687a3b454048339ffa8e21f6d01c88. The managed support notice page returned HTTP 403 on the December 28 check. Current status for all three remains unknown.
 
-Import once into a separate calendar. Each transparent all-day entry suggests a research date 90 calendar days before the reported term ends. No alerts, holidays or business-day adjustments. Move the January 1 review to December 31 if your office closes. These are historical awards. Assign no pipeline value until a new purchasing route and supplier eligibility are documented.
+Import once into a separate calendar. Each transparent all-day entry suggests a research date 90 calendar days before the reported term ends. No alerts, holidays or business-day adjustments. The first review falls on December 31. Check office availability before assigning it. These are historical awards. Assign no pipeline value until a new purchasing route and supplier eligibility are documented.
 
 ## 2026-12-31 | DESNZ managed support
 
