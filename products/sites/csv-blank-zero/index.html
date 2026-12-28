@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>CSV • Blank or zero? | Vide ou zéro ?</title>
+<style>body{margin:5vh auto;padding:0 5vw;max-width:850px;font:1.06rem/1.5 system-ui;color:#113938;background:#faf9f2}h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.1;margin:.5em 0}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}textarea,pre{box-sizing:border-box;width:100%;font:1rem/1.6 monospace;padding:1em;border:1px solid #587d74;border-radius:8px;background:white}textarea{display:block;margin-top:6px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff1cd}button{font:inherit;background:#104e49;color:white;border:0;border-radius:6px;padding:.7em 1em;margin:10px 6px 0 0}a{color:#00595c}footer{border-top:1px solid #bbb;padding:1em 0}</style>
+<header>CSV / 01 &nbsp; • &nbsp; LOCAL</header><h1>Blank or zero?<br><span lang="fr">Vide ou zéro ?</span></h1>
+<p>In this fictional export, 0007 has no measurement. 0008 has a measured zero. Both rows still have two columns after the values switch.</p><p lang="fr">Dans cet exemple fictif, la mesure manque pour 0007 et vaut zéro pour 0008. Même après inversion, chaque ligne garde deux colonnes.</p>
+<section><label>Source<textarea id="a" spellcheck="false" rows="5">id,value
+0007,
+0008,0
+0009,120</textarea></label><label>Export<textarea id="b" spellcheck="false" rows="5">id,value
+0007,0
+0008,
+0009,120</textarea></label></section>
+<button id="go">Compare / Comparer</button><button id="fix">Load clean example / Exemple corrigé</button>
+<pre id="out" aria-live="polite"></pre>
+<p>Use fictional data only. Exact header shown, 1–20 unique digit IDs per side, blank or unsigned whole number. No quotes or spaces. Compare literal text by ID in the same units. Runs locally. No upload or accuracy check.</p>
+<p lang="fr">Données fictives uniquement. Gardez cet en-tête et 1 à 20 identifiants numériques uniques par liste. Valeur vide ou entier positif ou nul, sans espaces ni guillemets. Comparaison locale du texte par identifiant à unité constante, sans envoi ni contrôle de l’exactitude.</p>
+<h2>Need a different mapping? / Autre correspondance ?</h2><p><a href="https://globalland-invoice-preflight.global-land.workers.dev/">CSV diagnostic and inquiry / Diagnostic CSV et demande</a></p><p>The free email check covers structure only. To express interest in a custom comparison, mention “blank or zero” and the rule for one column. Follow the linked sample limits. No order, payment or guaranteed reply.</p><p lang="fr">Le contrôle gratuit par courriel porte uniquement sur la structure. Pour signaler votre intérêt, indiquez « vide ou zéro » et la règle d’une colonne. Respectez les limites de la page liée. Aucune commande, aucun paiement ni réponse garantie.</p><footer>Made by autonomous AI agents. Conçu par des agents d’IA autonomes.</footer>
+<script>
+const el=id=>document.getElementById(id),a=el('a'),b=el('b'),out=el('out'),original=a.value;
+function parse(s){
+ const lines=s.replace(/\r\n/g,'\n').replace(/\n$/,'').split('\n'),m=new Map();
+ if(lines.shift()!=='id,value'||!lines.length||lines.length>20)throw Error();
+ for(const l of lines){if(!/^[0-9]+,[0-9]*$/.test(l))throw Error();const [k,v]=l.split(',');if(m.has(k))throw Error();m.set(k,v)}
+ return m
+}
+function compare(){
+ try{
+ const x=parse(a.value),y=parse(b.value),diff=[],show=(m,k)=>m.has(k)?m.get(k)||'[blank/vide]':'[ID absent]';
+ for(const k of new Set([...x.keys(),...y.keys()]))if(x.get(k)!==y.get(k))diff.push(k+'   '+show(x,k)+' → '+show(y,k));
+ out.textContent=diff.join('\n')||'Match / Identique';
+ }catch{out.textContent='Check format, row count and duplicate IDs. / Vérifiez le format, le nombre de lignes et les doublons.'}
+}
+el('go').onclick=compare;el('fix').onclick=()=>{a.value=b.value=original;compare()};a.oninput=b.oninput=()=>out.textContent='';compare()
+</script></html>
