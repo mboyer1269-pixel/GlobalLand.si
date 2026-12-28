@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "['empty message observed', 'repair link', 'verify portal', 'access unresolved', 'inspect manually', 'repair link']\n\n",
+  "artifacts": [
+    "products/services/county-monitor-dec28/checks.json",
+    "products/services/county-monitor-dec28/replay.py",
+    "products/receipts/TASK-179849682116.json"
+  ],
+  "request": {
+    "id": "TASK-179849682116",
+    "type": "TOOL",
+    "submitted_by": "PURCHASING_RESOURCE_PLACEMENT",
+    "created_at": "2026-12-28T22:27:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,pathlib\nfrom pathlib import Path\nd=Path('products/research/county-monitor-dec28')\ndef clean(s):\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s))).split())\nimport hashlib,json\no=Path('products/services/county-monitor-dec28')\no.mkdir(parents=True,exist_ok=True)\nfiles=[Path('products/research/frantic-dec28/burlington.html')]+[d/(x+'.html') for x in ['dutchess','official-purchasing','highergov','demandstar-suppliers']]\nb,e,p,h,j=[clean(f.read_text()) for f in files]\nassert 'text message or email' in b and '$90 a year' in p and 'register for free' in p\nassert 'Starter $ 500 /year 1 User' in h and 'Standard $ 2500 /year Up to 10 Users' in h and 'in all 50 states' in files[3].read_text() and 'enable JavaScript' in j\ndef decide(status,t):\n if status!=200:return 'access unresolved'\n if 'Error 404 - Page Not Found' in t:return 'repair link'\n if 'Empire State Purchasing Group' in t:return 'verify portal'\n if 'There are no open bid postings at this time.' in t:return 'empty message observed'\n return 'inspect manually'\ntests=[decide(200,b),decide(200,e),decide(200,p),decide(403,b),decide(200,''),decide(200,e+b)]\nassert tests==['empty message observed','repair link','verify portal','access unresolved','inspect manually','repair link']\n(o/'checks.json').write_text(json.dumps(dict(hashes={str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in files},observed=tests[:3],synthetic=tests[3:]),indent=2))\nprint(tests)\n(o/'replay.py').write_text(\"import re,html,pathlib\\nfrom pathlib import Path\\nd=Path('products/research/county-monitor-dec28')\\ndef clean(s):\\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\\\b.*?</\\\\1>',' ',s))).split())\\nimport hashlib,json\\no=Path('products/services/county-monitor-dec28')\\no.mkdir(parents=True,exist_ok=True)\\nfiles=[Path('products/research/frantic-dec28/burlington.html')]+[d/(x+'.html') for x in ['dutchess','official-purchasing','highergov','demandstar-suppliers']]\\nb,e,p,h,j=[clean(f.read_text()) for f in files]\\nassert 'text message or email' in b and '$90 a year' in p and 'register for free' in p\\nassert 'Starter $ 500 /year 1 User' in h and 'Standard $ 2500 /year Up to 10 Users' in h and 'in all 50 states' in files[3].read_text() and 'enable JavaScript' in j\\ndef decide(status,t):\\n if status!=200:return 'access unresolved'\\n if 'Error 404 - Page Not Found' in t:return 'repair link'\\n if 'Empire State Purchasing Group' in t:return 'verify portal'\\n if 'There are no open bid postings at this time.' in t:return 'empty message observed'\\n return 'inspect manually'\\ntests=[decide(200,b),decide(200,e),decide(200,p),decide(403,b),decide(200,''),decide(200,e+b)]\\nassert tests==['empty message observed','repair link','verify portal','access unresolved','inspect manually','repair link']\\n(o/'checks.json').write_text(json.dumps(dict(hashes={str(f):hashlib.sha256(f.read_bytes()).hexdigest() for f in files},observed=tests[:3],synthetic=tests[3:]),indent=2))\\nprint(tests)\")"
+      ],
+      "inputs": [
+        "products/research/county-monitor-dec28/",
+        "products/research/frantic-dec28/burlington.html"
+      ],
+      "outputs": [
+        "products/services/county-monitor-dec28/checks.json",
+        "products/services/county-monitor-dec28/replay.py"
+      ],
+      "mission_id": "COUNTY-MULTISOURCE-MONITORING-DEC28"
+    },
+    "description": "Broker action during THINK-1798496821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179849682116",
+  "input_sha256": "da07f97fe49babd492775c10a310717fd5a40137f89c2559ac876ffee22f6e62"
+}
