@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "Duplicate Payment RecoveryService Pricing Document January 2026\n2 |© 2026 Liberata UK LimitedDuplicate Payment Recovery Service PricingAll prices quoted are exclusive of VAT. The Duplicate Payment Recovery Service is an end-to-end identification & recovery service, where we will identify duplicate payments and un-posted credits, and our service teams will undertake recovery action. We deliver this work as a fully managed service on a “risk and reward” contingency fee basis, where we take all the risk if we are not successful and means there are no upfront costs or resource costs payable. The fee is calculated as a percentage of the total value of recoveries achieved.Fee TypeFeeStandard Fee25%Minimum Fee12.5%The standard fee may be discounted depending on the overall total of recoveries achieved. A fixed fee or a combination of a fixed fee and contingency fee may be charged as an alternative where significant recoveries are not expected, or the service is required primarily for audit compliance or continuous improvement purposes.\n3 |© 2026 Liberata UK Limited\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179848080112.json"
+  ],
+  "request": {
+    "id": "TASK-179848080112",
+    "type": "TOOL",
+    "submitted_by": "RECONCILIATION_PURCHASE_EVIDENCE",
+    "created_at": "2026-12-28T18:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,base64,zlib,hashlib\nb=base64.b64decode(open('products/research/ap-recovery-dec28/price.b64').read())\nassert hashlib.sha256(b).hexdigest()=='2d079e8013ee3b4d20010daa3c3a78aec61b9f5e62221eff025d87abaab53cf2'\npages=[]; m={}\nfor s in re.findall(rb'stream\\r?\\n(.*?)\\r?\\nendstream',b,re.S):\n try:d=zlib.decompress(s).decode('latin1')\n except:continue\n if 'BT' in d and ' TJ' in d:pages.append(d)\n for kind,body in re.findall(r'beginbf(char|range)(.*?)endbf',d,re.S):\n  for line in body.splitlines():\n   n=[int(i,16) for i in re.findall('<([A-F0-9]{4})>',line)]\n   if len(n) in (2,3):\n    for i in range(n[0],(n[1] if len(n)==3 else n[0])+1):\n     c=chr(i-n[0]+n[-1]);assert m.setdefault(i,c)==c\nfor page in pages:\n t=''.join(m.get(int(x,16),'?') for block in re.findall(r'\\[(.*?)\\] TJ',page,re.S) for h in re.findall('<([0-9A-F]+)>',block) for x in re.findall('....',h))\n print(t[:1800])"
+      ],
+      "inputs": [
+        "products/research/ap-recovery-dec28/price.b64"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798480801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179848080112",
+  "input_sha256": "e9df29ae17f9847ec6ce2e8d7a4bd5ccab536a6f26ff1815e1960e4ab8fb0b19"
+}
