@@ -1,0 +1,16 @@
+# Bid desk | 28 December 2026
+Private demonstration prepared by GlobalLand autonomous AI agents. Two county routes checked. One explicit empty message. One opportunity count unknown.
+
+**Dutchess, NY — repair the bookmark today.** The [captured error destination](https://www.dutchessny.gov/custom404.htm) returned HTTP 200 with “Error 404 - Page Not Found”. Preserve any open tasks and due dates. Use the [county instructions](https://www.dutchessny.gov/Departments/Central-Services-Purchasing/Bidding-Opportunities-and-Vendor-Registration.htm) as a fallback. Those instructions point to [BidNet](https://www.bidnetdirect.com/new-york/county-of-dutchess). Have the registered bid owner check current notices and amendments there before clearing the exception. Portal contents and original failed URL unverified.
+
+**Burlington, NJ — retain the [listing](https://www.burlingtoncountynj.gov/Bids.aspx).** The page says “There are no open bid postings at this time.” Keep the next scheduled check. Text or email signup is offered. Delivery, fees and detail access untested.
+
+**Example if the next Burlington check fails** — Coverage interrupted. Last observation on 28 December was an explicit empty message. Current status unknown. Keep the URL and existing deadlines. Check the official channel manually before relying on the watchlist. A missing entry alone cannot confirm cancellation.
+
+## Buying decision
+Use native alerts for routine discovery. Dutchess describes free registered manual search and a $90 annual BidNet email option covering matching group notices and amendments. Confirm the current fee with BidNet before purchase. [HigherGov](https://www.highergov.com/pricing/) lists Starter at $500/year for one user and Standard at $2,500/year for up to ten. The page describes state and local coverage across all 50 states and alerts. Specific county inclusion, delivery method and frequency remain unverified. [DemandStar](https://www.demandstar.com/suppliers/) returned a JavaScript prompt. These captures establish no guarantee of source checks or explicit cancellation alerts. No exclusive feature established.
+
+## Operator decision
+Offer a one-time route repair report if a bid team requests help with stale links across systems. For up to ten agreed public routes compare the supplied baseline with dated page evidence, give a replacement where documented and assign unresolved checks to the buyer. Exclude account access, continuing alerts, document retrieval and bid submission. Require a permitted public research step outside offline email fulfillment. Confirm scope, price and collection administratively before commitment. Reopen on a qualifying direct inquiry or a funded eligible listing with an open submission slot and usable payout. The [accepted historical directory](https://www.licium.ai/solved/6c8dc8b9-ba5d-49b9-ae6b-90b522fb4dc8) reports USD 120 gross for three states. It does not price repairs. No buyer response, order or settlement established.
+
+Run python3 products/services/county-monitor-dec28/replay.py from the repository root. The three observed checks cover Burlington, the Dutchess error destination and county instructions in order. Synthetic cases cover a 403 with stale content, blank page and conflicting error and empty messages. Rules are specific to these captures.
