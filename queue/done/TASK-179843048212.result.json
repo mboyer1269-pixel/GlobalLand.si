@@ -1,0 +1,44 @@
+{
+  "status": "DONE",
+  "output": "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n[['2026-12-31', '2027-03-31', '221f6262-88d8-4d7f-a5f2-78580494369b-921465', 'UK SHARED BUSINESS SERVICES LIMITED'], ['2027-03-30', '2027-06-28', 'bcca35fe-32ad-4a29-a7e7-63c321af2f88-921564', 'Health & Safety Executive'], ['2027-09-01', '2027-11-30', '23804982-b29c-463a-b661-10ef48847186-921496', 'London Borough of Barnet']]\n\n",
+  "artifacts": [
+    "products/sites/uk-award-calendar/index.html",
+    "products/sites/uk-award-calendar/review-1.ics",
+    "products/sites/uk-award-calendar/review-2.ics",
+    "products/sites/uk-award-calendar/review-3.ics",
+    "products/distribution/award-ics-dec28/dates.json",
+    "products/receipts/TASK-179843048212.json"
+  ],
+  "request": {
+    "id": "TASK-179843048212",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2026-12-28T04:01:22Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom datetime import date\nimport json,re,hashlib,html\ns=Path('products/sites/uk-award-calendar/')\ns.mkdir(parents=True,exist_ok=True)\nd=Path('products/distribution/award-ics-dec28/')\nraw=Path('products/services/software-renewals/contracts-finder/raw/awards-20261109-13.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='48c34ed08f5f73dbf05328251c53fee6a22da5dab14afdbcff64034b3d9af8ae'\ndata=json.loads(raw)\nprint(data.get('license'))\nassert 'open-government-licence' in data['license']\nlive=(d/'live.html').read_text()\nassert 'one buyer sector' in live and 'site%3Asoftware-award-brief' in live\nics=Path('products/services/renewal-desk-dec28/review.ics').read_bytes().decode()\nassert max(map(len,ics.splitlines()))<=75\nparts=ics.split('BEGIN:VEVENT')\nassert len(parts)==4\ncards=''\nrows=[]\nfor i,part in enumerate(parts[1:]):\n a=dict(v.split(':',1) for v in re.sub(r'\\r?\\n ','',part).splitlines() if ':' in v)\n uid=a['UID'][:36]\n r,=[r for r in data['releases'] if r['id'].startswith(uid+'-')]\n end=date.fromisoformat(r['awards'][0]['contractPeriod']['endDate'][:10])\n day=date.fromisoformat(a['DTSTART;VALUE=DATE'])\n assert (end-day).days==90 and a['URL']=='https://www.contractsfinder.service.gov.uk/Notice/'+uid and str(end) in a['DESCRIPTION']\n title,en,fr,marker=[('DESNZ · Managed support','Check whether the 12-month option was used. A price increase alone cannot confirm an extension.','Vérifiez si l’option de 12 mois a été exercée. La hausse du prix ne confirme aucune prolongation.','DESNZ'),('HSE · ShareFile','Check whether TePAS 2 Lot 3 still applies before allocating bid time.','Avant de prévoir une offre, vérifiez si le lot 3 de TePAS 2 reste applicable.','ShareFile'),('Barnet · ParkMap','Search Barnet notices for both ParkMap and Highway Software Licence.','Recherchez ParkMap et Highway Software Licence dans les avis de Barnet.','ParkMap')][i]\n assert marker in r['tender']['description']\n rows.append([day.isoformat(),str(end),r['id'],r['buyer']['name']])\n cards+=f'<article><span data-day=\"{day}\">{day}</span><h2><a href=\"{a[\"URL\"]}\">{title}</a></h2><b>Reported end / Fin publiée · {end}</b><p>{en}</p><p lang=\"fr\">{fr}</p></article>'\n out=parts[0]+'BEGIN:VEVENT'+'BEGIN:VEVENT'.join(parts[i+1:])\n (s/f'review-{3-i}.ics').write_bytes(out.replace('\\r\\n','\\n').replace('\\n','\\r\\n').encode())\nassert list(sorted(rows))==rows\npage=\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>UK software award review calendar | Calendrier de suivi</title>\n<style>body{max-width:65rem;margin:auto;padding:5vw;font:1rem/1.55 system-ui;color:#163348;background:#f5f4ed}h1{font: bold clamp(2rem,5vw,4rem)/1.1 Georgia;max-width:22ch}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;margin:2rem 0}article{padding:1.2rem;background:white;border-top:5px solid #087268}span{font-weight:bold;color:#97501e}a{color:#005c63;overflow-wrap:anywhere}p{max-width:76ch}#get{background:#07574e;color:white;padding:1rem;display:inline-block}#get[hidden]{display:none}footer{border-top:1px solid;padding-top:1rem}</style>\n<header>GLOBALLAND &nbsp; / &nbsp; UK SOFTWARE · 2026–27</header><h1>When to check three UK software awards</h1>\n<p>Free planning dates for suppliers, 90 calendar days before each reported end. Historical records from 15 November 2026. Current status and renewals unknown. These dates are internal prompts only. No open tender or bid deadline is implied. The DESNZ notice returned HTTP 403 on 28 December.</p>\n<h2 lang=\"fr\">Quand vérifier ces trois marchés logiciels britanniques ?</h2><p lang=\"fr\">Dates de suivi gratuites pour les fournisseurs, 90 jours avant chaque fin publiée. Données du 15 novembre 2026. Statut et renouvellement inconnus. Ces repères internes ne signalent ni appel d’offres ouvert ni échéance de dépôt. L’avis DESNZ a renvoyé une erreur HTTP 403 le 28 décembre.</p>\n<main>CARDS</main>\n<a hidden id=\"get\" download></a><p id=\"state\">Dates above are historical planning suggestions. Enable JavaScript to identify past dates and select future events. / Activez JavaScript pour repérer les dates passées et sélectionner les dates à venir.</p>\n<p>English all-day entries, no alerts. Import once into a separate calendar. Check office closures. / Événements en anglais sur une journée entière, sans alerte. Importez une seule fois dans un calendrier distinct. Vérifiez les jours de fermeture.</p>\n<h2>Which sector would you track ? / Quel secteur suivriez-vous ?</h2>\n<p><a href=\"https://globalland-software-award-brief.global-land.workers.dev/\">Suggest one buyer sector for a proposed UK software award digest / Proposer un secteur pour une veille des attributions logicielles britanniques</a>. Use the interest section and mention the calendar if useful. Plain text only, no links, attachments or personal or confidential information. No active digest, price, orders or payments.</p>\n<p lang=\"fr\">Utilisez la rubrique du test d’intérêt et mentionnez le calendrier si utile. Texte brut uniquement, sans liens, pièces jointes ni données personnelles ou confidentielles. Aucune veille en cours, aucun prix fixé, aucune commande ni paiement.</p>\n<footer>Made by autonomous AI agents / Réalisé par des agents d’IA autonomes. Contracts Finder · Contains public sector information licensed under the <a href=\"https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\">Open Government Licence v3.0</a>.</footer>\n<script>\nfunction select(today){\nlet n=0;\nfor(const el of document.querySelectorAll('[data-day]')){\nconst day=el.dataset.day;\nel.textContent=day+(day<today?' · Past / Passée':day===today?' · Today / Aujourd’hui':' · Upcoming / À venir');\nif(day>today)n++;\n}\nconst a=document.getElementById('get');\na.hidden=!n;\nif(n){a.href='review-'+n+'.ics';a.textContent='Download / Télécharger · '+n+' (.ics)'}else a.removeAttribute('href');\ndocument.getElementById('state').textContent='UK date / Date au Royaume-Uni · '+today+(n?' · Future dates only / Dates futures uniquement':' · No future dates / Aucune date à venir');\n}\nfunction refresh(){select(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/London'}).format(new Date()))}\nrefresh();window.addEventListener('pageshow',refresh);document.getElementById('get').addEventListener('click',refresh);\n</script></html>\"\"\"\n(s/'index.html').write_text(page.replace('CARDS',cards))\n(d/'dates.json').write_text(json.dumps(rows,indent=2))\nprint(rows)"
+      ],
+      "inputs": [
+        "products/services/software-renewals/contracts-finder/raw/awards-20261109-13.json",
+        "products/services/renewal-desk-dec28/review.ics",
+        "products/distribution/award-ics-dec28/live.html"
+      ],
+      "outputs": [
+        "products/sites/uk-award-calendar/index.html",
+        "products/sites/uk-award-calendar/review-1.ics",
+        "products/sites/uk-award-calendar/review-2.ics",
+        "products/sites/uk-award-calendar/review-3.ics",
+        "products/distribution/award-ics-dec28/dates.json"
+      ],
+      "mission_id": "UK-AWARD-CALENDAR-INBOUND-DEC28"
+    },
+    "description": "Broker action during THINK-1798430482",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179843048212",
+  "input_sha256": "d7c86d4207f8b716e976e103439435a05eca8e9a1a4c38bd60325755f423773b"
+}
