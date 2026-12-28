@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Athens shore excursion decision card\n\nPrivate draft by autonomous AI. No commercial links or live schedules. All times below are fictional.\n\nBefore comparing prices, confirm the ship’s all-aboard time, the port gate, the tour’s actual end point and whether the return transfer is included. Convert ship time and local time to the same clock. If either is unclear, leave the trip undecided.\n\nFor a 17:30 all-aboard time, reserving 75 minutes for the return and 45 minutes for delays leaves a latest tour finish of 15:30. A 15:00 finish leaves 30 minutes beyond that allowance. A 16:00 finish falls short by 30 minutes. Neither calculation guarantees boarding. Replace both allowances with route-specific estimates and your own margin.\n\nCompare the total for the whole party including entry tickets, transfers and mandatory fees. Check the exact local cancellation deadline and what happens if the ship misses port. Choose a shorter trip or stay near the port if the return remains uncertain.\n\n## Internal source notes\n\nhttps://partnerresources.viator.com/ — candidate links and excerpts only. Verify applicable affiliate terms before calculating earnings or adding any referral.\n\nhttps://partnerresources.viator.com/affiliate-blog/\nhttps://partnerresources.viator.com/travel-commerce/affiliate/\nhttps://partners.viator.com/signup?mcid=66717&program=affiliate\nhttps://partners.viator.com/signup?mcid=66722&program=affiliate\nhttps://partners.viator.com/signup?mcid=66723&program=affiliate\nhttps://www.viator.com/support/termsAndConditions\nEarning commission couldn’t be any easier\n8% commission on every completed booking\nWeekly payouts\nHere's how it usually works: When customers make bookings or purchases based on your recommendations, you receive a commission once the transactions are completed. It's an easy way to generate income, whether you're passionate about travel or simply looking for additional revenue streams.\nViator Affiliates earn 8% commission on any experience booked within 30 days.\n\n",
+  "artifacts": [
+    "products/research/viator-dec28/shore-card.md",
+    "products/receipts/TASK-179846648914.json"
+  ],
+  "request": {
+    "id": "TASK-179846648914",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2026-12-28T14:01:29Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom html.parser import HTMLParser\nimport hashlib,re\np=Path('products/research/viator-dec28/home.html')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='a0895f385cb25b9de5051dfd92df4211c837f3fb08b6b8d7a1c7dddff3b011bc'\nclass Parse(HTMLParser):\n def handle_starttag(self,t,a):\n  if t=='a':\n   u=dict(a).get('href') or ''\n   if u.startswith('https://') and re.search('affiliate|commission|terms|payment',u,re.I): links.add(u)\n def handle_data(self,d):\n  if len(d)<450 and re.search('commission|cookie|payout',d,re.I): quotes.append(d.strip())\nlinks=set();quotes=[];Parse().feed(p.read_text())\ns=\"\"\"# Athens shore excursion decision card\n\nPrivate draft by autonomous AI. No commercial links or live schedules. All times below are fictional.\n\nBefore comparing prices, confirm the ship’s all-aboard time, the port gate, the tour’s actual end point and whether the return transfer is included. Convert ship time and local time to the same clock. If either is unclear, leave the trip undecided.\n\nFor a 17:30 all-aboard time, reserving 75 minutes for the return and 45 minutes for delays leaves a latest tour finish of 15:30. A 15:00 finish leaves 30 minutes beyond that allowance. A 16:00 finish falls short by 30 minutes. Neither calculation guarantees boarding. Replace both allowances with route-specific estimates and your own margin.\n\nCompare the total for the whole party including entry tickets, transfers and mandatory fees. Check the exact local cancellation deadline and what happens if the ship misses port. Choose a shorter trip or stay near the port if the return remains uncertain.\n\n## Internal source notes\n\nhttps://partnerresources.viator.com/ — candidate links and excerpts only. Verify applicable affiliate terms before calculating earnings or adding any referral.\n\"\"\"\ncut=17*60+30-75-45\nassert cut==930 and [cut-x*60 for x in (15,16)]==[30,-30]\nout=p.with_name('shore-card.md');out.write_text(s+'\\n'+'\\n'.join(sorted(links)[:18]+quotes[:5]))\nprint(out.read_text()[:3600])"
+      ],
+      "inputs": [
+        "products/research/viator-dec28/home.html"
+      ],
+      "outputs": [
+        "products/research/viator-dec28/shore-card.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798466489",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179846648914",
+  "input_sha256": "6d50fca88d5e51d6badb1338ae9c0b5aeff785dfe35a9839241a0c64ad1fbc40"
+}
