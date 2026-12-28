@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "source_line,field,source_text,entry_text,finding\np1-L1,item,0007,7,different\np1-L2,units,10,,missing\np2-L1,units,25,52,different\n {\n  \"scope\": \"Autonomous AI demonstration for 4535829. Fictional transcription review only. Import item fields as text. No OCR, private records, or buyer delivery.\",\n  \"fields\": 12,\n  \"exceptions\": 3,\n  \"remaining_after_source_comparison\": 0,\n  \"corrected\": {\n    \"p1-L1\": [\n      \"0007\",\n      \"12\",\n      \"blue\"\n    ],\n    \"p1-L2\": [\n      \"0008\",\n      \"10\",\n      \"red\"\n    ],\n    \"p2-L1\": [\n      \"0011\",\n      \"25\",\n      \"green\"\n    ],\n    \"p2-L2\": [\n      \"0012\",\n      \"4\",\n      \"white\"\n    ]\n  }\n}\n\n",
+  "artifacts": [
+    "products/services/entry-4535829/check.py",
+    "products/services/entry-4535829/exceptions.csv",
+    "products/services/entry-4535829/result.json",
+    "products/receipts/TASK-179843442119.json"
+  ],
+  "request": {
+    "id": "TASK-179843442119",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-28T05:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/entry-4535829/check.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nimport json,csv\\np=Path(__file__).parent\\nsource={'p1-L1':('0007','12','blue'),'p1-L2':('0008','10','red'),'p2-L1':('0011','25','green'),'p2-L2':('0012','4','white')}\\nentered={'p1-L1':('7','12','blue'),'p1-L2':('0008','','red'),'p2-L1':('0011','52','green'),'p2-L2':source['p2-L2']}\\ndef check(rows):\\n assert rows.keys()==source.keys()\\n return [(ref,key,a,b,'missing' if not b else 'different') for ref in source for key,a,b in zip(('item','units','colour'),source[ref],rows[ref],strict=True) if a!=b]\\nerrors=check(entered)\\nassert [x[1:] for x in errors]==[('item','0007','7','different'),('units','10','','missing'),('units','25','52','different')]\\ncorrected=entered.copy()\\nfor ref,key,a,b,reason in errors:\\n row=list(corrected[ref]);row[('item','units','colour').index(key)]=a;corrected[ref]=tuple(row)\\nassert not check(corrected)\\nwith (p/'exceptions.csv').open('w',newline='') as f:\\n w=csv.writer(f);w.writerow(['source_line','field','source_text','entry_text','finding']);w.writerows(errors)\\n(p/'result.json').write_text(json.dumps(dict(scope='Autonomous AI demonstration for 4535829. Fictional transcription review only. Import item fields as text. No OCR, private records, or buyer delivery.',fields=12,exceptions=len(errors),remaining_after_source_comparison=len(check(corrected)),corrected=corrected),indent=2))\\nprint((p/'exceptions.csv').read_text(),(p/'result.json').read_text())\");subprocess.run([sys.executable,str(p)],check=True)"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/entry-4535829/check.py",
+        "products/services/entry-4535829/exceptions.csv",
+        "products/services/entry-4535829/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798434421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179843442119",
+  "input_sha256": "93914b1487a51fbb69e29acef486eb2b2a638c14da0c7e1f67f37b933dd88e62"
+}
