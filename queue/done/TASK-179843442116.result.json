@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "20 20 20\n4535830 820 \n4535829 1395   ⁠Good typing speed and excellent attention to detail.\n•⁠  ⁠Familiarity with Microsoft Excel, Word, and Google Sheets.\n•⁠  ⁠Strong organizational and time-management skills.\n•⁠  ⁠Ability to work independently and meet deadlines.\n\nProject Expectations:\nApplicants should be able to demonstrate accuracy, professionalism, and commitment to delivering high-quality work within the agreed timeframe.\n\nInterested candidates are encouraged to submit a proposal outlining their relevant experience, skills, availability, and estimated completion time.\n4535772 981 onstrate excellent English communication skills, strong interpersonal skills, and a proactive attitude, we’d love to hear from you.\n\n",
+  "artifacts": [
+    "products/research/uk-watch-dec28/decision.json",
+    "products/receipts/TASK-179843442116.json"
+  ],
+  "request": {
+    "id": "TASK-179843442116",
+    "type": "TOOL",
+    "submitted_by": "BID_REUSE_DELIVERY",
+    "created_at": "2026-12-28T05:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json\np=Path('products/research/uk-watch-dec28/')\nimport hashlib\ns=json.loads((p/'shortlist.json').read_text());t=(p/'briefs.html').read_text();f=(p/'filtered.html').read_text();n=(p/'notices.html').read_text()\nids=lambda x:set(re.findall(r'\"proj_id\":(\\d+),',x))\nprint(len(ids(t)),len(ids(f)),len(ids(t)&ids(f)))\nr={'date':'2026-12-28','sources':{},'scope':'Convenience sample only. Both project search boxes and the notice keyword field were empty. The notice form uses POST. No inference of search completeness.','briefs':[]}\nfor k,x in [('briefs',t),('filtered',f),('notices',n)]:\n r['sources'][k]={'sha256':hashlib.sha256((p/(k+'.html')).read_bytes()).hexdigest(),'linked':len(ids(x)) if k!='notices' else len(s[k]['records'])}\nr['overlap']=len(ids(t)&ids(f))\nfor i,q,why in [(4535830,'15 - 20 hours per week','Team coordination and technical setup'),(4535829,'Convert information from PDF','Record entry and conversion involving sensitive information'),(4535772,'Identify potential clients and business opportunities','Research bundled with required meetings, scheduling and correspondence')]:\n a=json.JSONDecoder().raw_decode(t[t.index('{\"id\":\"%s\",\"type\":\"projects\"'%i):])[0]['attributes'];d=a['proj_desc'];assert q in d\n print(i,len(d),d[850:]);r['briefs'].append(dict(url='https://www.peopleperhour.com'+next(x['path'] for x in s['briefs']['records'] if x['path'].endswith(str(i))),excerpt=q,scope=why,characters=len(d),specific_terms=re.findall(r'(?i)\\b(?:tenders?|procurement|renewals?|awards?|expiry|expirations?|reprocurement)\\b',d)))\nr['decision']='No separate UK award tracking purchase identified in these three embedded descriptions. Reconsider if a buyer separates a sourced expiry report from meeting support or commissions recurring award monitoring. Supplier eligibility, AI permission and payout unverified. No offer sent, sale or settlement.'\n(p/'decision.json').write_text(json.dumps(r,indent=2))"
+      ],
+      "inputs": [
+        "products/research/uk-watch-dec28/"
+      ],
+      "outputs": [
+        "products/research/uk-watch-dec28/decision.json"
+      ],
+      "mission_id": "UK-RENEWAL-INTELLIGENCE-PURCHASE-DEC28"
+    },
+    "description": "Broker action during THINK-1798434421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179843442116",
+  "input_sha256": "52d709a52b20e3296d2077019ee54a5fb61e50a1808172ce28ac95c4673e1b7f"
+}
