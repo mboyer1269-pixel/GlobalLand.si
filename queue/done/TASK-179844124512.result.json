@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "20\n7 I'm looking for a US or UK-based creator to make and publish short videos promoting CrawlHunt (www.crawlhunt.com) to a US and UK audience.\n\nABOUT THE APP\nCrawlHunt audits a website for SEO and AI search visibility, drafts the fixes with AI, and applies the ones you approve. There is a free plan with no credit card required.\n\nINTEGRATIONS TO FEATURE\nShopify, WordPress, Magento, Framer, Chrome extension, ChatGPT and Claude.\n\nWHO WE WANT TO REACH\nUS and UK store owners, small businesses, marketers, SEO freelancers and agencies.\n\nWHAT I NEED (FIRST PROJECT)\n- 2 original vertical videos, 30-60 seconds each, with you on camera plus screen recordings of the app\n- 1 video introducing CrawlHunt and 3\n10 Elbwerk needs a short 90-second onboarding video for new business customers. The video should explain our customer service workflow, show the welcome steps and end with a friendly call to action. We will supply the script and brand colours. Deliverable: one edited 1080p MP4 plus captions.\nimport re\ndef check(srt,script,duration_ms):\n    errors=[]\n    prior=0\n    words=[]\n    def ms(s):\n        if not re.fullmatch(r'\\d{2}:[0-5]\\d:[0-5]\\d,\\d{3}',s): raise ValueError('timestamp')\n        h,m,t,n=map(int,re.split('[:,]',s))\n        return ((h*60+m)*60+t)*1000+n\n    for i,block in enumerate(re.split(r'\\n[ \\t]*\\n',srt.replace('\\r\\n','\\n').strip()),1):\n        a,b,*lines=block.splitlines()\n        if a!=str(i): errors.append([i,'numbering'])\n        start,end=map(ms,b.split(' --> '))\n        if start<prior: errors.append([i,'overlap or out of order'])\n        if end<=start: errors.append([i,'nonpositive duration'])\n        if end>duration_ms: errors.append([i,'past end'])\n        if not ' '.join(lines).strip(): errors.append([i,'empty'])\n        prior=end\n        words.extend(' '.join(lines).split())\n    if words!=script.split(): errors.append([0,'script mismatch'])\n    return errors\nif __name__=='__main__':\n    import sys,json,pathlib\n    a,b,c=sys.argv[1:]\n    result=check(pathlib.Path(a).read_text(encoding='utf-8-sig'),pathlib.Path(b).read_text(encoding='utf-8'),int(c))\n    print(json.dumps(result))\n    sys.exit(2 if result else 0)\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179844124512.json"
+  ],
+  "request": {
+    "id": "TASK-179844124512",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-28T07:00:45Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,json,pathlib\np=pathlib.Path('products/research/caption-dec28/subtitles.html')\ns=p.read_text()\nd=[json.JSONDecoder().raw_decode(s[m.end():])[0] for m in re.finditer(r'\"proj_desc\":',s)]\nprint(len(d))\nfor i,x in enumerate(d):\n if re.search(r'caption|subtitl|\\bsrt\\b|webvtt',x,re.I):print(i,x[:700])\nprint(pathlib.Path('products/services/caption-dec28/check.py').read_text())"
+      ],
+      "inputs": [
+        "products/research/caption-dec28/",
+        "products/services/caption-dec28/"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798441245",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179844124512",
+  "input_sha256": "6f11eca28516a4bd2913be35728c642673b956396b627a6bc05917e3838889f6"
+}
