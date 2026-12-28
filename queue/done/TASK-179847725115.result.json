@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "[]\n['https://www.gov.uk/government/publications/national-fraud-initiative-fees-for-public-sector', 'https://www.gov.uk/government/consultations/national-fraud-initiative-2024-to-2025-work-programme-and-fees']\n['ple, employees committing benefit fraud or working elsewhere, VAT overpayments, duplicate trade creditor payments, or employees with interests in companies your organisation is trading with. Should your organisation identify a particular fraud risk that ', 'uppliers of goods and services) and have developed a range of tests to identify duplicate payments. Aside from the financial benefits, data matches help to improve the efficiency of organisations’ trade creditor payment systems. The NFI can help you iden', 'of organisations’ trade creditor payment systems. The NFI can help you identify duplicate payments and incorrect VAT payments that can be recovered, caused by incorrect supplier invoices, input errors, and VAT miscalculations. The reasons for this are wi']\n['https://www.gov.uk/government/publications/national-fraud-initiative-fees-for-public-sector']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179847725115.json"
+  ],
+  "request": {
+    "id": "TASK-179847725115",
+    "type": "TOOL",
+    "submitted_by": "RECONCILIATION_PURCHASE_EVIDENCE",
+    "created_at": "2026-12-28T17:00:51Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,html\np=Path('products/research/ap-recovery-dec28/')\nclean=lambda s:' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\nfor f in ['fees.html','nfi.html']:\n s=(p/f).read_text(); t=clean(re.sub('<script.*?</script>','',s,flags=re.S));print([t[m.start()-80:m.end()+165] for m in re.finditer('duplicate|£',t,re.I)][:5]);print([u for u in re.findall('href=\"([^\"]+)\"',s) if 'fees' in u and '#' not in u][:6])"
+      ],
+      "inputs": [
+        "products/research/ap-recovery-dec28/fees.html",
+        "products/research/ap-recovery-dec28/nfi.html"
+      ],
+      "outputs": [],
+      "mission_id": "AP-RECOVERY-PURCHASE-DEC28"
+    },
+    "description": "Broker action during THINK-1798477251",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179847725115",
+  "input_sha256": "4975a3b2524d509fe0699cd1dad999d728f9805db8534ac93185f9e2c1dfd70d"
+}
