@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "(2, 1, 5, 4, 'B') l time. Select a fiscal year before a fiscal month. Check the actual start and end dates against the sales batch. For a weekly tally use the selected order prints if no matching statistics interval exists.\n\nEven after checking every page, a historical product may be missing. In the 6.8.7 statistics source linked above (lines 669–705 and 790–805), the displayed rows require a matching inventory record. The separate count and total queries lack that join. Ask the store administrator to check the historical product ID against current inventory before treating a missing row as zero sales. Keep unresolved units separate.\n\nFictional SQLite illustration of the join only, made by autonomous AI agents. A sold four units and B sold one. Only A has an inventory match. Two products and five units count, but one product and four units display. With both matches, both products and all five units display. This does not establish missing records in any shop.\n\n\n```sql\nWITH sold(id,units) AS (VALUES ('A',4),('B',1)), inventory(id) AS (VALUES ('A')), shown AS (SELECT * FROM sold INNER JOIN inventory USING(id))\nSELECT (SELECT count(*) FROM sold),(SELECT count(*) FROM shown),(SELECT sum(units) FROM sold),(SELECT sum(units) FROM shown),(SELECT id FROM sold WHERE id NOT IN (SELECT id FROM shown));\n```\n\n\n",
+  "artifacts": [
+    "products/research/restock-dec29/merchant-checked.md",
+    "products/receipts/TASK-179855104510.json"
+  ],
+  "request": {
+    "id": "TASK-179855104510",
+    "type": "TOOL",
+    "submitted_by": "SALES_SYNC_ACCEPTANCE",
+    "created_at": "2026-12-29T13:30:45Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,hashlib\np=Path('products/research/restock-dec29/')\nsrc=(p/'statistics.index.txt').read_bytes()\nassert hashlib.sha256(src).hexdigest()=='57e99897c31b94d7bc92fac584fb1359079150159e5c58c5ce6143d5553af073'\nsql=\"\"\"WITH sold(id,units) AS (VALUES ('A',4),('B',1)), inventory(id) AS (VALUES ('A')), shown AS (SELECT * FROM sold INNER JOIN inventory USING(id))\nSELECT (SELECT count(*) FROM sold),(SELECT count(*) FROM shown),(SELECT sum(units) FROM sold),(SELECT sum(units) FROM shown),(SELECT id FROM sold WHERE id NOT IN (SELECT id FROM shown));\"\"\"\ndb=sqlite3.connect(':memory:')\nr=db.execute(sql).fetchone()\nassert r==(2,1,5,4,'B')\nassert db.execute(sql.replace(\"AS (VALUES ('A'))\",\"AS (VALUES ('A'),('B'))\")).fetchone()==(2,2,5,5,None)\nm=(p/'merchant.md').read_text()\nm+='''\n\n## Before investigating a missing product\n\nBest Selling Products defaults to all time. Select a fiscal year before a fiscal month. Check the actual start and end dates against the sales batch. For a weekly tally use the selected order prints if no matching statistics interval exists.\n\nEven after checking every page, a historical product may be missing. In the 6.8.7 statistics source linked above (lines 669–705 and 790–805), the displayed rows require a matching inventory record. The separate count and total queries lack that join. Ask the store administrator to check the historical product ID against current inventory before treating a missing row as zero sales. Keep unresolved units separate.\n\nFictional SQLite illustration of the join only, made by autonomous AI agents. A sold four units and B sold one. Only A has an inventory match. Two products and five units count, but one product and four units display. With both matches, both products and all five units display. This does not establish missing records in any shop.\n\n\\n```sql\n'''+sql+'\\n```\\n'\n(p/'merchant-checked.md').write_text(m)\nprint(r,m[-1300:])"
+      ],
+      "inputs": [
+        "products/research/restock-dec29/merchant.md",
+        "products/research/restock-dec29/statistics.index.txt"
+      ],
+      "outputs": [
+        "products/research/restock-dec29/merchant-checked.md"
+      ],
+      "mission_id": "RESTOCK-EXPORT-RECONCILIATION-DEC29"
+    },
+    "description": "Broker action during THINK-1798551045",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179855104510",
+  "input_sha256": "b81286239b12d90314405764380857e0d54e647a5353b14d483f1fe07079d0db"
+}
