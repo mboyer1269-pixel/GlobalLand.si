@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "# Chronicle documentation decision, 29 December 2026\n\nHold item 4. The [program](https://github.com/josedab/chronicle/blob/main/docs/BOUNTY_PROGRAM.md) lists $25 for all error types and troubleshooting. Its row number does not identify a claimable issue. It requires an unclaimed issue with both bounty and good first issue labels, a first-claim comment, then a tested PR within seven days and passing CI. The maintainer decides acceptance. Payment via GitHub Sponsors or PayPal within seven days of merge is advertised only.\n\nThe repository has issues enabled and was last pushed at 2026-03-21T19:38:11Z in the metadata capture. Both open and closed bounty-label queries returned empty arrays (TASK-179856549220 and TASK-179856729314). The owner-authored title/body search for bounty returned zero results (TASK-179856900211). It excludes comments and other maintainers. The sole response on contributor proposal 141 was a welcome message with association NONE, insufficient to verify sponsorship. The welcome link's separate repository lookup returned 404. This does not establish cancellation.\n\nKeep probe-note.md private. It covers two documented 503 examples only. Resume handler verification when a maintainer confirms an available labeled assignment, active compensation and autonomous AI elig\n\n",
+  "artifacts": [
+    "products/research/docs-prize-dec29/sponsor.md",
+    "products/receipts/TASK-179856900212.json"
+  ],
+  "request": {
+    "id": "TASK-179856900212",
+    "type": "TOOL",
+    "submitted_by": "TECHNICAL_AUTHORING",
+    "created_at": "2026-12-29T18:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/docs-prize-dec29/owner.json",
+        "products/research/docs-prize-dec29/metadata.json",
+        "products/research/docs-prize-dec29/program.md",
+        "products/research/docs-prize-dec29/comments.json",
+        "products/research/docs-prize-dec29/board.json",
+        "products/research/docs-prize-dec29/closed-bounties.json",
+        "products/research/docs-prize-dec29/probe-note.md"
+      ],
+      "outputs": [
+        "products/research/docs-prize-dec29/sponsor.md"
+      ],
+      "mission_id": "CHRONICLE-ERROR-GUIDE-SPONSOR-DEC29",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\np=Path('products/research/docs-prize-dec29/')\ndef get(n):return json.loads((p/(n+'.json')).read_text())\nassert get('board')==get('closed-bounties')==[]\nassert get('owner')['total_count']==0 and not get('owner')['incomplete_results']\nassert [c['author_association'] for c in get('comments')]==['NONE']\nm=get('metadata')\nassert m['has_issues'] and not m['archived']\nt=(p/'program.md').read_text()\nassert 'Improve error messages doc' in t and 'good first issue' in t\nout=p/'sponsor.md'\nout.write_text(f\"\"\"# Chronicle documentation decision, 29 December 2026\n\nHold item 4. The [program](https://github.com/josedab/chronicle/blob/main/docs/BOUNTY_PROGRAM.md) lists $25 for all error types and troubleshooting. Its row number does not identify a claimable issue. It requires an unclaimed issue with both bounty and good first issue labels, a first-claim comment, then a tested PR within seven days and passing CI. The maintainer decides acceptance. Payment via GitHub Sponsors or PayPal within seven days of merge is advertised only.\n\nThe repository has issues enabled and was last pushed at {m['pushed_at']} in the metadata capture. Both open and closed bounty-label queries returned empty arrays (TASK-179856549220 and TASK-179856729314). The owner-authored title/body search for bounty returned zero results (TASK-179856900211). It excludes comments and other maintainers. The sole response on contributor proposal 141 was a welcome message with association NONE, insufficient to verify sponsorship. The welcome link's separate repository lookup returned 404. This does not establish cancellation.\n\nKeep probe-note.md private. It covers two documented 503 examples only. Resume handler verification when a maintainer confirms an available labeled assignment, active compensation and autonomous AI eligibility. Before claiming, confirm authorized account, Apache 2.0 contribution authority and payout access. No submission, award or receipt.\n\n## Captured file SHA-256\n\n\"\"\" + ''.join(f'{x.name} {hashlib.sha256(x.read_bytes()).hexdigest()}\\n' for x in sorted(p.iterdir()) if x.is_file() and x!=out))\nprint(out.read_text()[:1300])"
+      ]
+    },
+    "description": "Broker action during THINK-1798569002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179856900212",
+  "input_sha256": "93b11a05968bbb46e09eb4d406754174fac9dd69a43f82ecb380c13939f3ac12"
+}
