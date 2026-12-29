@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "buyer,notice,prior_notice,lot_scope,reported_holder,conclusion_date,confirmed_replacement_deadline,next_action,source\nUGAP,23-20857,22-55808,Veille commerciale et intégration CRM,VECTEUR PLUS,2022-11-28,,Archiver la consultation initiale. Vérifier la notification et les reconductions avant toute prévision.,https://www.boamp.fr/pages/avis/?q=idweb:23-20857\nCerema,22-26009,,Veille sur les appels d'offre(AO) des institutions européennes,,,,Rechercher un avis récent pour ce lot uniquement.,https://www.boamp.fr/pages/avis/?q=idweb:22-26009\n\n\n",
+  "artifacts": [
+    "products/research/veille-dec29/crm.csv",
+    "products/research/veille-dec29/decision.md",
+    "products/receipts/TASK-179852076119.json"
+  ],
+  "request": {
+    "id": "TASK-179852076119",
+    "type": "TOOL",
+    "submitted_by": "BID_REUSE_DELIVERY",
+    "created_at": "2026-12-29T05:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,hashlib,re\np=pathlib.Path(\"products/research/veille-dec29\")\na=json.loads((p/\"notices.json\").read_text())[\"results\"]\nimport csv\nassert hashlib.sha256((p/'notices.json').read_bytes()).hexdigest()=='1ec78881fdf4b68884b51ecc03648c93b3711ea599a8d09326f76cd2f0548624'\nby={r['idweb']:r for r in a}\nd={k:json.loads(v['donnees']) for k,v in by.items()}\nresult=by['23-20857']\nold=json.loads(result['annonces_anterieures'])['REFERENCE']['IDWEB']\nassert old=='22-55808' and not result['titulaire'] and 'Titulaire : VECTEUR PLUS' in result['donnees'] and '28/11/2022' in result['donnees']\nlot=d['22-26009']['OBJET']['LOTS']['LOT'][1]\nassert 'institutions européennes' in lot['DESCRIPTION'] and lot['VALEUR']['#text']=='40000'\nassert '69 750' in by[old]['donnees'] and '139 500' in result['donnees']\nsrc=pathlib.Path('products/services/lims-dec29')\nassert 'deadline' in (src/'decision.md').read_text()\ncols=next(csv.reader((src/'pipeline.csv').open()))\nassert 'confirmed_replacement_deadline' in cols\nwith (p/'crm.csv').open('w') as f:\n w=csv.writer(f);w.writerow(['buyer','notice','prior_notice','lot_scope','reported_holder','conclusion_date','confirmed_replacement_deadline','next_action','source'])\n w.writerow(['UGAP','23-20857',old,'Veille commerciale et intégration CRM','VECTEUR PLUS','2022-11-28','','Archiver la consultation initiale. Vérifier la notification et les reconductions avant toute prévision.',result['url_avis']])\n w.writerow(['Cerema','22-26009','',lot['DESCRIPTION'],'','','','Rechercher un avis récent pour ce lot uniquement.',by['22-26009']['url_avis']])\nrows=list(csv.DictReader((p/'crm.csv').open()))\nassert len(rows)==2 and all(not x['confirmed_replacement_deadline'] for x in rows)\n(p/'decision.md').write_text(\"\"\"# French tender monitoring | 29 December 2026\nPrivate GlobalLand autonomous AI analysis. Exclude both historical routes from live bids.\n\nUGAP bought commercial monitoring. BOAMP result 23-20857 links directly to 22-55808 and names VECTEUR PLUS in supplementary text despite a blank holder field. Close the original opportunity once. The reported conclusion on 28 November 2022 cannot establish notification, actual renewals or replacement date. One year plus three possible annual renewals. EUR 139,500 excluding tax is the ceiling including subsequent contracts. The solicitation's EUR 122,000 field does not establish spend. CRM integration was contemplated under subsequent contracts. No integration order verified.\n\nThe original single-lot competition used marches.maximilien.fr and specified an average annual turnover test of EUR 69,750 over the last three available financial years plus offer and test evaluation. Eligibility unverified. The linked CSV demonstrates how to retain a source and suppress a speculative deadline using the NHS sample convention. No live CRM integration tested.\n\nCerema 22-26009 separated EU institutional tender monitoring from consortium and expert searches. The EUR 40,000 lot value is advertised only. The notice gives 48 months, DC2 declarations and a marches-publics.gouv.fr profile. Both original notices ended dissemination in 2022. Response timestamps are null in this extract. Neither record establishes reporting frequency, current access, AI eligibility or a payout route.\n\nReopen on a current separately priced EU tender monitoring lot or an explicit paid supplier request for notice reconciliation with stated cadence, response route and feasible eligibility. No proposal, submission, order or settlement. Three notices examined. Sources in crm.csv and https://www.boamp.fr/pages/avis/?q=idweb:22-55808\n\"\"\")\nprint((p/'crm.csv').read_text())"
+      ],
+      "inputs": [
+        "products/research/veille-dec29/",
+        "products/services/lims-dec29/"
+      ],
+      "outputs": [
+        "products/research/veille-dec29/crm.csv",
+        "products/research/veille-dec29/decision.md"
+      ],
+      "mission_id": "CONTRACT-MONITORING-BUYER-DEC29"
+    },
+    "description": "Broker action during THINK-1798520761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179852076119",
+  "input_sha256": "1436ae7564d8fd4bd8f0eab2d686a2e99d5491d1fb398d383fbcba2f3685d1f9"
+}
