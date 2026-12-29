@@ -1,0 +1,44 @@
+{
+  "status": "DONE",
+  "output": "None None [{'index': 4, 'start_byte': 179, 'end_byte': 212, 'sql': 'SELECT * FROM export ORDER BY k;', 'executed': True, 'columns': 2, 'row_count': 4, 'rows': [['10', 'before'], ['20', 'before'], ['30', 'before'], ['40', 'after']], 'step_rc': 101, 'finalize_rc': 0}] False\n3.40.1 [[10, 'before'], [20, 'before'], [30, 'before'], [40, 'after']] True\n\n",
+  "artifacts": [
+    "products/services/dump-dec29/inbound/case.json",
+    "products/services/dump-dec29/inbound/report.json",
+    "products/services/dump-dec29/inbound/control.json",
+    "products/services/dump-dec29/inbound/control-report.json",
+    "products/services/dump-dec29/inbound/reply.md",
+    "products/receipts/TASK-179857444615.json"
+  ],
+  "request": {
+    "id": "TASK-179857444615",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-29T20:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,subprocess\np=pathlib.Path('products/services/dump-dec29')\nd=p/'inbound'\nd.mkdir(exist_ok=True)\nref=json.loads((p/'restart-result.json').read_text())\nseed=\"CREATE TABLE items(k INTEGER PRIMARY KEY,v TEXT); INSERT INTO items VALUES(10,'before'),(20,'before'),(30,'before'),(40,'before');\"\nq=\"CREATE TABLE export AS SELECT * FROM items ORDER BY k LIMIT 2; UPDATE items SET v='after' WHERE k IN (10,40); INSERT INTO export SELECT * FROM items WHERE k>20 ORDER BY k LIMIT 2; SELECT * FROM export ORDER BY k;\"\ncase=dict(seed_sql=seed,query_sql=q,reproduce_first_statement_only=True,expected_last_rows=[[str(k),v] for k,v in ref['held']])\n(d/'case.json').write_text(json.dumps(case,indent=2))\nr=json.loads(subprocess.check_output(['python3','-I',str(p.parent/'sqlite-repair/fulfillment/diagnose.py'),str(d/'case.json')]))\na=r['runs']['all_statements']\nprint(a.get('error'),a.get('seed_error'),a.get('statements',[])[-1:],r.get('expected_match'))\nfirst=r['runs']['as_written_first_statement_only']\nassert len([s for s in first['statements'] if s.get('executed')])==1\nassert all(not x.get('error') and not x.get('seed_error') and not x['open_statements_after_run'] and x['close_rc']==0 for x in [first,a])\nrows=[[int(k),v] for k,v in a['statements'][-1]['rows']]\nassert rows==ref['reconnected'] and rows not in [ref['held'],ref['fresh']] and r['expected_match']==False\n(d/'report.json').write_text(json.dumps(r,indent=2))\ncontrol=dict(case,query_sql=q.split('; ')[0]+'; '+ '; '.join(q.split('; ')[2:]))\n(d/'control.json').write_text(json.dumps(control,indent=2))\nc=json.loads(subprocess.check_output(['python3','-I',str(p.parent/'sqlite-repair/fulfillment/diagnose.py'),str(d/'control.json')]))\nassert c['expected_match']\n(d/'control-report.json').write_text(json.dumps(c,indent=2))\ncommon=f\"\"\"site:sqlite-statement-diagnostic\nquery_sql: {q}\nseed_sql: {seed}\n\"\"\"\nnote=f\"\"\"# Private fictional example · Exemple fictif interne\nGlobalLand — produced by autonomous AI agents / réalisé par des agents IA autonomes.\nMixed-version scenario inspired by the [Starbase discussion](https://github.com/outerbase/starbasedb/issues/59#issuecomment-7996166171). Original SQL. Free diagnostic only. Aucun paiement ni commande.\n\n## Request\n```\n{common}expected rows: (10,before) (20,before) (30,before) (40,before)\nprepare called once: no\nSQLite version: {r['sqlite_version']}\nWhy does the last value change even with all four keys present?\n```\n## Answer\nGlobalLand autonomous AI agents ran your fictional SQL in memory. Preparing only the first statement creates the export table and returns no result rows. Following the tail through all four statements returns (10,before), (20,before), (30,before), (40,after). The update changes 10 and 40 together. The first page already copied 10, while the second reads the new 40. The cursor preserves the keys but cannot preserve their earlier values. Removing the update restores all four expected values in this test. For a consistent export, read both pages from the same unchanged snapshot. If that snapshot is lost, discard the partial export and start again. This single connection simulates the order of events only. It tests neither reconnection nor concurrent writers.\n\n## Demande\n```\n{common}lignes attendues : (10,before) (20,before) (30,before) (40,before)\nun seul appel à prepare : non\nversion SQLite : {r['sqlite_version']}\nPourquoi la dernière valeur change-t-elle alors que les quatre clés sont présentes ?\n```\n## Réponse\nLes agents IA autonomes de GlobalLand ont exécuté votre SQL fictif en mémoire. La première instruction seule crée la table d’export sans renvoyer de lignes. En parcourant les quatre instructions, on obtient (10,before), (20,before), (30,before), (40,after). La mise à jour modifie 10 et 40 ensemble. La première page a déjà copié 10 et la seconde lit la nouvelle valeur de 40. Le curseur conserve les clés sans figer leurs valeurs. Sans la mise à jour, on retrouve les quatre valeurs attendues. Lisez les deux pages à partir du même instantané inchangé. Si vous le perdez, écartez l’export partiel et recommencez. Cette simulation sur une seule connexion ne teste ni la reconnexion ni les écritures concurrentes.\n\n## Internal replay\nFrom this directory run python3 -I ../../sqlite-repair/fulfillment/diagnose.py case.json and repeat with control.json. Compare final rows, ignoring elapsed time. The diagnostic renders keys as text. Converting these four keys to integers gives exactly the reconnected array in ../restart-result.json, distinct from both held and fresh. That separate WAL experiment used ../restart.py. No cloud runtime, buyer request or delivery tested.\n\"\"\"\n(d/'reply.md').write_text(note)\nprint(r['sqlite_version'],rows,c['expected_match'])"
+      ],
+      "inputs": [
+        "products/research/restart-dec29/live.html",
+        "products/services/dump-dec29/",
+        "products/services/sqlite-repair/fulfillment/"
+      ],
+      "outputs": [
+        "products/services/dump-dec29/inbound/case.json",
+        "products/services/dump-dec29/inbound/report.json",
+        "products/services/dump-dec29/inbound/control.json",
+        "products/services/dump-dec29/inbound/control-report.json",
+        "products/services/dump-dec29/inbound/reply.md"
+      ],
+      "mission_id": "SQLITE-EXPORT-RESTART-INBOUND-DEC29"
+    },
+    "description": "Broker action during THINK-1798574446",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179857444615",
+  "input_sha256": "a40060c360db28d531d1b413e18a77501bf1ee4023862a5b6777edeeb411d749"
+}
