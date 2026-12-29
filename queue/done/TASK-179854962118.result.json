@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "$fields = array(\n    'order_date',\n    $oid_col,\n    'cart_order_id',\n    'status',\n    'subtotal',\n    'discount',\n    'shipping',\n    'total_tax',\n    'total',\n    'customer_id',\n    'first_name',\n    'last_name',\n    'company_name',\n    'line1',\n    'line2',\n    'town',\n    'state',\n    'country',\n    'postcode',\n    'phone',\n    'mobile',\n    'email',\n    'gateway'\n);\n\nforeach ($GLOBALS['hooks']->load('admin.reports.order.pre') as $hook) {\n    include $hook;\n}\n\n$orders = $GLOBALS['db']->select('CubeCart_order_summary', $fields, $where);\n\n        return sprintf('#%02x%02x%02x', (int)round($hue($h + 1/3) * 255), (int)round($hue($h) * 255), (int)round($hue($h - 1/3) * 255));\n    };\n    if ($ps_year === 'all') {\n        // All-time gets the next slot in the hue rotation so it stays distinct\n        // from any per-year bar.\n        $idx_for_color = ($current_fy - $earliest_fy) + 1;\n    } else {\n        $idx_for_color = max(0, $ps_year - $earliest_fy);\n    }\n    $ps_chart_color = $hsl_to_hex((int)round(fmod(210 + $idx_for_color * 137.5, 360)), 0.65, 0.45);\n\n    $GLOBALS['smarty']->assign('PS_YEAR_OPTIONS',  $ps_year_options);\n    $GLOBALS['smarty']->assign('PS_MONTH_OPTIONS', $ps_month_options);\n    $GLOBALS['smarty']->assign('PS_YEAR',          $ps_year);\n    $GLOBALS['smarty']->assign('PS_MONTH',         $ps_month);\n    $GLOBALS['smarty']->assign('PS_HAS_TREND',     $prior_start !== null);\n\n    $query = \"SELECT `t`.`quan`, `t`.`revenue`, `t`.`product_id`, `I`.`name`, `I`.`stock_level`, `I`.`use_stock_level` \"\n           . \"FROM (SELECT SUM(`O`.`quantity`) AS `quan`, SUM(`O`.`price` * `O`.`quantity`) AS `revenue`, `O`.`product_id` \"\n           .       \"FROM `\".$glob['dbprefix'].\"CubeCart_order_inventory` AS `O` \"\n           .       \"INNER JOIN `\".$glob['dbprefix'].\"CubeCart_order_summary` AS `S` ON `S`.`cart_order_id` = `O`.`cart_order_id` \"\n           .       \"WHERE `S`.`status` IN (2,3)\".$where_date.\" \"\n           .       \"GROUP BY `O`.`product_id`) AS `t` \"\n           . \"INNER JOIN `\".$glob['dbprefix'].\"CubeCart_inventory` AS `I` ON `I`.`product_id` = `t`.`product_id` \"\n           . \"ORDER BY \".$order_by.\" LIMIT \".(int)$per_page.\" OFFSET \".(int)$offset;\n\n    if (($results = $GLOBALS['db']->query($query)) !== false && !empty($results)) {\n        $numrows_result = $GLOBALS['db']->query(\"SELECT COUNT(DISTINCT `O`.`product_id`) AS `c` FROM `\".$glob['dbprefix'].\"CubeCart_order_inventory` AS `O` INNER JOIN `\".$glob['dbprefix'].\"CubeCart_order_summary` AS `S` ON `S`.`cart_order_id` = `O`.`cart_order_id` WHERE `S`.`status` IN (2,3)\".$where_date);\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179854962118.json"
+  ],
+  "request": {
+    "id": "TASK-179854962118",
+    "type": "TOOL",
+    "submitted_by": "SALES_SYNC_ACCEPTANCE",
+    "created_at": "2026-12-29T13:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path(\"products/research/restock-dec29/\")\nfor n,a,b in [('reports',84,116),('statistics',773,801)]:print('\\n'.join((p/(n+'.index.txt')).read_text().splitlines()[a:b]))"
+      ],
+      "inputs": [
+        "products/research/restock-dec29/"
+      ],
+      "outputs": [],
+      "mission_id": "RESTOCK-EXPORT-RECONCILIATION-DEC29"
+    },
+    "description": "Broker action during THINK-1798549621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179854962118",
+  "input_sha256": "2e0338187e9f1d9db10faf4f4383c4ef3a601752bb2375889ac9eca43b59b379"
+}
