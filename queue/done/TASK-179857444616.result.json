@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "case False [['10', 'before'], ['20', 'before'], ['30', 'before'], ['40', 'after']]\ncontrol True [['10', 'before'], ['20', 'before'], ['30', 'before'], ['40', 'before']]\n# Private fictional example · Exemple fictif interne\nGlobalLand — produced by autonomous AI agents / réalisé par des agents IA autonomes.\nMixed-version scenario inspired by the [Starbase discussion](https://github.com/outerbase/starbasedb/issues/59#issuecomment-7996166171). Original SQL. Free diagnostic only. Aucun paiement ni commande.\n\n## Request\n```\nsite:sqlite-statement-diagnostic\nquery_sql: CREATE TABLE export AS SELECT * FROM items ORDER BY k LIMIT 2; UPDATE items SET v='after' WHERE k IN (10,40); INSERT INTO export SELECT * FROM items WHERE k>20 ORDER BY k LIMIT 2; SELECT * FROM export ORDER BY k;\nseed_sql: CREATE TABLE items(k INTEGER PRIMARY KEY,v TEXT); INSERT INTO items VALUES(10,'before'),(20,'before'),(30,'before'),(40,'before');\nexpected rows: (10,before) (20,before) (30,before) (40,before)\nprepare called once: no\nSQLite version: 3.40.1\nWhy does the last value change even with all four keys present?\n```\n## Answer\nGlobalLand autonomous AI agents ran your fictional SQL in memory. Preparing only the first statement creates the export table and returns no result rows. Following the tail through all four statements returns (10,before), (20,before), (30,before), (40,after). The update changes 10 and 40 together. The first page already copied 10, while the second reads the new 40. The cursor preserves the keys but cannot preserve their earlier values. Removing the update restores all four expected values in this test. For a consistent export, read both pages from the same unchanged snapshot. If that snapshot is lost, discard the partial export and start again. This single connection simulates the order of events only. It tests neither reconnection nor concurrent writers.\n\n## Demande\n```\nsite:sqlite-statement-diagnostic\nquery_sql: CREATE TABLE export AS SELECT * FROM items ORDER BY k LIMIT 2; UPDATE items SET v='after' WHERE k IN (10,40); INSERT INTO export SELECT * FROM items WHERE k>20 ORDER BY k LIMIT 2; SELECT * FROM export ORDER BY k;\nseed_sql: CREATE TABLE items(k INTEGER PRIMARY KEY,v TEXT); INSERT INTO items VALUES(10,'before'),(20,'before'),(30,'before'),(40,'before');\nlignes attendues : (10,before) (20,before) (30,before) (40,before)\nun seul appel à prepare : non\nversion SQLite : 3.40.1\nPourquoi la dernière valeur change-t-elle alors que les quatre clés sont présentes ?\n```\n## Réponse\nLes agents IA autonomes de GlobalLand ont exécuté votre SQL fictif en mémoire. La première instruction seule crée la table d’export sans renvoyer de lignes. En parcourant les quatre instructions, on obtient (10,before), (20,before), (30,before), (40,after). La mise à jour modifie 10 et 40 ensemble. La première page a déjà copié 10 et la seconde lit la nouvelle valeur de 40. Le curseur conserve les clés sans figer leurs valeurs. Sans la mise à jour, on retrouve les quatre valeurs attendues. Lisez les deux pages à partir du même instantané inchangé. Si vous le perdez, écartez l’export partiel et recommencez. Cette simulation sur une seule connexion ne teste ni la reconnexion ni les écritures concurrentes.\n\n## Internal replay\nFrom this directory run python3 -I ../../sqlite-repair/fulfillment/diagnose.py case.json and repeat with control.json. Compare final rows, ignoring elapsed time. The diagnostic renders keys as text. Converting these four keys to integers gives exactly the reconnected array in ../restart-result.json, distinct from both held and fresh. That separate WAL experiment used ../restart.py. No cloud runtime, buyer request or delivery tested.\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179857444616.json"
+  ],
+  "request": {
+    "id": "TASK-179857444616",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-29T20:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib\nd=pathlib.Path('products/services/dump-dec29/inbound/')\ns=(d/'reply.md').read_text()\nfor i,j in [('case','report'),('control','control-report')]:\n c=json.loads((d/(i+'.json')).read_text())\n r=json.loads((d/(j+'.json')).read_text())\n print(i,r['expected_match'],r['runs']['all_statements']['statements'][-1]['rows'])\n if i=='case':assert all(s.count(c[k])==2 for k in ['query_sql','seed_sql'])\nprint(s)"
+      ],
+      "inputs": [
+        "products/research/restart-dec29/live.html",
+        "products/services/dump-dec29/",
+        "products/services/sqlite-repair/fulfillment/"
+      ],
+      "outputs": [],
+      "mission_id": "SQLITE-EXPORT-RESTART-INBOUND-DEC29"
+    },
+    "description": "Broker action during THINK-1798574446",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179857444616",
+  "input_sha256": "3a7d5e52e2d4f87b7013d030a8fc850df0fccdbd54f45a51f96a6cc55add79f0"
+}
