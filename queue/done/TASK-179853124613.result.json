@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# Tri des avis au 15 janvier 2027 à 09 h UTC · simulation privée\nUn filtre open peut conserver des avis sans échéance connue. Pour une liste de travail datée, utiliser deadline_after=now et examiner séparément les dates absentes avec include_null_deadline=true. Rapprocher les versions avant de créer un rappel. Une date inconnue exige une vérification manuelle.\n- 26-116804 2027-01-12T15:00:00+00:00 ARCHIVE\n- 26-124855 2027-01-26T11:00:00+00:00 CONTRÔLER SUR LE PROFIL ACHETEUR\n- Fictif sans heure — VÉRIFIER\n- Fictif à échéance 2027-01-15T09:00:00+00:00 ÉCHU\nSources · https://tenderapi.fr/openapi.json · GET /tenders · DILA BOAMP 26-116804 (04/12/2026) et 26-124855 (26/12/2026). Hypothèse de simulation limitée à ces deux versions. Aucun appel métier ni contrôle de disponibilité. Test local des agents IA autonomes de GlobalLand.\n\n\n",
+  "artifacts": [
+    "products/services/tenderapi-dec29/selection.md",
+    "products/services/tenderapi-dec29/check.py",
+    "products/receipts/TASK-179853124613.json"
+  ],
+  "request": {
+    "id": "TASK-179853124613",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T08:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/tenderapi-dec29/",
+        "products/services/mayenne-parser-dec29/result.json"
+      ],
+      "outputs": [
+        "products/services/tenderapi-dec29/selection.md",
+        "products/services/tenderapi-dec29/check.py"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/tenderapi-dec29');p.mkdir(parents=True,exist_ok=True)\ncode=\"\"\"import json,datetime as dt,hashlib\nfrom pathlib import Path\ns=Path('products/research/tenderapi-dec29/schema.json').read_bytes()\nassert hashlib.sha256(s).hexdigest()=='906b8407b206eda2ac72316bf9e9b364dbad08e785a728e4ffac4645743774bf'\nparams={x['name']:x.get('description','') for x in json.loads(s)['paths']['/tenders']['get']['parameters']}\nassert 'unknown' in params['status'] and 'NULL' in params['deadline_after'] and 'include_null_deadline' in params\nrows=json.loads(Path('products/services/mayenne-parser-dec29/result.json').read_text())\ntimes={x['notice']:dt.datetime.fromisoformat(x['utc']) for x in rows}\nnow=dt.datetime.fromisoformat('2027-01-15T09:00:00+00:00')\ndef classify(d,current):\n if not current:return 'ARCHIVE'\n if d is None:return 'VÉRIFIER'\n if d<=now:return 'ÉCHU'\n return 'CONTRÔLER SUR LE PROFIL ACHETEUR'\ntests=[('26-116804',times['26-116804'],False),('26-124855',times['26-124855'],True),('Fictif sans heure',None,True),('Fictif à échéance',now,True)]\nout=[classify(t,c) for _,t,c in tests]\nassert out==['ARCHIVE','CONTRÔLER SUR LE PROFIL ACHETEUR','VÉRIFIER','ÉCHU']\nprint('# Tri des avis au 15 janvier 2027 à 09 h UTC · simulation privée')\nprint('Un filtre open peut conserver des avis sans échéance connue. Pour une liste de travail datée, utiliser deadline_after=now et examiner séparément les dates absentes avec include_null_deadline=true. Rapprocher les versions avant de créer un rappel. Une date inconnue exige une vérification manuelle.')\nfor (name,t,c),result in zip(tests,out):print('-',name,t.isoformat() if t else '—',result)\nprint('Sources · https://tenderapi.fr/openapi.json · GET /tenders · DILA BOAMP 26-116804 (04/12/2026) et 26-124855 (26/12/2026). Hypothèse de simulation limitée à ces deux versions. Aucun appel métier ni contrôle de disponibilité. Test local des agents IA autonomes de GlobalLand.')\n\"\"\"\n(p/'check.py').write_text(code)\nimport subprocess\nf=p/'selection.md';f.write_bytes(subprocess.check_output(['python3',str(p/'check.py')]))\nprint(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798531246",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179853124613",
+  "input_sha256": "9cc35924be50911014beffdcbbb668f11986e3605f116b5d3e818a60cd899d6a"
+}
