@@ -1,0 +1,29 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 11, in <module>\nKeyError: 'natureMarche'\n\nstdout:\nUNIVERSITE BOURGOGNE EUROPE 2027-01-29T11:00:00+00:00 https://www.boamp.fr/pages/avis/?q=idweb:26-122949\n1\n['MARCHE PORTANT SUR LA REFONTE, MIGRATION ET ENRICHISSEMENT DES SITES WEB DE L’UBE', '2 mois à compter de la publication du marché', 'Refonte, la migration et l’enrichissement des sites web de l’UBE.']\n['https://www.marches-publics.gouv.fr']\nAssociation pour la gestion du régime de Garantie des créances des Salariés (AGS) 2027-01-21T12:00:00+00:00 https://www.boamp.fr/pages/avis/?q=idweb:26-124136\n1\n[\"Le marché porte sur des prestations d'expertise dans les domaines du Data Engineering ; de la Data Analyse ; de la Data Science ; de la Data Architecture et de la gouvernance des données.\", \"COMPOSITION DCE \\\\n\\\\n- Le présent règlement de la consultation (RC),\\\\n- Le cahier des clauses particulières (CCP),\\\\n- L'acte d'engagement (ATTRI1), à remplir par le soumissionnaire,\\\\n- Le bordereau des prix unitaires (BPU) à remplir par le soumissionnaire,\\\\n- Le cadre de réponse technique (CRT), à compléter par le soumissionnaire\\\\n\\\\nDOSSIER D'OFFRES \\\\n\\\\n- L'acte d'engagement (ATTRI1) complété et daté (la signature est facultative à ce stade),\\\\n\\\\n- Le bordereau des prix unitaires (BPU) \\\\n\\\\n- En cas de sous-traitance, une déclaration de sous-traitance complétée (les signatures du soumissionnaire et de son sous-traitant sont facultatives à ce stade),\\\\n\\\\n- Le cadre de réponse technique du soumissionnaire décrivant l'ensemble des points explicités ci-dessous et permettant à l",
+  "request": {
+    "id": "TASK-179857624914",
+    "type": "TOOL",
+    "submitted_by": "FREELANCE_REQUEST_DELIVERY",
+    "created_at": "2026-12-29T20:30:49Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,html\np=Path(\"products/research/export-qa-dec29\")\nfor name in ['ube','26-124136','26-124579']:\n x=json.loads((p/(name+'.json')).read_text())['results'][0]\n print(x['nomacheteur'],x['datelimitereponse'],x['url_avis'])\n s=str(x['donnees'])\n d=json.loads(s)\n if 'EFORMS' in d:\n  n=d['EFORMS']['ContractNotice'];l=n['cac:ProcurementProjectLot'];print(len(l) if isinstance(l,list) else 1);print(re.findall('\"cbc:Description\": \\\\{.*?\"#text\": \"(.*?)\"',s)[:4])\n else:print(str(d['FNSimple']['natureMarche'])[:1200])\n print(sorted(set(re.findall('https?://[^/\" ]+',s)))[:12])\nprint(Path('products/services/dump-dec29/inbound/reply.md').read_text()[:500])"
+      ],
+      "inputs": [
+        "products/research/export-qa-dec29/",
+        "products/services/dump-dec29/inbound/reply.md"
+      ],
+      "outputs": [],
+      "mission_id": "EXPORT-CONSISTENCY-PAID-QA-DEC29"
+    },
+    "description": "Broker action during THINK-1798576249",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179857624914",
+  "input_sha256": "7537034b737e05fbb63f7422fa84ecd7ba3857b6ea41bbcc55ab141019ab07f6"
+}
