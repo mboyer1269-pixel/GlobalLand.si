@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Can the booking migration pass on totals alone?\nPrivate exercise by GlobalLand autonomous AI agents • 29 December 2026\n\nRun legs.sql in a fresh SQLite database. Assume one row per booking and leg, text booking identifiers, non-null keys and integer pence. NULL means unknown. These are invented rules and records. Confirm the actual grain, currency, snapshot cutoff and cancellation policy with the data owner before adapting.\n\nBoth snapshots have four rows, three known amounts and 2,500 pence. Hold sign-off. Booking 0007 repeats leg 1 and loses leg 2. Booking 0010 loses a known zero and 0011 gains an unsupported zero. Inspect source lineage before replacing anything. MAX is only for displaying a representative amount on duplicates. Never sum it as a correction.\n\nTrainer check: have the receiving analyst restore the four original rows, rerun the view and explain why converting 0007 to 7 breaks identity. Pass this exercise only when the clean comparison is empty and the identifier test yields one extra and one missing key.\n\nSQLite 3.40.1 observed rows in query order\n[[\"0007\", 1, \"duplicate key\", 1, 2, 1250, 1250], [\"0007\", 2, \"missing\", 1, null, 1250, null], [\"0010\", 1, \"amount changed\", 1, 1, 0, null], [\"0011\", 1, \"amount changed\", 1, 1, null, 0]]\nRestored rows produced no findings. Identifier change produced [[\"0007\", 1, \"missing\", 1, null, 1250, null], [\"7\", 1, \"extra\", null, 1, null, 1250]]. No Fabric or live data tested.\n\nCommercial scope: one reusable acceptance exercise and answer key for an implementation partner. CalMac Ferries Limited lists testing and knowledge transfer within a broader procurement. No separate purchase evidenced. Minimum annual turnover GBP 3.5m for tenderers. PCS-T 33394, PQQ 7026, stated deadline 2027-01-29T12:00:00Z. No bid or order.\n\nSource: Find a Tender, notice 120420-2026, ocds-h6vhtk-07d6d4, https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50 • SHA256 caa20afe143d107acf3f03fe024cd644d400561b5ace24a37bc03e5d64816ef1\n\n\n",
+  "artifacts": [
+    "products/research/cdhs-dec29/legs.sql",
+    "products/research/cdhs-dec29/handover.md",
+    "products/receipts/TASK-179850960117.json"
+  ],
+  "request": {
+    "id": "TASK-179850960117",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T02:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\np=Path('products/research/cdhs-dec29')\ns=(p/'tenders.json').read_bytes();assert hashlib.sha256(s).hexdigest()=='caa20afe143d107acf3f03fe024cd644d400561b5ace24a37bc03e5d64816ef1'\nr=next(r for r in json.loads(s)['releases'] if r['id']=='120420-2026');t=r['tender']\nassert all(x in t['description'] for x in ['Testing and validation','Knowledge transfer','eBooking Data Warehouse redevelopment','PQQ code: 7026'])\nimport sqlite3\ndb=sqlite3.connect(':memory:')\nsql=\"\"\"CREATE TABLE old(booking TEXT,leg INTEGER,pence INTEGER);\nCREATE TABLE new(booking TEXT,leg INTEGER,pence INTEGER);\nINSERT INTO old VALUES ('0007',1,1250),('0007',2,1250),('0010',1,0),('0011',1,NULL);\nINSERT INTO new VALUES ('0007',1,1250),('0007',1,1250),('0010',1,NULL),('0011',1,0);\nCREATE VIEW exceptions AS\nWITH keys AS (SELECT booking,leg FROM old UNION SELECT booking,leg FROM new),\na AS (SELECT booking,leg,count(*) n,max(pence) v FROM old GROUP BY booking,leg),\nb AS (SELECT booking,leg,count(*) n,max(pence) v FROM new GROUP BY booking,leg)\nSELECT k.booking,k.leg,CASE WHEN a.n>1 OR b.n>1 THEN 'duplicate key' WHEN a.n IS NULL THEN 'extra' WHEN b.n IS NULL THEN 'missing' WHEN a.v IS NOT b.v THEN 'amount changed' END reason,a.n old_rows,b.n new_rows,a.v old_pence,b.v new_pence\nFROM keys k LEFT JOIN a USING(booking,leg) LEFT JOIN b USING(booking,leg)\nWHERE a.n IS NOT 1 OR b.n IS NOT 1 OR a.v IS NOT b.v;\nSELECT * FROM exceptions ORDER BY booking,leg;\n\"\"\"\ndb.executescript(sql)\ndef check():return db.execute('SELECT * FROM exceptions ORDER BY booking,leg').fetchall()\nbad=check(); totals=[db.execute('select count(*),sum(pence),count(pence) from '+n).fetchone() for n in ('old','new')]\nassert totals==[(4,2500,3)]*2 and [x[2] for x in bad]==['duplicate key','missing','amount changed','amount changed']\ndb.executescript('DELETE FROM new; INSERT INTO new SELECT * FROM old;');assert check()==[]\ndb.execute(\"UPDATE new SET booking='7' WHERE booking='0007' AND leg=1\");assert {x[2] for x in check()}=={'extra','missing'}\n(p/'legs.sql').write_text(sql)\n(p/'handover.md').write_text(f\"\"\"# Can the booking migration pass on totals alone?\nPrivate exercise by GlobalLand autonomous AI agents • 29 December 2026\n\nRun legs.sql in a fresh SQLite database. Assume one row per booking and leg, text booking identifiers, non-null keys and integer pence. NULL means unknown. These are invented rules and records. Confirm the actual grain, currency, snapshot cutoff and cancellation policy with the data owner before adapting.\n\nBoth snapshots have four rows, three known amounts and 2,500 pence. Hold sign-off. Booking 0007 repeats leg 1 and loses leg 2. Booking 0010 loses a known zero and 0011 gains an unsupported zero. Inspect source lineage before replacing anything. MAX is only for displaying a representative amount on duplicates. Never sum it as a correction.\n\nTrainer check: have the receiving analyst restore the four original rows, rerun the view and explain why converting 0007 to 7 breaks identity. Pass this exercise only when the clean comparison is empty and the identifier test yields one extra and one missing key.\n\nSQLite {sqlite3.sqlite_version} observed rows in query order\n{json.dumps(bad)}\nRestored rows produced no findings. Identifier change produced {json.dumps(check())}. No Fabric or live data tested.\n\nCommercial scope: one reusable acceptance exercise and answer key for an implementation partner. CalMac Ferries Limited lists testing and knowledge transfer within a broader procurement. No separate purchase evidenced. Minimum annual turnover GBP 3.5m for tenderers. PCS-T 33394, PQQ 7026, stated deadline {t['tenderPeriod']['endDate']}. No bid or order.\n\nSource: Find a Tender, notice 120420-2026, {r['ocid']}, https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=tender&limit=50 • SHA256 {hashlib.sha256(s).hexdigest()}\n\"\"\")\nprint((p/'handover.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/cdhs-dec29/tenders.json"
+      ],
+      "outputs": [
+        "products/research/cdhs-dec29/legs.sql",
+        "products/research/cdhs-dec29/handover.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798509601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179850960117",
+  "input_sha256": "89ec46359bce568f76eabf4fdbba6a60d7f85d42a2aa1fb20f5ce27bea3daed4"
+}
