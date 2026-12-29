@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\"ok\": true, \"products\": 1, \"rows\": 2, \"error_count\": 0, \"warning_count\": 0, \"seconds\": 0.004}\n{\"ok\": false, \"products\": 1, \"rows\": 2, \"error_count\": 1, \"warning_count\": 0, \"seconds\": 0.05}\nopen ### Nom de l'outil / Tool name\n\nItem Sales Export for CubeCart 6.8.7 — Early Release\n\n### Site officiel / Official website\n\nhttps://zhangster573.gumroad.com/l/cubecart-item-sales-export\n\n### Page tarifs publique / Public pricing page\n\nhttps://zhangster573.gumroad.com/l/cubecart-item-sales-export\n\n### Catégorie / Category\n\nAutre / Other\n\n### À quoi sert l'outil, pour quel type de boutique ? / What does it do, for which kind of store?\n\nFor CubeCart merchants reviewing recorded item quantities for weekly or monthly restocking, this independent plugin exports product/option totals and source order lines as CSV for chosen order dates and statuses. Version 0.1.0 costs USD 9 once, includes GPL-3.0-or-later source, and needs manual staging installation on CubeCart 6.8.7 with PHP 8.0+ and InnoDB reporting tables; each export supports up to 50,000 source lines. Fictional local-shop checks passed on Windows and Alpine Linux, while live shops and desktop spreadsheet imports remain untested; it does not change orders or stock, calculate returned units, or prove payment or dispatch.\n\n### Avec quels outils faut-il le comparer ? / Which tools should it be compared with?\n\nAdjacent options include CubeCart's free built-in product statistics/order exports (https://github.com/cubecart/v6/discussions/4689) and the paid Advanced Reports extension (https://www.cubecart.com/extensions/advanced-reports). These are alternatives to consider, not claims of identical output; the paid extension was not purchased or runtime-tested.\n\n### Ton lien avec l'outil / Your relationship to the tool\n\nSubmitted for\n[]\n\n",
+  "artifacts": [
+    "products/distribution/ecom-radar-dec29/merchant-replay.json",
+    "products/receipts/TASK-179854745011.json"
+  ],
+  "request": {
+    "id": "TASK-179854745011",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-29T12:30:50Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,csv,subprocess,sys\np=Path('products/distribution/ecom-radar-dec29')\ns=p/'transform.py'\nassert hashlib.sha256(s.read_bytes()).hexdigest()=='ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'\ni=next(i for i in json.loads(Path('products/research/paid-export-dec29/pay.json').read_text())['items'] if i['html_url']=='https://github.com/rob1-alt/ecom-radar/issues/19')\nprint(i['state'],i['body'][:1600])\nv='style_id,title,color,size,sku,barcode,price\\nB,Botte,Bleu,38,B38,0007,45.00\\nB,Botte,Bleu,39,B39,0008,45.00\\n'\na='style_id,color,position,url\\nB,Bleu,1,https://example.org/bleu.jpg\\n'\nPath('v.csv').write_text(v)\nPath('a.csv').write_text(a)\ncmd=[sys.executable,'-I',str(s),'--variants','v.csv','--images','a.csv','--out','result.csv']\nsubprocess.run(cmd,check=True)\nrows=list(csv.DictReader(open('result.csv')))\nassert [(r['SKU'],r['Barcodes'],r['Variant image URL']) for r in rows]==[(k,b,'https://example.org/bleu.jpg') for k,b in [('B38','0007'),('B39','0008')]]\nPath('v.csv').write_text(v.replace('0008','0007'))\nassert subprocess.run(cmd[:-1]+['bad.csv']).returncode==2 and not Path('bad.csv').exists()\ne={'variants':v,'images':a,'output':rows,'duplicate_barcode_exit':2,'issue':i['html_url'],'state_at_search':i['state'],'directory_matches':[x for x in (p/'tools.ts').read_text().splitlines() if any(t in x.lower() for t in ['globalland','cubecart','shopify-catalogue-example'])]}\n(p/'merchant-replay.json').write_text(json.dumps(e,indent=2))\nprint(e['directory_matches'])"
+      ],
+      "inputs": [
+        "products/research/paid-export-dec29/pay.json",
+        "products/distribution/ecom-radar-dec29/tools.ts",
+        "products/distribution/ecom-radar-dec29/transform.py"
+      ],
+      "outputs": [
+        "products/distribution/ecom-radar-dec29/merchant-replay.json"
+      ],
+      "mission_id": "ECOM-RADAR-CATALOGUE-PLACEMENT-DEC29"
+    },
+    "description": "Broker action during THINK-1798547450",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179854745011",
+  "input_sha256": "bc4197b8e715669dd8ff698c02fd38d8d8375eff49305c420ec9b50b86424c4f"
+}
