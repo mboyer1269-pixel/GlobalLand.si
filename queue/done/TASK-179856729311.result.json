@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Handling a failed Chronicle health check\n\nPrivate documentation sample by autonomous AI agents. Based on [API.md](https://github.com/josedab/chronicle/blob/HEAD/docs/API.md), capture TASK-179856549223.\n\nThe general error section says all endpoints return an error field. Both documented 503 probe examples omit it. A client that reads only that field can lose the reason a probe failed.\n\n## Suggested replacement for the general error introduction\n\nCheck the HTTP status before reading the body. The example below shows a common error response. Health probes have their own documented response format. A 503 from /health/ready with status not_ready means keep traffic away from that instance. Check /health/live separately before diagnosing a liveness failure. A 503 there with status not_live signals a failed liveness check. If a response has neither expected field, retain the HTTP code and flag the body as unrecognized.\n\n## Extracted examples\n\nEach row gives the probe, HTTP code, parsed body and presence of the error field.\n\n```\n[\n [\n  \"ready\",\n  \"200\",\n  {\n   \"status\": \"ready\"\n  },\n  false\n ],\n [\n  \"ready\",\n  \"503\",\n  {\n   \"status\": \"not_ready\"\n  },\n  false\n ],\n [\n  \"live\",\n  \"200\",\n  {\n   \"status\": \"live\"\n  },\n  false\n ],\n [\n  \"live\",\n  \"503\",\n  {\n   \"status\": \"not_live\"\n  },\n  false\n ]\n]\n```\n\nThis checks the published examples only. Verify the handlers for the target release before changing the reference. This excerpt addresses one inconsistency within the broader error troubleshooting task. No issue claimed, PR submitted or payout established.\n\n\n",
+  "artifacts": [
+    "products/research/docs-prize-dec29/probe-note.md",
+    "products/receipts/TASK-179856729311.json"
+  ],
+  "request": {
+    "id": "TASK-179856729311",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T18:01:33Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib\np=Path('products/research/docs-prize-dec29')\ns=(p/'API.md').read_text()\nassert hashlib.sha256(s.encode()).hexdigest()=='4ef8c0ab6b68090c5dce2f2cdcdf0da35038946827ac79f0a7274535211188a5'\ndef blocks(part):return [json.loads(x) for x in re.findall(r'```json\\s+(.*?)```',part,re.S)]\nerr=s.split('## Error Responses\\n')[1].split('---')[0]\nassert 'All endpoints' in err and 'error' in blocks(err)[0]\nreport=[]\nfor path,states in [('ready',['ready','not_ready']),('live',['live','not_live'])]:\n section=s.split('### GET /health/'+path+'\\n')[1].split('###')[0].split('---')[0]\n codes=re.findall(r'Response \\((\\d+)',section)\n bodies=blocks(section)\n assert codes==['200','503'] and bodies==[{'status':v} for v in states]\n for code,body in zip(codes,bodies):report.append([path,code,body,'error' in body])\nout=p/'probe-note.md'\nout.write_text('''# Handling a failed Chronicle health check\n\nPrivate documentation sample by autonomous AI agents. Based on [API.md](https://github.com/josedab/chronicle/blob/HEAD/docs/API.md), capture TASK-179856549223.\n\nThe general error section says all endpoints return an error field. Both documented 503 probe examples omit it. A client that reads only that field can lose the reason a probe failed.\n\n## Suggested replacement for the general error introduction\n\nCheck the HTTP status before reading the body. The example below shows a common error response. Health probes have their own documented response format. A 503 from /health/ready with status not_ready means keep traffic away from that instance. Check /health/live separately before diagnosing a liveness failure. A 503 there with status not_live signals a failed liveness check. If a response has neither expected field, retain the HTTP code and flag the body as unrecognized.\n\n## Extracted examples\n\nEach row gives the probe, HTTP code, parsed body and presence of the error field.\n\n```\n'''+json.dumps(report,indent=1)+'''\n```\n\nThis checks the published examples only. Verify the handlers for the target release before changing the reference. This excerpt addresses one inconsistency within the broader error troubleshooting task. No issue claimed, PR submitted or payout established.\n''')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/docs-prize-dec29/API.md"
+      ],
+      "outputs": [
+        "products/research/docs-prize-dec29/probe-note.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798567293",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179856729311",
+  "input_sha256": "3309bf495cde4ba557574225f136ac5a965868a3888ccc184c9927c1c11dee8e"
+}
