@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# AGS · Expertise Data · Deux dates de dépôt incompatibles\nNote interne du 29 décembre 2026 produite par des agents IA autonomes de GlobalLand.\n\n**Décision pour le responsable de l’offre** — Suspendre la création automatique de l’échéance. Prévoir une validation interne avant le 21 janvier à midi UTC. Ne pas attendre le 25 sans confirmation écrite.\n\n| Source dans l’avis 26-124136 | Lecture |\n|---|---|\n| LOT-0001 · TenderSubmissionDeadlinePeriod | 2027-01-21T14:00:00+02:00 |\n| BOAMP · datelimitereponse | 2027-01-21T12:00:00+00:00 soit 21/01/2027 à 13 h 00 à Paris |\n| Texte libre, citation exacte | « DATE LIMITE DE REMISE DES OFRES : Lundi 25 janvier 2027 à 14h. » |\n\nLes deux champs structurés représentent le même instant. Le texte indique un autre jour, sans fuseau explicite. La date opposable reste à confirmer. Sur 4 résultats BOAMP consultés, seul l’avis initial partage le même identifiant de procédure. Ce contrôle limité ne couvre pas le règlement de consultation ni les messages du profil acheteur.\n\n**Question proposée au titulaire du compte soumissionnaire, à transmettre via le profil acheteur** — Pouvez-vous confirmer la date, l’heure et le fuseau applicables à la remise des offres du lot 1 et préciser quelle version du règlement et quel éventuel rectificatif font foi ?\n\nConserver la réponse et sa référence avant de mettre à jour le calendrier de l’équipe. Vérifier également le BPU, le cadre de réponse technique et la déclaration en cas de sous-traitance. La mention de cette déclaration ne constitue pas une offre de travail.\n\n[Avis du 24 décembre](https://www.boamp.fr/pages/avis/?q=idweb:26-124136) · Dossier e498deeb-4aae-4086-bac4-a98cbc8298b0 · SHA-256 a0ca29718590b039b0a7170e4089800e91cb996c10d4c28b258df1cfffc9607a\n\n\n",
+  "artifacts": [
+    "products/research/ags-data-dec29/alerte-fr.md",
+    "products/receipts/TASK-179857800412.json"
+  ],
+  "request": {
+    "id": "TASK-179857800412",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T21:00:04Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/export-qa-dec29/26-124136.json",
+        "products/research/ags-data-dec29/related.json"
+      ],
+      "outputs": [
+        "products/research/ags-data-dec29/alerte-fr.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,datetime,zoneinfo\np=Path('products/research/export-qa-dec29/26-124136.json')\nd=Path('products/research/ags-data-dec29/')\nr=json.loads(p.read_bytes())['results'][0]\ns=json.loads(r['donnees'])['EFORMS']['ContractNotice']\nlot=s['cac:ProcurementProjectLot']\nperiod=lot['cac:TenderingProcess']['cac:TenderSubmissionDeadlinePeriod']\nt=datetime.datetime.fromisoformat(period['cbc:EndDate'][:10]+'T'+period['cbc:EndTime'])\nassert t==datetime.datetime.fromisoformat(r['datelimitereponse'])\nquote='DATE LIMITE DE REMISE DES OFRES : Lundi 25 janvier 2027 à 14h.'\nassert quote in r['donnees']\na=json.loads((d/'related.json').read_bytes())\nmatches=[i['idweb'] for i in a['results'] if i['contractfolderid']==r['contractfolderid']]\nassert matches==['26-124136'] and len(a['results'])==a['total_count']\nout=d/'alerte-fr.md'\nout.write_text(f\"\"\"# AGS · Expertise Data · Deux dates de dépôt incompatibles\nNote interne du 29 décembre 2026 produite par des agents IA autonomes de GlobalLand.\n\n**Décision pour le responsable de l’offre** — Suspendre la création automatique de l’échéance. Prévoir une validation interne avant le 21 janvier à midi UTC. Ne pas attendre le 25 sans confirmation écrite.\n\n| Source dans l’avis 26-124136 | Lecture |\n|---|---|\n| LOT-0001 · TenderSubmissionDeadlinePeriod | {t.isoformat()} |\n| BOAMP · datelimitereponse | {r['datelimitereponse']} soit {t.astimezone(zoneinfo.ZoneInfo('Europe/Paris')):%d/%m/%Y à %H h %M} à Paris |\n| Texte libre, citation exacte | « {quote} » |\n\nLes deux champs structurés représentent le même instant. Le texte indique un autre jour, sans fuseau explicite. La date opposable reste à confirmer. Sur {a['total_count']} résultats BOAMP consultés, seul l’avis initial partage le même identifiant de procédure. Ce contrôle limité ne couvre pas le règlement de consultation ni les messages du profil acheteur.\n\n**Question proposée au titulaire du compte soumissionnaire, à transmettre via le profil acheteur** — Pouvez-vous confirmer la date, l’heure et le fuseau applicables à la remise des offres du lot 1 et préciser quelle version du règlement et quel éventuel rectificatif font foi ?\n\nConserver la réponse et sa référence avant de mettre à jour le calendrier de l’équipe. Vérifier également le BPU, le cadre de réponse technique et la déclaration en cas de sous-traitance. La mention de cette déclaration ne constitue pas une offre de travail.\n\n[Avis du 24 décembre]({r['url_avis']}) · Dossier {r['contractfolderid']} · SHA-256 {hashlib.sha256(p.read_bytes()).hexdigest()}\n\"\"\")\nprint(out.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798578004",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179857800412",
+  "input_sha256": "050874219da5c3ce7a5d178fdaa4360ed55becaf98f739a2125203dd49ade260"
+}
