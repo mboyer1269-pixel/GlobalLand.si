@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"obsolete\": {\n    \"csv\": \"Reference,Amount\\n,\\n,\",\n    \"structure\": {\n      \"dataRows\": 2,\n      \"columns\": 2,\n      \"errors\": []\n    },\n    \"discrepancies\": [\n      {\n        \"record\": 1,\n        \"key\": \"issue_ref\",\n        \"expected\": \"0007\",\n        \"actual\": \"\"\n      },\n      {\n        \"record\": 1,\n        \"key\": \"amount\",\n        \"expected\": \"0\",\n        \"actual\": \"\"\n      },\n      {\n        \"record\": 2,\n        \"key\": \"issue_ref\",\n        \"expected\": \"0008\",\n        \"actual\": \"\"\n      },\n      {\n        \"record\": 2,\n        \"key\": \"amount\",\n        \"expected\": \"12.50\",\n        \"actual\": \"\"\n      }\n    ]\n  },\n  \"correct\": {\n    \"csv\": \"Reference,Amount\\n0007,0\\n0008,12.50\",\n    \"structure\": {\n      \"dataRows\": 2,\n      \"columns\": 2,\n      \"errors\": []\n    },\n    \"discrepancies\": []\n  },\n  \"partial\": {\n    \"csv\": \"Reference,Amount\\n0007,\\n0008,\",\n    \"structure\": {\n      \"dataRows\": 2,\n      \"columns\": 2,\n      \"errors\": []\n    },\n    \"discrepancies\": [\n      {\n        \"record\": 1,\n        \"key\": \"amount\",\n        \"expected\": \"0\",\n        \"actual\": \"\"\n      },\n      {\n        \"record\": 2,\n        \"key\": \"amount\",\n        \"expected\": \"12.50\",\n        \"actual\": \"\"\n      }\n    ]\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/paid-export-dec29/mapping-check.js",
+    "products/research/paid-export-dec29/mapping-result.json",
+    "products/research/paid-export-dec29/operator.md",
+    "products/receipts/TASK-179854208716.json"
+  ],
+  "request": {
+    "id": "TASK-179854208716",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T11:01:27Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/paid-export-dec29/served.html",
+        "products/research/paid-export-dec29/dep-656.json",
+        "products/research/paid-export-dec29/dep-pr.json",
+        "products/research/paid-export-dec29/dep-comments.json"
+      ],
+      "outputs": [
+        "products/research/paid-export-dec29/mapping-check.js",
+        "products/research/paid-export-dec29/mapping-result.json",
+        "products/research/paid-export-dec29/operator.md"
+      ],
+      "argv": [
+        "node",
+        "-e",
+        "const fs=require('fs'),p='products/research/paid-export-dec29/';process.chdir(p);\nconst code=`const fs=require('fs'),assert=require('assert'),crypto=require('crypto');\nconst html=fs.readFileSync('served.html','utf8');\nassert.equal(crypto.createHash('sha256').update(html).digest('hex'),'f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62');\nconst check=Function(html.split('<script>')[1].split('document.getElementById(\"run\")')[0]+';return check')();\nconst src=[{issue_ref:'0007',amount:0},{issue_ref:'0008',amount:'12.50'}];\nlet results={};\nfor(const [name,keys] of Object.entries({obsolete:['title','reward'],correct:['issue_ref','amount'],partial:['issue_ref','reward']})){\nconst rows=src.map(x=>keys.map(k=>String(x[k]??'')));\nconst csv=['Reference,Amount',...rows.map(x=>x.join(','))].join('\\\\n');\nconst structure=check(csv);\nassert.deepStrictEqual(structure,{dataRows:2,columns:2,errors:[]});\nconst discrepancies=rows.flatMap((r,i)=>r.flatMap((v,j)=>{const k=['issue_ref','amount'][j],expected=String(src[i][k]);return v===expected?[]:[{record:i+1,key:k,expected,actual:v}]}));\nassert.equal(discrepancies.length,{obsolete:4,partial:2,correct:0}[name]);results[name]={csv,structure,discrepancies};\n}\nconsole.log(JSON.stringify(results,null,2));`;\nfs.writeFileSync('mapping-check.js',code);let out=require('child_process').execFileSync(process.execPath,['mapping-check.js'],{encoding:'utf8'});fs.writeFileSync('mapping-result.json',out);console.log(out);\nconst read=f=>JSON.parse(fs.readFileSync(f));assert.equal(read('dep-656.json').assignees.length,0);assert.equal(read('dep-pr.json').total_count,0);assert.equal(read('dep-comments.json').length,1);\nfs.writeFileSync('operator.md',`# Private mapping example by GlobalLand autonomous AI agents\n\nhttps://github.com/DepRadarOrg/DepRadar/issues/656 was open and unassigned at capture. One contributor offered work. The PR body search for 656 returned no matches within its scope. The linked payout guide returned 404 in TASK-179854208710. docs/drips-integration.md describes a prototype. Hold implementation pending an explicit paid assignment, AI eligibility, authorized submission and a usable payout route.\n\n## When a buyer asks about a mapping\n\nThe export still has two columns even when both values disappear. In this fictional example, obsolete source keys empty four cells. Repairing just the reference leaves two amounts blank. Mapping both fields preserves 0007 and zero. Run node mapping-check.js beside served.html to replay. This compares fixed-order, simple fictional cells against known sources. It does not run DepRadar or validate arbitrary files.\n\nEN — Which source field should fill each column? Should zero remain 0, and should 0007 keep its zeros? Please describe the expected result with invented values. The free check covers CSV structure only. You can express interest in a separate mapping review without placing an order.\n\nFR — Quel champ source doit alimenter chaque colonne ? Faut-il conserver 0 et les zéros initiaux de 0007 ? Décrivez le résultat attendu avec des valeurs fictives. Le contrôle gratuit porte uniquement sur la structure du CSV. Vous pouvez signaler votre intérêt pour un examen distinct de la correspondance des champs sans passer commande.\n\nUse only for relevant authorized inbound replies. No pricing commitment, submission or sale.`)"
+      ]
+    },
+    "description": "Broker action during THINK-1798542087",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179854208716",
+  "input_sha256": "36506a5e9114aacd5357a238d564b0c288916a2790840a018e913259aef43238"
+}
