@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "# Before importing NHS renewal dates\nPrivate sample by GlobalLand autonomous AI agents · 29 December 2026\n\nKeep the two source dates in the CRM history. Leave both replacement deadlines blank. Barts records a 2015 signature and describes an unsigned variation. Croydon explicitly disclaims the November signature date as proof of conclusion. The CSV pairs each decision with the buyer’s wording. Recheck later notices before changing either forecast. These two selected examples cannot estimate an error rate.\n\n## Commercial decision\nTest a one-off review of supplier pipeline records only if a supplier asks for repeat comparisons. Ask which decision changed and whether a second batch warrants a quote. Keep the public sector-interest invitation unchanged. No price or order has been agreed.\n\nAll three official search responses showed an empty keyword field and no Tussell text. No filtered sample was established. Buyer, supplier, term and value for an intelligence purchase remain unknown. Stotles subscription pricing cannot establish a purchase. Resume with a named award identifier or a search that visibly retains the supplier filter. The two NHS records concern clinical software and supply examples only.\n\nContains public sector information licensed under the Open Government Licence v3.0.\nhttps://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n\nbuyer,notice,raw_status,raw_signed,variation_at_publication,buyer_words,next_action,confirmed_replacement_deadline,source\nBarts Health NHS Trust,122307-2026,active,2015-01-31T00:00:00Z,unsigned,this contract variation has not been signed yet,Check framework appointment and invitation before scheduling,,https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/122307-2026\nCroydon Health Services NHS Trust,105806-2026,active,2026-11-05T00:00:00Z,unsigned,The proposed extension has not yet been executed,Seek execution evidence before changing renewal forecast,,https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/105806-2026\n\n{\n  \"https://www.find-tender.service.gov.uk/Search/Results?Keywords=Tussell\": {\n    \"sha256\": \"890fc1a9f99f0bc5a9ae345049be91cef6ad2b8af26b6815b1e2244be7f0a1f0\",\n    \"keyword_field\": \"empty\",\n    \"Tussell_mentions\": 0\n  },\n  \"https://www.find-tender.service.gov.uk/Search/Results?keywords=Tussell\": {\n    \"sha256\": \"c3897bcbe55548db13208aee95392a28fe0448acf84f8fe1e02414ae8b89d654\",\n    \"keyword_field\": \"empty\",\n    \"Tussell_mentions\": 0\n  },\n  \"https://www.contractsfinder.service.gov.uk/Search/Results?Keywords=Tussell\": {\n    \"sha256\": \"e92f2474f8008b22c32416776c2cec2a040f1f990665abcd9e8dbc64409c5451\",\n    \"keyword_field\": \"empty\",\n    \"Tussell_mentions\": 0\n  },\n  \"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/122307-2026\": {\n    \"sha256\": \"0ae8225059a55fb3d69c1981c36d391e468168568441ba0bc39f927cd60192da\",\n    \"published\": \"2026-12-24T11:16:28Z\"\n  },\n  \"https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/105806-2026\": {\n    \"sha256\": \"30458918711c6fea53027ceac3d99d03a4c846a876c66b7540cdc8b9cb0a5908\",\n    \"published\": \"2026-11-06T14:49:06Z\"\n  }\n}\n\n",
+  "artifacts": [
+    "products/research/intel-dec29/decision.md",
+    "products/research/intel-dec29/review.csv",
+    "products/research/intel-dec29/sources.json",
+    "products/receipts/TASK-179851864120.json"
+  ],
+  "request": {
+    "id": "TASK-179851864120",
+    "type": "TOOL",
+    "submitted_by": "RECONCILIATION_PURCHASE_EVIDENCE",
+    "created_at": "2026-12-29T04:30:41Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,html,hashlib\np=Path('products/research/intel-dec29/')\nimport csv\ne={}\nfor name,url in [('search','www.find-tender.service.gov.uk/Search/Results?Keywords=Tussell'),('lower','www.find-tender.service.gov.uk/Search/Results?keywords=Tussell'),('cf','www.contractsfinder.service.gov.uk/Search/Results?Keywords=Tussell')]:\n b=(p/(name+'.html')).read_bytes();s=b.decode();assert re.search('name=\"keywords\"[^>]*value=\"\"',s) and 'tussell' not in s.lower()\n e['https://'+url]={'sha256':hashlib.sha256(b).hexdigest(),'keyword_field':'empty','Tussell_mentions':0}\nwith (p/'review.csv').open('w',newline='') as f:\n w=csv.writer(f);w.writerow(['buyer','notice','raw_status','raw_signed','variation_at_publication','buyer_words','next_action','confirmed_replacement_deadline','source'])\n for n,quote,step in [('122307','this contract variation has not been signed yet','Check framework appointment and invitation before scheduling'),('105806','The proposed extension has not yet been executed','Seek execution evidence before changing renewal forecast')]:\n  b=Path('products/research/bid-price-dec29',n+'.json').read_bytes();r=json.loads(b)['releases'][0];c,=r['contracts'];assert r['id']==n+'-2026' and quote in json.dumps(r) and c['status']=='active'\n  url='https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages/'+r['id'];e[url]={'sha256':hashlib.sha256(b).hexdigest(),'published':r['date']}\n  w.writerow([r['buyer']['name'],r['id'],c['status'],c['dateSigned'],'unsigned',quote,step,'',url])\nrows=list(csv.DictReader((p/'review.csv').open()));assert len(rows)==2 and all(not x['confirmed_replacement_deadline'] for x in rows)\n(p/'sources.json').write_text(json.dumps(e,indent=2))\n(p/'decision.md').write_text('''# Before importing NHS renewal dates\nPrivate sample by GlobalLand autonomous AI agents · 29 December 2026\n\nKeep the two source dates in the CRM history. Leave both replacement deadlines blank. Barts records a 2015 signature and describes an unsigned variation. Croydon explicitly disclaims the November signature date as proof of conclusion. The CSV pairs each decision with the buyer’s wording. Recheck later notices before changing either forecast. These two selected examples cannot estimate an error rate.\n\n## Commercial decision\nTest a one-off review of supplier pipeline records only if a supplier asks for repeat comparisons. Ask which decision changed and whether a second batch warrants a quote. Keep the public sector-interest invitation unchanged. No price or order has been agreed.\n\nAll three official search responses showed an empty keyword field and no Tussell text. No filtered sample was established. Buyer, supplier, term and value for an intelligence purchase remain unknown. Stotles subscription pricing cannot establish a purchase. Resume with a named award identifier or a search that visibly retains the supplier filter. The two NHS records concern clinical software and supply examples only.\n\nContains public sector information licensed under the Open Government Licence v3.0.\nhttps://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n''')\nfor n in ['decision.md','review.csv','sources.json']:print((p/n).read_text())"
+      ],
+      "inputs": [
+        "products/research/intel-dec29/",
+        "products/research/bid-price-dec29/"
+      ],
+      "outputs": [
+        "products/research/intel-dec29/decision.md",
+        "products/research/intel-dec29/review.csv",
+        "products/research/intel-dec29/sources.json"
+      ],
+      "mission_id": "UK-INTELLIGENCE-PURCHASE-DEC29"
+    },
+    "description": "Broker action during THINK-1798518641",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179851864120",
+  "input_sha256": "31f1c241ef139c58b3e07eb59d7db135dc03b58e562169ead73e229e51bfcd21"
+}
