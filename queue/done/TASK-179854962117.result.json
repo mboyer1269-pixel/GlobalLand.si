@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "reports.index.txt\n85 $fields = array(\n115 $orders = $GLOBALS['db']->select('CubeCart_order_summary', $fields, $where);\n136 $price_fields = array('subtotal', 'discount', 'shipping', 'total_tax', 'total');\n139 // Accounting bracket rule for export columns: discount > 0 (positive-stored\n141 $bracket_fmt = function ($value, $field) use ($price_fields) {\n142 if (!in_array($field, $price_fields, true) || !is_numeric($value)) {\n178 // Bracketed values contain parens — quote them so CSV parses cleanly.\n180 // Keep the xlsx row unformatted so cells become real numbers/dates.\n183 if (in_array($field, $price_fields, true)) {\n200 // Format price columns AFTER the CSV is built so the table on screen\n201 // shows nicely-formatted currency while the CSV stays plain numeric.\n205 foreach ($price_fields as $f) {\n235 $file_ext    = 'csv';\n237 require_once CC_CLASSES_DIR.'xlsxwriter.class.php';\n241 $col_types[] = XLSXWriter::TYPE_DATETIME;\n242 } elseif (in_array($h, $price_fields, true)) {\n243 $col_types[] = XLSXWriter::TYPE_CURRENCY;\n245 $col_types[] = XLSXWriter::TYPE_STRING;\n248 $xlsx = new XLSXWriter();\n249 $xlsx->setSheetName($lang['reports']['sales_data'])\n257 $xlsx->addRow($ordered);\n274 $xlsx->addRow($totals);\n275 $file_content = $xlsx->build();\n276 $file_ext     = 'xlsx';\n279 // CSV ends with subtotal/discount/shipping/total_tax/total totals.\n318 ## Get external module export code\n323 $export_folder = CC_ROOT_DIR.'/modules/external/'.$module_data['folder'];\n325 if (file_exists($export_folder)) {\n326 if(file_exists($export_folder.'/config.xml')) {\n327 $xml = simplexml_load_file($export_folder.'/config.xml');\n331 $smarty_data['export'][] = $module_data;\n334 $GLOBALS['smarty']->assign('EXPORT', $smarty_data['export']);\nstatistics.index.txt\n156 \"SELECT FROM_UNIXTIME(`order_date`, '%%Y-%%m-%%d') AS d, SUM(`total`) AS s, COUNT(*) AS c FROM `%sCubeCart_order_summary` WHERE `status` IN %s GROUP BY d\",\n174 \"SELECT FROM_UNIXTIME(`order_date`, '%%Y-%%m-%%d') AS d, SUM(`total`) AS s, COUNT(*) AS c FROM `%sCubeCart_order_summary` WHERE `status` IN %s AND `order_date` >= %d AND \n197 \"SELECT FROM_UNIXTIME(`order_date`, '%%d') AS bucket, SUM(`total`) AS s, COUNT(*) AS c FROM `%sCubeCart_order_summary` WHERE `status` IN %s AND `order_date` >= %d AND `or\n209 \"SELECT FROM_UNIXTIME(`order_date`, '%%H') AS bucket, SUM(`total`) AS s, COUNT(*) AS c FROM `%sCubeCart_order_summary` WHERE `status` IN %s AND `order_date` >= %d AND `or\n610 \"SELECT G.iso, G.name, COUNT(*) AS orders, SUM(O.total) AS revenue FROM `%1\\$sCubeCart_order_summary` AS O LEFT JOIN `%1\\$sCubeCart_geo_country` AS G ON G.numcode = O.cou\n793 .       \"FROM `\".$glob['dbprefix'].\"CubeCart_order_inventory` AS `O` \"\n796 .       \"GROUP BY `O`.`product_id`) AS `t` \"\n801 $numrows_result = $GLOBALS['db']->query(\"SELECT COUNT(DISTINCT `O`.`product_id`) AS `c` FROM `\".$glob['dbprefix'].\"CubeCart_order_inventory` AS `O` INNER JOIN `\".$glob['d\n804 $divider = $GLOBALS['db']->query(\"SELECT SUM(`O`.`quantity`) as `totalProducts`, SUM(`O`.`price` * `O`.`quantity`) as `totalRevenue` FROM `\".$glob['dbprefix'].\"CubeCart_o\n813 $prior_q = $GLOBALS['db']->query(\"SELECT `O`.`product_id`, SUM(`O`.`quantity`) AS `quan` FROM `\".$glob['dbprefix'].\"CubeCart_order_inventory` AS `O` INNER JOIN `\".$glob['\n1065 $query = \"SELECT SUM(`O`.`total`) AS `customer_expenditure`, COUNT(*) AS `order_count`, `C`.`first_name`, `C`.`last_name`, `C`.`customer_id` FROM `\".$glob['dbprefix'].\"Cu\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179854962117.json"
+  ],
+  "request": {
+    "id": "TASK-179854962117",
+    "type": "TOOL",
+    "submitted_by": "SALES_SYNC_ACCEPTANCE",
+    "created_at": "2026-12-29T13:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path(\"products/research/restock-dec29/\")\nfor f in p.glob('*.txt'):\n print(f.name)\n for i,l in enumerate(f.read_text().splitlines(),1):\n  if re.search('csv|xlsx|order_inventory|product_code|best_sell|group by|columns|export|fields',l,re.I):print(i,l.strip()[:170])"
+      ],
+      "inputs": [
+        "products/research/restock-dec29/"
+      ],
+      "outputs": [],
+      "mission_id": "RESTOCK-EXPORT-RECONCILIATION-DEC29"
+    },
+    "description": "Broker action during THINK-1798549621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179854962117",
+  "input_sha256": "93581bc222af3c61cbc735f17698a6bf0500098937c8f42990b53e6d15bd4eb0"
+}
