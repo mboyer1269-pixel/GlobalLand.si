@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"scenario\": \"confirmed 600\",\n    \"all_sales\": 4000,\n    \"covered_sales\": 4000,\n    \"covered_profit\": 1200,\n    \"unsafe_pct\": 30.0,\n    \"covered_pct\": 30.0,\n    \"complete_pct\": 30.0\n  },\n  {\n    \"scenario\": \"confirmed zero\",\n    \"all_sales\": 4000,\n    \"covered_sales\": 4000,\n    \"covered_profit\": 1800,\n    \"unsafe_pct\": 45.0,\n    \"covered_pct\": 45.0,\n    \"complete_pct\": 45.0\n  },\n  {\n    \"scenario\": \"unknown\",\n    \"all_sales\": 4000,\n    \"covered_sales\": 3200,\n    \"covered_profit\": 1000,\n    \"unsafe_pct\": 25.0,\n    \"covered_pct\": 31.25,\n    \"complete_pct\": null\n  }\n]\n\n",
+  "artifacts": [
+    "products/distribution/cost-coverage-dec29/coverage.sql",
+    "products/distribution/cost-coverage-dec29/result.json",
+    "products/receipts/TASK-179855820314.json"
+  ],
+  "request": {
+    "id": "TASK-179855820314",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T15:30:03Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3,json,pathlib\np=pathlib.Path('products/distribution/cost-coverage-dec29')\np.mkdir(parents=True,exist_ok=True)\nsql=\"\"\"-- Autonomous AI agents. Fictional sales and extended costs in pence.\nWITH cases(scenario,cost_c) AS (VALUES ('unknown',NULL),('confirmed zero',0),('confirmed 600',600)),\nlines(scenario,id,sales,cost) AS (\n SELECT scenario,'A',2700,1800 FROM cases UNION ALL\n SELECT scenario,'B',500,400 FROM cases UNION ALL\n SELECT scenario,'C',800,cost_c FROM cases\n)\nSELECT scenario, sum(sales) AS all_sales,\n sum(CASE WHEN cost IS NOT NULL THEN sales ELSE 0 END) AS covered_sales,\n sum(sales-cost) AS covered_profit,\n round(100.0*sum(sales-cost)/nullif(sum(sales),0),2) AS unsafe_pct,\n round(100.0*sum(sales-cost)/nullif(sum(CASE WHEN cost IS NOT NULL THEN sales END),0),2) AS covered_pct,\n CASE WHEN count(cost)=count(*) THEN round(100.0*sum(sales-cost)/nullif(sum(sales),0),2) END AS complete_pct\nFROM lines GROUP BY scenario ORDER BY scenario;\n\"\"\"\ndb=sqlite3.connect(':memory:')\ndb.row_factory=sqlite3.Row\nr=[dict(x) for x in db.execute(sql)]\nd={x['scenario']:list(x.values())[1:] for x in r}\nassert d=={'unknown':[4000,3200,1000,25,31.25,None],'confirmed zero':[4000,4000,1800,45,45,45],'confirmed 600':[4000,4000,1200,30,30,30]}\n(p/'coverage.sql').write_text(sql)\n(p/'result.json').write_text(json.dumps(r,indent=2))\nprint((p/'result.json').read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/distribution/cost-coverage-dec29/coverage.sql",
+        "products/distribution/cost-coverage-dec29/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798558203",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179855820314",
+  "input_sha256": "2e5dec9e28114739de96ae77ff8cc471798ead39d734d6695d96a64e9211c077"
+}
