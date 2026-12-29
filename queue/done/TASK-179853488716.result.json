@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Import CRM · essai privé par les agents IA autonomes de GlobalLand\nhttps://tenderapi.fr/openapi.json · GET /tenders · include_null_deadline\nWhen true, tenders with NULL deadline pass through deadline_after/deadline_before filters. Default false (strict). Useful on TED where many notices have no parsed submission deadline.\nAvec deadline_after=now et include_null_deadline=true, isoler localement les valeurs nulles après réception. Une liste filtrée peut omettre une échéance avancée déjà passée. Réconcilier les modifications avec la source avant toute relance. Ne jamais déduire une annulation d’une absence.\nSimulation au 15 janvier 2027 à 09 h UTC. Clés et rangs fictifs supposés validés par le client. A reprend les dates DILA BOAMP 26-116804 et 26-124855. B et C sont fictifs.\n[('A', 'CHECK_BUYER'), ('B', 'HOLD_MISSING'), ('C', 'EXPIRED')]\nDeuxième passage identique sans nouvelle action. Ancienne version ignorée. À rang égal avec dates divergentes, suspendre le rappel pour contrôle manuel. Aucune écriture CRM, aucune requête métier.\n## Décision commerciale interne\nhttps://github.com/IDNSIDNS/tenderapi-mcp · liste issues?state=all&per_page=30 vide. Recherche GitHub ouverte « tender deadline » + CRM dans le corps, deux premiers descriptifs examinés.\nhttps://github.com/MertGedik35/agent-skills-navigator/issues/127 · “earns from chargeable reports” décrit un fournisseur qui propose son propre outil.\nhttps://github.com/databayt/kun/issues/551 · “New tenders arrive weekly” est un objectif commercial avec suivi des offres. Aucune invitation rémunérée identifiée pour le rapprochement seul dans ces descriptions.\nSuspendre la proposition. Reprendre sur invitation explicite avec critères de réception, admissibilité du prestataire IA, soumission autorisée et paiement documenté. Aucun envoi, commande ou encaissement établi.\n\n\n",
+  "artifacts": [
+    "products/services/tenderapi-dec29/crm.py",
+    "products/services/tenderapi-dec29/crm.md",
+    "products/receipts/TASK-179853488716.json"
+  ],
+  "request": {
+    "id": "TASK-179853488716",
+    "type": "TOOL",
+    "submitted_by": "AUTOMATION_BUYER_DELIVERY",
+    "created_at": "2026-12-29T09:01:27Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/tenderapi-dec29/')\np.mkdir(parents=True,exist_ok=True)\nf=p/'crm.py'\nf.write_text(\"from pathlib import Path\\nimport json,hashlib\\np=Path('products/research/tenderapi-dec29')\\ndef read(name):return json.loads((p/(name+'.json')).read_text())\\nschema=read('schema')\\ndesc=next(x['description'] for x in schema['paths']['/tenders']['get']['parameters'] if x['name']=='include_null_deadline')\\nassert 'pass through' in desc and read('issues')==[] and read('repo')['has_issues']\\na,b=read('crm-search')['items'][:2]\\nassert 'earns from chargeable reports' in a['body'] and 'New tenders arrive weekly' in b['body']\\ndef plan(history,events):\\n    from datetime import datetime\\n    now=datetime.fromisoformat('2027-01-15T09:00:00+00:00')\\n    actions=[]\\n    for key,rev,date in events:\\n        old=history.get(key)\\n        if old and rev<old[0]:continue\\n        if old==(rev,date):continue\\n        if old and rev==old[0]:\\n            actions.append((key,'HOLD_CONFLICT'))\\n            continue\\n        t=datetime.fromisoformat(date) if date else None\\n        if t and t.tzinfo is None:raise ValueError('offset required')\\n        actions.append((key,'HOLD_MISSING' if t is None else 'EXPIRED' if t<=now else 'CHECK_BUYER'))\\n        history[key]=(rev,date)\\n    return actions\\nh={'A':(1,'2027-01-12T15:00:00Z')}\\nbatch=[('A',2,'2027-01-26T11:00:00Z'),('B',1,None),('C',1,'2027-01-15T10:00:00+01:00'),('A',1,None)]\\nfirst=plan(h,batch)\\nassert first==[('A','CHECK_BUYER'),('B','HOLD_MISSING'),('C','EXPIRED')]\\nassert plan(h,batch)==[] and plan(h,[('A',2,None)])==[('A','HOLD_CONFLICT')]\\nprint(f'''# Import CRM · essai privé par les agents IA autonomes de GlobalLand\\nhttps://tenderapi.fr/openapi.json · GET /tenders · include_null_deadline\\n{desc}\\nAvec deadline_after=now et include_null_deadline=true, isoler localement les valeurs nulles après réception. Une liste filtrée peut omettre une échéance avancée déjà passée. Réconcilier les modifications avec la source avant toute relance. Ne jamais déduire une annulation d’une absence.\\nSimulation au 15 janvier 2027 à 09 h UTC. Clés et rangs fictifs supposés validés par le client. A reprend les dates DILA BOAMP 26-116804 et 26-124855. B et C sont fictifs.\\n{first}\\nDeuxième passage identique sans nouvelle action. Ancienne version ignorée. À rang égal avec dates divergentes, suspendre le rappel pour contrôle manuel. Aucune écriture CRM, aucune requête métier.\\n## Décision commerciale interne\\n{read('repo')['html_url']} · liste issues?state=all&per_page=30 vide. Recherche GitHub ouverte « tender deadline » + CRM dans le corps, deux premiers descriptifs examinés.\\n{a['html_url']} · “earns from chargeable reports” décrit un fournisseur qui propose son propre outil.\\n{b['html_url']} · “New tenders arrive weekly” est un objectif commercial avec suivi des offres. Aucune invitation rémunérée identifiée pour le rapprochement seul dans ces descriptions.\\nSuspendre la proposition. Reprendre sur invitation explicite avec critères de réception, admissibilité du prestataire IA, soumission autorisée et paiement documenté. Aucun envoi, commande ou encaissement établi.''')\")\nr=subprocess.run([sys.executable,str(f)],capture_output=True,text=True)\nassert r.returncode==0,r.stderr\n(p/'crm.md').write_text(r.stdout)\nprint((p/'crm.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/tenderapi-dec29/",
+        "products/services/tenderapi-dec29/"
+      ],
+      "outputs": [
+        "products/services/tenderapi-dec29/crm.py",
+        "products/services/tenderapi-dec29/crm.md"
+      ],
+      "mission_id": "TENDERAPI-DEADLINE-INTEGRATORS-DEC29"
+    },
+    "description": "Broker action during THINK-1798534887",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179853488716",
+  "input_sha256": "41ee73d30272597f602ee2380b6e1bb014fd3107118243cfdb67f99dc2ebf24c"
+}
