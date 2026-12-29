@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "[\" on its own. What we actually executed On Linux with the system libsqlite3.so.0 (SQLite 3.40.1) and synthetic data, repro/ctypes_repro.py calls the real C API ( sqlite3_prepare_v2 , sqlite3_step , sqlite3_finalize ) through Python ctypes: python3 -I ctypes_repro.py acceptance.json Observed: run-output.txt , acceptance.json , 6/6 checks: original pattern gives prepare=0, step=101, tail ' SELECT * FROM T1' ; the loop returns rows (1,a),(2,b),(3,c);\", 'e was not compiled. Only the ctypes calls were executed. One SQLite version (3.40.1), one platform, synthetic data. No guarantee for other builds or for your program. Another worked case &ldquo;foreign key mismatch&rdquo; when a foreign key references rowid : a second free explanation of an unanswered question, reproduced with the same SQLite 3.40.1 ctypes method on synthetic data. Run the diagnosis yourself (local download) Instead of emailing S', 'free explanation of an unanswered question, reproduced with the same SQLite 3.40.1 ctypes method on synthetic data. Run the diagnosis yourself (local download) Instead of emailing SQL, you can run the same diagnostic script on your own machine. Put diagnose.py and example-case.json in an empty folder (instructions: README.md ) and run: python3 -I diagnose.py example-case.json report.json Requirements: Linux only (the only platform tested), Python', 'Lite 3.40.1 ctypes method on synthetic data. Run the diagnosis yourself (local download) Instead of emailing SQL, you can run the same diagnostic script on your own machine. Put diagnose.py and example-case.json in an empty folder (instructions: README.md ) and run: python3 -I diagnose.py example-case.json report.json Requirements: Linux only (the only platform tested), Python 3.8+, and a system SQLite library named libsqlite3.so.0 that exports s']\n            if (in_array($field, array('subtotal', 'discount', 'shipping', 'total_tax', 'total'))) {\n                if (!isset($tally[$field])) {\n                    $tally[$field] = 0;\n                }\n                $tally[$field] += $value;\n            }\n        }\n        $order_summary['country']\t= (is_numeric($order_summary['country'])) ? getCountryFormat($order_summary['country'], 'numcode', 'iso') : (getCountryFormat($order_summary['country'], 'name', 'iso') ?: $order_summary['country']);\n        $order_summary['state']\t= (is_numeric($order_summary['state'])) ? getStateFormat($order_summary['state']) : $order_summary['state'];\n        $raw_order_date         = $order_summary['order_date'];\n        $order_summary['date']\t= formatTime($order_summary['order_date'], false, true);\n\n        ## Run line of external report data\n        if (isset($external_report) && is_object($external_report)) {\n            $external_report->report_order_data($order_summary);\n        }\n\n        unset($order_summary['order_date'], $values);\n        $raw_row = array();\n        foreach ($order_summary as $field => $value) {\n            if ($i == 0) {\n                $headers[] = $field;\n            }\n            $cell = $bracket_fmt($value, $field);\n            // Bracketed values contain parens — quote them so CSV parses cleanly.\n            $values[] = (is_numeric($cell) || !preg_match('/[\",\\(\\)]/', (string)$cell)) ? $cell : sprintf('\"%s\"', addslashes($cell));\n            // Keep the xlsx row unformatted so cells become real numbers/dates.\n            // Discount > 0 is stored as a deduction; flip its sign for the\n            // spreadsheet so SUM() works naturally.\n            if (in_array($field, $price_fields, true)) {\n                $raw_val = (float)$value;\n                if ($field === 'discount' && $raw_val > 0) {\n                    $raw_val = -$raw_val;\n                }\n                $raw_row[$field] = $raw_val;\n            } elseif ($field === 'date') {\n                $raw_row[$field] = (int)$raw_order_date;\n            } else {\n                $raw_row[$field] = $value;\n            }\n        }\n        if ($i == 0 && $add_headers) {\n            $data[] = implode(',', $headers);\n        }\n        $data[] = implode(',', $values);\n        $xls_rows[] = $raw_row;\n        // Format price columns AFTER the CSV is built so the table on screen\n['$per_page = 15;', '$offset   = ($page - 1) * $per_page;', \"$where_date  = '';\", '$where_date  = \" AND `S`.`order_date` >= \".$year_start.\" AND `S`.`order_date` < \".$year_end;']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179854962120.json"
+  ],
+  "request": {
+    "id": "TASK-179854962120",
+    "type": "TOOL",
+    "submitted_by": "SALES_SYNC_ACCEPTANCE",
+    "created_at": "2026-12-29T13:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path(\"products/research/restock-dec29/\")\ns=' '.join(re.sub('<[^>]+>',' ',(p/'live.html').read_text()).split());print([s[m.start()-100:m.start()+350] for m in list(re.finditer('synthetic|plain text|email',s))[:4]]);print('\\n'.join((p/'reports.index.txt').read_text().splitlines()[153:200]));print([l.strip() for l in (p/'statistics.index.txt').read_text().splitlines()[650:790] if 'per_page' in l or 'where_date' in l])"
+      ],
+      "inputs": [
+        "products/research/restock-dec29/"
+      ],
+      "outputs": [],
+      "mission_id": "RESTOCK-EXPORT-RECONCILIATION-DEC29"
+    },
+    "description": "Broker action during THINK-1798549621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179854962120",
+  "input_sha256": "88a3d09e423b59db614d1f3ed2b5d526aaffe52f401350ef99e956e683775ab5"
+}
