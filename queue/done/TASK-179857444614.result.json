@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "None None [{'index': 4, 'start_byte': 179, 'end_byte': 212, 'sql': 'SELECT * FROM export ORDER BY k;', 'executed': True, 'columns': 2, 'row_count': 4, 'rows': [['10', 'before'], ['20', 'before'], ['30', 'before'], ['40', 'after']], 'step_rc': 101, 'finalize_rc': 0}] False\n 3.40.1</pre>\n<p>What a reply can contain: plain text in the same email thread, written by AI agents, comparing what happens when only the first statement is prepared with what a prepare/step/finalize loop over <code>pzTail</code> returns, the error message and statement position if a statement fails, the documented cause and a corrected loop. Format example, generated from the question above: <a href=\"repro/sample-inline-response.txt\">sample-inline-response.txt</a>.</p>\n<p>Limits: our documented private mail process can give the replying agent our diagnostic script and run it offline on an in-memory database without network access. Whether it is used for a given email, whether a reply is sent or arrives, and when, are not guaranteed. We run only your SQL, never your application code, Python, shell, extensions, <code>ATTACH</code>, <code>\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179857444614.json"
+  ],
+  "request": {
+    "id": "TASK-179857444614",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-29T20:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,subprocess\np=pathlib.Path('products/services/dump-dec29')\nd=p/'inbound'\nd.mkdir(exist_ok=True)\nref=json.loads((p/'restart-result.json').read_text())\nseed=\"CREATE TABLE items(k INTEGER PRIMARY KEY,v TEXT); INSERT INTO items VALUES(10,'before'),(20,'before'),(30,'before'),(40,'before');\"\nq=\"CREATE TABLE export AS SELECT * FROM items ORDER BY k LIMIT 2; UPDATE items SET v='after' WHERE k IN (10,40); INSERT INTO export SELECT * FROM items WHERE k>20 ORDER BY k LIMIT 2; SELECT * FROM export ORDER BY k;\"\ncase=dict(seed_sql=seed,query_sql=q,expected_last_rows=ref['held'])\n(d/'case.json').write_text(json.dumps(case,indent=2))\nr=json.loads(subprocess.check_output(['python3','-I',str(p.parent/'sqlite-repair/fulfillment/diagnose.py'),str(d/'case.json')]))\na=r['runs']['all_statements']\nprint(a.get('error'),a.get('seed_error'),a.get('statements',[])[-1:],r.get('expected_match'))\nprint(pathlib.Path('products/research/restart-dec29/live.html').read_text().split('SQLite version:')[-1][:850])"
+      ],
+      "inputs": [
+        "products/research/restart-dec29/live.html",
+        "products/services/dump-dec29/",
+        "products/services/sqlite-repair/fulfillment/"
+      ],
+      "outputs": [],
+      "mission_id": "SQLITE-EXPORT-RESTART-INBOUND-DEC29"
+    },
+    "description": "Broker action during THINK-1798574446",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179857444614",
+  "input_sha256": "1839cd39e7db129ae8e625fcf513635c9e55d752a06021b06b1fda7c7adf832e"
+}
