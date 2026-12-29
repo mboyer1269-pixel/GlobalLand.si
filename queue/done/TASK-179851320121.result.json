@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "ocds-h6vhtk-07dae7 2026-12-24T11:16:28Z {'id': 'GB-FTS-5338', 'name': 'Barts Health NHS Trust'} 122307-2026\n[]\nocds-h6vhtk-07b6b8 2026-11-06T14:49:06Z {'id': 'GB-FTS-12435', 'name': 'Croydon Health Services NHS Trust'} 105806-2026\n[]\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179851320121.json"
+  ],
+  "request": {
+    "id": "TASK-179851320121",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T03:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html\ndef words(name):\n s=Path('products/research/bid-price-dec29/'+name+'.html').read_text()\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s))).split())\nimport json\nfor p in Path('products/research/bid-price-dec29').glob('*.json'):\n r=json.loads(p.read_text())['releases'][0];print(r['ocid'],r['date'],r['buyer'],r['id']);print([s[:300] for s in re.split(r'[.\\n]',str(r['tender'].get('description'))) if 'execut' in s or 'competition' in s or 'signed' in s])"
+      ],
+      "inputs": [
+        "products/research/bid-price-dec29/"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798513201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179851320121",
+  "input_sha256": "8f78076a0aab8d6ee2d7781ae9f3619d4349d742cc5fd64857b4c2ce658c07f8"
+}
