@@ -1,0 +1,387 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="contextPath" content="/snglogin">
+    <title>
+        
+        achatpublic.com - Connexion au portail de l'achat public
+        
+    </title>
+    <link href="https://fonts.googleapis.com/css?family=Asap:400,400i,500,500i,600,600i,700,700i" rel="stylesheet">
+    <link rel="stylesheet" href="/snglogin/RessourceWeb/portail/css/library/bootstrap.css">
+    <link rel="stylesheet" href="/snglogin/RessourceWeb/portail/css/library/vmenuModule.css">
+    <link rel="stylesheet" href="/snglogin/RessourceWeb/portail/css/icon-apc.css">
+    <link rel="stylesheet" href="/snglogin/RessourceWeb/portail/css/styles.css">
+    <link rel="icon" type="image/x-icon" href="/snglogin/RessourceWeb/portail/fonts/favicon/achatpublic_favicon.ico"/>
+
+
+    <!-- script -->
+    <script type="text/javascript" src="/snglogin/RessourceWeb/bcss/jQuery/jquery-3.7.1.min.js"></script>
+    <script type="text/javascript" src="/snglogin/RessourceWeb/portail/javascript/library/bootstrap.min.js"></script>
+    <script type="text/javascript" src="/snglogin/RessourceWeb/portail/javascript/library/jquery.matchHeight.js"></script>
+    <script type="text/javascript" src="/snglogin/RessourceWeb/portail/javascript/library/vmenuModule.js"></script>
+    <script type="text/javascript" src="/snglogin/RessourceWeb/portail/javascript/global.js"></script>
+
+    <link rel="stylesheet" href="/snglogin/RessourceWeb/bcss/jQuery/jquery-ui.css">
+    <script src="/snglogin/RessourceWeb/bcss/jQuery/jquery-ui.js"></script>
+
+    <!-- CMP DIDOMI -->
+    <meta name="ipd:siteName" content="www.achatpublic.com" />
+    <script type="text/javascript">window.gdprAppliesGlobally=true;(function(){function a(e){if(!window.frames[e]){if(document.body&&document.body.firstChild){var t=document.body;var n=document.createElement("iframe");n.style.display="none";n.name=e;n.title=e;t.insertBefore(n,t.firstChild)}else{setTimeout(function(){a(e)},5)}}}function e(n,r,o,c,s){function e(e,t,n,a){if(typeof n!=="function"){return}if(!window[r]){window[r]=[]}var i=false;if(s){i=s(e,t,n)}if(!i){window[r].push({command:e,parameter:t,callback:n,version:a})}}e.stub=true;function t(a){if(!window[n]||window[n].stub!==true){return}if(!a.data){return}var i=typeof a.data==="string";var e;try{e=i?JSON.parse(a.data):a.data}catch(t){return}if(e[o]){var r=e[o];window[n](r.command,r.parameter,function(e,t){var n={};n[c]={returnValue:e,success:t,callId:r.callId};a.source.postMessage(i?JSON.stringify(n):n,"*")},r.version)}}if(typeof window[n]!=="function"){window[n]=e;if(window.addEventListener){window.addEventListener("message",t,false)}else{window.attachEvent("onmessage",t)}}}e("__tcfapi","__tcfapiBuffer","__tcfapiCall","__tcfapiReturn");a("__tcfapiLocator");(function(e){var W=window,C='didomiConfig',D='app',N=document.head.childNodes,T,i;W[C]=W[C]||{};W[C][D]=W[C][D]||{};for(i=0;i<N.length;i++){T=N[i];if(T.nodeName==='META'&&T.name==='ipd:siteName')W[C][D]['name']=T.content;};var t=document.createElement("script");t.id="spcloader";t.type="text/javascript";t.async=true;t.src="https://sdk.privacy-center.org/"+e+"/loader.js?target="+document.location.hostname;t.charset="utf-8";var n=document.getElementsByTagName("script")[0];n.parentNode.insertBefore(t,n)})("92502d09-0e0f-4b5a-8590-cad06e72159e")})();</script>
+
+    <!-- /script -->
+
+    <script>
+        var timeZone = "";
+        var date = new Date();
+        var timestamp = date.getTime();
+
+        
+
+        function getTimeZone(){
+            var date = new Date();
+            var timestamp = date.getTime();
+            $.get("/sdm/timeZone.jsp?tm=" + timestamp, function( data ) {
+                parseTimeZoneData(data);
+            });
+        }
+
+        function parseTimeZoneData(data){
+            var timeZoneData = window.JSON.parse(data);
+            if(timeZoneData){
+                timeZone = timeZoneData.timeZone;
+            }
+            document.connexionForm.timeZone.value = timeZone;
+            document.strongAuthForm.timeZone.value = timeZone;
+        }
+
+        //getTimeZone();
+
+        jQuery(document).ready(function () {
+            jQuery('input,textarea').focus(function(){
+                jQuery(this).removeAttr('placeholder');
+                jQuery('.msg-error').hide();
+            });
+        });
+
+    	function openModal(){
+       	 	window.open('compteConfortPerdu','mot_passe_perdu','scrollbars=yes,width=500,height=232');
+    	}
+
+        function changeLang(langId){
+            document.langForm.lang.value = langId;
+            document.langForm.submit();
+        }
+
+        function openSupportDialog(){
+            $( "#supportDialog" ).dialog({
+                width: 550
+            });
+            $( "#supportDialog" ).dialog();
+        }
+
+    </script>
+
+    <style>
+        .msg-error {
+            color: #f00;
+            font-style: italic;
+            font-size: 10px;
+            text-align: left;
+        }
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper .form-control {
+            width: 100%;
+            padding-right: 40px; /* espace pour l'œil */
+            box-sizing: border-box;
+        }
+
+        .password-wrapper .btn-toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .password-wrapper .btn-toggle-password:focus {
+            outline: none;
+        }
+
+
+    </style>
+
+    <script type="text/JavaScript">
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.btn-toggle-password');
+            if (!btn) return;
+
+            const inputId = btn.id.replace('togglePassword-', '');
+            const input = document.getElementById(inputId);
+            if (!input) return;
+
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+
+            btn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+            btn.setAttribute('aria-label', isHidden ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+
+            const slash = btn.querySelector('.eye-slash');
+            if (slash) {
+                slash.style.display = isHidden ? 'inline' : 'none';
+            }
+        });
+
+
+        function refreshCaptcha() {
+            $('#captchaImg').attr("src", '/snglogin/simpleCaptcha.png?' + new Date().getTime());
+            $('.jqCaptchaLiveRegion').text('Nouveau captcha généré.');
+        }
+
+        /*
+         function refreshCaptchaAudio() {
+         $('#audioCaptcha').attr("src", '/snglogin/audioCaptcha.wav?' + new Date().getTime());
+         }
+         */
+
+        function closeModalPopup() {
+            var captchaAnswer = document.getElementById("captchaAnswer");
+            document.connexionForm.answer.value = captchaAnswer.value;
+            $( "#confirmWrapper" ).dialog( "close" );
+        }
+
+        function openModalPopup() {
+            $( "#confirmWrapper" ).dialog({
+                width: 600
+            });
+            $( "#confirmWrapper" ).dialog();
+        }
+
+    </script>
+
+</head>
+<body>
+<form name="langForm" id="langForm" method="post">
+    <input type="hidden" name="lang">
+</form>
+<div class="page  container">
+    <header class="header ">
+        <div class="inner-content clearfix">
+            <div class="logo">
+                
+                  <img src="/snglogin/RessourceWeb/portail/images/design/logo-apc.svg" alt="achatpublic">
+                
+            </div>
+
+            <div class="connexion-bloc">
+                <p class="item-bloc" >
+                <ul id="sso_top_menu">
+                    
+                </ul>
+                </p>
+            </div>
+
+        </div>
+    </header><!-- header -->
+
+    <article class="main-container espace-container">
+        <h1 class="hidden">achatpublic.com</h1>
+        <div class="inner-wrapper">
+            
+            <div class="row">
+                
+                <section class="col-sm-9">
+                    <div class="bloc-chaine">
+                        <div class="inner-content">
+                            <a href="#" title="">
+                                <div class="bloc-item">
+                                    <h2>Le portail de l'achat public</h2>
+                                    <div class="desct-txt">
+                                        
+                                        
+                                          <h2>Dématérialisez intégralement <br/>vos procédures</h2>
+                                        
+                                    </div>
+                                    <div class="item item-source" onclick="window.open('http://www.achatpublic.com/achat-public/portail-achat-public#sourcing')"><img src="/snglogin/RessourceWeb/portail/images/design/source70-img.svg" alt=""><span>sourcing</span></div>
+                                    <div class="item item-redaction" onclick="window.open('http://www.achatpublic.com/achat-public/portail-achat-public#redaction')"><img src="/snglogin/RessourceWeb/portail/images/design/edit112-img.svg" alt=""><span>r&eacute;daction</span></div>
+                                    <div class="item item-sallemarches" onclick="window.open('http://www.achatpublic.com/achat-public/portail-achat-public#profil-acheteur')"><img src="/snglogin/RessourceWeb/portail/images/design/link109-img.svg" alt=""><span>profil acheteur</span></div>
+                                    <div class="item item-procedures" onclick="window.open('http://www.achatpublic.com/achat-public/portail-achat-public#procedures')"><img src="/snglogin/RessourceWeb/portail/images/design/mai98-img.svg" alt=""><span>procédure</span></div>
+                                    <!--div class="item item-suiviAdmin"><img src="/snglogin/RessourceWeb/portail/images/design/attach80-img.svg" alt=""><span>suivi administratif</span></div-->
+                                    <!--div class="item item-suiviFinancier"><img src="/snglogin/RessourceWeb/portail/images/design/euro71-img.svg" alt=""><span>suivi financier</span></div-->
+                                    <div class="item item-suiviActes" onclick="window.open('http://www.achatpublic.com/achat-public/portail-achat-public#suivi-actes')"><img src="/snglogin/RessourceWeb/portail/images/design/house103-img.svg" alt=""><span>suivi des actes</span></div>
+                                    <div class="item item-archivages" onclick="window.open('http://www.achatpublic.com/achat-public/portail-achat-public#archivage')"><img src="/snglogin/RessourceWeb/portail/images/design/box100-img.svg" alt=""><span>archivage</span></div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </section>
+                
+                <aside class="col-sm-3">
+                    <div class="bloc-widget bloc-connexion">
+                        <div class="inner-widget">
+                            <form method=post action="loginAction" id="connexionForm" name="connexionForm" >
+                                <input type=hidden name="urlerror" value="">
+                                <!--input type="hidden" name="timeZone" id="timeZone"-->
+                                <input type="hidden" name="lang" value="fr">
+                                <fieldset class="item-field input-group">
+                                    <input type="text" class="form-control" name="login" id="identifiant-user" placeholder="Identifiant">
+                                    <!-- <label for="identifiant-user">Identifiant</label> -->
+                                </fieldset>
+                                
+                                    
+                                    
+                                
+                                <fieldset class="item-field input-group">
+                                    <div class="password-wrapper">
+                                        <input type="password"
+                                               class="form-control jqInputPassword"
+                                               name="password"
+                                               id="motdepasse-user"
+                                               placeholder="Mot de passe"
+                                               maxlength="18">
+
+                                        <button type="button"
+                                                class="btn-toggle-password"
+                                                id="togglePassword-motdepasse-user"
+                                                aria-label="Afficher le mot de passe"
+                                                aria-pressed="false">
+                                            <!-- Icône œil -->
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                                                <circle cx="12" cy="12" r="3"/>
+                                                <!-- Barre de fermeture -->
+                                                <line class="eye-slash" x1="2" y1="2" x2="22" y2="22" style="display:none;"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </fieldset>
+
+                                <!-- Captcha -->
+                                <input type="hidden" name="answer">
+                                
+
+
+
+
+
+
+
+                                <p class="mdp"><a href="#" class="custom_color_text_on_bg arial_10 italic" onClick="openModal();return(false);" onMouseOut="noPointer();" onMouseOver="Pointer();">Mot de passe oublié</a></p>
+                                <p class="msg-error"></p>
+                                <fieldset class="btn-group">
+                                    <button type="submit" form="connexionForm" class="btn btn-connexion">Connexion</button>
+                                </fieldset>
+                                <p class="id-certificat">
+                                    
+                                    <a href="javascript:document.forms[1].submit()">Identification par certificat<span>>></span></a>
+                                    
+                                </p>
+                            </form>
+                            <form method=post action="strongAuth" name="strongAuthForm" >
+                                <input type=hidden name="urlerror" value="">
+                                <!--input type="hidden" name="timeZone" id="timeZone"-->
+                                <input type="hidden" name="lang" value="fr">
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="bloc-widget bloc-infos">
+                        <div class="inner-widget infoJour">
+                            <img src="/snglogin/RessourceWeb/portail/images/achatpublicinfologo.png" width="190px" height="59px">
+                            <p>&nbsp;</p>
+                            <h3><a href="https://www.achatpublic.info/actualites/info-du-jour/2026/11/27/commande-publique-acheteur-public-dominique-del-jultat-38917" target="_blank">Une journée avec… Dominique Del-Jultat : «J’aurai fait les trois fonctions publiques ! »</a></h3>
+                        </div>
+                    </div>
+                    <div class="bloc-widget bloc-infos">
+                        <div class="inner-widget infoJour">
+                            <img src="/snglogin/RessourceWeb/portail/images/formationslogo.png" width="190px" height="59px">
+                            <p>&nbsp;</p>
+                            <h3></h3>
+                            <p></p>
+                        </div>
+                    </div>
+                    
+                </aside>
+            </div>
+        </div>
+    </article> <!-- main-content -->
+
+    <footer>
+        <div class="inner-content clearfix">
+            <p class="copyRight">
+                &copy; achatpublic.com<span class="sep">&bull;</span>
+                <a href="http://www.achatpublic.com/mentions-legales" target="_blank">Mentions légales</a><span class="sep">&bull;</span>
+                <a href="#" onclick="openSupportDialog();">Support</a><span class="sep">&bull;</span>
+                <a href="/UserManager/do/back/community/frames" target="apcAdminFrame">Accès administrateur</a><span class="sep">&bull;</span>
+                <a href="javascript:Didomi.preferences.show()">Paramétrage Cookies</a>
+            </p>
+            
+            <div class="logo-footer">
+                <a href="http://formations.achatpublic.com" title="Formations" target="_blank"><img src="/snglogin/RessourceWeb/portail/images/design/formations_favicon.jpg" alt=""></a>
+                <a href="http://www.achatpublic.info" title="Journal achatpublic.info" target="_blank"><img src="/snglogin/RessourceWeb/portail/images/design/achatpublic-info_favicon.png" alt=""></a>
+                <a href="http://www.achatpublic.com" title="Site achatpublic.com" target="_blank"><img src="/snglogin/RessourceWeb/portail/images/design/red-link.png" alt=""></a>
+            </div>
+            
+        </div>
+    </footer><!-- footer -->
+
+    <div id="supportDialog" title="Support" style="display: none">
+        <br>
+        Afin de vous aider à utiliser les services achatpublic.com,
+        <br>n'hésitez pas à contacter notre service Support
+        <br>au +33 (0)892 23 21 20 (0,35 euros/min)
+        <br/>au +33 1 73 25 21 20 depuis les DOM-TOM et l'Europe
+        <br>ou par email :
+        <br>si vous êtes un acheteur : <a href="mailto:support@achatpublic.com">support@achatpublic.com</a>
+        <br>si vous êtes une entreprise : <a href="mailto:support-entreprises@achatpublic.com">support-entreprises@achatpublic.com</a>
+        <br>
+        <br>
+        <img src="/snglogin/RessourceWeb/heure_affluence.jpg" alt="Horaires d'affluence">
+    </div>
+
+</div>
+
+</body>
+
+<!-- Start of HubSpot Embed Code -->
+<script type="text/javascript" id="hs-script-loader" async defer src="//js-eu1.hs-scripts.com/144127394.js"></script>
+<!-- End of HubSpot Embed Code -->
+
+</html>
