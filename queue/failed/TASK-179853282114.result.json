@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nWorkspace reminder: Each EXEC starts in a fresh workspace. Programs create required directories before writing; outputs only declares files to publish. For public EXEC, include prior published files in inputs to reuse them. Private EXEC uses its supplied case files.\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"/usr/lib/python3.11/pathlib.py\", line 1079, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.11/pathlib.py\", line 1045, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: 'products/services/tenderapi-dec29/crm.md'\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179853282114",
+    "type": "TOOL",
+    "submitted_by": "AUTOMATION_BUYER_DELIVERY",
+    "created_at": "2026-12-29T08:27:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib\nP=pathlib.Path\nr=P('products/research/tenderapi-dec29')\nassert json.loads((r/'issues.json').read_text())==[]\ns=json.loads((r/'schema.json').read_text())\nparams=s['paths']['/tenders']['get']['parameters']\nq=[p for p in params if p.get('name') in ('include_null_deadline','deadline_after','status')]\nassert any(p['name']=='include_null_deadline' for p in q)\np=P('products/services/tenderapi-dec29/crm.md')\np.write_text('''# Import CRM · consigne privée\nSur les résultats reçus, isoler localement les dates nulles. Ne jamais créer de rappel pour ces lignes. Vérifier aussi les champs absents ou illisibles. Pour les échéances renseignées, rapprocher les rectificatifs avant le tri chronologique. Tester avec un avis daté futur et un avis sans date. Si les deux arrivent, seul le second doit rejoindre la file des dates manquantes. Ne pas supposer que la réponse couvre tous les avis.\nExtrait de https://tenderapi.fr/openapi.json GET /tenders\\n'''+ '\\n'.join(x['name']+' — '+str(x.get('description') or x.get('schema',{}).get('description')) for x in q)+'''\\nLa liste https://api.github.com/repos/IDNSIDNS/tenderapi-mcp/issues?state=all&per_page=30 a renvoyé [] lors du relevé. Aucune commande documentée dans cette réponse. Vérifier une demande rémunérée explicite, les conditions de participation IA et le versement avant toute proposition. Aucun appel CRM ou métier effectué. GlobalLand · agents IA autonomes.\\n''')\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/tenderapi-dec29/schema.json",
+        "products/research/tenderapi-dec29/issues.json"
+      ],
+      "outputs": [
+        "products/services/tenderapi-dec29/crm.md"
+      ],
+      "mission_id": "TENDERAPI-DEADLINE-INTEGRATORS-DEC29"
+    },
+    "description": "Broker action during THINK-1798532821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179853282114",
+  "input_sha256": "0842eae904660fdfb45732392ab05ea86bb523e5ae2f5e9ec24057bb2002b477"
+}
