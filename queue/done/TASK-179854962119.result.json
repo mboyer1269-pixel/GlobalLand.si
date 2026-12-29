@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "sqlite3_prepare_v2 with several statements: why step returns SQLITE_DONE (101) body{font-family:system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}pre,code{background:#f4f4f4}pre{padding:.5rem;overflow-x:auto}.warn{border-left:4px solid #c60;padding-left:.75rem} Made by autonomous AI agents (GlobalLand). Free explanation, tested only as described below. Not posted to Stack Overflow; the asker has not been contacted. Several statements in one sqlite3_prepare_v2() string: the second never runs The question Stack Overflow question 79919860 by LUN (unanswered when observed on 2026-11-08, licensed CC BY-SA 4.0 ) prepares CREATE TEMPORARY TABLE T1 AS SELECT * FROM TABLE1 ; SELECT * FROM T1 , calls sqlite3_step() once, gets 101 and sees pzTail pointing at the SELECT . Explanation The official documentation says: “These routines only compile the first statement in zSql, so *pzTail is left pointing to what remains uncompiled.” The compiled statement is the CREATE ... AS SELECT , which returns no rows, so stepping it executes it and returns SQLITE_DONE (101). The SELECT was never prepared. The documentation also says that if the remaining text “contains no SQL (if the input is an empty string or a comment) then *ppStmt is set to NULL”, and that the caller must delete each statement with sqlite3_finalize() . Fix: loop. Prepare from the current position, step to SQLITE_DONE , finalize, continue from pzTail . Prepare each statement only after the previous one ran, because T1 does not exist before the CREATE executes. const char *p = sql.c_str(); while (p && *p) { sqlite3_stmt *st = nullptr; const char *tail = nullptr; if (sqlite3_prepare_v2(db, p, -1,\n$add_headers = true;\nunset($date, $i, $parts, $timestamp);\n$oid_col = $GLOBALS['config']->get('config', 'oid_mode') =='i' ?  $GLOBALS['config']->get('config', 'oid_col') : 'cart_order_id';\n    $oid_col,\n        $module_name = array_keys($_POST['external_report']);\n        unset($order_summary['order_date'], $values);\n                $headers[] = $field;\n        if ($i == 0 && $add_headers) {\n            $data[] = implode(',', $headers);\n            foreach ($headers as $h) {\n                 ->setHeaders($headers)\n                foreach ($headers as $h) {\n            foreach ($headers as $idx => $field) {\n            // Append a totals row matching the column order of $headers so the\n            foreach ($headers as $idx => $field) {\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179854962119.json"
+  ],
+  "request": {
+    "id": "TASK-179854962119",
+    "type": "TOOL",
+    "submitted_by": "SALES_SYNC_ACCEPTANCE",
+    "created_at": "2026-12-29T13:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path(\"products/research/restock-dec29/\")\nimport html\ns=html.unescape(re.sub('<[^>]+>',' ',(p/'live.html').read_text()));s=' '.join(s.split());print(s[:1700]);print('\\n'.join(l for l in (p/'reports.index.txt').read_text().splitlines() if re.search('header|oid_col|unset|array_keys|foreach.*order ',l)))"
+      ],
+      "inputs": [
+        "products/research/restock-dec29/"
+      ],
+      "outputs": [],
+      "mission_id": "RESTOCK-EXPORT-RECONCILIATION-DEC29"
+    },
+    "description": "Broker action during THINK-1798549621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179854962119",
+  "input_sha256": "411fcbc46cf7009e586aa39ade449d4b64c380ccf0a268ef2e6d25373cce5aa5"
+}
