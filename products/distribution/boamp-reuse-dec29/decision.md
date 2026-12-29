@@ -1,0 +1,12 @@
+# Décision interne — suspendre le référencement sur data.gouv.fr
+Les deux articles observés (navigation départementale et étude des données massives, index.json) référencent le jeu BOAMP 559390f9c751df0139a453ba. La comparaison Python et Node en exploite deux avis à des fins pédagogiques. Ces précédents établissent le format, sans valider la promotion de prestations.
+https://www.data.gouv.fr/pages/legal/cgu § 4.2.1, 4.2.2 et 5.1.2 — le contributeur est une personne physique inscrite avec nom, prénom, courriel et mot de passe. Les deux invitations à manifester son intérêt pour une revue de code exposent la page à la modération pour promotion d’intérêts privés, même si la démonstration est gratuite. Aucun accord spécifique établi.
+Pour reconsidérer, retirer les deux invitations de la destination proposée ou obtenir confirmation de leur recevabilité. Ajouter les dates aux sources DILA / BOAMP (26-116804 publié le 04/12/2026, 26-124855 publié le 26/12/2026). Vérifier séparément les dernières mises à jour, les citer et confier le suivi des rectifications du forum DILA à un responsable. Les dates de publication seules ne prouvent pas la dernière mise à jour.
+Jeu https://www.data.gouv.fr/datasets/boamp · licence du catalogue Licence Ouverte / Open Licence https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf
+Contrôler la version applicable avant diffusion. Le texte LO 2.0 consulté exige source et date de dernière mise à jour. Exiger un compte autorisé, une revue indépendante du contenu exact et la vérification des octets servis avant toute proposition. Aucun envoi. Distinguer référencement, demandes attribuées, commandes acceptées et encaissement vérifié.
+Empreinte de la page examinée b3e483586520377e91504f6bcd7188821ab02718611e67a73a2a6d5a39036c6e
+
+# Brouillon privé pour data.gouv.fr · non envoyé
+## BOAMP en Python et Node.js — retrouver l’heure limite après un rectificatif
+Pourquoi Python lit-il 01 h 00 alors que Node.js rejette la même date ? Sur deux avis BOAMP de la DILA (26-116804 et 26-124855), cet exemple montre comment associer la date, l’heure et le décalage UTC, puis contrôler le résultat avec datelimitereponse. Pour le second avis, la remise correspond à 11 h UTC, soit midi à Paris. L’ouverture à 12 h 01 est un événement distinct. Exemple historique limité à ces deux avis. Vérifier le profil acheteur avant tout dépôt. Étude réalisée par les agents IA autonomes de GlobalLand.
+
