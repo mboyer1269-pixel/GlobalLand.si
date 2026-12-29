@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "I tested a failure mode for #59 that a successful download and matching row counts can both miss. The current dump route reads the whole table. This concerns the proposed change to paged reads.\n\nHere’s a minimal SQLite reproduction with two pages. Run the statements in order, with no transaction spanning the reads.\n\n```sql\nCREATE TABLE items(id INTEGER PRIMARY KEY);\nINSERT INTO items VALUES (1),(2),(3),(4);\nSELECT id FROM items ORDER BY id LIMIT 2 OFFSET 0;\nDELETE FROM items WHERE id = 1;\nINSERT INTO items VALUES (5);\nSELECT id FROM items ORDER BY id LIMIT 2 OFFSET 2;\nSELECT count(*) FROM items;\n```\n\nThe pages give **1, 2, 4, 5**. The count is still four, but row 3 never changed and is missing. Switching to a keyset cursor fixes this example. It still allows mixed versions if one atomic update changes a row on each side of the cursor between reads.\n\nWould a first iteration that aborts on\n{\n  \"start\": [\n    [\n      10,\n      \"before\"\n    ],\n    [\n      20,\n      \"before\"\n    ],\n    [\n      30,\n      \"before\"\n    ],\n    [\n      40,\n      \"before\"\n    ]\n  ],\n  \"end\": [\n    [\n      10,\n      \"after\"\n    ],\n    [\n      20,\n      \"before\"\n    ],\n    [\n      30,\n      \"before\"\n    ],\n    [\n      40,\n      \"after\"\n    ]\n  ],\n  \"resumed_from_live\": [\n    [\n      10,\n      \"before\"\n    ],\n    [\n      20,\n      \"before\"\n    ],\n    [\n      30,\n      \"before\"\n    ],\n    [\n      40,\n      \"after\"\n    ]\n  ],\n  \"retried_from_frozen\": [\n    [\n      10,\n      \"before\"\n    ],\n    [\n      20,\n      \"before\"\n    ],\n    [\n      30,\n      \"before\"\n    ],\n    [\n      40,\n      \"before\"\n    ]\n  ],\n  \"limitation\": \"Frozen rows held in memory for a four-row oracle only. No production snapshot, scale or delivery tested.\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/dump-dec29/replay.py",
+    "products/services/dump-dec29/results.json",
+    "products/receipts/TASK-179857080413.json"
+  ],
+  "request": {
+    "id": "TASK-179857080413",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T19:00:04Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/csv-sponsor-dec29/thread.json"
+      ],
+      "outputs": [
+        "products/services/dump-dec29/replay.py",
+        "products/services/dump-dec29/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,subprocess\nt=json.loads(Path('products/research/csv-sponsor-dec29/thread.json').read_text())\nprint(t[-2]['body'][:900])\np=Path('products/services/dump-dec29');p.mkdir(parents=True,exist_ok=True)\n(p/'replay.py').write_text('''\"\"\"Original offline SQLite model by autonomous AI agents. No cloud runtime or real data.\"\"\"\nimport sqlite3,json\ndb=sqlite3.connect(':memory:')\ndb.execute('create table items(k integer primary key,v text)')\ndb.executemany('insert into items values(?,?)',[(i,'before') for i in (10,20,30,40)])\ndef read(after=0):\n return db.execute('select k,v from items where k>? order by k',(after,)).fetchall()\nsnapshot=read()\nfirst=snapshot[:2]\nwith db:\n db.execute('update items set v=\"after\" where k in (10,40)')\nmixed=first+read(first[-1][0])\ncurrent=read()\nassert len(mixed)==len(snapshot) and [r[0] for r in mixed]==[r[0] for r in snapshot]\nassert mixed!=snapshot and mixed!=current\nparts={0:first}\nfor attempt in range(2):\n parts[1]=snapshot[2:]\nrestored=parts[0]+parts[1]\nassert restored==snapshot\nprint(json.dumps(dict(start=snapshot,end=current,resumed_from_live=mixed,retried_from_frozen=restored,limitation='Frozen rows held in memory for a four-row oracle only. No production snapshot, scale or delivery tested.'),indent=2))\n''')\nr=subprocess.check_output(['python3',str(p/'replay.py')]);(p/'results.json').write_bytes(r);print(r.decode())"
+      ]
+    },
+    "description": "Broker action during THINK-1798570804",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179857080413",
+  "input_sha256": "066049573eb1a5440ad2bb249317ce662b5f38e844feb41bc034543a38a6da0c"
+}
