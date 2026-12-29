@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"local_only\": true,\n  \"changed\": [\n    [\n      \"c79255f3-690b-4a05-a373-ab25c1a03f7c\",\n      \"LOT-0000\",\n      \"26-124855\",\n      \"2027-01-26T11:00:00+00:00\"\n    ]\n  ],\n  \"unchanged\": [\n    \"replay\",\n    \"duplicate\",\n    \"other lot\",\n    \"stale date\"\n  ],\n  \"hours_added\": 332.0,\n  \"opening_seconds_later\": 60\n}\n\n",
+  "artifacts": [
+    "products/services/mayenne-dec29/control.json",
+    "products/receipts/TASK-179852742110.json"
+  ],
+  "request": {
+    "id": "TASK-179852742110",
+    "type": "TOOL",
+    "submitted_by": "FR_INVENTORY_DELIVERY",
+    "created_at": "2026-12-29T06:57:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/mayenne-dec29/update.csv",
+        "products/research/fr-open-dec29/pair.json"
+      ],
+      "outputs": [
+        "products/services/mayenne-dec29/control.json"
+      ],
+      "mission_id": "MAYENNE-DEADLINE-DELTA-DEC29",
+      "argv": [
+        "python3",
+        "-c",
+        "import json,csv,datetime as dt\nfrom pathlib import Path\np=Path('products/services/mayenne-dec29')\nr,=csv.DictReader((p/'update.csv').open())\na,b=sorted(json.load(open('products/research/fr-open-dec29/pair.json'))['results'],key=lambda x:x['dateparution'])\nassert a['idweb']==r['previous'] in b['annonce_lie'] and b['idweb']==r['revision']\nassert all(x['contractfolderid']==r['folder'] and r['lot'] in x['donnees'] for x in [a,b])\nassert a['datelimitereponse']==r['expected_old_utc'] and b['datelimitereponse']==r['due_utc']\nd=dt.datetime.fromisoformat\nassert d(r['due_paris'])==d(r['due_utc']) and d(r['opening_paris'])-d(r['due_utc'])==dt.timedelta(minutes=1) and '12:01:00+01:00' in b['donnees']\ndef apply(rows):\n hits=[i for i,x in enumerate(rows) if x[:2]==key]\n if len(hits)!=1 or rows[hits[0]][2:]!=old[2:]:return rows\n return [new if i==hits[0] else v for i,v in enumerate(rows)]\nkey=(r['folder'],r['lot'])\nold=key+(r['previous'],r['expected_old_utc'])\nnew=key+(r['revision'],r['due_utc'])\nassert apply([old])==[new]\ncases={'replay':[new],'duplicate':[old,old],'other lot':[(old[0],'LOT-0001',*old[2:])],'stale date':[(*old[:3],r['due_utc'])]}\nfor v in cases.values():assert apply(v)==v\nf=p/'control.json'\nf.write_text(json.dumps(dict(local_only=True,changed=apply([old]),unchanged=list(cases),hours_added=(d(new[-1])-d(old[-1])).total_seconds()/3600,opening_seconds_later=60),indent=2))\nprint(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798527421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179852742110",
+  "input_sha256": "f71cd95bcae05a4ccda6d005575805345391266ea93b9b67caf2007ab710b030"
+}
