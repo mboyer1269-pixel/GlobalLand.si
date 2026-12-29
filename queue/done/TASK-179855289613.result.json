@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "[{'id': 'A', 'sales': 2700, 'cost': 1800, 'profit': 900, 'faulty_profit': -2700, 'margin_pct': 33.33, 'markup_pct': 50.0}, {'id': 'B', 'sales': 500, 'cost': 400, 'profit': 100, 'faulty_profit': 100, 'margin_pct': 20.0, 'markup_pct': 25.0}, {'id': 'C', 'sales': 800, 'cost': None, 'profit': None, 'faulty_profit': None, 'margin_pct': None, 'markup_pct': None}, {'id': 'Known only', 'sales': 3200, 'cost': 2200, 'profit': 1000, 'faulty_profit': -2600, 'margin_pct': 31.25, 'markup_pct': 45.45}]\n\n",
+  "artifacts": [
+    "products/services/line-cost-dec29/check.sql",
+    "products/services/line-cost-dec29/result.json",
+    "products/receipts/TASK-179855289613.json"
+  ],
+  "request": {
+    "id": "TASK-179855289613",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T14:01:36Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [],
+      "outputs": [
+        "products/services/line-cost-dec29/check.sql",
+        "products/services/line-cost-dec29/result.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3,json,pathlib\nd=pathlib.Path('products/services/line-cost-dec29/')\nd.mkdir(parents=True,exist_ok=True)\nsql=\"\"\"-- Fictional GBP pence. Cost is already extended across each line.\n-- Autonomous AI example. No tax, refunds, discounts or shipping.\nWITH items(id,qty,unit_price,line_cost) AS\n(VALUES ('A',3,900,1800),('B',1,500,400),('C',2,400,NULL)),\nr AS (SELECT id,qty*unit_price sales,line_cost cost,qty*line_cost mistaken FROM items),\nsummary AS (SELECT * FROM r UNION ALL SELECT 'Known only',sum(sales),sum(cost),sum(mistaken) FROM r WHERE cost IS NOT NULL)\nSELECT id,sales,cost,sales-cost profit,sales-mistaken faulty_profit,\nround(100.0*(sales-cost)/nullif(sales,0),2) margin_pct,\nround(100.0*(sales-cost)/nullif(cost,0),2) markup_pct\nFROM summary ORDER BY id;\"\"\"\n(d/'check.sql').write_text(sql)\nc=sqlite3.connect(':memory:')\nc.row_factory=sqlite3.Row\nrows=[dict(x) for x in c.execute((d/'check.sql').read_text())]\nassert [r['profit'] for r in rows]==[900,100,None,1000]\nassert rows[-1]['faulty_profit']==-2600 and rows[-1]['margin_pct']==31.25 and rows[-1]['markup_pct']==45.45\n(d/'result.json').write_text(json.dumps(rows,indent=2))\nprint(rows)"
+      ]
+    },
+    "description": "Broker action during THINK-1798552896",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179855289613",
+  "input_sha256": "4af631fe3164d89367a35b42d3e549795814e7577964dd63c2029e0ea9b3f641"
+}
