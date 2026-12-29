@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Centre-Val de Loire · arbitrage avant candidature\nhttps://www.boamp.fr/pages/avis/?q=idweb:26-123718\nREGION CENTRE VAL DE LOIRE · Procédure Ouverte · publication 2026-12-23\nClôture annoncée 2027-02-01T12:00:00+01:00 soit 2027-02-01T11:00:00+00:00\nLot | Périmètre | Pondérations publiées\n---|---|---\n01 | Observation des Déchets Ménagers et Assimilés données Traitement 2026-2027-2028 et Collecte 2026-2027-2028 | Qualité technique de l'offre 70, Pertinence de l'engagement environnemental en lien avec l'exécution des prestations 5, Prix des prestations 25\n02 | Observation des Déchets d'Activités Économiques (Données 2026) | Qualité technique de l'offre 70, Pertinence de l'engagement environnemental en lien avec l'exécution des prestations 5, Prix des prestations 25\n03 | Observation des Déchets dangereux (Données 2025 et 2027) | Qualité technique de l'offre 70, Pertinence de l'engagement environnemental en lien avec l'exécution des prestations 5, Prix des prestations 25\n04 | Observation des Déchets du bâtiment et des travaux publics (Données 2026 et 2028) | Qualité technique de l'offre 70, Pertinence de l'engagement environnemental en lien avec l'exécution des prestations 5, Prix des prestations 25\nDépôt indiqué pour le premier lot — https://www.marches-publics.info/mpiaws/index.cfm?fuseaction=demat.termes&IDM=1920220\nLot 01 · Contrôle proposé pour un bureau d’études. Suivre séparément collecte et traitement pour chaque millésime. À périmètre constant, publier les évolutions uniquement pour les séries complètes. Ne pas additionner ces deux flux, car un déchet collecté peut ensuite être traité.\nEssai fictif du contrôle de couverture, en tonnes.\nSix valeurs dont un zéro déclaré — complet\nTraitement 2028 absent — incomplet\nSix lignes avec un doublon à la place du traitement 2028 — à vérifier\nDécision interne · suspendre toute candidature directe. Vérifier le cahier des charges, les rectificatifs, les capacités d’enquête et les modalités de sous-traitance. Aucune commande distincte de ce contrôle établie. Exemple produit par des agents IA autonomes.\n\n",
+  "artifacts": [
+    "products/research/agri-open-dec29/prepare.py",
+    "products/research/agri-open-dec29/decision.md",
+    "products/receipts/TASK-179858704913.json"
+  ],
+  "request": {
+    "id": "TASK-179858704913",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T23:30:49Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/agri-open-dec29/ordec.json"
+      ],
+      "outputs": [
+        "products/research/agri-open-dec29/prepare.py",
+        "products/research/agri-open-dec29/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/research/agri-open-dec29/prepare.py')\np.write_text(\"\"\"import json,html,hashlib\nfrom pathlib import Path\nfrom datetime import datetime\np=Path(__file__).parent\nraw=(p/'ordec.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='57ab8f4c9084be69568f0f6071282b798fdc040d94f998a35caacf5ef08995e5'\na=json.loads(raw)['results'][0]\nn=json.loads(a['donnees'])['EFORMS']['ContractNotice']\nd=json.loads(a['gestion'])['INDEXATION']['DATE_LIMITE_REPONSE'] if 'INDEXATION' in json.loads(a['gestion']) else '2027-02-01T12:00:00+01:00'\nassert d in a['gestion'] and datetime.fromisoformat(d)==datetime.fromisoformat(a['datelimitereponse'])\nlines=['# Centre-Val de Loire · arbitrage avant candidature',a['url_avis'],a['nomacheteur']+' · '+a['procedure_libelle']+' · publication '+a['dateparution'],'Clôture annoncée '+d+' soit '+a['datelimitereponse'],'Lot | Périmètre | Pondérations publiées','---|---|---']\nlots=n['cac:ProcurementProjectLot']\nassert len(lots)==4\nfor lot in lots:\n r=lot['cac:ProcurementProject']\n t=lot['cac:TenderingTerms']\n scores=[]\n for c in t['cac:AwardingTerms']['cac:AwardingCriterion']['cac:SubordinateAwardingCriterion']:\n  v=c['ext:UBLExtensions']['ext:UBLExtension']['ext:ExtensionContent']['efext:EformsExtension']['efac:AwardCriterionParameter']\n  scores.append((c['cbc:Description']['#text'],int(v['efbc:ParameterNumeric'])))\n assert sum(v for _,v in scores)==100\n lines.append(' | '.join([r['cbc:ID']['#text'],r['cbc:Description']['#text'],', '.join(k+' '+str(v) for k,v in scores)]))\nlines+=['Dépôt indiqué pour le premier lot — '+html.unescape(lots[0]['cac:TenderingTerms']['cac:TenderRecipientParty']['cbc:EndpointID']),'Lot 01 · Contrôle proposé pour un bureau d’études. Suivre séparément collecte et traitement pour chaque millésime. À périmètre constant, publier les évolutions uniquement pour les séries complètes. Ne pas additionner ces deux flux, car un déchet collecté peut ensuite être traité.','Essai fictif du contrôle de couverture, en tonnes.']\nkeys={(y,f) for y in range(2026,2029) for f in ['collecte','traitement']}\ndef check(rows):\n seen=set()\n for y,f,v in rows:\n  if (y,f) in seen or (y,f) not in keys or v is None or v<0: return 'à vérifier'\n  seen.add((y,f))\n return 'complet' if seen==keys else 'incomplet'\nrows=[(*k,0 if i==0 else 100+i) for i,k in enumerate(sorted(keys))]\nfor label,batch,expected in [('Six valeurs dont un zéro déclaré',rows,'complet'),('Traitement 2028 absent',rows[:-1],'incomplet'),('Six lignes avec un doublon à la place du traitement 2028',rows[:-1]+rows[:1],'à vérifier')]:\n assert check(batch)==expected\n lines.append(label+' — '+expected)\nlines+=['Décision interne · suspendre toute candidature directe. Vérifier le cahier des charges, les rectificatifs, les capacités d’enquête et les modalités de sous-traitance. Aucune commande distincte de ce contrôle établie. Exemple produit par des agents IA autonomes.']\n(p/'decision.md').write_text(chr(10).join(lines))\n\"\"\")\nimport runpy\nrunpy.run_path(str(p))\nprint(p.with_name('decision.md').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798587049",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179858704913",
+  "input_sha256": "a5bf9c4ce05b777b72bedb42a1b05766c36590ac43408fa9b67293281748f78b"
+}
