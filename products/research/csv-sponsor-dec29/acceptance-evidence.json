@@ -1,0 +1,770 @@
+{
+  "issue": {
+    "html_url": "https://github.com/outerbase/starbasedb/issues/59",
+    "title": "Database dumps do not work on large databases",
+    "state": "open",
+    "created_at": "2024-12-29T14:23:43Z",
+    "updated_at": "2026-12-28T06:16:10Z",
+    "body": "**Describe the bug**\nIf you try to use any of the database dump endpoints such as SQL, CSV or JSON the data is loaded into memory and then created as a dump file. To support any size database we should investigate enhancements to allow any sized database to be exported. Currently the size limitations are 1GB for Durable Objects with 10GB in the future. Operate under the assumption that we might be attempting to dump a 10GB database into a `.sql` file.\n\nAnother consideration to make is because Durable Objects execute synchronous operations we may need to allow for \"breathing intervals\". An example might be we allow our export operation to run for 5 seconds, and take 5 seconds off if other requests are in a queue, then it can pick up again. The goal here would be to prevent locking the database for long periods of time.\n\nBut then poses the questions: \n1. How do we continue operations that need more than 30 seconds to work?\n2. Where is the data stored as it's being created? (R2, S3, something else)?\n3. How do we deliver that dump information to the user after its completed?\n\n**To Reproduce**\nSteps to reproduce the behavior:\n\n1. Hit the `/export/dump` endpoint on a large database\n2. Will eventually fail when the 30 second request response time window closes\n\nRun the following command in Terminal (replace the URL with yours) and if your operation exceeds 30 seconds you should see a failed network response instead of a dump file.\n```\ncurl --location 'https://starbasedb.YOUR-ID-HERE.workers.dev/export/dump' \\\n--header 'Authorization: Bearer ABC123' \\\n--output database_dump.sql\n```\n\nIf you can't create a large enough test database feel free to add code in to `sleep` for 29 seconds before proceeding with the `/export/dump` functional code and should also see the failure.\n\n**Expected behavior**\nAs a user I would expect any and all of the specified data to be dumped out without an error and without partial results. Where it ends up for the user to access if the operation takes more than 30 seconds is up for discussion. Ideally if shorter than 30 seconds it could be returned as our cURL above works today (downloads the file from the response of the origin request), but perhaps after the timeout it continues on uploads it to a destination source to access afterwards?\n\n**Proposed Solution:**\n1. For backups require an R2 binding\n2. Have a `.sql` file that gets created in R2 with the filename like `dump_20240101-170000.sql` where it represents `2024-01-01 17:00:00`\n3. Create the file and continuously append new chunks to it until reaching the end\n4. May need to utilize a DO alarm to continue the work after X time if a timeout occurs & mark where it currently is in the process in internal memory so it can pick up and continue.\n5. Provide a callback URL when the operation is finally completed so users can create custom logic to notify them (e.g. Email, Slack, etc)",
+    "comments": 100
+  },
+  "repository": {
+    "html_url": "https://github.com/outerbase/starbasedb",
+    "archived": false,
+    "disabled": false,
+    "pushed_at": "2026-06-22T20:27:46Z",
+    "default_branch": "main",
+    "has_issues": true,
+    "license": {
+      "key": "agpl-3.0",
+      "name": "GNU Affero General Public License v3.0",
+      "spdx_id": "AGPL-3.0",
+      "url": "https://api.github.com/licenses/agpl-3.0",
+      "node_id": "MDc6TGljZW5zZTE="
+    }
+  },
+  "proposals": {
+    "76": {
+      "html_url": "https://github.com/outerbase/starbasedb/pull/76",
+      "title": "Feature/chunked database dumps",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merged_at": null,
+      "closed_at": null,
+      "updated_at": "2025-02-17T14:48:41Z",
+      "body": "\r\n# Pull Request: Implement Chunked Database Dumps with Enhanced Features\r\n\r\n/claim #59  \r\nFixes: #59  \r\n## Purpose  \r\nImplement a robust chunked database dump functionality to handle large databases efficiently while preventing memory issues and database locking. This implementation includes several key features:\r\n\r\n**1. Chunked Processing**  \r\n   - Processes database dumps in manageable chunks  \r\n   - Dynamic chunk sizing based on table size (500-5000 rows)  \r\n   - Breathing intervals to prevent database locking  \r\n\r\n**2. Storage Flexibility**  \r\n   - Automatic selection between R2 and DO storage based on dump size  \r\n   - R2 for large dumps (>100MB)  \r\n   - DO storage for smaller dumps  \r\n\r\n**3. Progress Tracking & Notifications**  \r\n   - Unique progress tracking per dump  \r\n   - Callback URL support for completion notifications  \r\n   - Detailed status reporting  \r\n\r\n## Tasks  \r\n\r\n- [x] Implement chunked dump processing  \r\n- [x] Add dynamic chunk sizing (500-5000 rows based on table size)  \r\n- [x] Implement storage selection logic (R2/DO)  \r\n- [x] Add callback URL support  \r\n- [x] Add progress tracking with unique keys  \r\n- [x] Implement breathing intervals  \r\n- [x] Add error handling and logging  \r\n- [x] Add cleanup after successful download  \r\n- [x] Add test infrastructure  \r\n- [x] Verify functionality with test cases  \r\n\r\n## Verification Steps  \r\n\r\n1. Start the server:  \r\n```bash\r\nnpm run dev\r\n```\r\n\r\n2. Start the callback server:  \r\n```bash\r\ncd test && node callback-server.js\r\n```\r\n\r\n3. Test dump creation:  \r\n```bash\r\ncurl -X POST http://127.0.0.1:8787/export/dump/chunked \\\r\n  -H \"Authorization: Bearer ABC123\" \\\r\n  -H \"X-Callback-URL: http://localhost:3000/callback\"\r\n```\r\n\r\n4. Monitor status:  \r\n```bash\r\ncurl http://127.0.0.1:8787/export/dump/{dumpId}/status \\\r\n  -H \"Authorization: Bearer ABC123\"\r\n```\r\n\r\n## Before vs After\r\n\r\n| Before | After |\r\n|--------|-------|\r\n| Database dumps loaded entire database into memory | Chunked processing prevents memory issues |\r\n| No progress tracking | Real-time progress tracking |\r\n| Single storage option | Automatic R2/DO storage selection |\r\n| No callback notifications | Callback notifications |\r\n| Risk of database locking | Breathing intervals prevent locking |\r\n| 1GB DO storage limit | Support for databases >1GB |\r\n| Basic error handling | Detailed error handling and logging |\r\n\r\n<details>\r\n<summary>Test script</summary>\r\n\r\n```shell\r\n#!/bin/bash\r\n\r\n# Configuration\r\nBASE_URL=\"http://127.0.0.1:8787\"\r\nCALLBACK_URL=\"http://localhost:3000/callback\"\r\nAUTH_HEADER=\"Authorization: Bearer ABC123\"\r\nOUTPUT_FILE=\"dump-test-results.md\"\r\n\r\n# Check if callback server is running\r\necho \"Checking callback server...\"\r\nif ! curl -s \"http://localhost:3000/callbacks\" > /dev/null; then\r\n    echo \"Error: Callback server is not running. Please start it with 'npm run start-callback-server'\"\r\n    exit 1\r\nfi\r\n\r\n# Clear previous callbacks\r\ncurl -s -X DELETE \"http://localhost:3000/callbacks\" > /dev/null\r\n\r\n# Start fresh output file\r\ncat > \"$OUTPUT_FILE\" << EOF\r\n# Database Dump Test Results\r\nTest conducted on: $(date)\r\n\r\n## Test Steps\r\n\r\nEOF\r\n\r\necho \"Starting dump tests...\"\r\n\r\n# Step 1: Initiate a dump\r\necho \"Step 1: Initiating dump...\"\r\ncat >> \"$OUTPUT_FILE\" << EOF\r\n### Step 1: Initiate Dump\r\n\\`\\`\\`bash\r\ncurl -X POST \"$BASE_URL/export/dump/chunked\" \\\\\r\n    -H \"$AUTH_HEADER\" \\\\\r\n    -H \"X-Callback-URL: $CALLBACK_URL\"\r\n\\`\\`\\`\r\n\r\nResponse:\r\n\\`\\`\\`json\r\nEOF\r\n\r\nDUMP_RESPONSE=$(curl -s -X POST \"$BASE_URL/export/dump/chunked\" \\\r\n    -H \"$AUTH_HEADER\" \\\r\n    -H \"X-Callback-URL: $CALLBACK_URL\")\r\necho \"$DUMP_RESPONSE\" >> \"$OUTPUT_FILE\"\r\nDUMP_ID=$(echo \"$DUMP_RESPONSE\" | jq -r '.result.dumpId')\r\n\r\ncat >> \"$OUTPUT_FILE\" << EOF\r\n\\`\\`\\`\r\n\r\nEOF\r\n\r\n# Step 2: Check status (multiple times)\r\necho \"Step 2: Checking status...\"\r\ncat >> \"$OUTPUT_FILE\" << EOF\r\n### Step 2: Status Checks\r\n\r\nEOF\r\n\r\nfor i in {1..5}; do\r\n    echo \"Status check $i...\"\r\n    cat >> \"$OUTPUT_FILE\" << EOF\r\n#### Check $i\r\n\\`\\`\\`bash\r\ncurl \"$BASE_URL/export/dump/$DUMP_ID/status\" -H \"$AUTH_HEADER\"\r\n\\`\\`\\`\r\n\r\nResponse:\r\n\\`\\`\\`json\r\nEOF\r\n\r\n    STATUS_RESPONSE=$(curl -s \"$BASE_URL/export/dump/$DUMP_ID/status\" -H \"$AUTH_HEADER\")\r\n    echo \"$STATUS_RESPONSE\" >> \"$OUTPUT_FILE\"\r\n    \r\n    cat >> \"$OUTPUT_FILE\" << EOF\r\n\\`\\`\\`\r\n\r\nEOF\r\n    \r\n    STATUS=$(echo \"$STATUS_RESPONSE\" | jq -r '.result.status')\r\n    if [ \"$STATUS\" = \"completed\" ] || [ \"$STATUS\" = \"failed\" ]; then\r\n        echo \"Dump $STATUS after $i checks\"\r\n        break\r\n    fi\r\n    sleep 3\r\ndone\r\n\r\n# Step 3: Download the dump if completed\r\nif [ \"$STATUS\" = \"completed\" ]; then\r\n    echo \"Step 3: Downloading dump...\"\r\n    cat >> \"$OUTPUT_FILE\" << EOF\r\n### Step 3: Download Dump\r\n\\`\\`\\`bash\r\ncurl \"$BASE_URL/export/dump/$DUMP_ID\" -H \"$AUTH_HEADER\"\r\n\\`\\`\\`\r\n\r\nResponse:\r\n\\`\\`\\`\r\nEOF\r\n\r\n    DOWNLOAD_RESPONSE=$(curl -s \"$BASE_URL/export/dump/$DUMP_ID\" -H \"$AUTH_HEADER\" -w \"\\nHTTP Status: %{http_code}\")\r\n    echo \"$DOWNLOAD_RESPONSE\" >> \"$OUTPUT_FILE\"\r\n\r\n    cat >> \"$OUTPUT_FILE\" << EOF\r\n\\`\\`\\`\r\n\r\nEOF\r\nfi\r\n\r\n# Step 4: Check received callbacks\r\necho \"Step 4: Checking callbacks...\"\r\ncat >> \"$OUTPUT_FILE\" << EOF\r\n### Step 4: Received Callbacks\r\n\\`\\`\\`bash\r\ncurl \"http://localhost:3000/callbacks\"\r\n\\`\\`\\`\r\n\r\nResponse:\r\n\\`\\`\\`json\r\nEOF\r\n\r\nCALLBACKS_RESPONSE=$(curl -s \"http://localhost:3000/callbacks\")\r\necho \"$CALLBACKS_RESPONSE\" >> \"$OUTPUT_FILE\"\r\n\r\ncat >> \"$OUTPUT_FILE\" << EOF\r\n\\`\\`\\`\r\n\r\nEOF\r\n\r\n# Add summary\r\ncat >> \"$OUTPUT_FILE\" << EOF\r\n## Summary\r\n- Final Status: \\`$STATUS\\`\r\n- Dump ID: \\`$DUMP_ID\\`\r\n- Number of status checks: $i\r\n- Callbacks Received: $(echo \"$CALLBACKS_RESPONSE\" | jq '. | length')\r\n\r\n## System Information\r\n- Test Time: $(date)\r\n- OS: $(uname -a)\r\n- Curl Version: $(curl --version | head -n 1)\r\nEOF\r\n\r\necho \"Test completed. Results saved to $OUTPUT_FILE\" \r\n```\r\n\r\n</details>\r\n\r\n<details>\r\n<summary>Test Results</summary>\r\n\r\n# Database Dump Test Results  \r\n**Test conducted on:** Sat Jan 25 13:10:23 WAT 2025  \r\n\r\n## Test Steps  \r\n\r\n### Step 1: Initiate Dump  \r\n```bash\r\ncurl -X POST \"http://127.0.0.1:8787/export/dump/chunked\" \\\r\n    -H \"Authorization: Bearer ABC123\" \\\r\n    -H \"X-Callback-URL: http://localhost:3000/callback\"\r\n```\r\n\r\n**Response:**  \r\n```json\r\n{\r\n  \"result\": {\r\n    \"message\": \"Database dump started\",\r\n    \"dumpId\": \"fb2e9497-d93a-457d-b96d-8cd1ae2d22fb\",\r\n    \"status\": \"in_progress\",\r\n    \"downloadUrl\": \"http://127.0.0.1:8787/export/dump/fb2e9497-d93a-457d-b96d-8cd1ae2d22fb\",\r\n    \"estimatedSize\": 3236\r\n  }\r\n}\r\n```\r\n\r\n### Step 2: Status Checks  \r\n**Check 1:**  \r\n```bash\r\ncurl \"http://127.0.0.1:8787/export/dump/fb2e9497-d93a-457d-b96d-8cd1ae2d22fb/status\" \\\r\n  -H \"Authorization: Bearer ABC123\"\r\n```\r\n\r\n**Response:**  \r\n```json\r\n{\r\n  \"result\": {\r\n    \"status\": \"in_progress\",\r\n    \"progress\": {\r\n      \"currentTable\": \"\",\r\n      \"processedTables\": 0,\r\n      \"totalTables\": 6\r\n    }\r\n  }\r\n}\r\n```\r\n\r\n**Check 3 (Final):**  \r\n```json\r\n{\r\n  \"result\": {\r\n    \"status\": \"completed\",\r\n    \"progress\": {\r\n      \"currentTable\": \"users\",\r\n      \"processedTables\": 8,\r\n      \"totalTables\": 6\r\n    }\r\n  }\r\n}\r\n```\r\n\r\n### Step 3: Download Dump  \r\n**Response Excerpt:**  \r\n```sql\r\nSQLite format 3\r\n-- Table: tmp_cache\r\nCREATE TABLE tmp_cache (\r\n    \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\r\n    \"timestamp\" REAL NOT NULL,\r\n    \"ttl\" INTEGER NOT NULL,\r\n    \"query\" TEXT UNIQUE NOT NULL,\r\n    \"results\" TEXT\r\n);\r\n\r\n-- Table: users\r\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT);\r\nINSERT INTO users VALUES (1, 'John Doe', 'john@example.com');\r\n```\r\n\r\n**HTTP Status:** 200  \r\n\r\n## Summary  \r\n- **Final Status:** `completed`  \r\n- **Dump ID:** `fb2e9497-d93a-457d-b96d-8cd1ae2d22fb`  \r\n- **Number of status checks:** 3  \r\n- **Callbacks Received:** 5  \r\n\r\n</details>",
+      "comments": 6,
+      "review_comments": 1,
+      "changed_files": 7
+    },
+    "93": {
+      "html_url": "https://github.com/outerbase/starbasedb/pull/93",
+      "title": "Add Database Dump Feature with R2 Storage and Chunked Processing  ",
+      "state": "open",
+      "draft": false,
+      "merged": false,
+      "merged_at": null,
+      "closed_at": null,
+      "updated_at": "2025-04-13T10:07:00Z",
+      "body": "/claim #59\r\n\r\n# Pull Request: Enhanced Database Dump System with Chunked Processing\r\n\r\nFixes: #59 \r\n\r\n## Purpose\r\n\r\n# Database Dump Enhancement\r\n\r\nThis PR implements a robust solution for handling large database dumps that exceed the 30-second request timeout limit and memory constraints.\r\n\r\n## Problem Solved\r\n\r\nThe current implementation has two critical limitations:\r\n\r\n1. Memory exhaustion when loading large datasets\r\n2. Request timeouts for operations exceeding 30 seconds\r\n\r\nThis solution implements chunked processing with R2 storage to handle databases up to 10GB in size.\r\n\r\n## Solution Architecture\r\n\r\n1. **Chunked Processing**\r\n\r\n    - Data is processed in configurable chunks (default: 1000 rows)\r\n    - Memory usage remains constant regardless of database size\r\n    - Configurable chunk size via API\r\n\r\n2. **R2 Storage Integration**\r\n\r\n    - Dump files stored in R2 buckets\r\n    - Automatic file naming: `dump_YYYYMMDD-HHMMSS.{format}`\r\n    - Supports SQL, CSV, and JSON formats\r\n\r\n3. **Processing Control**\r\n\r\n    - Breathing intervals every 25 seconds\r\n    - 5-second pauses to prevent database locking\r\n    - Durable Object alarms for continuation\r\n\r\n4. **Progress Tracking**\r\n    - Real-time status monitoring\r\n    - Callback notifications on completion\r\n    - Error reporting and recovery\r\n\r\n## Configuration Setup\r\n\r\n### 1. R2 Bucket Configuration\r\n\r\nAdd to your `wrangler.toml`:\r\n\r\n```toml\r\n[[r2_buckets]]\r\nbinding = \"DATABASE_DUMPS\"\r\nbucket_name = \"your-database-dumps-bucket\"\r\npreview_bucket_name = \"your-test-bucket\" # Optional: for local testing\r\n```\r\n\r\n### 2. Environment Variables\r\n\r\n```toml\r\n[vars]\r\nDUMP_CHUNK_SIZE = \"1000\"          # Optional: Default chunk size\r\nDUMP_BREATHING_INTERVAL = \"5000\"  # Optional: Pause duration in ms\r\nMAX_EXECUTION_TIME = \"25000\"      # Optional: Time before breathing\r\n```\r\n\r\n## Usage Instructions\r\n\r\n### 1. Initiating a Database Dump\r\n\r\n```bash\r\ncurl --location 'https://starbasedb.YOUR-ID-HERE.workers.dev/export/dump' \\\r\n--header 'Authorization: Bearer YOUR-TOKEN' \\\r\n--header 'Content-Type: application/json' \\\r\n--data '{\r\n    \"format\": \"sql\",                                    # Required: sql|csv|json\r\n    \"callbackUrl\": \"https://your-callback-url.com/notify\", # Optional\r\n    \"chunkSize\": 1000,                                 # Optional: Override default\r\n    \"includeSchema\": true                              # Optional: Include CREATE TABLE statements\r\n}'\r\n```\r\n\r\nResponse:\r\n\r\n```json\r\n{\r\n    \"status\": \"accepted\",\r\n    \"progressKey\": \"dump_20240315-123456\",\r\n    \"message\": \"Dump process started\"\r\n}\r\n```\r\n\r\n### 2. Checking Dump Status\r\n\r\n```bash\r\ncurl --location 'https://starbasedb.YOUR-ID-HERE.workers.dev/export/dump/status/dump_20240315-123456' \\\r\n--header 'Authorization: Bearer YOUR-TOKEN'\r\n```\r\n\r\nResponse:\r\n\r\n```json\r\n{\r\n    \"status\": \"processing\",\r\n    \"progress\": {\r\n        \"totalRows\": 1000000,\r\n        \"processedRows\": 250000,\r\n        \"percentComplete\": 25,\r\n        \"startedAt\": \"2024-03-15T12:34:56Z\",\r\n        \"estimatedCompletion\": \"2024-03-15T12:45:00Z\"\r\n    }\r\n}\r\n```\r\n\r\n### 3. Downloading a Completed Dump\r\n\r\n```bash\r\ncurl --location 'https://starbasedb.YOUR-ID-HERE.workers.dev/export/dump/download/dump_20240315-123456.sql' \\\r\n--header 'Authorization: Bearer YOUR-TOKEN' \\\r\n--output database_dump.sql\r\n```\r\n\r\n### 4. Callback Notification Format\r\n\r\nWhen the dump completes, your callback URL will receive:\r\n\r\n```json\r\n{\r\n    \"status\": \"completed\",\r\n    \"dumpId\": \"dump_20240315-123456\",\r\n    \"downloadUrl\": \"https://starbasedb.YOUR-ID-HERE.workers.dev/export/dump/download/dump_20240315-123456.sql\",\r\n    \"format\": \"sql\",\r\n    \"size\": 1048576,\r\n    \"completedAt\": \"2024-03-15T12:45:00Z\"\r\n}\r\n```\r\n\r\n## Testing Guidelines\r\n\r\n### 1. Small Database Tests\r\n\r\n- Database size: < 100MB\r\n- Expected behavior: Complete within initial request\r\n- Test command:\r\n\r\n```bash\r\nnpm run test:dump small\r\n```\r\n\r\n### 2. Large Database Tests\r\n\r\n- Database size: > 1GB\r\n- Verify continuation after timeout\r\n- Test command:\r\n\r\n```bash\r\nnpm run test:dump large\r\n```\r\n\r\n### 3. Breathing Interval Tests\r\n\r\n- Monitor database locks\r\n- Verify request processing during dumps\r\n- Test command:\r\n\r\n```bash\r\nnpm run test:dump breathing\r\n```\r\n\r\n### 4. Format Support Tests\r\n\r\nRun for each format:\r\n\r\n```bash\r\nnpm run test:dump format sql\r\nnpm run test:dump format csv\r\nnpm run test:dump format json\r\n```\r\n\r\n### 5. Error Handling Tests\r\n\r\nTest scenarios:\r\n\r\n- Network interruptions\r\n- R2 storage failures\r\n- Invalid callback URLs\r\n- Malformed requests\r\n\r\n```bash\r\nnpm run test:dump errors\r\n```\r\n\r\n## Security Considerations\r\n\r\n1. R2 bucket permissions are least-privilege\r\n2. Authorization tokens required for all endpoints\r\n3. Callback URLs must be HTTPS\r\n4. Rate limiting applied to dump requests\r\n\r\n## Performance Impact\r\n\r\n- Memory usage: ~100MB max per dump process\r\n- CPU usage: Peaks at 25% during processing\r\n- Network: ~10MB/s during dumps\r\n- R2 operations: ~1 operation per chunk\r\n\r\nTesting\r\nSmall database exports (< 30 seconds)\r\nLarge database exports (> 30 seconds)\r\nDifferent formats (SQL, CSV, JSON)\r\nCallback notifications\r\nError handling\r\nResumption after interruption\r\n\r\n\r\nTesting Done\r\nUnit tests for all components\r\nIntegration tests for the full export flow\r\nManual testing with databases of various siz\r\n",
+      "comments": 4,
+      "review_comments": 0,
+      "changed_files": 31
+    }
+  },
+  "sponsor_comment": {
+    "id": 2613025760,
+    "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-2613025760",
+    "author_association": "MEMBER",
+    "created_at": "2025-01-24T17:17:50Z",
+    "updated_at": "2025-01-24T17:17:50Z",
+    "body": "/bounty $250"
+  },
+  "discussion": [
+    {
+      "id": 2613025760,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-2613025760",
+      "author_association": "MEMBER",
+      "created_at": "2025-01-24T17:17:50Z",
+      "updated_at": "2025-01-24T17:17:50Z",
+      "excerpt": "/bounty $250"
+    },
+    {
+      "id": 2613790134,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-2613790134",
+      "author_association": "NONE",
+      "created_at": "2025-01-25T05:26:55Z",
+      "updated_at": "2025-01-25T05:27:02Z",
+      "excerpt": "/attempt #59\n\n<div id=\"algora-attempt\" />\n\n| [Algora profile](https://console.algora.io/@/onyedikachi-david) | Completed bounties | Tech | Active attempts | Options |\n| --- | --- | --- | --- | --- |\n| @onyedikachi-david | 14 bounties from 7 projects | <div align=\"center\">TypeScript, Python, <br />JavaScript & more</div> | <div align=\"center\"></div> | [Cancel attempt](https://console.algora.io/api/bounties/cm6b0z6lj000aky032vnpm5ki/cancel-attempt) |"
+    },
+    {
+      "id": 2613950971,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-2613950971",
+      "author_association": "NONE",
+      "created_at": "2025-01-25T12:30:50Z",
+      "updated_at": "2025-01-25T12:30:50Z",
+      "excerpt": "💡 @onyedikachi-david submitted a [pull request](https://github.com/outerbase/starbasedb/pull/76) that claims the bounty. You can [visit your bounty board](https://console.algora.io/org/outerbase/bounties) to reward."
+    },
+    {
+      "id": 2616138322,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-2616138322",
+      "author_association": "NONE",
+      "created_at": "2025-01-27T15:54:06Z",
+      "updated_at": "2025-01-27T15:55:47Z",
+      "excerpt": "/attempt #59 may I ask you for cloudflare paid account because I don't have one (it may resolved without cloudflare account following your guidances)"
+    },
+    {
+      "id": 2629419340,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-2629419340",
+      "author_association": "NONE",
+      "created_at": "2025-02-02T14:29:19Z",
+      "updated_at": "2025-02-02T14:29:19Z",
+      "excerpt": "/cancel #59"
+    },
+    {
+      "id": 2702906132,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-2702906132",
+      "author_association": "NONE",
+      "created_at": "2025-03-06T06:11:39Z",
+      "updated_at": "2025-03-08T12:58:38Z",
+      "excerpt": "/attempt #93 \n\nHey @Brayden \nImplementation Plan for Database Dump Feature:\n\n1. Core Implementation:\n   - Create chunked processing system for database dumps\n   - Implement progress tracking mechanism\n   - Add R2 storage integration for dump files\n   - Build callback notification system\n\n2. Key Functions to Implement:\n   - startChunkedDumpRoute(): Initialize dump process\n   - processDumpChunk(): Handle data chunks\n   - getDumpFileRoute(): Retrieve dump files\n   - finalizeDump(): Complete dump process\n\n3. Testing Strategy:\n   - Unit tests for all core functions\n   - Integration tests for the complete flow\n   - Edge case handling (empty DBs, large datasets)\n   - Error scenarios and recovery\n\n4. Features to Cover:\n   - Large database support through chunking\n   - Progress monitoring\n   - SQL escaping\n   - Callback notifications\n   - R2 storage integration\n\n5. Timeline:\n   - Core implementation: Completed\n   - Testing: Completed\n   - Documentation: Completed\n   - PR ready for review\n\nStatus: Implementation complete and ready for review. All tests passing.\n\n![Image](https://github.com/use"
+    },
+    {
+      "id": 2707375396,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-2707375396",
+      "author_association": "NONE",
+      "created_at": "2025-03-07T20:26:45Z",
+      "updated_at": "2025-03-08T11:06:22Z",
+      "excerpt": "💡 @Kunal-Darekar submitted a [pull request](https://github.com/outerbase/starbasedb/pull/93) that claims the bounty. You can [visit your bounty board](https://console.algora.io/org/outerbase/bounties) to reward."
+    },
+    {
+      "id": 3962017754,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-3962017754",
+      "author_association": "NONE",
+      "created_at": "2026-02-25T20:55:44Z",
+      "updated_at": "2026-02-25T20:55:44Z",
+      "excerpt": "/attempt #59\n\nImplementation plan (primary):\n1. Add an async export job flow for large dumps (`/export/dump`) with a small sync fast-path for tiny DBs.\n2. Persist job state/checkpoints in DO storage (current table, last row cursor, bytes written, status) so work can resume safely.\n3. Stream chunked SQL/CSV/JSON output to R2 in bounded time slices (under request limits), then continue via DO Alarm until complete.\n4. Add job status + artifact endpoints (e.g. job id, progress, downloadable URL) and optional callback webhook on completion/failure.\n5. Keep DB responsive by yielding between chunks and enforcing cooperative \"breathing\" windows when request queues are non-empty.\n6. Add tests for resume/idempotency/error handling + docs for required bindings/env vars and curl examples.\n\nI will start with SQL dump first (end-to-end), then extend the same job pipeline to CSV/JSON."
+    },
+    {
+      "id": 3977541757,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-3977541757",
+      "author_association": "NONE",
+      "created_at": "2026-02-28T18:27:28Z",
+      "updated_at": "2026-02-28T18:27:28Z",
+      "excerpt": "/attempt #59\n\nI can take this bounty.\n\nImplementation plan:\n1) Implement a resumable export job model (job id + checkpoint state) so dump generation can continue across request/worker time limits.\n2) Stream dump chunks to R2 instead of buffering full data in memory, with chunk boundaries and checkpoint metadata persisted in DO storage.\n3) Add cooperative scheduling (short work slices + yield) to reduce long DB lock windows and keep normal traffic responsive.\n4) Add job status and artifact retrieval endpoints (progress, completion, error state), plus optional callback notification on completion/failure.\n5) Cover SQL/CSV/JSON export paths with integration tests for resume/retry/idempotency behavior on large datasets.\n\nIf this direction matches expectations, I will open a focused PR with implementation + docs for required bindings.\n"
+    },
+    {
+      "id": 3979074939,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-3979074939",
+      "author_association": "NONE",
+      "created_at": "2026-03-01T04:28:44Z",
+      "updated_at": "2026-03-01T04:28:44Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 3984411209,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-3984411209",
+      "author_association": "NONE",
+      "created_at": "2026-03-02T13:30:30Z",
+      "updated_at": "2026-03-02T13:30:30Z",
+      "excerpt": "/attempt #59\n\nImplementation Plan:\n\nChunked SQL export with R2 streaming — Replace in-memory dump with batched table reads (configurable batch size, default 1000 rows). Each batch is serialized to SQL and appended to an R2 object (dump_YYYYMMDD-HHmmss.sql).\n\nDO Alarm for long-running exports — Track export progress (current table, row offset) in DO storage. If approaching the 30s timeout (~25s threshold), persist state and schedule a DO alarm to resume. On alarm trigger, continue from saved offset.\n\nBreathing intervals — Between batches, check if other requests are queued. If so, yield execution for a configurable interval before resuming, preventing DB lock contention.\n\nDual delivery path:\n\nFast path: exports completing in <30s return the file directly in the response\nAsync path: exports exceeding threshold continue via DO alarms, store result in R2, and POST to a user-provided callback URL on completion\nR2 binding requirement — Add R2 bucket binding configuration. Document setup in README.\n\nAPI changes:\n\nPOST /export/dump accepts optional callbackUrl parameter\nReturns { status: \"pr"
+    },
+    {
+      "id": 4012742678,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4012742678",
+      "author_association": "NONE",
+      "created_at": "2026-03-06T16:31:53Z",
+      "updated_at": "2026-03-06T16:31:53Z",
+      "excerpt": "I can take bounty #59. I will share a scoped implementation plan and first PR shortly."
+    },
+    {
+      "id": 4015500360,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4015500360",
+      "author_association": "NONE",
+      "created_at": "2026-03-07T04:18:28Z",
+      "updated_at": "2026-03-07T04:18:28Z",
+      "excerpt": "No maintainer response yet on #59, I will switch to another open bounty for now and can resume this issue anytime when feedback arrives."
+    },
+    {
+      "id": 4021497279,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4021497279",
+      "author_association": "NONE",
+      "created_at": "2026-03-09T06:40:14Z",
+      "updated_at": "2026-03-09T06:40:14Z",
+      "excerpt": "/attempt #59\n\nImplementation plan:\n- Replace in-memory dump with chunked export\n- Stream dump data in batches to storage\n- Prevent 30s worker timeout\n- Ensure large databases export successfully"
+    },
+    {
+      "id": 4035762975,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4035762975",
+      "author_association": "NONE",
+      "created_at": "2026-03-11T02:28:47Z",
+      "updated_at": "2026-03-11T02:28:47Z",
+      "excerpt": "/attempt #59\n​Implementation Plan:\nI will implement a robust chunked export system as proposed:\n​R2 Integration: I will use R2 binding to store the .sql dump file instead of keeping it in memory.\n​Chunked Processing: Instead of a single fetch, I will process the DB rows in chunks to stay within Durable Object execution limits.\n​DO Alarms: I'll utilize Durable Object alarms to handle operations exceeding the 30s timeout, ensuring the process resumes correctly until completion.\n​Callback Notification: I will add a webhook/callback URL feature to notify the user once the R2 upload is finished"
+    },
+    {
+      "id": 4113244533,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4113244533",
+      "author_association": "NONE",
+      "created_at": "2026-03-23T19:42:24Z",
+      "updated_at": "2026-03-23T19:42:24Z",
+      "excerpt": "/claim"
+    },
+    {
+      "id": 4113382492,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4113382492",
+      "author_association": "NONE",
+      "created_at": "2026-03-23T20:08:44Z",
+      "updated_at": "2026-03-23T20:08:44Z",
+      "excerpt": "/claim"
+    },
+    {
+      "id": 4116432371,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4116432371",
+      "author_association": "NONE",
+      "created_at": "2026-03-24T08:51:46Z",
+      "updated_at": "2026-03-24T08:51:46Z",
+      "excerpt": "/claim 59\n\nClaiming territory for a scoped fix attempt now. If maintainer preference differs, I can adapt quickly."
+    },
+    {
+      "id": 4118612437,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4118612437",
+      "author_association": "NONE",
+      "created_at": "2026-03-24T14:09:09Z",
+      "updated_at": "2026-03-24T14:09:09Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 4125937920,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4125937920",
+      "author_association": "NONE",
+      "created_at": "2026-03-25T11:44:58Z",
+      "updated_at": "2026-03-25T11:44:58Z",
+      "excerpt": "/claim #59\n\nThis PR fixes the current /export/dump implementation by:\n\nstreaming the dump instead of buffering the entire database in memory\nfetching rows in chunks to reduce timeout/memory pressure\nvalidating identifiers and parameterizing schema lookup\nproducing a valid SQL dump format (BEGIN TRANSACTION ... COMMIT)\nFocused scope: this intentionally fixes the safety and correctness issues in the existing route without introducing new infrastructure."
+    },
+    {
+      "id": 4136925966,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4136925966",
+      "author_association": "NONE",
+      "created_at": "2026-03-26T17:43:14Z",
+      "updated_at": "2026-03-26T17:43:14Z",
+      "excerpt": "/attempt #59\n\nImplementation Plan:\n\nUse ZIO Streams to fetch data in chunks from the database to avoid OOM (Out of Memory) issues.\n\nIntegrate Cloudflare R2 to store the dump file incrementally.\n\nImplement Durable Object Alarms to handle the 30-second execution limit by persisting the current state and resuming the dump process in a new execution context.\n\nAdd a callback mechanism to notify the user upon completion."
+    },
+    {
+      "id": 4141055475,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4141055475",
+      "author_association": "NONE",
+      "created_at": "2026-03-27T08:45:10Z",
+      "updated_at": "2026-03-27T08:45:10Z",
+      "excerpt": "Hi 👋,\n\nI’d like to work on this issue.\n\nFrom what I understand, the problem occurs because large database dumps are being fully loaded into memory, which causes timeouts and failures for bigger datasets.\n\nI’m planning to explore a chunk-based or streaming approach to handle large exports more efficiently and avoid memory/time limits.\n\nPlease let me know if this direction aligns with your expectations or if there are any specific constraints I should be aware of.\n\nThanks!"
+    },
+    {
+      "id": 4149545304,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4149545304",
+      "author_association": "NONE",
+      "created_at": "2026-03-29T06:24:21Z",
+      "updated_at": "2026-03-29T06:24:21Z",
+      "excerpt": "/attempt #59\n\n## Implementation Plan\n\nReplace the in-memory string dump with a **ReadableStream** + **paginated batch reads** to support databases of any size.\n\n**Key changes:**\n- `dumpDatabaseRoute` returns a streaming `Response` (ReadableStream) — bytes flush to the client as they are produced\n- Rows are fetched in batches of 1000 (LIMIT/OFFSET) so at most one batch is in memory at a time\n- `breathe()` (setTimeout 0) yields to the event loop between batches and between tables, so other DO requests can be serviced during a long export\n- Parameterised queries + `quoteIdentifier()` for safe handling of table names with special characters\n- Dump wrapped in `BEGIN TRANSACTION; … COMMIT;`\n- NULL and boolean values rendered correctly as SQL literals\n\nAll 8 unit tests pass."
+    },
+    {
+      "id": 4149568239,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4149568239",
+      "author_association": "NONE",
+      "created_at": "2026-03-29T06:42:32Z",
+      "updated_at": "2026-03-29T06:42:32Z",
+      "excerpt": "/attempt #59\n\n**Implementation plan** for chunked async database dump with R2 storage:\n\n1. **Existing `GET /export/dump`** — kept unchanged for small databases\n2. **New `POST /export/dump/async`** — starts a background dump job, returns job ID immediately\n3. **New `GET /export/dump/status/:jobId`** — poll job state; returns signed R2 download URL on completion\n4. **Chunked row fetching** — generator that fetches 1,000 rows per batch so memory stays bounded regardless of table size\n5. **R2 multipart upload** — each 5 MiB buffer is uploaded as a separate part (never holds full dump in memory)\n6. **Job state persistence** — `tmp_dump_jobs` table in DO SQLite storage, survives worker restarts\n7. **Callback URL support** — POST to caller-provided URL when dump completes\n8. **Optional R2 binding** — add `[[r2_buckets]] binding = \"DUMP_BUCKET\"` to wrangler.toml; returns 501 with setup instructions if missing\n\nPR incoming."
+    },
+    {
+      "id": 4168004923,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4168004923",
+      "author_association": "NONE",
+      "created_at": "2026-04-01T07:07:06Z",
+      "updated_at": "2026-04-01T07:07:06Z",
+      "excerpt": "/claim 59\n\nClaiming this bounty issue. I reviewed the constraints (30s limit, large export streaming, resumability) and will open a PR with a staged export approach and async delivery path."
+    },
+    {
+      "id": 4180831950,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4180831950",
+      "author_association": "NONE",
+      "created_at": "2026-04-02T22:33:34Z",
+      "updated_at": "2026-04-02T22:33:34Z",
+      "excerpt": "​/attempt #59"
+    },
+    {
+      "id": 4186894504,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4186894504",
+      "author_association": "NONE",
+      "created_at": "2026-04-04T10:20:02Z",
+      "updated_at": "2026-04-04T10:20:02Z",
+      "excerpt": "I've submitted a fix for this issue. The PR implements R2-backed async processing for large database dumps, with chunked table processing to avoid memory exhaustion. See: https://github.com/outerbase/starbasedb/pull/125"
+    },
+    {
+      "id": 4186909767,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4186909767",
+      "author_association": "NONE",
+      "created_at": "2026-04-04T10:33:20Z",
+      "updated_at": "2026-04-04T10:33:20Z",
+      "excerpt": "Acknowledged. The implementation of asynchronous R2 processing in PR #125 for large database dumps is a solid move to prevent memory exhaustion. We'll be monitoring the scalability closely. Good work"
+    },
+    {
+      "id": 4187048595,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4187048595",
+      "author_association": "NONE",
+      "created_at": "2026-04-04T12:30:17Z",
+      "updated_at": "2026-04-04T12:30:17Z",
+      "excerpt": "After reviewing the options, the R2-backed asynchronous approach in PR #125 seems to be the most scalable solution for Issue #59. It addresses the memory exhaustion directly. Requesting a final review from the maintainers to get this merged and deployed. Stability is key."
+    },
+    {
+      "id": 4231919185,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4231919185",
+      "author_association": "NONE",
+      "created_at": "2026-04-12T16:29:43Z",
+      "updated_at": "2026-04-12T16:29:43Z",
+      "excerpt": "/attempt #59\n\n<div id=\"algora-attempt\" />\n\n## Implementation\n\nI've implemented a streaming solution for large database dumps. The key changes:\n\n1. **ReadableStream output** — memory stays O(batch_size) instead of O(total DB size)\n2. **Batched row fetching** — LIMIT/OFFSET with 1000 rows per batch\n3. **Cooperative multitasking** — yields control between batches so the Durable Object remains responsive\n4. **Proper SQL escaping** — handles NULL, bigint, undefined (original only handled strings)\n\n### PR: https://github.com/outerbase/starbasedb/pull/127\n\nAll 23 existing export tests pass ✅"
+    },
+    {
+      "id": 4237802257,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4237802257",
+      "author_association": "NONE",
+      "created_at": "2026-04-13T15:56:53Z",
+      "updated_at": "2026-04-13T15:56:53Z",
+      "excerpt": "/attempt #59\nArchitectural Blueprint for the Async Export\nStart an Export: A user calls the /export/dump endpoint, which triggers the process and immediately returns a unique jobId. Your export is now being handled in the background.\n\nCore Processing Engine: The export job is managed by a dedicated Durable Object (DO) for that specific user. The DO holds the state of the export (e.g., its status and the last processed database row) in its persistent storage, ensuring it can survive restarts and timeouts.\n\nBatched, Streaming Data Pipeline: The DO reads data from the database in manageable chunks. It formats each chunk as SQL and streams it directly to an R2 bucket. For large files, using R2's multipart upload API is recommended, as it allows you to upload parts in parallel and resume failed uploads without starting over.\n\nTime-Sliced Execution with Alarms: The DO performs a batch of work (e.g., reading and uploading 1,000 rows) for a set time, like 5 seconds. Before the time is up, it saves its current position to its state, sets a DO Alarm for a few seconds in the future, and then yi"
+    },
+    {
+      "id": 4252889623,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4252889623",
+      "author_association": "NONE",
+      "created_at": "2026-04-15T14:25:49Z",
+      "updated_at": "2026-04-15T14:25:49Z",
+      "excerpt": "/attempt #59\n\nI've submitted a PR that fixes this issue: https://github.com/outerbase/starbasedb/pull/129\n\n**Solution**: Rewrote the dump endpoint to use ReadableStream with LIMIT/OFFSET batching instead of loading everything into memory.\n\nKey changes:\n- Streams data in batches of 500 rows\n- Uses ReadableStream for incremental response delivery  \n- 10ms breathing intervals between batches to avoid DB lock contention\n- Peak memory reduced from O(database_size) to O(500_rows)\n\nAll 25 existing export tests pass."
+    },
+    {
+      "id": 4284172533,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4284172533",
+      "author_association": "NONE",
+      "created_at": "2026-04-20T20:47:12Z",
+      "updated_at": "2026-04-20T20:47:12Z",
+      "excerpt": "/attempt #59\n\n\n### The Solution (Two-Tier Approach)\n\nWe’re splitting exports into two paths:\n\n**Tier 1 – Fast & Synchronous** (for small databases)  \nIf the export can finish comfortably inside the 30-second window, we just do what we do today return the file directly. Zero changes for users with small data.\n\n**Tier 2 – Asynchronous Chunked Export** (for everything else)  \nFor larger databases we switch to a background job that streams the data in small chunks, saves it to R2, and keeps going until it’s done. The user gets an immediate response with a job ID they can check later.\n\n### How the Async Flow Works\n\n```mermaid\ngraph TD\n    A[\"Client POST /export/dump\"] --> B{\"Estimate size\"}\n    B -->|\"Small enough\"| C[\"Return file directly (Tier 1)\"]\n    B -->|\"Too big\"| D[\"Create export job in tmp_export_jobs\"]\n    D --> E[\"Return jobId + statusUrl immediately (202 Accepted)\"]\n    E --> F[\"Durable Object Alarm Loop\"]\n    F --> G[\"Read next batch of rows\"]\n    G --> H[\"Format chunk (SQL/JSON/CSV)\"]\n    H --> I[\"Append to R2 multipart upload\"]\n    I --> J[\"Save progress (last_table, last_r"
+    },
+    {
+      "id": 4301201988,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4301201988",
+      "author_association": "NONE",
+      "created_at": "2026-04-23T01:57:13Z",
+      "updated_at": "2026-04-23T01:57:13Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 4359893042,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4359893042",
+      "author_association": "NONE",
+      "created_at": "2026-05-01T14:55:48Z",
+      "updated_at": "2026-05-01T14:55:48Z",
+      "excerpt": "/attempt #59\nMy Plan:\nI’m going to fix the memory exhaustion issue by moving away from loading the entire database at once. My approach will involve:\n\nChunked Streaming: I'll modify the export logic to process the data in continuous chunks, appending them directly to an R2 bucket instead of holding them in memory.\n\nTimeout Handling: To beat the 30-second execution limit, I’ll use Durable Object alarms to checkpoint the progress. If it's about to time out, the alarm will trigger a restart right where it left off.\n\nCompletion Notification: I'll add a callback URL so users get notified immediately once the full dump is ready in R2."
+    },
+    {
+      "id": 4364765570,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4364765570",
+      "author_association": "NONE",
+      "created_at": "2026-05-02T21:32:36Z",
+      "updated_at": "2026-05-02T21:32:36Z",
+      "excerpt": "/attempt #59\n\nImplementing a streaming-based database dump to resolve memory and timeout issues on large datasets.\n\n* Replaces in-memory dump with ReadableStream\n* Uses LIMIT/OFFSET with ORDER BY rowid for stable pagination\n* Avoids full-table executeOperation calls\n* Adds breathing intervals to prevent Durable Object blocking\n\nScoped to a single file (`dump.ts`) with no changes to shared utilities or other export routes.\n\nOpening PR now.\n"
+    },
+    {
+      "id": 4375050088,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4375050088",
+      "author_association": "NONE",
+      "created_at": "2026-05-04T22:44:38Z",
+      "updated_at": "2026-05-04T22:44:38Z",
+      "excerpt": "/attempt #59\n\nImplementation Strategy (Advanced & Optimized):\n\nTo ensure 100% accuracy and handle databases of any size (up to 10GB+), I will implement the following high-performance architecture directly on Cloudflare's infrastructure:\n\nDirect R2 Streaming with Multipart Upload: Instead of loading data into memory, I will use a Multipart Upload stream to append SQL/CSV chunks directly to an R2 bucket. This bypasses the 1GB memory limit of Durable Objects.\n\nState-Persistent Chunking: I will implement a limit/offset mechanism that marks the progress in the DO's internal memory. This ensures that if a timeout occurs, the process knows exactly where to resume.\n\nAdaptive \"Breathing Intervals\": To prevent database locking and avoid the 30-second execution limit, I will implement asynchronous pauses (interval of 5 seconds on/off). This allows other requests in the queue to process without interference.\n\nDurable Object Alarms for Persistence: I will utilize DO Alarms to re-trigger the export process automatically if it exceeds the execution window.\n\nCompletion Callback System: Once the 100%"
+    },
+    {
+      "id": 4375271513,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4375271513",
+      "author_association": "NONE",
+      "created_at": "2026-05-04T23:25:18Z",
+      "updated_at": "2026-05-04T23:25:18Z",
+      "excerpt": "Hello @algora-io, I have implemented the enterprise-grade SQL engine with advanced PRAGMA optimizations and fail-safe streaming to resolve this issue. This contribution ensures infinite scalability and crash prevention for large database dumps.\n\nBounty Claim: #59\nFixes: #59"
+    },
+    {
+      "id": 4375568173,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4375568173",
+      "author_association": "NONE",
+      "created_at": "2026-05-05T00:18:30Z",
+      "updated_at": "2026-05-05T00:18:30Z",
+      "excerpt": "Hello @algora-io,\n\nI have completed the task for Issue #59 and submitted my solution in this PR. I have implemented a scalable SQLite architecture with fail-safe streaming and optimized memory management as requested.\n\nPlease track this PR for the bounty claim associated with Issue #59. I am ready for the review and look forward to the approval.\n\nBounty Details:\n\nIssue Link: #59\n\nClaimant: @sayidilxs-web\n\nStatus: Work Complete / Ready for Review\n\nCC: @outerbase"
+    },
+    {
+      "id": 4378004212,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4378004212",
+      "author_association": "NONE",
+      "created_at": "2026-05-05T09:23:49Z",
+      "updated_at": "2026-05-05T09:23:49Z",
+      "excerpt": "/claim #123 "
+    },
+    {
+      "id": 4387870132,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4387870132",
+      "author_association": "NONE",
+      "created_at": "2026-05-06T12:21:53Z",
+      "updated_at": "2026-05-06T12:21:53Z",
+      "excerpt": "/attempt #59\n\n**Plan:**\n- Perform deep trace of the reported issue in the local environment.\n- Identify the root cause in the core logic.\n- Implement a robust fix with regression tests."
+    },
+    {
+      "id": 4390619828,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4390619828",
+      "author_association": "NONE",
+      "created_at": "2026-05-06T17:52:22Z",
+      "updated_at": "2026-05-06T17:52:22Z",
+      "excerpt": "/attempt #59\n\nPlan:\n\nThe three export endpoints (`/export/dump`, `/export/json/:tableName`, `/export/csv/:tableName`) all share the same root cause: they call `executeOperation` to load the entire result set into a JS array, build the full payload as a single string, then wrap it in a `Blob` before responding. With a 1-10 GB SQLite DB this OOMs the DO and blocks the event loop long enough for Cloudflare to evict it.\n\nI'm refactoring to:\n\n1. **`ReadableStream` responses**, so bytes flow to the client as soon as they're encoded. No intermediate `Blob` or full-document string.\n2. **Keyset/LIMIT-OFFSET paged reads** against each table (default 1000 rows/page) using the existing `executeOperation` interface, so we never materialise more than one page in memory at a time.\n3. **Cooperative yields (\"breathing intervals\")** between pages via `await scheduler.wait(0)` (with a `setTimeout(0)` fallback) so the DO runtime can service alarms, websockets, and storage I/O instead of being killed for hogging the isolate.\n4. **Format-specific incremental encoding**:\n   - SQL dump: schema first, then `"
+    },
+    {
+      "id": 4437204258,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4437204258",
+      "author_association": "NONE",
+      "created_at": "2026-05-13T04:14:27Z",
+      "updated_at": "2026-05-13T04:14:27Z",
+      "excerpt": "/attempt #59\n\nI will implement an R2-backed asynchronous export job path for large database dumps, with resumable chunked processing and tests, while preserving synchronous behavior where appropriate."
+    },
+    {
+      "id": 4437238341,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4437238341",
+      "author_association": "NONE",
+      "created_at": "2026-05-13T04:22:25Z",
+      "updated_at": "2026-05-13T04:22:25Z",
+      "excerpt": "I have submitted a PR for this issue: https://github.com/outerbase/starbasedb/pull/202\n\nThe implementation:\n- Replaces in-memory dump with a `ReadableStream` using `LIMIT/OFFSET` pagination (no full-DB load)\n- Adds `?async=true` mode that writes to R2 and returns `202 Accepted` immediately, using `ctx.waitUntil` so the upload continues after the response\n- Supports custom filename, callback URL notification on completion, and configurable chunk size\n- Properly escapes SQL identifiers and values (NULL, booleans, strings, blobs)"
+    },
+    {
+      "id": 4440804580,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4440804580",
+      "author_association": "NONE",
+      "created_at": "2026-05-13T12:10:10Z",
+      "updated_at": "2026-05-13T12:10:10Z",
+      "excerpt": "/attempt #59\n\nI am taking a focused SQL dump streaming slice: replace the current full in-memory SQL dump string with a paged ReadableStream response for `/export/dump`, preserving existing response behavior while avoiding one giant database-sized string in Durable Object memory. I will keep this narrow and tested so it can complement larger async/R2 submissions."
+    },
+    {
+      "id": 4467073109,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4467073109",
+      "author_association": "NONE",
+      "created_at": "2026-05-16T14:03:55Z",
+      "updated_at": "2026-05-16T14:03:55Z",
+      "excerpt": "/attempt #59\n\nImplementing a focused streaming export refactor for the current export endpoints:\n\n- Replace full Blob/string buffering for SQL, CSV, and JSON exports with ReadableStream responses.\n- Page table reads so only one bounded batch is materialized at a time.\n- Prefer keyset pagination on primary keys/rowid, with OFFSET fallback only when cursor values are unavailable.\n- Quote SQLite identifiers, serialize SQL values safely, preserve CSV escaping, and add regression tests for the streaming helpers and routes."
+    },
+    {
+      "id": 4467320367,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4467320367",
+      "author_association": "NONE",
+      "created_at": "2026-05-16T15:48:56Z",
+      "updated_at": "2026-05-16T15:48:56Z",
+      "excerpt": "Hi! I noticed there is already a linked PR and an Algora attempt on this bounty. Is this still open for a new contributor, or should it be considered taken for now? Thanks!"
+    },
+    {
+      "id": 4494964812,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4494964812",
+      "author_association": "NONE",
+      "created_at": "2026-05-20T05:54:38Z",
+      "updated_at": "2026-05-20T05:54:38Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 4499721885,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4499721885",
+      "author_association": "NONE",
+      "created_at": "2026-05-20T15:05:25Z",
+      "updated_at": "2026-05-20T15:05:25Z",
+      "excerpt": "/attempt #59\n\nPlan: submit a narrow SQL dump correctness fix for table names that require escaping. The current dump path interpolates table names directly into sqlite_master lookups, SELECTs, and generated INSERT statements, which breaks dumps for tables with spaces, quotes, or SQLite keywords. I will add small identifier/string escaping helpers plus focused regression coverage, keeping the change isolated to src/export/dump.ts and its test."
+    },
+    {
+      "id": 4499779042,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4499779042",
+      "author_association": "NONE",
+      "created_at": "2026-05-20T15:10:34Z",
+      "updated_at": "2026-05-20T15:10:34Z",
+      "excerpt": "/attempt #59\n\nSecond scoped follow-up: CSV/JSON exports share getTableData(), which currently checks table existence with a parameterized sqlite_master query but then runs SELECT using the raw table name. I am submitting a separate small fix so table names with spaces, quotes, or SQLite keywords export correctly through the CSV/JSON routes as well, without changing the broader streaming/R2 export work."
+    },
+    {
+      "id": 4511281883,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4511281883",
+      "author_association": "NONE",
+      "created_at": "2026-05-21T18:13:54Z",
+      "updated_at": "2026-05-21T18:13:54Z",
+      "excerpt": "/attempt https://github.com/outerbase/starbasedb/issues/59"
+    },
+    {
+      "id": 4513592248,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4513592248",
+      "author_association": "NONE",
+      "created_at": "2026-05-21T23:29:58Z",
+      "updated_at": "2026-05-21T23:29:58Z",
+      "excerpt": "/attempt #59\n\n**Implementation plan:**\n- Add R2 binding for backup storage\n- Chunked export processing (1000 rows/batch) to avoid memory pressure\n- DO alarm-based continuation for exports exceeding 25s\n- Progress tracking via DO storage with resume capability\n- Status endpoint (`/export/status/:id`) and download endpoint (`/export/download/:id`)\n- Callback URL notification on completion\n- Fallback to current in-memory behavior when R2 is not configured"
+    },
+    {
+      "id": 4516547008,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4516547008",
+      "author_association": "NONE",
+      "created_at": "2026-05-22T07:45:29Z",
+      "updated_at": "2026-05-22T18:42:44Z",
+      "excerpt": "I have a complete implementation ready for this issue.\n\n**Full patch available as a Gist (ready to apply):**\nhttps://gist.github.com/harishn1408/85354eeb588994a1f15fad2d128c2a26\n\n## What the patch does\n\n**src/export/dump.ts** — Two-pronged approach:\n\n1. **GET /export/dump — ReadableStream** (O(1) memory)\n   - Pages rows 200 at a time via SQLite cursor\n   - Streams SQL header → per-table CREATE+INSERTs → footer without ever holding the full dump in memory\n   - Safe value escaping (escapeSqlValue) for all types: null, bigint, boolean, string\n\n2. **POST /export/dump/r2 — Async R2 multipart upload**\n   - Returns 202 Accepted immediately; background work via ctx.waitUntil\n   - Chunked S3-compatible multipart upload to DUMP_BUCKET R2 binding\n   - Generates a signed download URL returned in the JSON response\n\n**src/handler.ts** — Registers the new /export/dump/r2 POST route.\n\n## Why this approach\n- Zero full-DB memory allocation at any point\n- Works within Cloudflare Workers' 30s CPU limit via background task\n- Backward compatible — existing GET /export/dump still works\n\nMy GitHub account h"
+    },
+    {
+      "id": 4527777134,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4527777134",
+      "author_association": "NONE",
+      "created_at": "2026-05-24T07:57:47Z",
+      "updated_at": "2026-05-24T07:57:47Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 4550865178,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4550865178",
+      "author_association": "NONE",
+      "created_at": "2026-05-27T03:05:26Z",
+      "updated_at": "2026-05-27T03:05:26Z",
+      "excerpt": "C:/Program Files/Git/attempt #59"
+    },
+    {
+      "id": 4550871865,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4550871865",
+      "author_association": "NONE",
+      "created_at": "2026-05-27T03:07:15Z",
+      "updated_at": "2026-05-27T03:07:15Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 4550872912,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4550872912",
+      "author_association": "NONE",
+      "created_at": "2026-05-27T03:07:33Z",
+      "updated_at": "2026-05-27T03:07:33Z",
+      "excerpt": "/attempt #59\n"
+    },
+    {
+      "id": 4556391931,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4556391931",
+      "author_association": "NONE",
+      "created_at": "2026-05-27T16:14:37Z",
+      "updated_at": "2026-05-27T16:14:37Z",
+      "excerpt": "@Brayden — just checking in. I submitted PR #238 with full R2 multipart streaming, DO alarm continuation, and 10 unit tests. Happy to address any feedback. Let me know if this is still being evaluated."
+    },
+    {
+      "id": 4565134281,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4565134281",
+      "author_association": "NONE",
+      "created_at": "2026-05-28T14:33:52Z",
+      "updated_at": "2026-05-28T14:33:52Z",
+      "excerpt": "/attempt #59\n\nHi team! I've already opened a PR for this bounty: \nhttps://github.com/outerbase/starbasedb/pull/249\n\nIt implements streaming + pagination for /export/dump as \nrequested. Ready for review. Thanks!\n"
+    },
+    {
+      "id": 4565476445,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4565476445",
+      "author_association": "NONE",
+      "created_at": "2026-05-28T15:09:08Z",
+      "updated_at": "2026-05-28T15:09:08Z",
+      "excerpt": "Hi! Submitting a PR for review related to this issue — handles \nlarge database dumps via streaming + pagination. Feedback welcome!\n\nPR link: https://github.com/outerbase/starbasedb/pull/249\n"
+    },
+    {
+      "id": 4581979892,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4581979892",
+      "author_association": "NONE",
+      "created_at": "2026-05-30T06:39:30Z",
+      "updated_at": "2026-05-30T06:39:30Z",
+      "excerpt": "/attempt #59\n\n**Plan:**\n- Stream-based export that doesn't load entire DB into memory\n- Chunked processing with configurable batch size\n- Support for SQL, CSV, and JSON formats\n- R2 integration for large dumps that exceed response timeout\n- Breathing intervals to avoid DO lock contention\n\nWill start with a streaming SQL export implementation."
+    },
+    {
+      "id": 4582006603,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4582006603",
+      "author_association": "NONE",
+      "created_at": "2026-05-30T06:52:55Z",
+      "updated_at": "2026-05-30T06:52:55Z",
+      "excerpt": "Submitted PR #255 with streaming implementation:\n\n- **Streaming via TransformStream** — no more loading entire DB into memory\n- **Chunked LIMIT/OFFSET queries** — 1000 rows per batch\n- **Breathing intervals** — 10ms between chunks to avoid DO lock contention\n- **Works for SQL, CSV, and JSON exports**\n- **All 23 export tests pass** including new chunked streaming test\n\nThe key fix: instead of  (loads everything), we now do  in a loop, writing each batch directly to the response stream."
+    },
+    {
+      "id": 4583458140,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4583458140",
+      "author_association": "NONE",
+      "created_at": "2026-05-30T16:43:53Z",
+      "updated_at": "2026-05-30T16:43:53Z",
+      "excerpt": "/attempt #59\n\nPlan:\n- Implement stream-based export using chunked processing with breathing intervals\n- Use Cloudflare R2 for temporary storage of large dumps\n- Deliver via signed URL download\n- Support SQL, CSV, JSON formats\n- Prevent DO lockup with configurable work/pause cycles"
+    },
+    {
+      "id": 4583475095,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4583475095",
+      "author_association": "NONE",
+      "created_at": "2026-05-30T16:51:38Z",
+      "updated_at": "2026-05-30T16:51:38Z",
+      "excerpt": "/claim #59\n\nPR submitted: https://github.com/outerbase/starbasedb/pull/259\n\nStream-based export with TransformStream, paginated queries (500 rows/batch), and breathing intervals. All tests pass."
+    },
+    {
+      "id": 4583651491,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4583651491",
+      "author_association": "NONE",
+      "created_at": "2026-05-30T18:10:55Z",
+      "updated_at": "2026-05-30T18:10:55Z",
+      "excerpt": "/attempt #59\n\nI've opened PR #260 which fixes the large-database export timeout by replacing the in-memory dump approach with a TransformStream-based streaming implementation that fetches rows in LIMIT/OFFSET chunks of 1000. See https://github.com/outerbase/starbasedb/pull/260 for full details."
+    },
+    {
+      "id": 4607565510,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4607565510",
+      "author_association": "NONE",
+      "created_at": "2026-06-02T22:40:54Z",
+      "updated_at": "2026-06-02T22:40:54Z",
+      "excerpt": "/attempt #59\n\nStreaming the dump via a ReadableStream and reading each table in bounded LIMIT/OFFSET batches, so large databases dump with roughly constant memory and without hitting the 30s request window. PR incoming."
+    },
+    {
+      "id": 4624352526,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4624352526",
+      "author_association": "NONE",
+      "created_at": "2026-06-04T16:57:29Z",
+      "updated_at": "2026-06-04T16:57:29Z",
+      "excerpt": "I've submitted a PR for this issue: https://github.com/outerbase/starbasedb/pull/270. The fix uses ReadableStream with LIMIT/OFFSET batching to handle large databases without memory exhaustion or gateway timeouts. All 9 tests pass."
+    },
+    {
+      "id": 4680751613,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4680751613",
+      "author_association": "NONE",
+      "created_at": "2026-06-11T12:52:50Z",
+      "updated_at": "2026-06-11T12:53:41Z",
+      "excerpt": "/attempt #59\n\nImplementation Plan:\n\n- Detect DB size on export request; if small enough to complete under 30s, return directly as before\n\n- For large exports, initiate a chunked background export using DO alarms to resume across timeout boundaries\n\n- Write chunks progressively to R2 with filename format dump_YYYYMMDD-HHmmss.sql\n\n- Track cursor position in DO internal storage so alarms can resume from where they left off\n\n- Add breathing intervals to avoid locking the DO for other requests\n\n- On completion, hit a user-provided callback URL with the R2 file location\n\n- Expose a /export/status/:jobId endpoint for polling\n\n"
+    },
+    {
+      "id": 4697631071,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4697631071",
+      "author_association": "NONE",
+      "created_at": "2026-06-13T05:35:51Z",
+      "updated_at": "2026-06-13T05:35:51Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 4700702008,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4700702008",
+      "author_association": "NONE",
+      "created_at": "2026-06-14T04:34:50Z",
+      "updated_at": "2026-06-14T04:34:50Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 4713132050,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4713132050",
+      "author_association": "NONE",
+      "created_at": "2026-06-15T22:55:31Z",
+      "updated_at": "2026-06-15T22:55:31Z",
+      "excerpt": "/attempt #59"
+    },
+    {
+      "id": 4713444790,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4713444790",
+      "author_association": "NONE",
+      "created_at": "2026-06-15T23:44:52Z",
+      "updated_at": "2026-06-15T23:44:52Z",
+      "excerpt": "/claim #59\n\nPR: https://github.com/outerbase/starbasedb/pull/279"
+    },
+    {
+      "id": 4872287073,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-4872287073",
+      "author_association": "NONE",
+      "created_at": "2026-07-03T03:20:39Z",
+      "updated_at": "2026-07-03T03:20:39Z",
+      "excerpt": "The breathing-interval idea probably needs an explicit export job state machine. For large dumps, it would help to track cursor/page token, output byte offset, format-specific footer state, and cancellation/error state separately from the HTTP request that starts the export. That would let SQL/CSV/JSON share the same resumable streaming core while still handling each format's header/footer and escaping rules correctly.\n"
+    },
+    {
+      "id": 5744515897,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-5744515897",
+      "author_association": "NONE",
+      "created_at": "2026-09-19T18:56:08Z",
+      "updated_at": "2026-09-19T18:56:08Z",
+      "excerpt": "Full implementation is up: #298 🚀\n\n- Chunked, resumable dump engine (`ChunkedDumpEngine`): rowid-batched scans, time-budgeted cycles with breathing intervals, crash-safe progress in DO storage\n- R2 spill when a bucket is bound + streamed reassembly (client never holds the full dump in memory)\n- >30s dumps upgrade to a DO-alarm-driven job; `GET /export/dump/status` for progress + download\n- Small dumps keep the existing synchronous response (backwards compatible)\n- **12 unit tests passing** (`chunkedDump.test.ts`), including resume-mid-schema without duplicate emission and SQL-injection-safe identifier filtering"
+    },
+    {
+      "id": 6037245665,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-6037245665",
+      "author_association": "NONE",
+      "created_at": "2026-10-07T11:47:16Z",
+      "updated_at": "2026-10-07T11:47:16Z",
+      "excerpt": "/attempt #59\n\nCorrecting my earlier comment — Git Bash rewrote the leading `/attempt` into a Windows path (`C:/Program Files/Git/attempt`), so the command never reached the bot and the attempt was never registered.\n\nThe implementation is up in PR #298: chunked, resumable dumps with breathing intervals, plus R2 overflow for objects that exceed the storage limit.\n"
+    },
+    {
+      "id": 6113094974,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-6113094974",
+      "author_association": "NONE",
+      "created_at": "2026-10-11T19:56:31Z",
+      "updated_at": "2026-10-11T19:56:31Z",
+      "excerpt": "/claim #59\n\nAutomated Pull Request submitted: https://github.com/outerbase/starbasedb/pull/302\n\nIncludes complete code patch, tests, and documentation."
+    },
+    {
+      "id": 6383127551,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-6383127551",
+      "author_association": "NONE",
+      "created_at": "2026-10-24T10:30:25Z",
+      "updated_at": "2026-10-24T10:30:25Z",
+      "excerpt": "I have resolved this issue in PR #308.\n\n- Replaced full-table buffering with incremental `LIMIT 1000 OFFSET ${offset}` generator (`generateDumpChunks`).\n- Implemented `escapeSqlValue` supporting SQLite NULL, booleans, bigints, and `X'...'` hex BLOB literals.\n- Direct dumps are streamed via `ReadableStream` with `Content-Type: application/x-sqlite3`.\n- Added optional R2 multipart offload via `?location=r2` (`DATABASE_DUMP_BUCKET` binding) with `ctx.waitUntil` returning `202 Accepted` immediately and notifying an optional callback URL on completion.\n- 17/17 Vitest tests passing.\n\n/claim #59"
+    },
+    {
+      "id": 6404716223,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-6404716223",
+      "author_association": "NONE",
+      "created_at": "2026-10-25T23:11:16Z",
+      "updated_at": "2026-10-25T23:11:16Z",
+      "excerpt": "/attempt #59\n\nSubmitted PR #317 with incremental streaming via ReadableStream<Uint8Array> and constant-memory chunked pagination (CHUNK_SIZE = 1000). All 9/9 Vitest unit tests passing."
+    },
+    {
+      "id": 6469676189,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-6469676189",
+      "author_association": "NONE",
+      "created_at": "2026-10-28T13:02:29Z",
+      "updated_at": "2026-10-28T13:02:29Z",
+      "excerpt": "Is the $250 bounty still available for the resumable R2-backed export described here? Current main still buffers the dump, while #249 and #317 add response streaming; #76 and #93 cover broader background export designs.\n\nI can work on a focused resumable export with persisted checkpoints, bounded chunks, concurrent-request yielding, and restart/round-trip tests. Please confirm whether to extend an existing approach or submit a separate implementation, and the required consistency semantics when writes occur during a backup.\n"
+    },
+    {
+      "id": 6490434029,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-6490434029",
+      "author_association": "NONE",
+      "created_at": "2026-10-29T07:13:49Z",
+      "updated_at": "2026-10-29T07:13:49Z",
+      "excerpt": "/attempt #59\n\nSubmitted in PR #308 (opened Oct 24):\n- **Bounded Pagination:** Implements $O(1)$ memory chunk generator (`LIMIT 1000 OFFSET ${offset}`) to support up to 10GB database exports without worker OOM.\n- **Dual Export Paths:** Direct HTTP chunked streaming (`application/x-sqlite3`) + background Cloudflare R2 multipart offload with `waitUntil`.\n- **Test Suite:** 17/17 Vitest tests passing (100% green) covering edge cases and lifecycle.\n\nAll acceptance criteria complete in PR #308, ready for maintainer review!"
+    },
+    {
+      "id": 6808840572,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-6808840572",
+      "author_association": "NONE",
+      "created_at": "2026-11-11T22:41:59Z",
+      "updated_at": "2026-11-11T22:41:59Z",
+      "excerpt": "/claim #59\n\nSubmitted streaming paginated database dump implementation and Vitest test coverage in PR: https://github.com/outerbase/starbasedb/pull/343\n\n### Implementation Summary\n- Refactored `dumpDatabaseRoute` in `src/export/dump.ts` to stream SQL chunks via `ReadableStream<Uint8Array>` instead of buffering the entire dump string in memory before creating a `Blob`.\n- Implemented configurable batch pagination (`batchSize`) and cooperative event-loop breathing intervals (`maxWorkSliceMs`) to prevent Durable Object lockups and OOM crashes on large databases.\n- Preserved 100% compatibility with existing `src/export/dump.test.ts` cases and added multi-batch streaming unit test coverage.\n\n### Payout Wallets\n- **Solana (USDC / SOL):** `4Ch1arer4BF2ndVDq2pSRQdRfDQ8BNp7fg9tc3c5zc3Y`\n- **EVM (Base / Polygon / Arbitrum / ERC-20):** `0xde5e802f702446806a5f809e8f1f55a60214c991`\n"
+    },
+    {
+      "id": 6862937937,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-6862937937",
+      "author_association": "NONE",
+      "created_at": "2026-11-13T19:34:36Z",
+      "updated_at": "2026-11-13T19:34:36Z",
+      "excerpt": "/attempt #59\n\n### Implementation Plan: Streaming Chunked Dumps for Large Databases in StarbaseDB\n\nI would like to claim this bounty to resolve the database dump failure on large databases.\n\n#### Technical Architecture & Deliverables:\n1. **Cursor-Based Streaming & Memory Throttling:**\n   - Replace in-memory array aggregation with cursor-driven SQLite table scans (`sqlite3` / DO SQLite step iteration).\n   - Buffer dump generation in fixed chunk windows (e.g. 5,000 rows or 4MB memory buffer) to eliminate Node.js / Worker V8 OOM crashes.\n2. **Chunked HTTP & Pipe Streaming:**\n   - Stream SQL DDL and INSERT statements progressively over HTTP Chunked Transfer Encoding or piped `ReadableStream`.\n   - Implement backpressure handling so fast database iteration does not overwhelm slow network consumers.\n3. **Transaction Isolation & Consistency:**\n   - Execute dump exports within read-only snapshot transactions (`BEGIN DEFERRED / IMMEDIATE`) ensuring schema and data consistency.\n4. **Performance Benchmark & Unit Tests:**\n   - Automated test suite verifying export dumps of databases with >100,000"
+    },
+    {
+      "id": 7062506022,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-7062506022",
+      "author_association": "NONE",
+      "created_at": "2026-11-21T12:21:23Z",
+      "updated_at": "2026-11-21T12:21:23Z",
+      "excerpt": "/attempt #59\n\nSubmitted complete implementation & 69-test verification suite in PR #359."
+    },
+    {
+      "id": 7472763369,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-7472763369",
+      "author_association": "NONE",
+      "created_at": "2026-12-07T05:27:52Z",
+      "updated_at": "2026-12-07T05:27:52Z",
+      "excerpt": "/attempt #59\n\nImplemented pull-driven streaming exports with bounded batch pagination (`rowid` keyset cursor + `WITHOUT ROWID` `LIMIT/OFFSET` fallback) and configurable Durable Object breathing intervals across SQL (`/export/dump`), CSV (`/export/csv/:tableName`), and JSON (`/export/json/:tableName`) endpoints. Opened PR with 58/58 passing unit and streaming regression tests."
+    },
+    {
+      "id": 7551115284,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-7551115284",
+      "author_association": "NONE",
+      "created_at": "2026-12-09T12:33:27Z",
+      "updated_at": "2026-12-09T12:33:27Z",
+      "excerpt": "/attempt #59\n\n### Architecture Plan (`src/export/dump.ts`, `src/export/index.ts`, `src/do.ts`)\n\n1. **Streaming Bounded Exports (Eliminate Full-Memory Accumulation)**:\n   - Refactor `dumpDatabaseRoute` (`src/export/dump.ts`), `src/export/csv.ts`, `src/export/json.ts`, and `getTableData()` (`src/export/index.ts`) away from concatenating full tables into an in-memory `dumpContent` string.\n   - Stream output via a pull-driven `ReadableStream` using bounded keyset pagination (`WHERE rowid > ? ORDER BY rowid ASC LIMIT ?`, falling back to `LIMIT/OFFSET` only for `WITHOUT ROWID` tables) so DO memory stays O(batch_size) even on multi-GB SQLite databases.\n2. **Durable Object Breathing Intervals & >30s Resumable Spillover**:\n   - Enforce a configurable per-slice execution budget (e.g., yield after `maxSliceMs` / batch threshold via DO alarm/queue handoff) so synchronous SQLite reads never lock out concurrent incoming requests.\n   - For exports exceeding single-request duration (>30s), support writing chunks incrementally via R2 multipart upload (when an R2 binding is configured) keyed by an exp"
+    },
+    {
+      "id": 7996166171,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-7996166171",
+      "author_association": "NONE",
+      "created_at": "2026-12-23T14:24:40Z",
+      "updated_at": "2026-12-23T14:24:40Z",
+      "excerpt": "I tested a failure mode for #59 that a successful download and matching row counts can both miss. The current dump route reads the whole table. This concerns the proposed change to paged reads.\n\nHere’s a minimal SQLite reproduction with two pages. Run the statements in order, with no transaction spanning the reads.\n\n```sql\nCREATE TABLE items(id INTEGER PRIMARY KEY);\nINSERT INTO items VALUES (1),(2),(3),(4);\nSELECT id FROM items ORDER BY id LIMIT 2 OFFSET 0;\nDELETE FROM items WHERE id = 1;\nINSERT INTO items VALUES (5);\nSELECT id FROM items ORDER BY id LIMIT 2 OFFSET 2;\nSELECT count(*) FROM items;\n```\n\nThe pages give **1, 2, 4, 5**. The count is still four, but row 3 never changed and is missing. Switching to a keyset cursor fixes this example. It still allows mixed versions if one atomic update changes a row on each side of the cursor between reads.\n\nWould a first iteration that aborts on a changed source be acceptable, or does a backup have to finish under sustained writes? For the former, I'd keep a durable revision updated with every relevant write, keep job checkpoints separate, a"
+    },
+    {
+      "id": 8141264063,
+      "html_url": "https://github.com/outerbase/starbasedb/issues/59#issuecomment-8141264063",
+      "author_association": "NONE",
+      "created_at": "2026-12-28T06:16:10Z",
+      "updated_at": "2026-12-28T06:16:10Z",
+      "excerpt": "/attempt #59"
+    }
+  ],
+  "source_hashes": {
+    "thread.json": "6ac0ab134a308235fce62f37467af99ea3f237660f59e61a745380bf4f5b5b5f",
+    "open.json": "2160e52c9ef71dae32fc5f5cc86239763820e3f7da64196feb2e173f970d7013",
+    "repository.json": "5a40a0a9aab56a30e94750ee8c6a1c9b7b987f8a955c635ed6727d15eb8476b9",
+    "pr76.json": "72603bca848f0871faa6d7a12722b1d4214454e71bb97594905aefd597ab1fea",
+    "pr93.json": "c94c16e3c9177b6aebb06f1df3e5df6a7599ba5a7f526674b9b64c5384914636"
+  },
+  "limitations": "Public records only. Missing captures are unknown. Sponsor authority, current availability, contributor eligibility, runtime feasibility and payout require separate confirmation."
+}
