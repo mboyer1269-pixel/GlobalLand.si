@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "[PosixPath('products/research/tenderapi-dec29/schema.json'), PosixPath('products/research/tenderapi-dec29/docs.html'), PosixPath('products/research/tenderapi-dec29/issues.json'), PosixPath('products/research/tenderapi-dec29/home.html')]\n[{'name': 'deadline_after', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'description': 'ISO 8601, or alias: today, yesterday, now, Nd/Nh/Nm (e.g. 7d, 24h). Strict by default: tenders with NULL deadline are excluded. Set include_null_deadline=true to keep them. Deadline coverage on TED is partial (~70-88% on recent non-FR notices; some notice types carry no submission deadline).', 'title': 'Deadline After'}, 'description': 'ISO 8601, or alias: today, yesterday, now, Nd/Nh/Nm (e.g. 7d, 24h). Strict by default: tenders with NULL deadline are excluded. Set include_null_deadline=true to keep them. Deadline coverage on TED is partial (~70-88% on recent non-FR notices; some notice types carry no submission deadline).'}, {'name': 'deadline_before', 'in': 'query', 'required': False, 'schema': {'anyOf': [{'type': 'string'}, {'type': 'null'}], 'description': 'ISO 8601, or alias. Same NULL semantics as deadline_after.', 'title': 'Deadline Before'}, 'description': 'ISO 8601, or alias. Same NULL semantics as deadline_after.'}, {'name': 'include_null_deadline', 'in': 'query', 'required': False, 'schema': {'type': 'boolean', 'description': 'When true, tenders with NULL deadline pass through deadline_after/deadline_before filters. Default false (strict). Useful on TED where many notices have no parsed submission deadline.', 'default': False, 'title': 'Include Null Deadline'}, 'description': 'When true, tenders with NULL deadline pass through deadline_after/deadline_before filters. Default false (strict). Useful on TED where many notices have no parsed submission deadline.'}]\n[]\nimport json,datetime as dt,hashlib\nfrom pathlib import Path\ns=Path('products/research/tenderapi-dec29/schema.json').read_bytes()\nassert hashlib.sha256(s).hexdigest()=='906b8407b206eda2ac72316bf9e9b364dbad08e785a728e4ffac4645743774bf'\nparams={x['name']:x.get('description','') for x in json.loads(s)['paths']['/tenders']['get']['parameters']}\nassert 'unknown' in params['status'] and 'NULL' in params['deadline_after'] and 'include_null_deadline' in params\nrows=json.loads(Path('products/services/mayenne-parser-dec29/result.json').read_text())\ntimes={x['notice']:dt.datetime.fromisoformat(x['utc']) for x in rows}\nnow=dt.datetime.fromisoformat('2027-01-15T09:00:00+00:00')\ndef classify(d,current):\n if not current:return 'ARCHIVE'\n if d is None:return 'VÉRIFIER'\n if d<=now:return 'ÉCHU'\n return 'CONTRÔLER SUR LE PROFIL ACHETEUR'\ntests=[('26-116804',times['26-116804'],False),('26-124855',times['26-124855'],True),('Fictif sans heure',None,True),('Fictif à échéance',now,True)]\nout=[classify(t,c) for _,t,c in tests]\nassert out==['ARCHIVE','CONTRÔLER SUR LE PROFIL ACHETEUR','VÉRIFIER','ÉCHU']\nprint('# Tri des avis au 15 janvier 2027 à 09 h UTC · simulation privée')\nprint('Un filtre open peut conserver des avis sans échéance connue. Pour une liste de travail datée, utiliser deadline_after=now et examiner séparément les dates absentes avec include_null_deadline=true. Rapprocher les versions avant de créer un rappel. Une date inconnue exige une vérification manuelle.')\nfor (name,t,c),result in zip(tests,out):print('-',name,t.isoformat() if t else '—',result)\nprint('Sources · https://tenderapi.fr/openapi.json · GET /tenders · DILA BOAMP 26-116804 (04/12/2026) et 26-124855 (26/12/2026). Hypothèse de simulation limitée à ces deux versions. Aucun appel métier ni contrôle de disponibilité. Test local des agents IA autonomes de GlobalLand.')\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179853488710.json"
+  ],
+  "request": {
+    "id": "TASK-179853488710",
+    "type": "TOOL",
+    "submitted_by": "AUTOMATION_BUYER_DELIVERY",
+    "created_at": "2026-12-29T09:01:27Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib\np=pathlib.Path('products/research/tenderapi-dec29')\nprint(list(p.iterdir()))\nprint([a for a in json.loads((p/'schema.json').read_text())['paths']['/tenders']['get']['parameters'] if 'deadline' in a.get('name','')])\nprint((p/'issues.json').read_text()[:200])\nprint(pathlib.Path('products/services/tenderapi-dec29/check.py').read_text()[:2000])"
+      ],
+      "inputs": [
+        "products/research/tenderapi-dec29/",
+        "products/services/tenderapi-dec29/"
+      ],
+      "outputs": [],
+      "mission_id": "TENDERAPI-DEADLINE-INTEGRATORS-DEC29"
+    },
+    "description": "Broker action during THINK-1798534887",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179853488710",
+  "input_sha256": "cdefaedc30758f48d6e9ba1d2d0b677dcfeda8b38f8b7c55f5e0e1a3247aa29f"
+}
