@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\"source\": \"https://github.com/cubecart/v6/discussions/4689\", \"fictional\": true, \"totals\": [5, 5], \"columns\": [\"code\", \"option\", \"included_units\", \"reported_units\"], \"before\": [[\"0007\", \"S\", 4, 2], [\"7\", \"S\", null, 2]], \"after\": [], \"limits\": \"Illustrative fields only. Match dates and included statuses first. No inference about returns, fulfillment or stock on hand.\"}\n\n",
+  "artifacts": [
+    "products/research/restock-dec29/test.sql",
+    "products/research/restock-dec29/result.json",
+    "products/receipts/TASK-179854925013.json"
+  ],
+  "request": {
+    "id": "TASK-179854925013",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T13:00:50Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,sqlite3,json\np=pathlib.Path('products/research/restock-dec29/')\np.mkdir(parents=True,exist_ok=True)\ns=\"-- Fictional normalized records. Require unique line IDs and one summary row per exact code and option.\\nCREATE TABLE lines(line_id TEXT PRIMARY KEY, code TEXT NOT NULL, opt TEXT NOT NULL, qty INTEGER NOT NULL, status TEXT NOT NULL);\\nINSERT INTO lines VALUES ('A1','0007','S',2,'included'),('A2','0007','S',2,'included'),('B1','0007','M',1,'included'),('C1','7','S',3,'excluded');\\nCREATE TABLE summary(code TEXT NOT NULL,opt TEXT NOT NULL,qty INTEGER NOT NULL, PRIMARY KEY(code,opt));\\nINSERT INTO summary VALUES ('0007','S',2),('0007','M',1),('7','S',2);\\nCREATE VIEW exceptions AS\\nWITH actual AS (SELECT code,opt,sum(qty) AS n FROM lines WHERE status='included' GROUP BY code,opt),\\nkeys AS (SELECT code,opt FROM actual UNION SELECT code,opt FROM summary)\\nSELECT code,opt,n AS line_units,qty AS report_units FROM keys LEFT JOIN actual USING(code,opt) LEFT JOIN summary USING(code,opt)\\nWHERE n IS NOT qty ORDER BY code,opt;\\nSELECT * FROM exceptions;\"\n(p/'test.sql').write_text(s)\nc=sqlite3.connect(':memory:')\nc.executescript(s)\ncheck=lambda:list(c.execute('select * from exceptions'))\nbad=check()\nassert bad==[('0007','S',4,2),('7','S',None,2)]\nassert c.execute(\"select sum(qty) from lines where status='included'\").fetchone()==c.execute('select sum(qty) from summary').fetchone()==(5,)\nc.executescript(\"DELETE FROM summary WHERE code='7'; UPDATE summary SET qty=4 WHERE opt='S';\")\nassert check()==[]\n(p/'result.json').write_text(json.dumps(dict(source='https://github.com/cubecart/v6/discussions/4689',fictional=True,totals=[5,5],columns=['code','option','included_units','reported_units'],before=bad,after=check(),limits='Illustrative fields only. Match dates and included statuses first. No inference about returns, fulfillment or stock on hand.')))\nprint((p/'result.json').read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/research/restock-dec29/test.sql",
+        "products/research/restock-dec29/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798549250",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179854925013",
+  "input_sha256": "27568a4cd14adbbc0921b326716c510a8fd0377682a40007b4b326925c33de77"
+}
