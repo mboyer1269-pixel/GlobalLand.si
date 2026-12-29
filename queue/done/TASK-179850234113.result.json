@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "50 6\n('122429-2026', 'BARKING, HAVERING AND REDBRIDGE UNIVERSITY HOSPITALS NHS TRUST', 'Pathology LIMS Upgrade')\n('122404-2026', 'NHS England', 'Penetration Testing Services')\n('122375-2026', 'NHS England', 'Penetration Testing Services')\n('122373-2026', 'NHS England', 'Penetration Testing Services')\n('122307-2026', 'Barts Health NHS Trust', 'Electronic Patient Records System Contract Term Extension (VEAT Notification)')\n('122132-2026', 'Construction Industry Training Board', 'Software package and information systems.')\n\n",
+  "artifacts": [
+    "products/services/sector-pilot-dec29/shortlist.json",
+    "products/receipts/TASK-179850234113.json"
+  ],
+  "request": {
+    "id": "TASK-179850234113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-28T23:59:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/sector-pilot-dec29/awards.json"
+      ],
+      "outputs": [
+        "products/services/sector-pilot-dec29/shortlist.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,hashlib,pathlib\nP=pathlib.Path\nraw=P('products/research/sector-pilot-dec29/awards.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='d2145fea3c68d999de3039a062709498d29c592fce1fb3382f67e36bd6864b6a'\nd=json.loads(raw);rows=[]\nfor r in d['releases']:\n t=r.get('tender',{}); title=t.get('title',''); codes=[str(c.get('id','')) for i in [t]+t.get('items',[]) for c in [i.get('classification',{})]+i.get('additionalClassifications',[]) if c]\n hits=re.findall(r'(?i)\\b(?:software|SaaS|licen[sc]es?|digital|cloud|ERP|CRM|database|platform|IT services|ICT|cybersecurity)\\b',title+' '+str(t.get('description','')))\n if hits or any(c.startswith(('48','72')) for c in codes):\n  rows.append(dict(id=r['id'],date=r['date'],buyer=r.get('buyer',{}).get('name'),title=title,tags=r.get('tag'),signals=sorted(set(hits)),codes=codes,awards=[(x.get('id'),x.get('status')) for x in r.get('awards',[])]))\nout=P('products/services/sector-pilot-dec29/shortlist.json');out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(dict(source='https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?stages=award&limit=50',coverage=len(d['releases']),warning='Private automated screen only. Verify software scope and award status before use. No purchase by our customers inferred.',candidates=rows),indent=2))\nprint(len(d['releases']),len(rows));print(*[(x['id'],x['buyer'],x['title'][:85]) for x in json.loads(out.read_text())['candidates'][:12]],sep='\\n')"
+      ]
+    },
+    "description": "Broker action during THINK-1798502341",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179850234113",
+  "input_sha256": "2e43d53220f983dd68316612d90b2d281765b19d5dda087ec8befed2aaa0fc92"
+}
