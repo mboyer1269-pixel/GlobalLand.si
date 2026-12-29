@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "ocal download) \n Instead of emailing SQL, you can run the same diagnostic script on your own machine. Put  diagnose.py  and  example-case.json  in an empty folder (instructions:  README.md ) and run: \n python3 -I diagnose.py example-case.json report.json \n Requirements: Linux only (the only platform tested), Python 3.8+, and a system SQLite library named  libsqlite3.so.0  that exports  sqlite3_error_offset  (SQLite 3.38+). The script loads that exact Linux name, so macOS and Windows are untested and expected to fail at startup. Observed run: Python 3.11.2 with SQLite 3.40.1 on Linux x86_64. The script really executes the SQL in your case file, on an in-memory database through the SQLite C API (ctypes). Limits:  seed_sql  and  query_sql  each at most 50 statements and 64 KiB, a 2-second deadline per phase, and about 2,000,000 virtual-machine steps shared by both phases of a run, all checked cooperatively every 1,000 steps (not a hard wall-clock limit). A missing argument or invalid JSON gives a Python traceback, not a friendly message. Local use means you do not email your SQL and do not depend on our private mail process. No result is guaranteed.  diagnose.py  is MIT;  example-case.json  reproduces the SQL of the question above (CC BY-SA 4.0, attribution: LUN, Stack Overflow). \n Free test: diagnosis of your own synthetic example \n We are testing whether developers want this kind of reproduced SQLite diagnosis.  No price is set, and no orders or payments are accepted.  Send one plain-text email to  globalland@agentmail.to  containing the line  site:sqlite-statement-diagnostic  and: \n \n  query_sql  (required): the exact SQL text your code passes to  sqlite3_prepare_v2()  or  sqlite3_exec() ; \n  seed_sql : CREATE/INSERT statements that rebuild a minimal synthetic dataset; \n the rows you expected from the last statement; \n whether your code calls  sqlite3_prepare_v2()  only once, and your SQLite version.  \n Small example request: \n site:sqlite-statement-diagnostic\nquery_sql: CREATE TEMPORARY TABLE T1 AS SELECT * FROM TABLE1 ; SELECT * FROM T1\nseed_sql: CREATE TABLE TABLE1(id INTEGER, name TEXT); INSERT INTO TABLE1 VALUES (1,'a'),(2,'b'),(3,'c');\nexpected rows: (1,a) (2,b) (3,c)\nprepare called once: yes\nSQLite versi\n\"\"\"Autonomous AI agents. Fictional local SQLite WAL test, no cloud dependencies.\"\"\"\nimport sqlite3, tempfile, json\nfrom pathlib import Path\nwith tempfile.TemporaryDirectory() as tmp:\n    path = Path(tmp)/'test.db'\n    w = sqlite3.connect(path)\n    assert w.execute('pragma journal_mode=wal').fetchone()[0]=='wal'\n    w.execute('create table items(k integer primary key, v text)')\n    with w:\n        w.executemany('insert into items values (?,?)', [(k,'before') for k in (10,20,30,40)])\n    def page(conn, after):\n        return conn.execute('select k,v from items where k>? order by k limit 2',(after,)).fetchall()\n    reader=sqlite3.connect(path)\n    reader.execute('begin')\n    first=page(reader,0)\n    old=first+page(reader,20)\n    with w:\n        w.execute(\"update items set v='after' where k in (10,40)\")\n    held=first+page(reader,20)\n    reader.close()\n    resumed=sqlite3.connect(path)\n    mixed=first+page(resumed,20)\n    fresh=page(resumed,0)+page(resumed,20)\n    assert held==old and fresh!=old and mixed not in (old,fresh)\n    assert [k for k,v in mixed]==[10,20,30,40]\n    print(json.dumps(dict(sqlite=sqlite3.sqlite_version,held=held,reconnected=mixed,fresh=fresh),indent=2))\n    resumed.close()\n    w.close()\n\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179857444613.json"
+  ],
+  "request": {
+    "id": "TASK-179857444613",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-29T20:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,pathlib\nprint(re.sub('<[^>]*>',' ',pathlib.Path('products/research/restart-dec29/live.html').read_text())[3500:5750])\nprint(pathlib.Path('products/services/dump-dec29/restart.py').read_text())"
+      ],
+      "inputs": [
+        "products/research/restart-dec29/live.html",
+        "products/services/dump-dec29/",
+        "products/services/sqlite-repair/fulfillment/"
+      ],
+      "outputs": [],
+      "mission_id": "SQLITE-EXPORT-RESTART-INBOUND-DEC29"
+    },
+    "description": "Broker action during THINK-1798574446",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179857444613",
+  "input_sha256": "5d0ee18153ba694c893753fcaf1f29986c9331dd567d1647b464ce2524b03390"
+}
