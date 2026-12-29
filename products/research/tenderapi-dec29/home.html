@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Veille appels d'offres pour PME + API BOAMP &amp; TED · TenderAPI</title>
+  <meta name="description" content="Recevez par email les appels d'offres publics de votre secteur (BOAMP + TED). Voyez qui remporte les marchés et lesquels reviennent. Veille gratuite, aussi en API.">
+  <meta name="keywords" content="API appels d'offres, BOAMP API, marchés publics API, TED API, appels d'offres publics France, procurement API">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tenderapi.fr/">
+  <!-- Open Graph -->
+  <meta property="og:title" content="Veille appels d'offres pour PME + API BOAMP &amp; TED · TenderAPI">
+  <meta property="og:description" content="Recevez par email les appels d'offres publics de votre secteur (BOAMP + TED). Voyez qui remporte les marchés et lesquels reviennent. Veille gratuite, aussi en API.">
+  <meta property="og:url" content="https://tenderapi.fr/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <!-- Google Search Console -->
+  <meta name="google-site-verification" content="xiWYgI9etPPUlDyBSkhBjGHj8Yonz0mp3prhtRT65t0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebAPI",
+    "name": "TenderAPI",
+    "url": "https://tenderapi.fr",
+    "description": "API REST unifiée BOAMP (France) + TED (EU). Filtres CPV, région, budget. Attributions et alertes par email, Teams &amp; webhook.",
+    "documentation": "https://tenderapi.fr/docs",
+    "termsOfService": "https://tenderapi.fr/cgv",
+    "provider": {
+      "@type": "Organization",
+      "name": "TenderAPI",
+      "url": "https://tenderapi.fr",
+      "email": "contact@tenderapi.fr"
+    },
+    "offers": [
+      { "@type": "Offer", "name": "Gratuit", "price": "0", "priceCurrency": "EUR" },
+      { "@type": "Offer", "name": "Pro", "price": "15", "priceCurrency": "EUR" }
+    ]
+  }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f1117; color: #e2e8f0; line-height: 1.6; }
+    a { color: #63b3ed; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 1.2rem 2rem; border-bottom: 1px solid #1e2533; }
+    .nav .logo { font-weight: 700; font-size: 1.1rem; color: #fff; }
+    .nav .cta-small { background: #3182ce; color: #fff; padding: .45rem 1rem; border-radius: 6px; font-size: .9rem; }
+    .nav .cta-small:hover { background: #2b6cb0; text-decoration: none; }
+    .nav-links { display: flex; gap: 1.25rem; align-items: center; flex: 1; margin-left: 2.5rem; }
+    .nav-links .nav-account { margin-left: auto; }
+    .nav-links a[aria-current="page"] { color: #fff; font-weight: 600; text-decoration: underline; text-decoration-color: #3182ce; text-decoration-thickness: 2px; text-underline-offset: .5rem; }
+    .nav-links a { white-space: nowrap; }
+    .nav-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .nav-burger { display: none; }
+    @media (max-width: 1000px) {
+      .nav { flex-wrap: wrap; padding: 1rem 16px; }
+      .nav-burger { display: block; cursor: pointer; font-size: 1.4rem; line-height: 1; color: #e2e8f0; padding: .35rem .6rem; border: 1px solid #2d3748; border-radius: 6px; }
+      .nav-toggle:focus-visible + .nav-burger { outline: 2px solid #63b3ed; }
+      .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; gap: 0; margin-top: .75rem; }
+      .nav-toggle:checked ~ .nav-links { display: flex; }
+      .nav-links a { padding: .65rem .25rem; border-top: 1px solid #1e2533; }
+      .nav-links a.cta-small { text-align: center; border-top: none; margin-top: .5rem; padding: .6rem 1rem; }
+      .nav-links, .nav-links .nav-account { margin-left: 0; }
+      .nav-links a[aria-current="page"] { text-decoration: none; box-shadow: inset 3px 0 0 #3182ce; padding-left: .75rem; }
+    }
+
+    .hero { text-align: center; padding: 5rem 1.5rem 3rem; max-width: 720px; margin: 0 auto; }
+    .hero h1 { font-size: 2.6rem; font-weight: 800; color: #fff; margin-bottom: 1rem; }
+    .hero h1 span { color: #63b3ed; }
+    .hero p { font-size: 1.15rem; color: #94a3b8; margin-bottom: 2rem; }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-primary { background: #3182ce; color: #fff; padding: .75rem 1.75rem; border-radius: 8px; font-weight: 600; font-size: 1rem; }
+    .btn-primary:hover { background: #2b6cb0; text-decoration: none; }
+    .btn-outline { border: 1px solid #4a5568; color: #cbd5e0; padding: .75rem 1.75rem; border-radius: 8px; font-size: 1rem; }
+    .btn-outline:hover { border-color: #63b3ed; color: #63b3ed; text-decoration: none; }
+
+    .stats { display: flex; justify-content: center; gap: 3rem; padding: 2.5rem 1.5rem; flex-wrap: wrap; }
+    .stat { text-align: center; }
+    .stat .num { font-size: 2rem; font-weight: 800; color: #63b3ed; }
+    .stat .label { font-size: .85rem; color: #718096; margin-top: .2rem; }
+
+    .section { max-width: 900px; margin: 0 auto; padding: 3rem 1.5rem; }
+    .section h2 { font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: 2rem; text-align: center; }
+
+    .badge { display: inline-block; font-size: .7rem; font-weight: 600; padding: .15rem .45rem; border-radius: 4px; }
+    .badge-free { background: #1c4532; color: #48bb78; }
+    .badge-pro { background: #3d2a00; color: #ecc94b; }
+
+    /* Bento "Ce que vous obtenez" (maquette validée 2026-11-15) : veille (2 col) + renouvellements /
+       qui gagne + recherche (2 col) / bande développeurs. 2 colonnes sous 860px, 1 sous 620px. */
+    .section.wide { max-width: 1040px; }
+    .section .sub { text-align: center; color: #94a3b8; margin: -1.25rem auto 2.25rem; max-width: 34rem; }
+    .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .tile { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 12px; padding: 1.5rem; display: flex; flex-direction: column; gap: .75rem; min-width: 0; transition: border-color .15s; }
+    .tile:hover { border-color: #3c4a63; }
+    .tile.span2 { grid-column: span 2; }
+    .tile-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
+    .ico { width: 36px; height: 36px; border-radius: 9px; background: #1f2b40; color: #63b3ed; display: grid; place-items: center; flex: none; }
+    .ico svg { width: 20px; height: 20px; }
+    .tile h3 { font-size: 1.1rem; font-weight: 650; color: #fff; text-wrap: balance; }
+    .tile p { color: #94a3b8; font-size: .92rem; max-width: 62ch; }
+    .tile p.fine { font-size: .8rem; color: #718096; }
+    .tile .badge { font-weight: 700; font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; padding: .2rem .5rem; border-radius: 5px; }
+    .eg { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: #718096; }
+    .veille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 1.5rem; align-items: start; }
+    .veille-text { display: flex; flex-direction: column; gap: .75rem; min-width: 0; height: 100%; }
+    .veille-text .btn-primary { align-self: flex-start; margin-top: auto; font-size: .92rem; padding: .6rem 1.1rem; }
+    .mail { background: #f7fafc; border-radius: 10px; padding: .85rem; display: flex; flex-direction: column; gap: .6rem; box-shadow: 0 10px 30px rgba(0,0,0,.35); min-width: 0; }
+    .mail-top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: .72rem; color: #718096; }
+    .mail-top strong { color: #1a1f2e; font-size: .8rem; }
+    .mcard { background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid #3182ce; border-radius: 6px; padding: .65rem .8rem; }
+    .mcard.urgent { border-left-color: #e53e3e; }
+    .pill { display: inline-block; font-size: .7rem; font-weight: 600; padding: .12rem .5rem; border-radius: 10px; background: #ebf4ff; color: #2c5282; }
+    .mcard.urgent .pill { background: #fed7d7; color: #9b2c2c; }
+    .src { font-size: .68rem; color: #a0aec0; margin-left: .4rem; }
+    .mtitle { color: #1a1f2e; font-weight: 600; font-size: .82rem; line-height: 1.35; margin: .4rem 0 .35rem; }
+    .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: .2rem .6rem; font-size: .72rem; color: #2d3748; }
+    .mgrid span { display: block; font-size: .6rem; text-transform: uppercase; letter-spacing: .04em; color: #718096; }
+    .steps { list-style: none; margin-top: .25rem; display: flex; flex-direction: column; }
+    .steps li { display: grid; grid-template-columns: 14px 1fr auto; gap: .7rem; align-items: center; position: relative; padding: .45rem 0; }
+    .steps li::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: #2d3748; }
+    .steps li:first-child::before { top: 50%; }
+    .steps li:last-child::before { bottom: 50%; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; border: 3px solid #1a1f2e; position: relative; z-index: 1; }
+    .s1 .dot { background: #a0aec0; } .s2 .dot { background: #3182ce; } .s3 .dot { background: #e53e3e; }
+    .steps strong { color: #e2e8f0; font-size: .9rem; font-weight: 600; }
+    .steps em { font-style: normal; font-size: .78rem; color: #718096; white-space: nowrap; }
+    .bars { display: flex; flex-direction: column; gap: .45rem; margin-top: .25rem; }
+    .bar { display: grid; grid-template-columns: 5.5rem 1fr 2.2rem; gap: .6rem; align-items: center; font-size: .78rem; color: #94a3b8; }
+    .bar i { display: block; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #3182ce, #63b3ed); }
+    .bar b { font-weight: 600; color: #e2e8f0; text-align: right; font-variant-numeric: tabular-nums; }
+    .search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; }
+    .search-text { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+    .merge { display: grid; grid-template-columns: auto 34px auto; align-items: center; gap: .1rem .4rem; font-size: .78rem; }
+    .merge .s { border: 1px solid #2d3748; border-radius: 6px; padding: .25rem .6rem; color: #94a3b8; font-family: "SFMono-Regular", Consolas, monospace; font-size: .75rem; }
+    .merge svg { grid-row: span 2; width: 34px; height: 56px; color: #2d3748; }
+    .merge .one { grid-column: 3; grid-row: 1 / span 2; background: #1f2b40; color: #63b3ed; border-radius: 6px; padding: .35rem .7rem; font-weight: 600; white-space: nowrap; }
+    .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .chip { border: 1px solid #2d3748; border-radius: 999px; padding: .25rem .75rem; font-size: .82rem; color: #e2e8f0; }
+    .chip:hover { border-color: #63b3ed; color: #63b3ed; text-decoration: none; }
+    .dev { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; border: 1px solid #232a3a; background: #161b27; border-radius: 12px; padding: .9rem 1.25rem; }
+    .dev .ico { width: 30px; height: 30px; }
+    .dev .ico svg { width: 17px; height: 17px; }
+    .dev p { color: #94a3b8; font-size: .9rem; flex: 1 1 18rem; min-width: 0; }
+    .dev p strong { color: #e2e8f0; }
+    .dev .tag { font-family: "SFMono-Regular", Consolas, monospace; font-size: .72rem; background: #232a3a; color: #a0aec0; padding: .15rem .45rem; border-radius: 4px; }
+    .dev .more { font-weight: 600; font-size: .9rem; }
+    @media (max-width: 860px) {
+      .bento { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .tile.span2, #export { grid-column: 1 / -1; }
+    }
+    @media (max-width: 620px) {
+      .bento, .veille, .search { grid-template-columns: minmax(0, 1fr); }
+      .merge { justify-self: start; }
+    }
+    @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+
+    .code-block { background: #1a1f2e; border: 1px solid #4a5568; border-radius: 10px; padding: 1.5rem; overflow-x: auto; }
+    code { background: #1a1f2e; color: #cbd5e0; padding: .15rem .45rem; border-radius: 4px; font-family: "SFMono-Regular", Consolas, monospace; font-size: .85em; }
+    .code-block code, pre code { background: transparent; padding: 0; border-radius: 0; font-size: inherit; color: inherit; }
+    .code-block pre { font-family: "SFMono-Regular", Consolas, monospace; font-size: .85rem; color: #a0aec0; white-space: pre; }
+    .code-block .comment { color: #4a5568; }
+    .code-block .key { color: #63b3ed; }
+    .code-block .val { color: #68d391; }
+
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; max-width: 760px; margin: 0 auto; }
+    .plan { background: #1a1f2e; border: 1px solid #2d3748; border-radius: 10px; padding: 1.75rem; }
+    .plan.featured { border-color: #3182ce; }
+    .plan .name { font-weight: 700; font-size: 1rem; color: #fff; }
+    .plan .price { font-size: 2rem; font-weight: 800; color: #63b3ed; margin: .5rem 0; }
+    .plan .price span { font-size: 1rem; font-weight: 400; color: #718096; }
+    .plan ul { list-style: none; margin-top: 1rem; }
+    .plan ul li { font-size: .9rem; color: #94a3b8; padding: .3rem 0; }
+    .plan ul li::before { content: "✓  "; color: #68d391; }
+    .plan ul li.no::before { content: "✗  "; color: #fc8181; }
+    .plan .plan-btn { display: block; text-align: center; margin-top: 1.5rem; background: #2d3748; color: #cbd5e0; padding: .6rem; border-radius: 6px; font-size: .9rem; }
+    .plan.featured .plan-btn { background: #3182ce; color: #fff; }
+    .plan .plan-btn:hover { opacity: .85; text-decoration: none; }
+    .bulk { max-width: 760px; margin: 1.75rem auto 0; background: #141a26; border: 1px solid #2d3748; border-radius: 10px; padding: 1.4rem 1.75rem; display: flex; align-items: center; gap: 1.75rem; flex-wrap: wrap; }
+    .bulk .txt { flex: 1 1 320px; min-width: 0; }
+    .bulk .t { font-weight: 700; color: #fff; font-size: 1.05rem; }
+    .bulk .d { font-size: .9rem; color: #94a3b8; margin-top: .25rem; }
+    .bulk a.btn { border: 1px solid #63b3ed; color: #63b3ed; padding: .6rem 1.25rem; border-radius: 6px; font-size: .9rem; font-weight: 600; white-space: nowrap; }
+    .bulk a.btn:hover { background: #63b3ed; color: #0f1117; text-decoration: none; }
+
+    /* Rail « Sur cette page » (maquette validée 2026-11-15) : fixe dans la marge gauche,
+       seulement quand la marge est assez large pour ne pas recouvrir le bento (1040 px au centre). */
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    #obtenir, #obtenir .tile, #pricing, #mcp, #get-key { scroll-margin-top: 1.5rem; }
+    .rail { display: none; }
+    @media (min-width: 1480px) {
+      .rail { display: block; position: fixed; top: 6.5rem; left: max(1rem, calc(50vw - 520px - 13.5rem)); width: 12rem; z-index: 10;
+              font-size: .86rem; padding: 1rem 1rem 1.1rem .9rem; border-radius: 12px;
+              background: rgba(26, 31, 46, .72); border: 1px solid #232a3a; box-shadow: 0 12px 32px rgba(0, 0, 0, .28);
+              backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+              transition: opacity .35s ease, transform .35s ease, visibility .35s; }
+      /* Le JS arme le rail : il reste caché pendant l'accroche puis apparaît en fondu. Sans JS, il est visible. */
+      .rail.armed:not(.show) { opacity: 0; visibility: hidden; transform: translateY(8px); }
+    }
+    .rail-title { font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: #718096; font-weight: 600; margin: 0 0 .65rem .15rem; }
+    .rail-track { position: relative; }
+    .rail-track::before { content: ""; position: absolute; left: 0; top: .2rem; bottom: .2rem; width: 2px; border-radius: 2px; background: #232a3a; }
+    .rail-ind { position: absolute; left: 0; width: 2px; border-radius: 2px; background: #63b3ed; box-shadow: 0 0 8px rgba(99, 179, 237, .55);
+                opacity: 0; transition: top .3s cubic-bezier(.3, .7, .2, 1), height .3s cubic-bezier(.3, .7, .2, 1), opacity .2s; }
+    .rail ol { list-style: none; }
+    .rail li a { display: block; padding: .28rem .4rem .28rem .9rem; color: #94a3b8; border-radius: 6px; transition: color .2s, background-color .2s; }
+    .rail li.sub a { padding-left: 1.55rem; font-size: .8rem; color: #718096; }
+    .rail li a:hover { color: #e2e8f0; background: rgba(99, 179, 237, .06); text-decoration: none; }
+    .rail li a.on { color: #fff; }
+    .rail li a:focus-visible { outline: 2px solid #63b3ed; outline-offset: -2px; }
+    @media (prefers-reduced-motion: reduce) { .rail, .rail-ind, .rail li a { transition: none; } }
+
+    footer { text-align: center; padding: 2.5rem 1.5rem; border-top: 1px solid #1e2533; color: #4a5568; font-size: .85rem; }
+    footer a { color: #4a5568; }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="logo" style="white-space:nowrap"><img src="/favicon.svg?v=3" alt="" width="24" height="24" style="vertical-align:-6px;margin-right:8px">TenderAPI</span>
+  <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Ouvrir le menu">
+  <label for="nav-toggle" class="nav-burger" aria-hidden="true">☰</label>
+  <div class="nav-links">
+    <a href="/appels-offres">Appels d'offres</a>
+    <a href="/guide">Guide</a>
+    <a href="/boamp-api">API BOAMP &amp; TED</a>
+    <a href="/docs">Documentation</a>
+    <a href="/faq">FAQ</a>
+    <a href="/dashboard" class="nav-account">Mon espace</a>
+    <a href="#" class="cta-small" data-action="openFree">Obtenir une clé</a>
+  </div>
+</nav>
+
+<nav class="rail" aria-label="Sur cette page">
+  <p class="rail-title">Sur cette page</p>
+  <div class="rail-track">
+    <span class="rail-ind" aria-hidden="true"></span>
+    <ol>
+      <li><a href="#obtenir">Ce que vous obtenez</a></li>
+      <li class="sub"><a href="#veille-email">Veille par email</a></li>
+      <li class="sub"><a href="#renouvellements">Renouvellements</a></li>
+      <li class="sub"><a href="#laureats">Qui gagne</a></li>
+      <li class="sub"><a href="#couverture">France et Europe</a></li>
+      <li class="sub"><a href="#concurrents">Veille concurrents</a></li>
+      <li class="sub"><a href="#export">Export Excel</a></li>
+      <li><a href="#pricing">Tarifs</a></li>
+      <li><a href="#mcp">Agents IA (MCP)</a></li>
+      <li><a href="#get-key">Commencer</a></li>
+    </ol>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>Ne ratez plus les appels d'offres<br><span>de votre secteur&nbsp;!</span></h1>
+  <p>Les marchés publics BOAMP et TED qui vous correspondent, par email et sans code. Voyez qui remporte les marchés et lesquels reviennent bientôt. Et pour les développeurs, une API complète.</p>
+  <div class="hero-btns">
+    <a href="#" class="btn-primary" data-action="openFree" data-arg="veille">Créer ma veille gratuite →</a>
+    <a href="/docs" class="btn-outline">Documentation API</a>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><div class="num">85k+</div><div class="label">avis BOAMP / an</div></div>
+  <div class="stat"><div class="num">220k+</div><div class="label">avis TED Europe / an</div></div>
+  <div class="stat"><div class="num">40k+</div><div class="label">acheteurs publics identifiés</div></div>
+  <div class="stat"><div class="num">2 M+</div><div class="label">attributions archivées</div></div>
+</div>
+
+<section class="section wide" id="obtenir">
+  <h2>Ce que vous obtenez</h2>
+  <p class="sub">Les marchés à saisir, ceux qui vont revenir, et qui les remporte.</p>
+  <div class="bento">
+
+    <article class="tile span2" id="veille-email">
+      <div class="veille">
+        <div class="veille-text">
+          <div class="tile-head">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+            <span class="badge badge-free">Gratuit</span>
+          </div>
+          <h3>Votre veille par email</h3>
+          <p>Indiquez votre métier, vos mots-clés et vos départements. Chaque lundi, les nouveaux appels d'offres arrivent triés par date limite, et ceux qui ferment dans moins de 7 jours sont signalés en rouge.</p>
+          <p class="fine">Vos mots-clés sont reconnus sans les accents et même quand d'autres mots s'intercalent. En Pro : chaque matin, et aussi sur Microsoft Teams. Tout se règle depuis <a href="/dashboard">Mon espace</a>.</p>
+          <a href="#" class="btn-primary" data-action="openFree" data-arg="veille">Créer ma veille gratuite →</a>
+        </div>
+        <div class="mail" role="img" aria-label="Exemple d'email de veille : deux appels d'offres triés par date limite, le plus urgent en rouge">
+          <div class="mail-top"><strong>Votre veille : Espaces verts</strong><span class="eg">exemple</span></div>
+          <div class="mcard urgent">
+            <span class="pill">J-3</span><span class="src">BOAMP</span>
+            <div class="mtitle">Entretien des espaces verts des groupes scolaires</div>
+            <div class="mgrid">
+              <div><span>Acheteur</span>Commune (exemple)</div>
+              <div><span>Département</span>Gironde (33)</div>
+              <div><span>Budget max</span>85 000 €</div>
+              <div><span>Date limite</span>dans 3 jours</div>
+            </div>
+          </div>
+          <div class="mcard">
+            <span class="pill">J-16</span><span class="src">TED</span>
+            <div class="mtitle">Élagage et abattage d'arbres, accord-cadre 4 ans</div>
+            <div class="mgrid">
+              <div><span>Acheteur</span>Métropole (exemple)</div>
+              <div><span>Département</span>Gironde (33)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile" id="renouvellements">
+      <div class="tile-head">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></div>
+        <span class="badge badge-pro">Pro</span>
+      </div>
+      <h3>Les marchés qui vont revenir</h3>
+      <p>Les contrats qui arrivent à échéance, avec l'acheteur, le montant et l'entreprise en place. Chacun vous est rappelé à chaque étape.</p>
+      <ol class="steps" aria-label="Étapes de rappel avant l'échéance">
+        <li class="s1"><span class="dot"></span><strong>À surveiller</strong><em>9 à 18 mois</em></li>
+        <li class="s2"><span class="dot"></span><strong>À préparer</strong><em>9 mois</em></li>
+        <li class="s3"><span class="dot"></span><strong>Imminent</strong><em>6 mois</em></li>
+      </ol>
+      <p class="fine">Échéance déclarée par l'acheteur ; une reconduction reste possible.</p>
+    </article>
+
+    <article class="tile" id="laureats">
+      <div class="tile-head">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></div>
+        <span class="badge badge-pro">Pro</span>
+      </div>
+      <h3>Qui gagne dans votre secteur</h3>
+      <p>Les entreprises qui remportent le plus de marchés, en nombre et en montant, par secteur, région et année. Vous savez contre qui vous répondez.</p>
+      <div class="bars" role="img" aria-label="Exemple de classement de quatre entreprises par nombre de marchés remportés">
+        <div class="bar"><span>Entreprise A</span><i style="width:100%"></i><b>42</b></div>
+        <div class="bar"><span>Entreprise B</span><i style="width:69%"></i><b>29</b></div>
+        <div class="bar"><span>Entreprise C</span><i style="width:52%"></i><b>22</b></div>
+        <div class="bar"><span>Entreprise D</span><i style="width:33%"></i><b>14</b></div>
+      </div>
+      <span class="eg">exemple · marchés remportés</span>
+    </article>
+
+    <article class="tile span2" id="couverture">
+      <div class="tile-head">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <span class="badge badge-free">Gratuit</span>
+      </div>
+      <div class="search">
+        <div class="search-text">
+          <h3>France et Europe, sans doublon</h3>
+          <p>Le BOAMP et le TED réunis (France, Allemagne, Espagne, Italie, Belgique, Luxembourg), avec tous les avis depuis 2015, mis à jour chaque jour. Un marché publié sur les deux sources n'apparaît qu'une fois.</p>
+        </div>
+        <div class="merge" role="img" aria-label="BOAMP et TED fusionnés en un seul avis">
+          <span class="s">BOAMP</span>
+          <svg viewBox="0 0 34 56" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 14 C18 14 16 28 34 28"/><path d="M0 42 C18 42 16 28 34 28"/></svg>
+          <span class="one">1 avis</span>
+          <span class="s">TED</span>
+        </div>
+      </div>
+      <div class="chips">
+        <a class="chip" href="/appels-offres">Appels d'offres ouverts par région, département ou secteur</a>
+        <a class="chip" href="/dashboard#explorer">Chercher sans code dans Mon espace →</a>
+      </div>
+    </article>
+
+    <article class="tile span2" id="concurrents">
+      <div class="veille">
+        <div class="veille-text">
+          <div class="tile-head">
+            <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div>
+            <span class="badge badge-pro">Pro</span>
+          </div>
+          <h3>Quand vos concurrents gagnent</h3>
+          <p>Choisissez les entreprises à suivre. Dès que l'une d'elles remporte un marché public, vous recevez un email le matin : l'objet, l'acheteur, le montant et le lien vers l'avis d'attribution.</p>
+          <p class="fine">Vous choisissez chaque entreprise dans la liste des titulaires réellement connus, filiale par filiale : pas d'alerte sur un homonyme. Jusqu'à 10 concurrents suivis, depuis <a href="/dashboard#veilles">Mon espace</a>.</p>
+          <a href="#pricing" class="btn-primary">Voir l'offre Pro →</a>
+        </div>
+        <div class="mail" role="img" aria-label="Exemple d'email de veille concurrents : deux marchés remportés par une entreprise suivie">
+          <div class="mail-top"><strong>Vos concurrents : Entreprise A</strong><span class="eg">exemple</span></div>
+          <div class="mcard">
+            <span class="pill">Attribué hier</span><span class="src">BOAMP</span>
+            <div class="mtitle">Réfection de la voirie communale</div>
+            <div class="mgrid">
+              <div><span>Titulaire</span>Entreprise A</div>
+              <div><span>Acheteur</span>Commune (exemple)</div>
+              <div><span>Montant</span>412 000 €</div>
+              <div><span>Département</span>Rhône (69)</div>
+            </div>
+          </div>
+          <div class="mcard">
+            <span class="pill">Attribué il y a 3 jours</span><span class="src">TED</span>
+            <div class="mtitle">Entretien des chaussées départementales, accord-cadre</div>
+            <div class="mgrid">
+              <div><span>Titulaire</span>Entreprise A</div>
+              <div><span>Montant</span>1 250 000 €</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile" id="export">
+      <div class="tile-head">
+        <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></div>
+        <span class="badge badge-pro">Pro</span>
+      </div>
+      <h3>Vos recherches dans Excel</h3>
+      <p>Exportez une recherche en un clic : appels d'offres, attributions ou marchés à renouveler, jusqu'à 1 000 lignes, en Excel ou en CSV. Prêt à trier, filtrer et partager.</p>
+      <p class="fine">Les numéros SIRET, les départements et les montants restent intacts dans votre tableur.</p>
+    </article>
+
+    <div class="dev">
+      <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg></div>
+      <p><strong>Pour vos développeurs</strong> : une API JSON unique pour BOAMP et TED, des webhooks et un <a href="#mcp">serveur MCP</a> pour les assistants IA. <a href="/boamp-api">API BOAMP</a> · <a href="/ted-api">API TED</a></p>
+      <span class="tag">API REST</span><span class="tag">Webhook</span><span class="tag">MCP</span>
+      <a href="/docs" class="more">Documentation →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pricing">
+  <h2>Tarifs</h2>
+  <div class="pricing">
+    <div class="plan">
+      <div class="name">Gratuit</div>
+      <div class="price">0 €<span>/mois</span></div>
+      <ul>
+        <li>Recherche dans les avis BOAMP + TED</li>
+        <li><strong>1 veille email</strong>, récapitulatif <strong>chaque lundi</strong></li>
+        <li>Accès API et assistants IA (Claude, MCP)</li>
+        <li class="no">Veille quotidienne</li>
+        <li class="no">Attributions et palmarès des lauréats</li>
+        <li class="no">Marchés à renouveler</li>
+        <li class="no">Veille concurrents</li>
+        <li class="no">Teams &amp; webhook</li>
+      </ul>
+      <a href="#" class="plan-btn" data-action="openFree">Commencer</a>
+    </div>
+    <div class="plan featured">
+      <div class="name">Pro</div>
+      <div class="price">15 €<span>/mois</span></div>
+      <ul>
+        <li>Tout le gratuit</li>
+        <li><strong>Veille quotidienne</strong> : les avis du jour chaque matin</li>
+        <li>Jusqu'à 10 veilles (email, Teams ou webhook)</li>
+        <li>Attributions : qui remporte les marchés, à quel prix</li>
+        <li>Palmarès des lauréats par secteur et région</li>
+        <li>Marchés à renouveler : les contrats qui arrivent à échéance, avec leur titulaire</li>
+        <li>Export de vos recherches (Excel ou CSV)</li>
+        <li>Veille concurrents : un email quand une entreprise que vous suivez remporte un marché</li>
+        <li>Support prioritaire</li>
+      </ul>
+      <a href="#" class="plan-btn" data-action="openCheckout" data-arg="pro">S'abonner</a>
+    </div>
+  </div>
+  <div class="bulk">
+    <div class="txt">
+      <div class="t">Besoin de toute la base ?</div>
+      <div class="d">Historique BOAMP + TED depuis 2015 (3,1 M+ avis, 2 M+ attributions), livré en fichier pour un usage interne.</div>
+    </div>
+    <a class="btn" href="/faq?via=volume#donnees-en-volume">Demander un devis</a>
+  </div>
+  <p style="text-align:center;color:#4a5568;font-size:.85rem;margin-top:1.5rem;">Les deux offres incluent l'historique BOAMP + TED (6 pays européens), soit 3,1 M+ avis depuis 2015. Sans engagement, résiliable à tout moment. Une limite anti-abus s'applique (détails dans les <a href="/cgv">CGV</a>).</p>
+</section>
+
+<section class="section" id="mcp">
+  <h2>Pour les agents IA <span class="badge badge-free">Gratuit, sans clé</span></h2>
+  <p style="max-width:56rem;margin:0 auto 1.5rem;text-align:center;">
+    TenderAPI est exposé en <strong>Model Context Protocol</strong> : un agent l'interroge comme
+    un outil, sans écrire d'appels HTTP. Serveur hébergé, rien à installer, aucune inscription.
+    La limite est de 30 appels par jour et par IP. Ajoutez ceci à la configuration de votre client MCP :
+  </p>
+  <div class="code-block">
+    <pre>{
+  <span class="key">"mcpServers"</span>: {
+    <span class="key">"tenderapi"</span>: {
+      <span class="key">"type"</span>: <span class="val">"streamable-http"</span>,
+      <span class="key">"url"</span>: <span class="val">"https://tenderapi.fr/mcp"</span>
+    }
+  }
+}</pre>
+  </div>
+  <p style="max-width:56rem;margin:1.5rem auto 0;text-align:center;">
+    Trois outils en accès anonyme : <code>search_tenders</code>, <code>get_tender</code>
+    et <code>preview_alerts</code>, qui simule une veille avant de la créer.
+    Pour les attributions, le winner intelligence, les marchés à renouveler et les profils de veille, installez le paquet
+    complet (<code>pip install tenderapi-mcp</code>) et renseignez votre clé.
+    Détails machine dans <a href="/llms.txt">llms.txt</a>,
+    code sur <a href="https://github.com/IDNSIDNS/tenderapi-mcp" rel="noopener">GitHub</a>.
+  </p>
+  <p style="text-align:center;margin-top:1.5rem;">Exemples de code pour l'API REST : <a href="/guide#dev">Guide développeurs →</a></p>
+</section>
+
+<section class="section" id="get-key" style="text-align:center;padding-bottom:4rem;">
+  <h2>Prêt à commencer ?</h2>
+  <p style="color:#718096;margin-bottom:1.5rem;">Clé gratuite instantanée. Pas de carte bancaire.</p>
+  <a href="#" class="btn-primary" data-action="openFree">Créer une clé API →</a>
+</section>
+
+<footer>
+  <p>Données : <a href="https://www.boamp.fr" target="_blank">BOAMP</a> (Licence Ouverte Etalab) · <a href="https://ted.europa.eu" target="_blank">TED</a> (open reuse) · <a href="https://www.data.gouv.fr/datasets/donnees-essentielles-de-la-commande-publique-fichiers-consolides" target="_blank">DECP</a> (Licence Ouverte) &nbsp;·&nbsp; <a href="/appels-offres">Appels d'offres par région et secteur</a> &nbsp;·&nbsp; <a href="/privacy">Confidentialité</a> &nbsp;·&nbsp; <a href="/cgv">CGV</a> &nbsp;·&nbsp; <a href="/cgu">CGU</a> &nbsp;·&nbsp; <a href="/mentions-legales">Mentions légales</a> &nbsp;·&nbsp; contact@tenderapi.fr</p>
+</footer>
+
+<!-- Free key modal -->
+<div id="free-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;">
+  <div style="background:#1a1f2e;border:1px solid #2d3748;border-radius:12px;padding:2rem;width:100%;max-width:400px;margin:1rem;">
+    <div id="free-form">
+      <h3 id="free-title" style="color:#fff;margin-bottom:1rem;">Clé gratuite instantanée</h3>
+      <p id="free-intro" style="color:#718096;font-size:.9rem;margin-bottom:1.25rem;">Jusqu'à 1 000 recherches par jour et une veille email chaque lundi. Pas de carte bancaire.</p>
+      <input id="free-email" type="email" placeholder="votre@email.com"
+        style="width:100%;padding:.65rem;border-radius:6px;border:1px solid #4a5568;background:#0f1117;color:#e2e8f0;font-size:1rem;margin-bottom:1rem;" />
+      <div id="free-error" style="color:#fc8181;font-size:.85rem;margin-bottom:.75rem;display:none;"></div>
+      <p style="color:#718096;font-size:.75rem;margin-bottom:.85rem;line-height:1.5;">En créant une clé, vous acceptez les <a href="/cgu" target="_blank">CGU</a> et les <a href="/cgv" target="_blank">CGV</a>.</p>
+      <button id="free-submit" data-action="submitFree"
+        style="width:100%;background:#3182ce;color:#fff;padding:.7rem;border:none;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer;">
+        Obtenir ma clé →
+      </button>
+      <button data-action="closeFree"
+        style="width:100%;margin-top:.75rem;background:transparent;color:#718096;border:none;cursor:pointer;font-size:.9rem;">
+        Annuler
+      </button>
+    </div>
+    <div id="free-result" style="display:none;">
+      <h3 id="free-done-title" style="color:#68d391;margin-bottom:1rem;">✓ Votre clé est prête</h3>
+      <p id="free-save-note" style="color:#fbd38d;font-size:.88rem;margin-bottom:.75rem;"><strong style="color:#fff;">Sauvegardez-la maintenant dans un endroit sûr</strong> (gestionnaire de mots de passe, coffre de l'entreprise). Elle ne sera plus jamais affichée : pour votre sécurité, nous ne la conservons pas.</p>
+      <code id="free-key-display" style="display:block;background:#0f1117;padding:1rem;border-radius:6px;color:#63b3ed;font-size:.85rem;word-break:break-all;margin-bottom:.75rem;"></code>
+      <button data-action="copyKey" id="free-copy"
+        style="width:100%;background:#2d3748;color:#cbd5e0;padding:.6rem;border:none;border-radius:6px;cursor:pointer;margin-bottom:1rem;min-height:44px;">
+        Copier la clé
+      </button>
+      <a href="/dashboard#explorer" data-action="tryKey" id="free-try"
+        style="display:block;text-align:center;background:#3182ce;color:#fff;padding:.75rem;border-radius:6px;font-size:1rem;font-weight:600;margin-bottom:.4rem;text-decoration:none;">Tester ma clé sur de vrais marchés →</a>
+      <p id="free-try-hint" style="text-align:center;color:#718096;font-size:.8rem;margin-bottom:.9rem;">Sans terminal ni code : vous êtes déjà connecté. Votre clé ne vous sera utile que pour brancher vos propres outils.</p>
+      <a href="/docs" style="display:block;text-align:center;color:#63b3ed;font-size:.88rem;margin-bottom:.75rem;">Je suis développeur : documentation →</a>
+      <button data-action="closeFree"
+        style="width:100%;background:transparent;color:#718096;border:none;cursor:pointer;font-size:.9rem;">
+        Fermer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout modal -->
+<div id="checkout-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;">
+  <div style="background:#1a1f2e;border:1px solid #2d3748;border-radius:12px;padding:2rem;width:100%;max-width:380px;margin:1rem;">
+    <h3 style="color:#fff;margin-bottom:1rem;">Commencer avec TenderAPI</h3>
+    <p style="color:#718096;font-size:.9rem;margin-bottom:1.25rem;">Entrez votre email : vous recevrez votre clé API après le paiement.</p>
+    <input id="checkout-email" type="email" placeholder="votre@email.com"
+      style="width:100%;padding:.65rem;border-radius:6px;border:1px solid #4a5568;background:#0f1117;color:#e2e8f0;font-size:1rem;margin-bottom:1rem;" />
+    <div id="checkout-error" style="color:#fc8181;font-size:.85rem;margin-bottom:.75rem;display:none;"></div>
+    <p style="color:#718096;font-size:.75rem;margin-bottom:.85rem;line-height:1.5;">En souscrivant, vous acceptez les <a href="/cgv" target="_blank">CGV</a> et les <a href="/cgu" target="_blank">CGU</a>.</p>
+    <button id="checkout-submit" data-action="submitCheckout"
+      style="width:100%;background:#3182ce;color:#fff;padding:.7rem;border:none;border-radius:6px;font-size:1rem;font-weight:600;cursor:pointer;">
+      Continuer vers le paiement →
+    </button>
+    <button data-action="closeCheckout"
+      style="width:100%;margin-top:.75rem;background:transparent;color:#718096;border:none;cursor:pointer;font-size:.9rem;">
+      Annuler
+    </button>
+  </div>
+</div>
+
+<script src="/static/origin.js?v=1"></script>
+<script src="/static/index.js?v=7"></script>
+</body>
+</html>
