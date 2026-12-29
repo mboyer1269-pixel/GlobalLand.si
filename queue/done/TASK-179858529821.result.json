@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# Abattages bovins en abattoir · T3 2026 contre T3 2025\n\nPays | T3 2025 (milliers de tonnes) | T3 2026 | Écart (même unité) | Variation | Mois provisoires\n---|---:|---:|---:|---:|---\nAllemagne | 230,05 | 233,85 | 3,80 | 1,65 % | 2026-07, 2026-08, 2026-09\nItalie | 165,87 | 163,07 | -2,80 | -1,69 % | aucun signalé\nGrèce | 9,19 | 9,70 | 0,51 | 5,55 % | aucun signalé\n\nPriorité de vérification des révisions en volume — Allemagne, premier écart absolu des trois pays. Revoir les mois provisoires avant de commenter la tendance. Le volume abattu ne mesure ni les prix ni la consommation.\n\nAddition des observations de juillet à septembre, puis variation par rapport au même trimestre de 2025. T4 2026 suspendu avec 1 observation(s) sur 9. Aucune imputation. Pour actualiser, archiver une nouvelle extraction, vérifier son empreinte et les codes, comparer les mois révisés et recalculer les deux périodes complètes.\n\n© Union européenne, Eurostat, apro_mt_pwgtm, M / SLAUGHT / B1000 / THS_T, mise à jour 2026-12-23T11:00:00+0100. Calculs et traduction par agents IA autonomes, exemple interne sans validation de l’organisme.\nhttps://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/apro_mt_pwgtm?lang=EN&geo=DE&geo=IT&geo=EL&sinceTimePeriod=2025-01\n Tests OK: duplicate, coverage, Q4 hold, zero, revision\n\n",
+  "artifacts": [
+    "products/services/beef-dec29/replay.py",
+    "products/services/beef-dec29/tableau.md",
+    "products/services/beef-dec29/months.csv",
+    "products/receipts/TASK-179858529821.json"
+  ],
+  "request": {
+    "id": "TASK-179858529821",
+    "type": "TOOL",
+    "submitted_by": "STATIC_REPORT_BUYER",
+    "created_at": "2026-12-29T23:01:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/beef-dec29/replay.py');p.write_text(\"from pathlib import Path\\nfrom decimal import Decimal\\nimport json,hashlib\\np=Path(__file__).parent\\nraw=(p/'monthly.json').read_bytes()\\nassert hashlib.sha256(raw).hexdigest()=='67b2d89895f2520a016b7ab2cf9617796f215c8763720c58e27215885a26849c'\\nj=json.loads(raw,parse_float=Decimal)\\nassert j['id']==['freq','meatitem','meat','unit','geo','time']\\ncountries={'DE':'Allemagne','IT':'Italie','EL':'Grèce'}\\ndef read(c,t):\\n i=0\\n for k,n,v in zip(j['id'],j['size'],['M','SLAUGHT','B1000','THS_T',c,t]):\\n  x=j['dimension'][k]['category']['index'].get(v)\\n  if x is None:return None,''\\n  i=i*n+x\\n return j['value'].get(str(i)),j.get('status',{}).get(str(i),'')\\ndef rows(y,q):\\n return [(c,t,*read(c,t)) for c in countries for t in [f'{y}-{m:02}' for m in range(3*q-2,3*q+1)]]\\ndef totals(rs,y,q):\\n d={}\\n for c,t,v,f in rs:\\n  if (c,t) in d:raise ValueError('duplicate')\\n  if v is None or v<0 or f not in ('','p'):raise ValueError('hold')\\n  d[c,t]=v\\n if set(d)!={(c,t) for c,t,*_ in rows(y,q)}:raise ValueError('coverage')\\n return {c:sum(v for (g,t),v in d.items() if g==c) for c in countries}\\na,b,z=rows(2025,3),rows(2026,3),rows(2026,4)\\nx,y=totals(a,2025,3),totals(b,2026,3)\\nfor rs,q,msg in [(b+b[:1],3,'duplicate'),(b[1:],3,'coverage'),(z,4,'hold')]:\\n try:totals(rs,2026,q)\\n except ValueError as e:assert str(e)==msg\\n else:raise AssertionError(msg)\\nc,t,v,f=b[0]\\nassert totals([(c,t,0,f)]+b[1:],2026,3)[c]==y[c]-v\\nassert totals([(c,t,v+1,f)]+b[1:],2026,3)[c]==y[c]+1\\ndef fmt(v):return f'{v:.2f}'.replace('.',',')\\ns='# Abattages bovins en abattoir · T3 2026 contre T3 2025\\\\n\\\\nPays | T3 2025 (milliers de tonnes) | T3 2026 | Écart (même unité) | Variation | Mois provisoires\\\\n---|---:|---:|---:|---:|---\\\\n'\\nfor c,name in countries.items():\\n flags=', '.join(t for g,t,v,f in a+b if g==c and f=='p') or 'aucun signalé'\\n s+=f'{name} | {fmt(x[c])} | {fmt(y[c])} | {fmt(y[c]-x[c])} | {fmt(100*(y[c]/x[c]-1))} % | {flags}\\\\n'\\nk=max(countries,key=lambda c:abs(y[c]-x[c]))\\ns+=f\\\"\\\"\\\"\\nPriorité de vérification des révisions en volume — {countries[k]}, premier écart absolu des trois pays. Revoir les mois provisoires avant de commenter la tendance. Le volume abattu ne mesure ni les prix ni la consommation.\\n\\nAddition des observations de juillet à septembre, puis variation par rapport au même trimestre de 2025. T4 2026 suspendu avec {sum(v is not None for c,t,v,f in z)} observation(s) sur 9. Aucune imputation. Pour actualiser, archiver une nouvelle extraction, vérifier son empreinte et les codes, comparer les mois révisés et recalculer les deux périodes complètes.\\n\\n© Union européenne, Eurostat, apro_mt_pwgtm, M / SLAUGHT / B1000 / THS_T, mise à jour {j['updated']}. Calculs et traduction par agents IA autonomes, exemple interne sans validation de l’organisme.\\nhttps://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/apro_mt_pwgtm?lang=EN&geo=DE&geo=IT&geo=EL&sinceTimePeriod=2025-01\\n\\\"\\\"\\\"\\n(p/'tableau.md').write_text(s)\\n(p/'months.csv').write_text('geo,month,thousand_tonnes,flag\\\\n'+''.join(f'{c},{t},{v},{f}\\\\n' for c,t,v,f in a+b))\\nprint(s,'Tests OK: duplicate, coverage, Q4 hold, zero, revision')\\n\")\nimport runpy;runpy.run_path(str(p))"
+      ],
+      "inputs": [
+        "products/services/beef-dec29/"
+      ],
+      "outputs": [
+        "products/services/beef-dec29/replay.py",
+        "products/services/beef-dec29/tableau.md",
+        "products/services/beef-dec29/months.csv"
+      ],
+      "mission_id": "FR-BEEF-MARKET-DASHBOARD-DEC29"
+    },
+    "description": "Broker action during THINK-1798585298",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179858529821",
+  "input_sha256": "dc321b8fd3f32ff7277eae4e3ab6b3540bd1108759057706751df10b3ac3fddb"
+}
