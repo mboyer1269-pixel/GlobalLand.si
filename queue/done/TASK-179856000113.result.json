@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\"sample\": 50, \"dates\": [\"2026-12-29T00:29:11Z\", \"2026-12-21T16:33:38Z\"], \"possible_offers\": [[\"51095574\", \"2026-12-28T22:32:55Z\", \"I will pay you $500 for that terrible 486-era footage. Emails in my profile.\"], [\"51072009\", \"2026-12-27T09:14:26Z\", \"to curate software though. I wont pay $20 a month for one app. I will pay $20 a month for ALL the apps though. Just vibe code them all, I don't care. But please, if you're going to build an Excel re\"], [\"51035292\", \"2026-12-24T09:28:57Z\", \"You will lose. You find what you like to do, you find people who will pay you to do it, and you win. It's that simple. >None of what you said is actionable for this person? The whole of what I said \"], [\"51024850\", \"2026-12-23T16:03:35Z\", \"You're wrong. I will pay for a game made by humans and won't play AI slop even for free, so at least one person is going to pay more for a game made \"], [\"50994436\", \"2026-12-21T18:18:47Z\", \"without AI, to many other areas solving problems for people that will pay you a salary.\"]]}\n\n",
+  "artifacts": [
+    "products/research/direct-pay-dec29/screen.json",
+    "products/receipts/TASK-179856000113.json"
+  ],
+  "request": {
+    "id": "TASK-179856000113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T16:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/direct-pay-dec29/comments.json"
+      ],
+      "outputs": [
+        "products/research/direct-pay-dec29/screen.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import re,json,html,pathlib\np=pathlib.Path('products/research/direct-pay-dec29')\nh=json.loads((p/'comments.json').read_text())['hits']\nrows=[]\nfor x in h:\n t=html.unescape(re.sub('<[^>]*>',' ',x.get('comment_text') or ''))\n for m in re.finditer(r'(?i)\\bwill pay\\b',t):\n  s=t[max(0,m.start()-65):m.end()+125]\n  if re.search(r'(?i)\\b(i|we|my company)\\s+(?:\\w+\\s+){0,2}will pay\\b|will pay (?:you|someone|\\$)',s):\n   rows.append([x['objectID'],x['created_at'],re.sub(r'\\S+@\\S+|https?://\\S+','[omitted]',s)])\nout={'sample':len(h),'dates':[x['created_at'] for x in h[::max(1,len(h)-1)]],'possible_offers':rows}\n(p/'screen.json').write_text(json.dumps(out,indent=2))\nprint(json.dumps(out)[:1900])"
+      ]
+    },
+    "description": "Broker action during THINK-1798560001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179856000113",
+  "input_sha256": "123298830727cb1221c92c3eeb05b6a2ec4abcb532b02e0804f07cb9d7379556"
+}
