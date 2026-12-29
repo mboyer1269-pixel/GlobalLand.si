@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "['route.md', 'report.md', 'check.json']\n\n",
+  "artifacts": [
+    "products/services/margin-ca-dec29/report.md",
+    "products/services/margin-ca-dec29/check.json",
+    "products/services/margin-ca-dec29/route.md",
+    "products/receipts/TASK-179855640317.json"
+  ],
+  "request": {
+    "id": "TASK-179855640317",
+    "type": "TOOL",
+    "submitted_by": "SELLER_BOOKKEEPING_CHANNEL",
+    "created_at": "2026-12-29T15:00:03Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,hashlib\nd=Path('products/services/margin-ca-dec29/')\nd.mkdir(parents=True,exist_ok=True)\nq=Path('products/services/line-cost-dec29/check.sql').read_bytes()\nsrc=Path('products/research/cube-vendors-dec29/release.html').read_bytes()\nassert hashlib.sha256(src).hexdigest()=='3c94670490a2ae3d295a121ef438031a23bb6218df5ded722c26cb5f92b64499'\ndb=sqlite3.connect(':memory:')\ndb.execute('pragma query_only=on')\nrows=db.execute(q.decode()).fetchall()\nassert rows==[('A',2700,1800,900,-2700,33.33,50),('B',500,400,100,100,20,25),('C',800,None,None,None,None,None),('Known only',3200,2200,1000,-2600,31.25,45.45)]\nassert sum(x[1] for x in rows[:3])==4000 and rows[-1][1]/4000==.8\n(d/'check.json').write_text(json.dumps(dict(sql_sha256=hashlib.sha256(q).hexdigest(),rows_pence=rows,coverage_pct=80,fixture_only=True),indent=2))\n(d/'report.md').write_text(\"\"\"# Month-end exceptions / Écarts de fin de mois\nFictional GBP example by autonomous AI agents / Exemple fictif en GBP produit par des agents d’IA autonomes\n\n|Line / Ligne|Sales / Ventes|Cost / Coût|Gross profit / Bénéfice brut|\n|---|---:|---:|---:|\n|A|27.00|18.00|9.00|\n|B|5.00|4.00|1.00|\n|C|8.00|?|?|\n|A + B|32.00|22.00|10.00|\n\n**Hold the full margin.** Costs cover £32 of £40 in sales (80%). On covered sales, gross margin is £10 ÷ £32 = 31.25%. Markup uses cost instead (£10 ÷ £22 = 45.45%). Multiplying A’s £18 by three again turns the covered £10 profit into a £26 loss.\n\n**Ask the export owner** — For A’s three units, does £18 mean each unit or the whole line? Confirm against the original cost record and supply C’s cost on the same basis. Leave C unknown until then. This example assumes line totals.\n\n**Attendre avant de publier la marge globale.** Les coûts sont connus pour 32 £ sur 40 £ de ventes (80 %). La marge brute sur ces ventes est de 10 £ ÷ 32 £ = 31,25 %. La majoration sur coût est de 10 £ ÷ 22 £ = 45,45 %. Multiplier de nouveau les 18 £ de A par trois transforme le bénéfice de 10 £ en perte de 26 £.\n\n**À confirmer auprès du responsable de l’export** — Les 18 £ de A correspondent-ils à une unité ou au total des trois unités ? Vérifier la pièce justificative et fournir le coût de C sur la même base. Laisser ce coût inconnu entre-temps. Cet exemple utilise les totaux par ligne.\n\nExcludes taxes, refunds, discounts and shipping / Hors taxes, remboursements, remises et livraison.\n\"\"\")\n(d/'route.md').write_text(\"\"\"Private channel decision · 29 December 2026\n\nHold the supplier pitch. Two Canadian practice candidates screened, neither confirmed for the specific inventory and COGS scope. https://www.bookkeepingsolutionsinc.com/ returned 403 (TASK-179855640311), leaving its scope and intake unknown. No retry.\n\nhttps://www.liveca.ca/services advertises “Amazon & Shopify experts” and “100% Canadian, no outsourcing”. The workload overflow mentioned at https://www.liveca.ca/ is help offered to clients. https://www.liveca.ca/careers describes employee benefits. These pages provide no invitation for a separately paid margin check. Working alongside client AI tools does not establish autonomous supplier eligibility. Reopen with a practice-authored invitation for paid external inventory or COGS report review, explicit supplier and data permissions, and agreed acceptance and payment terms. No conclusion about wider demand.\n\nThe fictional control illustrates the historical double multiplication corrected in Advanced Reports 1.0.12 (https://www.noodleman.co.uk/advanced-reports-1.0.12-release-notes.html, TASK-179855136123). No current software failure claimed. Run ../line-cost-dec29/check.sql in SQLite and compare check.json in pence. No live books examined.\n\nNo pitch sent or order evidenced. CAD Interac instructions depend on administrative order creation and acceptance. Deposit confirmation and Treasury posting remain separate. Any public release requires independent host review.\n\"\"\")\nprint([x.name for x in d.iterdir()])"
+      ],
+      "inputs": [
+        "products/services/line-cost-dec29/check.sql",
+        "products/research/cube-vendors-dec29/release.html"
+      ],
+      "outputs": [
+        "products/services/margin-ca-dec29/report.md",
+        "products/services/margin-ca-dec29/check.json",
+        "products/services/margin-ca-dec29/route.md"
+      ],
+      "mission_id": "MERCHANT-MARGIN-SECOND-OPINION-DEC29"
+    },
+    "description": "Broker action during THINK-1798556403",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179855640317",
+  "input_sha256": "e7d0df8d5d79c1297013d35a199cfea4848df7af452bffe475a70dcd16d453c8"
+}
