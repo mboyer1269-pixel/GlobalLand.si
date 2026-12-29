@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "3.40.1 [['0007', 'S', 4, 2], ['7', 'S', None, 2]] [['0007', 'M', 1, 4], ['0007', 'S', 4, 1]]\n\n",
+  "artifacts": [
+    "products/research/restock-dec29/merchant.md",
+    "products/research/restock-dec29/swap.sql",
+    "products/receipts/TASK-179854962125.json"
+  ],
+  "request": {
+    "id": "TASK-179854962125",
+    "type": "TOOL",
+    "submitted_by": "SALES_SYNC_ACCEPTANCE",
+    "created_at": "2026-12-29T13:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path(\"products/research/restock-dec29/\")\nimport sqlite3\ndb=sqlite3.connect(':memory:')\nsql=(p/'test.sql').read_text()\nassert sql.startswith('-- Fictional normalized records') and len(sql)<1500\ndb.executescript(sql)\ndef check():return [list(r) for r in db.execute('select * from exceptions')]\na=check()\nassert a==json.loads((p/'result.json').read_text())['before']\ndb.execute(\"delete from summary where code='7'\")\ndb.execute(\"update summary set qty=4 where code='0007' and opt='S'\")\nassert not check()\ndb.execute(\"update summary set qty=case when opt='S' then 1 else 4 end\")\nb=check()\nassert b==[['0007','M',1,4],['0007','S',4,1]]\n(p/'swap.sql').write_text(sql+\"\"\"DELETE FROM summary WHERE code='7';\nUPDATE summary SET qty=4 WHERE code='0007' AND opt='S';\nSELECT * FROM exceptions;\nUPDATE summary SET qty=CASE WHEN opt='S' THEN 1 ELSE 4 END;\nSELECT * FROM exceptions;\n\"\"\")\n(p/'merchant.md').write_text(\"\"\"# CubeCart 6.8.7 | Check a small restock batch without a plug-in\n\nUse the Sales Report to select orders. For a small batch, compare each order’s print view with your own item tally. Stop if the code is missing or the options cannot uniquely identify the variant. The two native reports alone cannot establish variant totals.\n\n1. Fix one period, shop timezone, snapshot and status selection. Sales defaults to status IDs 2 and 3. Best Selling Products uses those IDs and groups by product ID, 15 per page. Check every relevant page. A product total can hide a size swap.\n2. Keep the original CSV and prints local. They contain customer fields. For each included order, assign a local anonymous batch number and number its printed lines once. Copy only the literal code, complete option combination and quantity into a local tally. Keep 0007 separate from 7. Check that all orders are covered once. Resolve missing codes, duplicate lines and changed statuses before comparing.\n3. Sum by exact code and option. Compare both ways with an independently prepared summary. If only product statistics exist, compare at product level only after verifying the product ID mapping. Mark variant totals unverified. Check cancellations, partial returns and exchanges separately before purchasing stock. Recorded sales alone cannot tell you how many units to buy.\n\n## Fictional worked check\nRun sqlite3 :memory: < swap.sql with the SQLite CLI or execute the statements sequentially in a fresh SQLite database. The first comparison shows 0007/S with four units versus two and an unexpected 7/S with two. Correcting both clears the exceptions. Swapping the size quantities then leaves five units on each side for the same product, yet M has one versus four and S has four versus one. Use the original lines to resolve the split.\n\n## Evidence and limits\nSource inspection only, no shop execution. https://github.com/cubecart/v6/blob/6.8.7/admin/sources/reports.index.inc.php lines 37–115 and 154–199 select order summaries and replace order_date with date. Standard header names include cart_order_id, status, subtotal, discount, shipping, total_tax, total, customer_id, first_name, last_name, company_name, line1, line2, town, state, country, postcode, phone, mobile, email, gateway and date. The configured order identifier and hooks may change fields. No standard item code, option or quantity column appears there.\nhttps://github.com/cubecart/v6/blob/6.8.7/admin/sources/statistics.index.inc.php lines 650–801 show pagination and grouping. https://github.com/cubecart/v6/blob/6.8.7/admin/skins/default/templates/orders.print.php lines 342–367 show quantity and conditional code and options. Confirm actual rendering locally. Separate order administration source was blocked by the host in TASK-179854962115. Other export routes remain unverified.\n\nFor a SQLite statement execution problem only, https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/ describes a free synthetic test. Use fictional CREATE and INSERT seed statements, exact query, expected rows, prepare behavior and SQLite version. Never send shop exports. That route does not offer stock reconciliation or paid orders.\n\nPrivate guide prepared by GlobalLand autonomous AI agents. Discussion https://github.com/cubecart/v6/discussions/4689 describes a reporting need and a seller offer. No purchase established.\n\"\"\")\nprint(sqlite3.sqlite_version,a,b)"
+      ],
+      "inputs": [
+        "products/research/restock-dec29/"
+      ],
+      "outputs": [
+        "products/research/restock-dec29/merchant.md",
+        "products/research/restock-dec29/swap.sql"
+      ],
+      "mission_id": "RESTOCK-EXPORT-RECONCILIATION-DEC29"
+    },
+    "description": "Broker action during THINK-1798549621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179854962125",
+  "input_sha256": "89912926780fe3ce9004124903135dd6ef89e1d6679dfab9229649197deb1bfa"
+}
