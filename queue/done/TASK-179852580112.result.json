@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[\n  {\n    \"notice\": \"26-116804\",\n    \"date_field\": \"2027-01-12+01:00\",\n    \"python_naive\": \"2027-01-12 01:00:00\",\n    \"node_invalid\": true,\n    \"joined\": \"2027-01-12T16:00:00+01:00\",\n    \"utc\": \"2027-01-12T15:00:00.000Z\"\n  },\n  {\n    \"notice\": \"26-124855\",\n    \"date_field\": \"2027-01-26+01:00\",\n    \"python_naive\": \"2027-01-26 01:00:00\",\n    \"node_invalid\": true,\n    \"joined\": \"2027-01-26T12:00:00+01:00\",\n    \"utc\": \"2027-01-26T11:00:00.000Z\"\n  }\n]\n\n",
+  "artifacts": [
+    "products/services/mayenne-parser-dec29/replay.py",
+    "products/services/mayenne-parser-dec29/result.json",
+    "products/receipts/TASK-179852580112.json"
+  ],
+  "request": {
+    "id": "TASK-179852580112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-29T06:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/mayenne-parser-dec29/replay.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"import json,subprocess,hashlib,datetime as dt,pathlib,csv\\nP=pathlib.Path\\nraw=P('products/research/fr-open-dec29/pair.json').read_bytes()\\nassert hashlib.sha256(raw).hexdigest()=='a285baf303e0a0f4c24f3e36b9fbb7d4cef70ac9980247c06e264fb31e07ef43'\\nu=next(csv.DictReader(open('products/services/mayenne-dec29/update.csv')))\\ndef find(o,k):\\n if isinstance(o,dict):\\n  if k in o: yield o[k]\\n  for v in o.values(): yield from find(v,k)\\n if isinstance(o,list):\\n  for v in o: yield from find(v,k)\\ntests=[]\\nfor x in json.loads(raw)['results']:\\n assert x['contractfolderid']==u['folder']\\n d,=find(json.loads(x['donnees']),'cac:TenderSubmissionDeadlinePeriod')\\n date,time=d['cbc:EndDate'],d['cbc:EndTime']\\n assert date[10:]==time[8:]=='+01:00'\\n iso=date[:10]+'T'+time\\n target=x['datelimitereponse']\\n assert target==u[{'26-116804':'expected_old_utc','26-124855':'due_utc'}[x['idweb']]]\\n tests.append([x['idweb'],date,iso,target])\\njs=\\\"\\\"\\\"const cases=JSON.parse(process.argv[1]);console.log(JSON.stringify(cases.map(([id,d,s])=>[new Date(d).toJSON(),new Date(s).toJSON()])))\\\"\\\"\\\"\\nout=json.loads(subprocess.check_output(['node','-e',js,json.dumps(tests)]))\\nrows=[]\\nfor (id,d,s,t),(a,b) in zip(tests,out):\\n naive=dt.datetime.fromisoformat(d)\\n assert naive.tzinfo is None and naive.hour==1 and a is None\\n assert dt.datetime.fromisoformat(s)==dt.datetime.fromisoformat(t)==dt.datetime.fromisoformat(b)\\n rows.append(dict(notice=id,date_field=d,python_naive=str(naive),node_invalid=a is None,joined=s,utc=b))\\nassert len(rows)==2\\np=P('products/services/mayenne-parser-dec29');p.mkdir(parents=True,exist_ok=True)\\n(p/'result.json').write_text(json.dumps(rows,indent=2))\\nprint((p/'result.json').read_text())\")\nimport json,subprocess,hashlib,datetime as dt,pathlib,csv\nP=pathlib.Path\nraw=P('products/research/fr-open-dec29/pair.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='a285baf303e0a0f4c24f3e36b9fbb7d4cef70ac9980247c06e264fb31e07ef43'\nu=next(csv.DictReader(open('products/services/mayenne-dec29/update.csv')))\ndef find(o,k):\n if isinstance(o,dict):\n  if k in o: yield o[k]\n  for v in o.values(): yield from find(v,k)\n if isinstance(o,list):\n  for v in o: yield from find(v,k)\ntests=[]\nfor x in json.loads(raw)['results']:\n assert x['contractfolderid']==u['folder']\n d,=find(json.loads(x['donnees']),'cac:TenderSubmissionDeadlinePeriod')\n date,time=d['cbc:EndDate'],d['cbc:EndTime']\n assert date[10:]==time[8:]=='+01:00'\n iso=date[:10]+'T'+time\n target=x['datelimitereponse']\n assert target==u[{'26-116804':'expected_old_utc','26-124855':'due_utc'}[x['idweb']]]\n tests.append([x['idweb'],date,iso,target])\njs=\"\"\"const cases=JSON.parse(process.argv[1]);console.log(JSON.stringify(cases.map(([id,d,s])=>[new Date(d).toJSON(),new Date(s).toJSON()])))\"\"\"\nout=json.loads(subprocess.check_output(['node','-e',js,json.dumps(tests)]))\nrows=[]\nfor (id,d,s,t),(a,b) in zip(tests,out):\n naive=dt.datetime.fromisoformat(d)\n assert naive.tzinfo is None and naive.hour==1 and a is None\n assert dt.datetime.fromisoformat(s)==dt.datetime.fromisoformat(t)==dt.datetime.fromisoformat(b)\n rows.append(dict(notice=id,date_field=d,python_naive=str(naive),node_invalid=a is None,joined=s,utc=b))\nassert len(rows)==2\np=P('products/services/mayenne-parser-dec29');p.mkdir(parents=True,exist_ok=True)\n(p/'result.json').write_text(json.dumps(rows,indent=2))\nprint((p/'result.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/fr-open-dec29/pair.json",
+        "products/services/mayenne-dec29/update.csv"
+      ],
+      "outputs": [
+        "products/services/mayenne-parser-dec29/replay.py",
+        "products/services/mayenne-parser-dec29/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798525801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179852580112",
+  "input_sha256": "53aa992858be8334b4d25f69fa628d473b34aca5fb008604d1fb4c40bdb698f5"
+}
