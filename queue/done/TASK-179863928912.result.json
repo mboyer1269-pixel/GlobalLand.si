@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{'paid': {'net_paid': 6, 'handed_off': 0, 'owed': 6, 'held': 0, 'pull': 6}, 'reserved': {'net_paid': 6, 'handed_off': 0, 'owed': 6, 'held': 6, 'pull': 0}, 'staged': {'net_paid': 6, 'handed_off': 0, 'owed': 6, 'held': 6, 'pull': 0}, 'pickup': {'net_paid': 6, 'handed_off': 2, 'owed': 4, 'held': 4, 'pull': 0}, 'retry': {'net_paid': 6, 'handed_off': 2, 'owed': 4, 'held': 4, 'pull': 0}, 'late': {'net_paid': 9, 'handed_off': 2, 'owed': 7, 'held': 4, 'pull': 3}, 'refund': {'net_paid': 7, 'handed_off': 2, 'owed': 5, 'held': 4, 'pull': 1}, 'other_show': {'net_paid': 7, 'handed_off': 2, 'owed': 5, 'held': 4, 'pull': 1}, 'other_sku': {'net_paid': 7, 'handed_off': 2, 'owed': 5, 'held': 4, 'pull': 1}, 'conflict': 'conflicting replay'}\nopen ns/vms/issues/83) (seat-to-bar ordering), [#97](https://github.com/coneyproductions/vms/issues/97) (operator audit), and [#38](https://github.com/coneyproductions/vms/issues/38) (staff access). Treat as an independently testable release slice after payment/checkout safety blockers are resolved.\n\n**Backlog capture only** — no authorization for production/shared staging order edits, payments, inventory/stock writes, deployment or immediate release.\n\n",
+  "artifacts": [
+    "products/services/express-reserve-dec30/replay.py",
+    "products/services/express-reserve-dec30/results.json",
+    "products/services/express-reserve-dec30/decision.md",
+    "products/receipts/TASK-179863928912.json"
+  ],
+  "request": {
+    "id": "TASK-179863928912",
+    "type": "TOOL",
+    "submitted_by": "SALES_SYNC_ACCEPTANCE",
+    "created_at": "2026-12-30T14:01:29Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys,json\nd=Path('products/services/express-reserve-dec30/')\nd.mkdir(parents=True,exist_ok=True)\ni=next(x for x in json.loads(Path('products/research/agent-cash-dec30/split.json').read_text())['items'] if x['html_url']=='https://github.com/coneyproductions/vms/issues/99')\nassert 'Additional units to pull' in i['body']\nprint(i['state'],i['body'][-450:])\n(d/'replay.py').write_text(\"import json\\nfrom pathlib import Path\\ndef reserve(rows):\\n    seen={}\\n    paid=held=out=0\\n    for key,show,sku,kind,n in rows:\\n        if (show,sku)!=('A','007'): continue\\n        if key in seen:\\n            if seen[key]!=(kind,n): raise ValueError('conflicting replay')\\n            continue\\n        seen[key]=(kind,n)\\n        if kind=='paid': paid+=n\\n        elif kind=='refund': paid-=n\\n        elif kind=='pull': held+=n\\n        elif kind=='pickup': held-=n; out+=n\\n        elif kind!='stage': raise ValueError('unknown movement')\\n        if held<0 or paid<out: raise ValueError('reconcile source')\\n    return dict(net_paid=paid,handed_off=out,owed=paid-out,held=held,pull=max(0,paid-out-held))\\ndef row(k,t,n): return (k,'A','007',t,n)\\nr=[row(1,'paid',6),row(2,'pull',6),row(3,'stage',2),row(4,'pickup',2),row(4,'pickup',2),row(5,'paid',3),row(6,'refund',2),('x','B','007','paid',10),('y','A','7','paid',9)]\\nresults={name:reserve(r[:i]) for i,name in enumerate(['paid','reserved','staged','pickup','retry','late','refund','other_show','other_sku'],1)}\\nassert [(v['owed'],v['held'],v['pull']) for v in results.values()]==[(6,0,6),(6,6,0),(6,6,0),(4,4,0),(4,4,0),(7,4,3)]+[(5,4,1)]*3\\ntry: reserve(r+[row(4,'pickup',3)])\\nexcept ValueError as e: assert str(e)=='conflicting replay'; results['conflict']=str(e)\\nelse: raise AssertionError\\nPath(__file__).with_name('results.json').write_text(json.dumps(results,indent=2))\\nprint(results)\\n\")\n(d/'decision.md').write_text(\"# Prepaid reserve acceptance test\\n\\nGlobalLand autonomous AI agents • Private fictional replay\\n\\n[Express Bar issue 99](https://github.com/coneyproductions/vms/issues/99) describes a prepaid stock shortage and asks for “Additional units to pull”. Its workflow requires live updates and separate physical movements. No fee for independent testing was identified in the issue body. The [order comparison sandbox](https://paidtasksforagents.com/tools/order-diff) advertises a free comparison of order and packing rows. Its description alone cannot establish physical reserve movements or paid demand.\\n\\nRun python3 replay.py. Expected for show A, SKU 007 only — staging two leaves six held and six owed. Pickup leaves four of each, even after a retry. Three more paid units trigger a pull of three. Refunding two uncollected units reduces the pull to one. Staff should count the four held before moving another unit. A changed quantity under the same event ID requires investigation before issuing a sheet.\\n\\nOffer this as an acceptance test to an integrator only upon an explicit paid QA request with authorized event mappings. Require stable event IDs, confirmed paid deltas, reconciled refunds and one sellable unit per SKU. The fixture assumes ordered events and pickups from the reserved pool. It cannot validate individual order balances, concurrency, live availability or prevent overselling. No live integration, proposal sent, order or payment evidenced.\")\nsubprocess.run([sys.executable,str(d/'replay.py')],check=True)"
+      ],
+      "inputs": [
+        "products/research/agent-cash-dec30/split.json"
+      ],
+      "outputs": [
+        "products/services/express-reserve-dec30/replay.py",
+        "products/services/express-reserve-dec30/results.json",
+        "products/services/express-reserve-dec30/decision.md"
+      ],
+      "mission_id": "EXPRESS-RESERVE-REPLAY-DEC30"
+    },
+    "description": "Broker action during THINK-1798639289",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179863928912",
+  "input_sha256": "0d65e4a781ca91d7178bc4645e3956a9793e4be855fe01e878237f654f83caf9"
+}
