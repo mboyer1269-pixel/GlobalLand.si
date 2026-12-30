@@ -2,7 +2,7 @@
 
 Both batches contained 12 data rows. The latest source listed BL7-TAN-90 at 49.00. An older second file still showed 45.00 on line 2. The verifier flagged a preservation failure. Comparing the SKU by hand located the price difference. Selecting both current files passed the checks.
 
-Use a fresh output folder. After a successful conversion, check the new report and its warnings. Run the verifier once with the latest inputs and all current parts in report order. For this two-part example, from the folder containing the scripts, use
+Use a fresh output folder. After a successful conversion, check the new report and its warnings. Run the verifier once with the latest inputs and all current parts in report order. Run this two-part example from the folder containing the scripts.
 
 Use a clean copy of the downloads. Stop on any error. / Utilisez une copie vierge des téléchargements. Arrêtez-vous à la moindre erreur.
 
