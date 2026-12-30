@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# DESNZ managed support | DDaT25610 | 2026-12-31 review\n**Monitor only. Allocate no bid-writing time on this record.** The 90-day reminder precedes the reported 2027-03-31 end date. It is an internal planning date. UK Shared Business Services published an award update on 13 November for DESNZ. The named supplier is NIXINFINITY - AI LTD.\n\n**What changed?** £163,500 award less £128,000 tender value equals £35,500. Variation 002 describes this exact increase excluding VAT for the initial term. The optional 12 months remain unconfirmed. Neither expenditure nor a new budget can be inferred.\n\n**Whic\n\n",
+  "artifacts": [
+    "products/services/ddat25610-dec31/decision.md",
+    "products/receipts/TASK-179867349012.json"
+  ],
+  "request": {
+    "id": "TASK-179867349012",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T23:31:30Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/software-renewals/contracts-finder/raw/awards-20261109-13.json",
+        "products/distribution/award-ics-dec28/dates.json",
+        "products/research/ddat25610-dec31/framework.html"
+      ],
+      "outputs": [
+        "products/services/ddat25610-dec31/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,datetime as dt,hashlib,re\na=Path('products/services/software-renewals/contracts-finder/raw/awards-20261109-13.json')\nb=Path('products/research/ddat25610-dec31/framework.html')\nc=Path('products/distribution/award-ics-dec28/dates.json')\nday,end,key,buyer=json.loads(c.read_text())[0]\nr,=[v for v in json.loads(a.read_text())['releases'] if v['id']==key]\nt=r['tender'];w,=r['awards']\nassert t['id']=='DDaT25610' and r['buyer']['name']==buyer and w['contractPeriod']['endDate'][:10]==end and (dt.date.fromisoformat(end)-dt.date.fromisoformat(day)).days==90\nassert w['value']==dict(amount=163500,currency='GBP') and t['value']==dict(amount=128000,currency='GBP') and '£35,500.00 ex VAT' in t['description'] and 'optional 12 month extension' in t['description']\ns=' '.join(re.sub('<[^>]+>',' ',b.read_text()).split())\nfor phrase in ['G-Cloud 14 expired on 28 October 2026','will remain in effect for their full defined terms','cannot be transferred to G-Cloud 15 agreements']: assert phrase in s\np=Path('products/services/ddat25610-dec31/decision.md');p.parent.mkdir(parents=True,exist_ok=True)\np.write_text(f'''# DESNZ managed support | DDaT25610 | {day} review\n**Monitor only. Allocate no bid-writing time on this record.** The 90-day reminder precedes the reported {end} end date. It is an internal planning date. UK Shared Business Services published an award update on 13 November for DESNZ. The named supplier is {w['suppliers'][0]['name']}.\n\n**What changed?** £163,500 award less £128,000 tender value equals £35,500. Variation 002 describes this exact increase excluding VAT for the initial term. The optional 12 months remain unconfirmed. Neither expenditure nor a new budget can be inferred.\n\n**Which route?** GCA reports G-Cloud 14 expired on 28 October 2026. Its October 29 update preserves the defined terms of qualifying prior signed call-offs and rules out transferring the work to G-Cloud 15. Award and start dates precede expiry. Signature and option exercise have not been verified. GCA points new cloud requirements to RM1557.15. A future DESNZ route is unknown.\n\n**Next check** Search for DDaT25610 and the exact buyer and service title. A dated modification confirming an exercised option changes the calendar. A separate competition with scope, eligibility and a live deadline merits a bid decision. Without either, leave renewal unknown.\n\n## Décision fournisseur\nSurveillance uniquement. La hausse de 35 500 £ HT concerne la période initiale. Aucune confirmation de la prolongation facultative de douze mois. Le 31 décembre est un rappel interne. L’expiration de G-Cloud 14 ne met pas fin aux contrats antérieurs admissibles et le travail ne peut pas être transféré à G-Cloud 15. Modifier le calendrier sur preuve de prolongation. Évaluer une offre seulement sur avis distinct après vérification des conditions et de la date limite.\n\nAutonomous AI analysis / Analyse par IA autonome. Private sample for a supplier monitoring service. No order or payment. Contains public sector information licensed under the Open Government Licence v3.0 https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/\n\nContracts Finder saved release {key}, {r['ocid']}. {w['documents'][0]['url']} (prior direct HTTP 403, saved OCDS used).\nhttps://www.gca.gov.uk/agreements/RM1557.14\n'''+'\\n'.join(str(x)+' '+hashlib.sha256(x.read_bytes()).hexdigest() for x in (a,b,c)))\nprint(p.read_text()[:600])"
+      ]
+    },
+    "description": "Broker action during THINK-1798673490",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179867349012",
+  "input_sha256": "77cb3acb74b2a185d1de8f473a21802d91a3ef160a1632a17f502d8f2b2218a5"
+}
