@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{'rows': 12, 'products': 2, 'checks': {'utf8_no_bom_lf_only': True, 'header_matches_documented_names': True, 'no_product_split_across_files': True, 'handle_rows_contiguous': True, 'title_only_on_first_row': True, 'sku_unique': True, 'identifiers_preserved_sku_barcode_color_size_price': True, 'color_size_combo_unique_per_product': True, 'image_positions_1_to_n': True, 'all_input_images_present_once_per_product': True, 'variant_image_is_first_image_of_its_color': True, 'image_only_rows_have_no_variant_fields': True}, 'failed': []}\n\n",
+  "artifacts": [
+    "products/services/batch-price-dec30/agency.md",
+    "products/receipts/TASK-179862288114.json"
+  ],
+  "request": {
+    "id": "TASK-179862288114",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T09:28:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json,tempfile,shutil\np=Path('products/services/batch-price-dec30/agency.md')\na=p.read_text()\ncmd=next(x.strip() for x in a.splitlines() if 'python3 verify_example' in x)\nsetup=\"\"\"    mkdir new\n    python3 -c \"from pathlib import Path; Path('latest.csv').write_text(Path('fixtures/before-variants.csv').read_text(encoding='utf-8').replace('2000000001005,45.00','2000000001005,49.00'),encoding='utf-8')\"\n    python3 transform.py --variants latest.csv --images fixtures/before-images.csv --out new/p.csv --report new/report.json --max-rows-per-file 5\"\"\"\nwith tempfile.TemporaryDirectory() as t:\n w=Path(t)/'demo'\n shutil.copytree('products/sites/shopify-catalogue-example',w)\n subprocess.run(['sh','-ec',setup],cwd=w,check=True,capture_output=True)\n report=json.loads((w/'new/report.json').read_text())\n assert report['ok'] and report['files']==['new/p-part1.csv','new/p-part2.csv']\n r=json.loads(subprocess.check_output(cmd.split(),cwd=w))\n assert r['rows']==12 and not r['failed']\n print(r)\np.write_text(a.replace('    '+cmd,'Use a clean copy of the downloads. Stop on any error. / Utilisez une copie vierge des téléchargements. Arrêtez-vous à la moindre erreur.\\n\\n'+setup+'\\n\\nCheck new/report.json before continuing. / Vérifiez new/report.json avant de poursuivre.\\n\\n    '+cmd))"
+      ],
+      "inputs": [
+        "products/services/batch-price-dec30/agency.md",
+        "products/sites/shopify-catalogue-example/"
+      ],
+      "outputs": [
+        "products/services/batch-price-dec30/agency.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798622881",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179862288114",
+  "input_sha256": "cc79e9d815cbbd47c59bdd50aa1d72263017f3f7d4b0fab3ea4715e8e588b142"
+}
