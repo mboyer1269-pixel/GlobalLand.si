@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "west.b64 Westchester Publishing Services : Editorial Composition & Digital Partner Blog Podcast Publishing Fact or Fiction: Getting Ready for ADA Title II – Podcast West []\n['https://westchesterpublishingservices.com/about-us/careers/', 'https://www.westchesterpublishingservices.com/about-us/careers/']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179867202119.json"
+  ],
+  "request": {
+    "id": "TASK-179867202119",
+    "type": "TOOL",
+    "submitted_by": "EDITORIAL_DELIVERY",
+    "created_at": "2026-12-30T23:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/editorial-xml-dec31/"
+      ],
+      "outputs": [],
+      "mission_id": "EDITORIAL-XML-DIRECT-COMMISSION-DEC31",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib\nd=Path(\"products/research/editorial-xml-dec31/\")\nfor f in list(d.glob('*.b64')):\n s=f.read_text() if f.suffix=='.html' else __import__('gzip').GzipFile(fileobj=__import__('io').BytesIO(__import__('base64').b64decode(f.read_text()))).read(2000000).decode('utf8','replace')\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>','',s))).split())\n print(f.name,t[:160],re.findall('(?i).{0,45}(?:freelanc|XML|JATS|contractor|work with us|join our team).{0,85}',t)[:10])\n print(sorted(set(x for x in re.findall('href=[\"\\']([^\"\\']+)',s) if re.search('career|freelanc|join-us|work-with|supplier|vacanc|jobs',x,re.I)))[:15])"
+      ]
+    },
+    "description": "Broker action during THINK-1798672021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179867202119",
+  "input_sha256": "4af65270c693d3c0db88be2aa52700d66e2f9cabae8b6b2022e2a20e0661f88b"
+}
