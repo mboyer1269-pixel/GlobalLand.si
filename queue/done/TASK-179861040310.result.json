@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "20 variant 3914 project. Bounded deliverable we are testing: for up to 20 variant rows plus their image rows, pasted as plain text with the input headers above (and optionally the Shopify CSV rows you produced), an inline plain-text rep\nduplicate SKU 1255  of its color. UTF-8, LF. Refuses to write (exit 2) on duplicate SKU, barcode or color+size, bad price, conflicting titles, duplicate handles or non-http image URLs. --max-rows-per-file splits without cutting a product. \nOn hand (current) 2167 ble) Committed (not editable) Available (not editable) On hand (current) On hand (new) strbry-jam Strawberry Jam Ottawa A-2-3 20 3 5 10 18 strbry-jam Strawberry Jam New York A-7-3 0 1 10 50 61 rspbry-jam Raspberry Jam Ot\ncombination 178  more than one option, such as size or color, and each combination of option values for a product can be a variant for that product. Variants can let you offer different versions of a product, such as sizes and colors, s\n{\"sha256\": \"033b8b84dd679d4df73c06d6043b19ef911f894b82dda30c0f1532ee496f64cb\", \"languages\": 2, \"groups\": [3, 4], \"totals\": [19, 19], \"stock_errors\": [2, 0], \"scope\": \"fictional offline checks only\"}\n\n\n",
+  "artifacts": [
+    "products/services/uniform-dec30/replay.json",
+    "products/receipts/TASK-179861040310.json"
+  ],
+  "request": {
+    "id": "TASK-179861040310",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2026-12-30T06:00:03Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,re\np=Path('products/services/uniform-dec30')\nfor f,terms in [('live',['20 variant','duplicate SKU']),('inventory',['On hand (current)']),('variants',['combination'])]:\n t=' '.join(re.sub('<[^>]+>',' ',(p/(f+'.html')).read_text()).split())\n for term in terms:\n  i=t.lower().find(term.lower());print(term,i,t[max(0,i-55):i+165])\na=subprocess.check_output(['python3',str(p/'test.py')],text=True)\n(p/'replay.json').write_text(a)\nprint(a)"
+      ],
+      "inputs": [
+        "products/services/uniform-dec30/",
+        "products/research/claim-dec30/sizes.py",
+        "products/sites/uniform-size-check/"
+      ],
+      "outputs": [
+        "products/services/uniform-dec30/replay.json"
+      ],
+      "mission_id": "UNIFORM-SIZE-COLLISION-DEC30"
+    },
+    "description": "Broker action during THINK-1798610403",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179861040310",
+  "input_sha256": "3117d34e37736d6853e9de12ec8617b24547ba0974817d2a53075e8827e21c03"
+}
