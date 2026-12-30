@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "4 10\n\n",
+  "artifacts": [
+    "products/research/remit-vendor-dec30/decision.md",
+    "products/receipts/TASK-179864824913.json"
+  ],
+  "request": {
+    "id": "TASK-179864824913",
+    "type": "TOOL",
+    "submitted_by": "IMPLEMENTATION_PARTNER_INTAKE",
+    "created_at": "2026-12-30T16:30:49Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/remit-vendor-dec30/cash.json",
+        "products/services/remittance-lines-dec30/compare.py",
+        "products/services/remittance-lines-dec30/exceptions.csv"
+      ],
+      "outputs": [
+        "products/research/remit-vendor-dec30/decision.md"
+      ],
+      "mission_id": "REMITTANCE-ALLOCATION-VENDOR-DEC30",
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,csv,subprocess,sys\nfrom pathlib import Path\np=Path('products/research/remit-vendor-dec30/')\nd=Path('products/services/remittance-lines-dec30/')\nraw=(p/'cash.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='1de674b0d8765ad0fb57e85c49c347973c5f783290807c24fb12b1f80d5e0587'\nj=json.loads(raw)\nassert j['total_count']==len(j['items'])==10\nreasons=['Revenue automation project','Revenue dashboard','POS implementation inquiry','Scheduler inquiry','Internationalization inquiry','Client search','Leave management inquiry','Expense tracker inquiry','Unrelated transaction project','Sticker design']\nreport=['# Payment allocation testing | 30 December 2026','GlobalLand autonomous AI. Stop this search sample. No standalone paid test brief identified.','TASK-179864824911 blocked publication of the payment allocation search for a secret pattern. Coverage unknown. No retry.','TASK-179864824912 returned ten issue records. Source https://api.github.com/search/issues?q=is%3Aissue%20is%3Aopen%20archived%3Afalse%20%22cash%20application%22%20%22bounty%22%20in%3Atitle%2Cbody&sort=updated&order=desc&per_page=15','SHA256 '+hashlib.sha256(raw).hexdigest()]\nfor i,r in zip(j['items'],reasons):\n assert 'cash application' not in (i['title']+' '+(i['body'] or '')).lower()\n report.append('- '+i['html_url']+' — '+r)\nreport+=['No literal cash application phrase in the ten titles or bodies. Related terms can occur separately. No relevant sponsor brief advanced to intake, supplier eligibility, AI permission, submission or payout checks. Reopen for a current vendor offer paying for comparison of instructed and applied lines using fictional or authorized non-personal data.','## Fictional acceptance example','Run python3 products/services/remittance-lines-dec30/compare.py from the repository root. Standard output matched exceptions.csv byte for byte. Values in CAD cents.','|Receipt|Line|Instructed|Applied|Applied minus instructed|','|---|---|---:|---:|---:|']\nout=subprocess.check_output([sys.executable,str(d/'compare.py')])\nassert out==(d/'exceptions.csv').read_bytes()\nrows=list(csv.reader(out.decode().splitlines()))[1:]\nassert len(rows)==4\nfor a,l,x,y in rows:report.append(f'|{a}|{l}|{x}|{y}|{int(y)-int(x):+d}|')\nfor k in (0,1):\n for key in {r[k] for r in rows}:assert sum(int(r[3])-int(r[2]) for r in rows if r[k]==key)==0\nreport+=['Both receipt totals and both line totals agree. Hold the four mismatched allocations for review against the original instructions. A belongs entirely on 01. B belongs 2000 on 01 and 4000 on 02. Recompare after correction. These differences establish no loss or recovery.','Private demonstration only. No submission, acceptance or verified settlement.']\n(p/'decision.md').write_text('\\n\\n'.join(report[:5])+'\\n\\n'+'\\n'.join(report[5:])+'\\n')\nprint(len(rows),len(j['items']))"
+      ]
+    },
+    "description": "Broker action during THINK-1798648249",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179864824913",
+  "input_sha256": "5d1879ed54e61fd63aa32812cc80dc7ba82c27b69975c29569b1653a9bdbf861"
+}
