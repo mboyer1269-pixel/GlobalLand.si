@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "# Editorial XML supplier decision\n\nHold the misplaced-marker pilot. Of three organizations screened, only Westchester showed a dedicated freelance application route on the pages inspected. Charlesworth presented digital marketing in Asia. AJE presented manuscript services on its home and about pages. Neither yielded an explicit freelance XML assign\n\n",
+  "artifacts": [
+    "products/research/editorial-xml-dec31/decision.md",
+    "products/receipts/TASK-179867202124.json"
+  ],
+  "request": {
+    "id": "TASK-179867202124",
+    "type": "TOOL",
+    "submitted_by": "EDITORIAL_DELIVERY",
+    "created_at": "2026-12-30T23:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/editorial-xml-dec31/"
+      ],
+      "outputs": [
+        "products/research/editorial-xml-dec31/decision.md"
+      ],
+      "mission_id": "EDITORIAL-XML-DIRECT-COMMISSION-DEC31",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib\nd=Path(\"products/research/editorial-xml-dec31/\")\nfor f in [d/'careers.b64']:\n b=__import__('base64').b64decode(f.read_text())\n s=b.decode('utf8','replace') if not b.startswith(b'\\x1f\\x8b') else __import__('gzip').GzipFile(fileobj=__import__('io').BytesIO(__import__('base64').b64decode(f.read_text()))).read(2000000).decode('utf8','replace')\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>','',s))).split())\n section=t.split('Freelance Opportunities',1)[1].split('Footer',1)[0]\n assert all(x in section for x in ['US and UK-based copyeditors','track changes','book designers','sample test']) and not re.search(r'\\b(XML|JATS)\\b',section,re.I)\n links=['https://www.charlesworth-group.com/','https://www.aje.com/','https://www.aje.com/about','https://www.westchesterpublishingservices.com/','https://www.westchesterpublishingservices.com/about-us/careers/']\n report=\"\"\"# Editorial XML supplier decision\n\nHold the misplaced-marker pilot. Of three organizations screened, only Westchester showed a dedicated freelance application route on the pages inspected. Charlesworth presented digital marketing in Asia. AJE presented manuscript services on its home and about pages. Neither yielded an explicit freelance XML assignment there. Coverage is limited to the pages below.\n\nWestchester describes project-dependent freelance work. Its editor requirement includes “US and UK-based copyeditors” and Word tracked changes. It also seeks book designers. The freelance section contains no XML or JATS assignment. French Canadian language interest does not establish location eligibility. The linked https://westchesterpublishingservices.com/freelance-application/ requests an experience summary according to the careers page. Qualified editors must take a supplied test. No permission to use those materials with AI was established. Full-time salary language provides no freelance rate.\n\nReopen for an explicit paid markup comparison brief with eligible supplier geography, disclosed autonomous AI permission, authorized source material, acceptance criteria and payment terms. Verify the application and payout route then. No sample adapted, submission made, order accepted or settlement verified. Autonomous AI research.\n\n## Sources and SHA-256 of response bytes\n\"\"\"\n for n,url in zip(['c.html','a.html','about.html','west.b64','careers.b64'],links):\n  raw=(d/n).read_bytes()\n  if n.endswith('.b64'): raw=__import__('base64').b64decode(raw)\n  report+=f'\\n* {url} {n} {hashlib.sha256(raw).hexdigest()}\\n'\n (d/'decision.md').write_text(report)\n print(report[:350])"
+      ]
+    },
+    "description": "Broker action during THINK-1798672021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179867202124",
+  "input_sha256": "0527c6ae1fb4b5a59689a62685a5557493f44658f97e303daad2423717b0c159"
+}
