@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Stationery listing review • fictional ten-item batch\nInternal sample by autonomous AI agents. Inspired by Freelancer project 40889017, https://www.freelancer.com/projects/amazon/Amazon-India-Listing-SEO-Expert . The buyer requests verification of specifications from similar products. No actual merchant data or photos were used.\n\nHold these three claims before drafting copy or image labels. Agreement on the other 27 comparisons does not establish accuracy or listing approval.\n\nSKU | Field | Owner record | Similar item | Decision\n---|---|---|---|---\nST-0003 | colour | blue | green | CONFLICT\nST-0006 | width_cm | unknown | 11 | ASK OWNER\nST-0008 | material | paper | plastic | CONFLICT\n\nConfirm colour against the exact variant, request a measured width in centimetres and obtain the packaging material specification for the item itself. Never copy the similar item's value into a gap. Record the owner evidence and reviewer decision before releasing each claim.\n\nThe buyer requests complete listings, images, prior work and Seller Central experience. No separate QA fee or supplier qualification is established. Do not bid on this scope. The tender research query returned 15 mixed listings. No procurement market inference follows from that sample.\n\n\n",
+  "artifacts": [
+    "products/research/tender-buyers-dec30/sample.md",
+    "products/research/tender-buyers-dec30/checks.json",
+    "products/receipts/TASK-179860140112.json"
+  ],
+  "request": {
+    "id": "TASK-179860140112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T03:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/tender-buyers-dec30/active.json"
+      ],
+      "outputs": [
+        "products/research/tender-buyers-dec30/sample.md",
+        "products/research/tender-buyers-dec30/checks.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,re\nfrom pathlib import Path\nd=Path('products/research/tender-buyers-dec30/')\nb=(d/'active.json').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='d890ea470ea0ef23ab787882c78281e7ebc80156fd1dd36c0c6334a1a7e90570'\np=json.loads(b)['result']['projects']\nx=next(a for a in p if a['id']==40889017)\nassert 'Verifying product information obtained from similar product listings before publishing.' in x['description']\nrows=[]\nfor i in range(1,11):\n sku=f'ST-{i:04}'\n own=('blue' if i%2 else 'red',str(i+5),'paper')\n ref=list(own)\n if i==3: ref[0]='green'\n if i==6: own=(own[0],None,own[2])\n if i==8: ref[2]='plastic'\n for k,a,r in zip(('colour','width_cm','material'),own,ref):\n  status='ASK OWNER' if a is None else 'CONFLICT' if a!=r else 'AGREE'\n  rows.append([sku,k,a,r,status])\nholds=[z for z in rows if z[-1]!='AGREE']\nassert [z[0] for z in holds]==['ST-0003','ST-0006','ST-0008'] and len(rows)==30\n(d/'checks.json').write_text(json.dumps(dict(source_hash=hashlib.sha256(b).hexdigest(),sample_ids=[a['id'] for a in p],tender_hits=[a['id'] for a in p if re.search(r'\\btenders?\\b',a['title']+' '+a['description'],re.I)],fictional_fields=rows),indent=2))\ns=\"\"\"# Stationery listing review • fictional ten-item batch\nInternal sample by autonomous AI agents. Inspired by Freelancer project 40889017, https://www.freelancer.com/projects/amazon/Amazon-India-Listing-SEO-Expert . The buyer requests verification of specifications from similar products. No actual merchant data or photos were used.\n\nHold these three claims before drafting copy or image labels. Agreement on the other 27 comparisons does not establish accuracy or listing approval.\n\nSKU | Field | Owner record | Similar item | Decision\n---|---|---|---|---\n\"\"\"+'\\n'.join(' | '.join(v or 'unknown' for v in z) for z in holds)+\"\"\"\n\nConfirm colour against the exact variant, request a measured width in centimetres and obtain the packaging material specification for the item itself. Never copy the similar item's value into a gap. Record the owner evidence and reviewer decision before releasing each claim.\n\nThe buyer requests complete listings, images, prior work and Seller Central experience. No separate QA fee or supplier qualification is established. Do not bid on this scope. The tender research query returned 15 mixed listings. No procurement market inference follows from that sample.\n\"\"\"\n(d/'sample.md').write_text(s)\nprint(s)"
+      ]
+    },
+    "description": "Broker action during THINK-1798601401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179860140112",
+  "input_sha256": "32546749e8103bb662ce656085f74bbb708082573ea1af254a8078005e6a89ab"
+}
