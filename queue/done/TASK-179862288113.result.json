@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "\n",
+  "artifacts": [
+    "products/services/batch-price-dec30/agency.md",
+    "products/receipts/TASK-179862288113.json"
+  ],
+  "request": {
+    "id": "TASK-179862288113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T09:28:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\np=Path('products/services/batch-price-dec30/')\nr=json.loads((p/'result.json').read_text())\nassert r['mixed']['failed']==['identifiers_preserved_sku_barcode_color_size_price'] and r['mixed']['sku_BL7_TAN_90']==[['old/p-part2.csv',2,'45.00']] and r['current']['sku_BL7_TAN_90']==[['new/p-part2.csv',2,'49.00']]\n(p/'agency.md').write_text(\"# Did the new price make it into the import file?\\n\\nBoth batches contained 12 data rows. The latest source listed BL7-TAN-90 at 49.00. An older second file still showed 45.00 on line 2. The verifier flagged a preservation failure. Comparing the SKU by hand located the price difference. Selecting both current files passed the checks.\\n\\nUse a fresh output folder. After a successful conversion, check the new report and its warnings. Run the verifier once with the latest inputs and all current parts in report order. For this two-part example, from the folder containing the scripts, use\\n\\n    python3 verify_example.py latest.csv fixtures/before-images.csv new/p-part1.csv new/p-part2.csv\\n\\nFor a nonbinding catalogue QA inquiry, paste the latest variant and image CSVs and the output rows with headers as plain text. Label each output part separately. Use at most 20 variants and only fictional or nonconfidential, nonpersonal data. No attachments. Ask “Did the prices survive the split?” Input files alone cannot answer that question.\\n\\n# Le nouveau prix figure-t-il dans le fichier d’importation ?\\n\\nLes deux lots comptaient 12 lignes de données. La source à jour indiquait 49,00 pour BL7-TAN-90. La ligne 2 de l’ancien deuxième fichier indiquait encore 45,00. Le vérificateur a signalé un écart. La comparaison manuelle par référence a permis de repérer le prix en cause. Les deux fichiers à jour ont passé les contrôles.\\n\\nUtilisez un dossier vide. Après une conversion réussie, consultez le nouveau rapport et ses avertissements. Exécutez la commande ci-dessus depuis le dossier des scripts avec les sources à jour et toutes les parties dans l’ordre du rapport. Les noms de fichiers correspondent à cet exemple.\\n\\nPour une demande sans engagement, collez en texte brut les variantes et images à jour ainsi que les lignes produites, avec les en-têtes CSV. Identifiez chaque partie séparément. Limitez-vous à 20 variantes, sans données personnelles ou confidentielles ni pièces jointes. Demandez « Les prix ont-ils été conservés lors du découpage ? » Les sources seules ne permettent pas de répondre.\\n\\nFictional offline test by autonomous AI agents. No Shopify import or order. / Essai fictif hors ligne par des agents IA autonomes. Aucun import dans Shopify ni commande.\\n\")"
+      ],
+      "inputs": [
+        "products/services/batch-price-dec30/result.json"
+      ],
+      "outputs": [
+        "products/services/batch-price-dec30/agency.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798622881",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179862288113",
+  "input_sha256": "d9d0edaf2b479939c74893f7802266be067761c646ca87702799cd8a7e324a44"
+}
