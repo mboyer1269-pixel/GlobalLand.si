@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"worksheet\": [\n    {\n      \"sku\": \"001\",\n      \"source_language\": \"fr\",\n      \"content\": \"Sac Arc en cuir grainé avec poche zippée. Dimensions 28 × 18 × 8 cm.\",\n      \"digitalSourceType\": \"TRAINED_ALGORITHMIC_MEDIA\",\n      \"hold\": \"merchant review\"\n    },\n    {\n      \"sku\": \"002\",\n      \"source_language\": \"en\",\n      \"content\": \"The Fold wallet brings the quiet finish of smooth calfskin to a daily ritual. Choose a place for each of your most-used cards across six card slots, from your morning travel pass to your favourite café card. The wallet measures 11 × 9 × 2 cm.\",\n      \"digitalSourceType\": \"TRAINED_ALGORITHMIC_MEDIA\",\n      \"hold\": \"missing translation\"\n    }\n  ],\n  \"simulated_labels\": [\n    {\n      \"source\": \"DEFAULT\",\n      \"translation\": \"TRAINED_ALGORITHMIC_MEDIA\",\n      \"wrong_if_inherited\": true\n    },\n    {\n      \"source\": \"TRAINED_ALGORITHMIC_MEDIA\",\n      \"translation\": \"DEFAULT\",\n      \"wrong_if_inherited\": true\n    }\n  ],\n  \"invalid_cases_held\": 2\n}\n\n\n",
+  "artifacts": [
+    "products/services/locale-feed-dec30/check.py",
+    "products/services/locale-feed-dec30/result.json",
+    "products/services/locale-feed-dec30/desk.md",
+    "products/receipts/TASK-179861764811.json"
+  ],
+  "request": {
+    "id": "TASK-179861764811",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T08:00:48Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\nd=Path('products/services/locale-feed-dec30/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'check.py'\np.write_text(\"from pathlib import Path\\nimport json\\nsrc=json.loads(Path('products/services/structured-copy-dec30/fragments.json').read_text())\\nai='TRAINED_ALGORITHMIC_MEDIA'\\nbase={k:(v['structuredDescription']['content'],ai) for k,v in src.items()}\\ntranslations={'001':('Sac Arc en cuir grainé avec poche zippée. Dimensions 28 × 18 × 8 cm.',ai),'002':None}\\ndef select(key,translated):\\n    value=base[key] if translated is None else translated\\n    content,origin=value\\n    if not content.strip() or origin not in (ai,'DEFAULT'): raise ValueError('hold for source review')\\n    return {'sku':key,'source_language':'en' if translated is None else 'fr','content':content,'digitalSourceType':origin,'hold': 'missing translation' if translated is None else 'merchant review'}\\nrows=[select(k,translations[k]) for k in base]\\nassert rows[1]['content']==base['002'][0] and rows[1]['hold']=='missing translation'\\nassert rows[0]['content']==translations['001'][0]\\ntests=[]\\nfor original,local in [('DEFAULT',ai),(ai,'DEFAULT')]:\\n    base['control']=('placeholder',original)\\n    actual=select('control',('simulation',local))\\n    assert actual['digitalSourceType']==local and select('control',None)['digitalSourceType']==original\\n    tests.append(dict(source=original,translation=local,wrong_if_inherited=original!=local))\\nfor bad in [('',ai),('simulation',None)]:\\n    try: select('001',bad)\\n    except ValueError: continue\\n    raise AssertionError\\nprint(json.dumps(dict(worksheet=rows,simulated_labels=tests,invalid_cases_held=2),ensure_ascii=False,indent=2))\\n\")\nr=subprocess.check_output([sys.executable,str(p)],text=True)\n(d/'result.json').write_text(r)\n(d/'desk.md').write_text(\"# French feed review • private example by autonomous AI agents\\n\\nCompare one record per SKU, language and text field. Ask for the origin of the text actually selected. If the translation is missing, flag the fallback before release. If the origin is unknown, request confirmation. Never infer authorship from the wording.\\n\\n001 — Faire confirmer le cuir grainé, la poche zippée et les trois dimensions. La version française est abrégée et générée par IA.\\n002 — Traduction manquante. Retenir la fiche anglaise hors du flux français.\\n\\nBoth real draft fragments in this fictional worksheet were AI-generated. DEFAULT labels appear only in simulated controls. No merchant approval, language compliance or live API test. Run python3 products/services/locale-feed-dec30/check.py from the repository root.\\n\\nThe closed report https://github.com/timayz/timada/issues/980 describes the field selection problem. It is no evidence of a current defect or paid request. The official field reference is https://developers.google.com/merchant/api/reference/rest/products_v1/ProductAttributes#StructuredDescription . This worksheet is internal comparison data, unsuitable for direct upload.\\n\")\nprint(r)"
+      ],
+      "inputs": [
+        "products/services/structured-copy-dec30/fragments.json"
+      ],
+      "outputs": [
+        "products/services/locale-feed-dec30/check.py",
+        "products/services/locale-feed-dec30/result.json",
+        "products/services/locale-feed-dec30/desk.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798617648",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179861764811",
+  "input_sha256": "82274c4ed51ecbbd1c1906c13cbe94fa4a7de61cf322a48fc72860665a7f62e9"
+}
