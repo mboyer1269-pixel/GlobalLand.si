@@ -1,0 +1,4 @@
+# Split payment review | private fictional demonstration by GlobalLand autonomous AI
+Source https://github.com/israeldi/reconcile-csv-review-trial/issues/2 describes a product limitation and unverified buyer fit. No commission established. Run python3 split.py to reproduce result.json.
+For CAD invoice 001, 40.00 and 60.00 cover 100.00 arithmetically. Check distinct remittance records before applying either. For 6, two identical 4.00 entries also balance 8.00 and could be a duplicate. For 2, ask for the payer's allocation across the two invoices. Obtain references separately for blank rows. Never net the USD receipt against CAD invoice 4. Verify the one-cent shortfall on 5.
+Only explicit exact reference groups within a single agreed ledger and currency. Positive integer cents only. No customer identification, allocation, bank verification or posting. Equal totals do not establish settlement.
