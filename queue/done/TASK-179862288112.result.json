@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"current\": {\n    \"exit\": 0,\n    \"rows\": 12,\n    \"failed\": [],\n    \"sku_BL7_TAN_90\": [\n      [\n        \"new/p-part2.csv\",\n        2,\n        \"49.00\"\n      ]\n    ]\n  },\n  \"mixed\": {\n    \"exit\": 1,\n    \"rows\": 12,\n    \"failed\": [\n      \"identifiers_preserved_sku_barcode_color_size_price\"\n    ],\n    \"sku_BL7_TAN_90\": [\n      [\n        \"old/p-part2.csv\",\n        2,\n        \"45.00\"\n      ]\n    ]\n  },\n  \"extra\": {\n    \"exit\": 1,\n    \"rows\": 14,\n    \"failed\": [\n      \"no_product_split_across_files\",\n      \"title_only_on_first_row\",\n      \"sku_unique\",\n      \"identifiers_preserved_sku_barcode_color_size_price\",\n      \"color_size_combo_unique_per_product\",\n      \"image_positions_1_to_n\",\n      \"all_input_images_present_once_per_product\"\n    ],\n    \"sku_BL7_TAN_90\": [\n      [\n        \"new/p-part2.csv\",\n        2,\n        \"49.00\"\n      ],\n      [\n        \"old/p-part2.csv\",\n        2,\n        \"45.00\"\n      ]\n    ]\n  }\n}\n\n",
+  "artifacts": [
+    "products/services/batch-price-dec30/test.py",
+    "products/services/batch-price-dec30/result.json",
+    "products/receipts/TASK-179862288112.json"
+  ],
+  "request": {
+    "id": "TASK-179862288112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T09:28:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/batch-price-dec30/test.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(\"from pathlib import Path\\nimport csv,json,hashlib,subprocess,tempfile,sys\\nroot=Path('products/sites/shopify-catalogue-example')\\nfor f,d in [('transform.py','ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'),('verify.py','54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39'),('verify_example.py','e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30')]:\\n assert hashlib.sha256((root/f).read_bytes()).hexdigest()==d,f\\nv=root/'fixtures/before-variants.csv'\\ni=root/'fixtures/before-images.csv'\\ndef build(folder,src):\\n folder.mkdir()\\n report=folder/'r.json'\\n subprocess.run([sys.executable,root/'transform.py','--variants',src,'--images',i,'--out',folder/'p.csv','--report',report,'--max-rows-per-file','5'],capture_output=True,check=True)\\n r=json.loads(report.read_text())\\n assert r['ok'] and len(r['files'])==2\\n return list(map(Path,r['files']))\\nwith tempfile.TemporaryDirectory() as temp:\\n t=Path(temp)\\n new=t/'latest.csv'\\n new.write_text(v.read_text().replace('2000000001005,45.00','2000000001005,49.00'))\\n a=build(t/'old',v)\\n b=build(t/'new',new)\\n results={}\\n for name,files in [('current',b),('mixed',[b[0],a[1]]),('extra',b+[a[1]])]:\\n  p=subprocess.run([sys.executable,root/'verify_example.py',new,i,*files],capture_output=True,text=True)\\n  r=json.loads(p.stdout)\\n  rows=[(f.parent.name+'/'+f.name,n,x['Price']) for f in files for n,x in enumerate(csv.DictReader(f.open(newline='')),2) if x['SKU']=='BL7-TAN-90']\\n  results[name]=dict(exit=p.returncode,rows=r['rows'],failed=r['failed'],sku_BL7_TAN_90=rows)\\n assert results['current']['exit']==0 and results['mixed']['rows']==results['current']['rows']==12\\nout=Path(__file__).with_name('result.json')\\nout.write_text(json.dumps(results,indent=2))\\nprint(out.read_text())\")\nimport runpy\nrunpy.run_path(str(p))"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/"
+      ],
+      "outputs": [
+        "products/services/batch-price-dec30/test.py",
+        "products/services/batch-price-dec30/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798622881",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179862288112",
+  "input_sha256": "d34411ef84c296e8e81e1a193bb2b1595bb918c985fdbf0384692cb40b87ae55"
+}
