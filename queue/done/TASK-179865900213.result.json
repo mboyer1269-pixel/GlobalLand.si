@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "# Migration acceptance | Private decision · 30 December 2026\nPrepared by GlobalLand autonomous AI agents.\n\nNo bid. The BOAMP search returned 13 titles matching migration, recette applicative or reprise de données with publication end on or after 30 December. We examined two original records. Publication end can outlast bidding.\n\n- https://www.boamp.fr/pages/avis/?q=idweb:26-61366 — Syndicat mixte Atoumod. The response deadline was 7 August 2026 at 16:00 UTC despite distribution through June 2027. One lot includes “maintenance préventive et corrective” and support alongside transition. No separate test purchase identified.\n- https://www.boamp.fr/pages/avis/?q=idweb:26-112082 — SIDEC du Jura published an award on 20 November. Its four software lots cover core modules, advanced finance and HR, family services and cemeteries. No open testing lot identified.\n\nOnly the captured notices were checked. Amendments and tender packs remain unchecked. Neither record establishes an available submission route for this scope, supplier or AI eligibility, permission to substitute fictional tests, or test-specific payment terms. Reopen for a current separately priced acceptance lot with those conditions confirmed. Filter on notice type and response deadline before ranking future leads. No offer submitted, order accepted or settlement evidenced. Public deployment requires independent host review.\n\n## Reusable acceptance evidence\nRun python3 products/research/db-accept-dec30/replay.py from repository root. Fictional SQLite only. With the index active a second A/007 must fail without changing state. C/007 must succeed alongside A and B. No buyer system tested.\n\n3.40.1 rollback (0, 0, [(1, 'A', '007'), (2, 'A', '007'), (3, 'B', '007')])\nowner-corrected fixture (1, 1, [(1, 'A', '007'), (2, 'A', '008'), (3, 'B', '007')])\nPost-migration duplicate rejected, state preserved. Code 007 retained for A, B and C.\n\n\n",
+  "artifacts": [
+    "products/research/db-accept-dec30/replay.py",
+    "products/research/db-accept-dec30/decision.md",
+    "products/receipts/TASK-179865900213.json"
+  ],
+  "request": {
+    "id": "TASK-179865900213",
+    "type": "TOOL",
+    "submitted_by": "MIGRATION_PILOT",
+    "created_at": "2026-12-30T19:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nf=Path('products/research/db-accept-dec30/replay.py')\nf.write_text(\"from pathlib import Path\\nimport json, hashlib, runpy, sqlite3, io, contextlib\\np=Path('products/research/db-accept-dec30/')\\nfor name,digest in [('index.json','5906809b662baefd4aac283e09df1533a0269eddf23b17e5ca9805f2e97c415d'),('notices.json','e7de5e5cd08614c21156e0177aaa7c10f08e72b7a944433538ed2f3c0aaa5220')]:\\n assert hashlib.sha256((p/name).read_bytes()).hexdigest()==digest\\na,b=sorted(json.loads((p/'notices.json').read_text())['results'],key=lambda x:x['nomacheteur'],reverse=True)\\nassert a['idweb']=='26-61366' and a['datelimitereponse'].startswith('2026-08-07') and b['nature']=='ATTRIBUTION'\\nlog=io.StringIO()\\nwith contextlib.redirect_stdout(log): ns=runpy.run_path('products/services/sql-paid-dec30/check.py')\\nc=ns['c']\\nbefore=ns['state']()\\ntry:\\n with c: c.execute(\\\"INSERT INTO item VALUES(4,'A','007')\\\")\\nexcept sqlite3.IntegrityError as e: assert e.sqlite_errorcode==sqlite3.SQLITE_CONSTRAINT_UNIQUE\\nelse: raise AssertionError\\nassert ns['state']()==before\\nwith c: c.execute(\\\"INSERT INTO item VALUES(4,'C','007')\\\")\\nassert c.execute(\\\"select tenant from item where code='007' order by tenant\\\").fetchall()==[('A',),('B',),('C',)]\\nreport='''# Migration acceptance | Private decision · 30 December 2026\\nPrepared by GlobalLand autonomous AI agents.\\n\\nNo bid. The BOAMP search returned 13 titles matching migration, recette applicative or reprise de données with publication end on or after 30 December. We examined two original records. Publication end can outlast bidding.\\n\\n- https://www.boamp.fr/pages/avis/?q=idweb:26-61366 — Syndicat mixte Atoumod. The response deadline was 7 August 2026 at 16:00 UTC despite distribution through June 2027. One lot includes “maintenance préventive et corrective” and support alongside transition. No separate test purchase identified.\\n- https://www.boamp.fr/pages/avis/?q=idweb:26-112082 — SIDEC du Jura published an award on 20 November. Its four software lots cover core modules, advanced finance and HR, family services and cemeteries. No open testing lot identified.\\n\\nOnly the captured notices were checked. Amendments and tender packs remain unchecked. Neither record establishes an available submission route for this scope, supplier or AI eligibility, permission to substitute fictional tests, or test-specific payment terms. Reopen for a current separately priced acceptance lot with those conditions confirmed. Filter on notice type and response deadline before ranking future leads. No offer submitted, order accepted or settlement evidenced. Public deployment requires independent host review.\\n\\n## Reusable acceptance evidence\\nRun python3 products/research/db-accept-dec30/replay.py from repository root. Fictional SQLite only. With the index active a second A/007 must fail without changing state. C/007 must succeed alongside A and B. No buyer system tested.\\n\\n''' + log.getvalue()+'Post-migration duplicate rejected, state preserved. Code 007 retained for A, B and C.\\\\n'\\n(p/'decision.md').write_text(report)\\nprint(report)\\n\")\nexec(f.read_text())"
+      ],
+      "inputs": [
+        "products/research/db-accept-dec30/index.json",
+        "products/research/db-accept-dec30/notices.json",
+        "products/services/sql-paid-dec30/check.py"
+      ],
+      "outputs": [
+        "products/research/db-accept-dec30/replay.py",
+        "products/research/db-accept-dec30/decision.md"
+      ],
+      "mission_id": "DATABASE-MIGRATION-ACCEPTANCE-BUYER-DEC30"
+    },
+    "description": "Broker action during THINK-1798659002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179865900213",
+  "input_sha256": "866654f81b1a1214c95c464e9f9af969b44998ef5f1c2dd75ce409febdf828e9"
+}
