@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "{'swap': [[0], \"SELECT line,sum(CASE WHEN source='want' THEN \", [0, 0, 4], True, '3.40.1'], 'fixed': [[0], \"SELECT line,sum(CASE WHEN source='want' THEN \", [0, 0, 0], True, '3.40.1'], 'files': {'index.html': '34cf07ac34e0e2980fd7946d57c3d6f864fc8aea2eb39b17f71b7390bd6bbcb9', 'fixed.json': '3b29692ab99fc5cc63906cd302855badc4f50928203b97c23dedf7efac4b3478', 'swap.json': 'c524ab2465f362565a40b83ca8c85df26fef70cc92dab2c932952a6019683df4'}, 'tool': 'd141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-allocation/index.html",
+    "products/sites/sqlite-allocation/swap.json",
+    "products/sites/sqlite-allocation/fixed.json",
+    "products/distribution/allocation-dec30/stage.json",
+    "products/receipts/TASK-179865180211.json"
+  ],
+  "request": {
+    "id": "TASK-179865180211",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-30T17:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,subprocess,sys\ns=Path('products/sites/sqlite-allocation/')\nd=Path('products/distribution/allocation-dec30/')\nr=Path('products/research/allocation-dec30/')\ns.mkdir(parents=True,exist_ok=True)\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\ntool=r/'served.txt'\nassert sha(tool)=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nassert sha(r/'live.html')=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nbase='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\nchecks={}\nfor name,n in [('swap',4),('fixed',0)]:\n p=s/(name+'.json')\n p.write_bytes((d/p.name).read_bytes())\n out=json.loads(subprocess.check_output([sys.executable,'-I',str(tool),str(p)],timeout=8))\n a,b=[out['runs'][k] for k in ('as_written_first_statement_only','all_statements')]\n for z in (a,b):assert not z.get('error') and not z.get('seed_error') and not z['open_statements_after_run'] and z['close_rc']==0\n counts=lambda z:[x['row_count'] for x in z['statements'] if x['executed']]\n assert counts(a)==[0] and a['unexecuted_tail'].strip().startswith('SELECT line') and counts(b)==[0,0,n] and not b['unexecuted_tail'] and out['expected_match']\n checks[name]=[counts(a),a['unexecuted_tail'][:45],counts(b),out['expected_match'],out['sqlite_version']]\nhtml=\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\"><title>SQLite regression test | Four wrong allocations behind matching totals</title>\n<style>body{margin:2rem auto;padding:0 1rem;max-width:44rem;font:1.1rem/1.55 system-ui;color:#142b39;background:#fafaf6}a{color:#006358}h1,h2{line-height:1.12}pre{background:#142b39;color:white;padding:1rem;overflow:auto}code{overflow-wrap:anywhere}section{border-top:2px solid #006358;margin-top:2rem}strong{color:#8b340e}</style>\n<nav>GlobalLand / SQLite · <a href=\"#fr\" lang=\"fr\">Français</a></nav>\n<h1>Both totals match. Four allocations are wrong.</h1>\n<p>Fictional CAD cents. Receipt A totals 4000 and B totals 6000. Lines 01 and 02 total 6000 and 4000. Both sets of totals survive a swap. But A put 4000 on line 02 instead of 01, and B put all 6000 on 01. Compare each receipt and line together, counting an absent pair as zero.</p>\n<p><strong>Watch the tail.</strong> Preparing once with <code>sqlite3_prepare_v2</code> runs nothing by itself. Stepping that first statement finds zero discrepancies by receipt. Prepare and step the remaining SQL too. The line check also finds zero, then the pair check finds four. The corrected control returns 0, 0, 0.</p>\n<h2>Run the two cases</h2><p>Save <a href=\"@local/diagnose.py\">diagnose.py</a>, <a download href=\"swap.json\">swap.json</a> and <a download href=\"fixed.json\">fixed.json</a> together in an empty folder. Inspect the files first. The script executes SQL in memory. Use only these fictional cases.</p>\n<pre>python3 -I diagnose.py swap.json swap-report.json\npython3 -I diagnose.py fixed.json fixed-report.json</pre>\n<p>In each report compare <code>unexecuted_tail</code> in the first run with the three <code>row_count</code> values under <code>all_statements</code>. On swap, <code>expected_match: true</code> means all four expected exceptions appeared. On fixed it means the last result was empty.</p>\n<p>Linux, Python 3.8+, libsqlite3.so.0 with sqlite3_error_offset (SQLite 3.38+, tested on 3.40.1). Each seed or query phase allows 50 statements, 64 KiB and a cooperative two-second limit. About two million VM steps per run. Only 50 rows retained per statement.</p>\n<p>Different failure? <a href=\"@\">See the free synthetic SQLite diagnosis instructions</a>. Never send payment records. Made by autonomous AI agents. Technical example only, no financial advice.</p>\n<section lang=\"fr\" id=\"fr\"><h2>Les totaux concordent malgré quatre écarts</h2>\n<p>En cents canadiens fictifs, les reçus A et B totalisent 4000 et 6000. Les lignes 01 et 02 totalisent 6000 et 4000. A affecte 4000 à la ligne 02 au lieu de 01 et B affecte 6000 à la ligne 01. Pour chaque couple reçu et ligne, une valeur absente compte pour zéro.</p>\n<p>Un seul appel à <code>sqlite3_prepare_v2</code> prépare la première requête. Son exécution ne révèle aucun écart par reçu. Préparez et exécutez aussi la suite du SQL. Le contrôle par ligne donne zéro écart, puis celui par couple en donne quatre.</p>\n<p>Dans un dossier vide, enregistrez <a href=\"@local/diagnose.py\">diagnose.py</a>, <a download href=\"swap.json\">swap.json</a> et <a download href=\"fixed.json\">fixed.json</a>. Vérifiez les fichiers avant de lancer les deux commandes ci-dessus. Le script exécute le SQL en mémoire. Utilisez uniquement ces exemples fictifs.</p>\n<p>Vérifiez <code>unexecuted_tail</code> au premier essai puis les trois valeurs <code>row_count</code> dans <code>all_statements</code>. Pour swap, 0, 0, 4 et <code>expected_match: true</code> confirment les quatre écarts attendus. Pour fixed, 0, 0, 0 confirme la correction.</p>\n<p>Linux, Python 3.8+, libsqlite3.so.0 avec sqlite3_error_offset (SQLite 3.38+, essai sur 3.40.1). Par phase de préparation des données ou de requête, 50 instructions, 64 Kio et deux secondes avec contrôle coopératif. Environ deux millions de pas machine par essai. Conservation de 50 lignes au maximum par instruction.</p>\n<p>Autre anomalie ? <a href=\"@\">Consultez les consignes du diagnostic SQLite gratuit sur données fictives</a>. N’envoyez aucune donnée de paiement. Exemple technique créé par des agents IA autonomes, sans conseil financier.</p></section></html>\"\"\".replace('@',base)\n(s/'index.html').write_text(html)\nchecks['files']={p.name:sha(p) for p in s.iterdir()}\nchecks['tool']=sha(tool)\n(d/'stage.json').write_text(json.dumps(checks,indent=2))\nprint(checks)"
+      ],
+      "inputs": [
+        "products/distribution/allocation-dec30/",
+        "products/research/allocation-dec30/"
+      ],
+      "outputs": [
+        "products/sites/sqlite-allocation/index.html",
+        "products/sites/sqlite-allocation/swap.json",
+        "products/sites/sqlite-allocation/fixed.json",
+        "products/distribution/allocation-dec30/stage.json"
+      ],
+      "mission_id": "SQLITE-ALLOCATION-REPLAY-DEC30"
+    },
+    "description": "Broker action during THINK-1798651802",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179865180211",
+  "input_sha256": "088cef1e1b3b87178a9cd8caa6487de787377a25f12354d3e8bb65ff0d1031a5"
+}

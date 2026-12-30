@@ -1,0 +1,7 @@
+{
+  "case_id": "fixed",
+  "seed_sql": "CREATE TABLE allocation(source TEXT,receipt TEXT,line TEXT,cents INTEGER,PRIMARY KEY(source,receipt,line));\nINSERT INTO allocation VALUES ('want','A','01',4000),('want','B','01',2000),('want','B','02',4000),('got','A','02',4000),('got','B','01',6000);DELETE FROM allocation WHERE source='got'; INSERT INTO allocation SELECT 'got',receipt,line,cents FROM allocation WHERE source='want';",
+  "query_sql": "SELECT receipt,sum(CASE WHEN source='want' THEN cents ELSE 0 END) AS instructed,sum(CASE WHEN source='got' THEN cents ELSE 0 END) AS applied FROM allocation GROUP BY receipt HAVING instructed<>applied ORDER BY receipt;\nSELECT line,sum(CASE WHEN source='want' THEN cents ELSE 0 END) AS instructed,sum(CASE WHEN source='got' THEN cents ELSE 0 END) AS applied FROM allocation GROUP BY line HAVING instructed<>applied ORDER BY line;\nSELECT receipt,line,sum(CASE WHEN source='want' THEN cents ELSE 0 END) AS instructed,sum(CASE WHEN source='got' THEN cents ELSE 0 END) AS applied FROM allocation GROUP BY receipt,line HAVING instructed<>applied ORDER BY receipt,line;",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": []
+}
