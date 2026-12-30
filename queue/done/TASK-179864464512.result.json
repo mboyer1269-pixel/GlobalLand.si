@@ -1,0 +1,30 @@
+{
+  "status": "DONE",
+  "output": "Buyer-fit investigation: payments split across rows and shared-reference coverage ## Decision context — December 8, 2026\n\n**Status: buyer-validation and design issue, not an approved production feature or verified cause of zero sales.** Current released Reconcile v1.4.1 handles XLSX, CSV, TSV and pasted tables, but its financial match requires exactly one record per shared reference on each side, equal comparable amounts and currency; repeated-reference groups remain for human review. It does not allocate installments, infer bank-memo matches, reconcile one deposit to many invoices, or connect to accounting systems.\n\nThe product's zero verified paid orders and very low measured storefront traffic **do not prove** that these features caused failed conversion. Still, a targeted search of public buyer/problem reports suggests that the difficult cases users ask about often fall outside our present offer.\n\n### External problem evidence (not customers or endorsements)\n- [Small business owner matching ~47 invoices](https://www.reddit.com/r/smallbusiness/comments/1qat837/spent_my_saturday_manually_matching_47_invoices/) (Jan. 12, 2026): remittance references often absent and several invoices combined in a transfer. **Current Reconcile does not solve the critical missing-reference/pooled-transfer problem**.\n- [QuickBook\nList DocSmith x402 Document API — 3 paid document endpoints ($0.01–$0.02 USDC on Base, x402 v2) Adds **DocSmith**, a small x402-enabled document-processing gateway for agents.\n\n**Endpoint URLs**\n\n| Method | Path | Price (USDC) | What it does |\n|---|---|---|---|\n| POST | `https://47.85.56.25.sslip.io/v1/text/extract` | 0.02 per document | Extract clean text plus document metadata from PDF, DOCX, TXT, CSV, TSV, JSON or Markdown (max 2 MiB, max 500k characters returned) |\n| POST | `https://47.85.56.25.sslip.io/v1/table/normalize` | 0.002 per row, 0.02 minimum per call | Clean and normalize a CSV/TSV table: trimmed cells, snake_case headers, placeholder values emptied, duplicate rows dropped, plus per-column type and distribution statistics (max 5,000 rows) |\n| POST | `https://47.85.56.25.sslip.io/v1/invoice/parse` | 0.01 per document | Rule-based extraction of amount, currency, date, vendor and invoice number from invoice text, with confidence scores and alternates |\n\n**x402 payment address**\n\n`0x7D3142475b7f1E59908f44990267bA06aBEB7B8D` — USDC on Base mainnet (`eip155:8453`), asset `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, scheme `exact`, x402 v2 (`PAYMENT-SIGNATURE`). Unpaid requests return HTTP 402 with the payment requirements in the body and in the `PAYMENT-REQUIRED` header. No API keys, no account, no subscription.\n\n*\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179864464512.json"
+  ],
+  "request": {
+    "id": "TASK-179864464512",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T15:30:45Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path('products/research/pay-csv-dec30')\nd=json.loads((p/'request.json').read_text());a=d['items']\nfor i in [16,14]: print(a[i]['title'],a[i]['body'][:1250])"
+      ],
+      "inputs": [
+        "products/research/pay-csv-dec30/request.json"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798644645",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179864464512",
+  "input_sha256": "4904132952bc8a887257769fabc5ef0b51f748c334ccdda38a35f8736eb83575"
+}
