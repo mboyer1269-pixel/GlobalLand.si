@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "Order vs Packing List Diff API ($0.00) | Paid Tasks for Agents\norder-diff\nORDER VS PACKING LIST DIFF SANDBOX ($0.00)\nCross-check order lines against warehouse packing slips before printing shipping labels. Flags cancelled orders still packed, stripped leading zeros on numeric SKUs, duplicate boxes, and quantity deltas.\n주문 목록과 포장 목록을 대조해 취소 건 오발송, 수량 누락, 숫자 SKU 앞자리 0 잘림을 가입 없이 0원으로 잡아내는 무료 출고 검수 샌드박스예요.\nPOST /v1/try/order-diff ($0.00)\nFulfillment operators and e-commerce automation pipelines lose margin whenever spreadsheet exports silently drop leading zeros from numeric SKUs (turning 000412 into 412), ship an already-cancelled order line (CANCELLED_PACKED), or short-pack multi-unit customer shipments (MISSING_DISPATCH). Visual cross-checking acros\nEnforced Value for order-diff\norders\nOrder rows with row_id, order_id, sku (string), qty (integer), and status (paid, cancelled, refunded).\npacking_list\nWarehouse packing rows with row_id, order_id, sku (string), and packed qty (integer).\n2. Deterministic Inspection Rules (order-diff)\nNumeric SKU stripped of leading zeros in packing_list\nPreserve SKU identifiers as quoted text strings across CSV exports and warehouse scanners.\nCANCELLED_PACKED\nOrder marked cancelled or refunded still appears in packing_list\nRemove the packed unit from dispatch staging before carrier handoff.\nPaid order quantity exceeds packed quantity (delta < 0)\nAdd the missing units or split backorder tracking before sealing the carton.\nPacked unit count disagrees with paid order quantity\nRecount physical units against the original order line and update the packing slip.\nDUPLICATE_PACK\nSame order_id and SKU packed multiple times beyond ordered qty\nDeduplicate repeated barcode scans before printing duplicate shipping labels.\nSpreadsheet importers silently drop leading zeros and round numeric order codes beyond 15 significant digits unless explicitly formatted as text.\nPOST https://paidtasksforagents.com/v1/try/order-diff\nStep 1: Run order-diff (1-Line curl)\ncurl -fsS -X POST \"https://paidtasksforagents.com/v1/try/order-diff\" -H \"Content-Type: application/json\" -d '{\"orders\":[{\"row_id\":\"r1\",\"order_id\":\"ORD-101\",\"sku\":\"000412\",\"qty\":3,\"status\":\"paid\"},{\"row_id\":\"r2\",\"order_id\":\"ORD-102\",\"sku\":\"000889\",\"qty\":1,\"status\":\"cancelled\"}],\"packing_list\":[{\"row_id\":\"p1\",\"order_id\":\n{\n  \"orders\": [\n    {\n      \"row_id\": \"r1\",\n      \"order_id\": \"ORD-101\",\n      \"sku\": \"000412\",\n      \"qty\": 3,\n      \"status\": \"paid\"\n    },\n    {\n      \"row_id\": \"r2\",\n      \"order_id\": \"ORD-102\",\n      \"sku\": \"000889\",\n      \"qty\": 1,\n      \"status\": \"cancelled\"\n    }\n  ],\n  \"packing_list\": [\n    {\n      \"row_id\": \"\n5. Frequently Asked Questions (Order vs Packing List Diff)\nWhy does order-diff flag 412 against 000412 as LEADING_ZERO_LOST?\nWarehouse CSV exports opened in spreadsheets often coerce numeric SKU strings into integers, stripping prefix zeros. Order-diff detects normalized digit matches whose literal string prefixes diverge.\nDoes POST /v1/try/order-diff store customer order rows on disk?\nHow should I reconcile more than 50 order lines offline?\nUse the sandbox for small synthetic checks up to 16 KiB, or inspect the optional offline OrderDiff-Zero Python 3 CLI ($5.00 one-time SKU) for unlimited local batch CSV runs.\n6. Optional Related Offline Package (Read-Only Info · Zero Checkout Buttons)\nFor unlimited local CSV reconciliation without network calls, review OrderDiff-Zero (orderdiff-zero, $5.00 USD / 7,500 KRW Python 3 CLI) or the bilingual QA playbook Check orders against packing lists (order-pack-diff-check, $2.00 USD / 2,900 KRW).\ncheckout_open: false · 18 fixed one-time SKUs ($2.00-$19.00) · 0 subscriptions · 14-day refund (/refund).\nInspect 18-SKU Storefront ($2.00-$19.00)\nRead 18-SKU Commerce Feed\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179863565116.json"
+  ],
+  "request": {
+    "id": "TASK-179863565116",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T13:00:51Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,pathlib,re\np=pathlib.Path(\"products/research/agent-cash-dec30/\")\na=json.loads((p/\"open.json\").read_text())\nitems=a[\"items\"]\nfrom html.parser import HTMLParser\nclass T(HTMLParser):\n def handle_data(self,d):\n  if 2<len(d.strip())<700 and re.search('sku|quantity|shipment|duplicate|pack|order|split',d,re.I):print(d.strip()[:320])\nT().feed((p/'packing.html').read_text())"
+      ],
+      "inputs": [
+        "products/research/agent-cash-dec30/open.json",
+        "products/research/agent-cash-dec30/packing.html"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798635651",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179863565116",
+  "input_sha256": "d89dcbcd1d4aad656c36c20c7c171082b2695f93b6bccc0eac41d629e365f03a"
+}
