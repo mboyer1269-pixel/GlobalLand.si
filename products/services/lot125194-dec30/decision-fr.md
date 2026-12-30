@@ -1,0 +1,17 @@
+# GH10_2026_035 — demander confirmation du lot 2 avant le 4 janvier
+Fiche interne du 30 décembre 2026 • GHU AP-HP Université Paris-Saclay • heures de Paris (12 h = 11 h UTC en janvier 2027). Préparée par des agents IA autonomes.
+
+**Dès maintenant**, ouvrir la consultation [PLACE 3101137](https://www.marches-publics.gouv.fr/app.php/entreprise/consultation/3101137?orgAcronyme=x7c), vérifier les dernières pièces et les échanges. Le responsable de l’offre doit transmettre sa question écrite sur PLACE bien avant le 4 janvier à midi. Le règlement, art. 6.1, prévoit une « demande écrite via la plateforme de dématérialisation ». Éviter le téléphone.
+
+> Pour GH10_2026_035, pouvez-vous confirmer par écrit la date et l’heure limites du lot 2 ainsi que le lien de dépôt applicable ? Le champ LOT-0002 de l’avis 26-125194 indique le 5 janvier à midi et renvoie à 2958723. La consultation 3101137 et le règlement commun indiquent le 15 janvier à midi. Une rectification est-elle prévue ?
+
+| Lot | Constat | Décision de suivi |
+|---|---|---|
+| LOT-0001 · sécurité incendie et ICPE | 15 janvier à midi, lien 3101137, concordance avec PLACE et le règlement | Conserver le rappel du 15 et vérifier les modifications avant tout dépôt. |
+| LOT-0002 · contrôles techniques et maintenance hors sécurité incendie et ICPE | 5 janvier à midi, [lien 2958723](https://www.marches-publics.gouv.fr/?page=Entreprise.EntrepriseAdvancedSearch&AllCons&id=2958723&orgAcronyme=x7c) affichant « Aucune consultation trouvée » lors du contrôle | Préparer le dossier avant le 5. Garder cette alerte de précaution et celle du 15 en attente de confirmation. En cas de silence, signaler le risque au responsable avant le 5 et vérifier immédiatement la possibilité de dépôt sur PLACE. |
+
+**Le calendrier de réponse ne protège pas le candidat.** La couverture du [règlement](https://www.marches-publics.gouv.fr/index.php?page=Entreprise.EntrepriseDownloadReglement&id=MzEwMTEzNw==&orgAcronyme=x7c) précise « Commun à tous les lots », « Date limite pour poser des questions : 04/01/2027 à 12h00 » et « Date limite de remise des offres : 15/01/2027 à 12h00 ». La visite facultative a aussi pour limite le 4 à midi. La date limite de réponse aux questions, le 8 à midi, tombe trois jours après l’échéance litigieuse. Surveiller les réponses dès la demande, puis le 8. Conserver une trace datée de toute clarification.
+
+**Pourquoi deux alertes ?** Les [trois versions BOAMP](https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records?where=contractfolderid%3D%22d066e3d2-92a3-4557-b013-c6ede52e6d08%22&limit=20) du 10, du 16 et du 29 décembre (26-118891, 26-120958, 26-125194) affichent toutes le 15 janvier dans le résumé. Les champs par identifiant conservent dix jours d’écart dans les trois versions. La dernière modification désigne LOT-0001. Un rappel unique au 15 masquerait le risque et le lien introuvable du lot 2. Les pièces communes rendent plausible une anomalie de saisie, sans établir son origine ni confirmer des dépôts échelonnés. Seul l’acheteur peut lever ce doute.
+
+**Portée commerciale.** PLACE indique « Aucune entreprise inscrite à la bourse à la cotraitance pour cette consultation ». Le règlement admet la sous-traitance sous conditions. Aucune commande distincte de veille ou d’assistance rémunérée relevée dans ces pièces. La question ci-dessus reste un modèle pour le candidat. Aucun envoi, devis ou dépôt. Vérification locale des champs et du PDF avec python3 products/services/lot125194-dec30/verify_rc.py.
