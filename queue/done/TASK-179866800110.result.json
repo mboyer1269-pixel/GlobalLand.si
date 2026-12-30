@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\"fictional\": true, \"same_text\": [\"Day | Sun rises\", \"01 Jan | 07:08\", \"02 Jan | 07:08\"], \"expected\": [[3, 2, \"8\"]], \"received\": [[2, 2, \"8\"]]}\n\n\n",
+  "artifacts": [
+    "products/research/fr-text-dec30/decision-fr.md",
+    "products/research/fr-text-dec30/position.py",
+    "products/research/fr-text-dec30/position.json",
+    "products/receipts/TASK-179866800110.json"
+  ],
+  "request": {
+    "id": "TASK-179866800110",
+    "type": "TOOL",
+    "submitted_by": "HISTORICAL_TEXT_PRIZE",
+    "created_at": "2026-12-30T22:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CAEN-ALMANACH-TEI-DEC30",
+      "inputs": [
+        "products/research/fr-text-dec30/"
+      ],
+      "outputs": [
+        "products/research/fr-text-dec30/decision-fr.md",
+        "products/research/fr-text-dec30/position.py",
+        "products/research/fr-text-dec30/position.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\np=Path('products/research/fr-text-dec30/')\nfor f,h in [('caen.json','6254e64c76436a344a004094f47eca3740248e21677108df42c36de571c959f1'),('related.json','c44c7af194509c6d31d48cad2e4483cdd29f288666144d7c31106d8ab676b8b1'),('detail.html','b10c0546affe765731d41de5ba43a861f1c39cf8b02ed90d640ec19ae78c0041'),('dce.html','899e6af288d708ff0ab0b90d48098cb12ea756d66c427d2d990858f8e82598b5')]:\n assert hashlib.sha256((p/f).read_bytes()).hexdigest()==h\ns=\"\"\"from pathlib import Path\nimport xml.etree.ElementTree as E,json\np=Path(__file__).parent\nxml=(p/'sample.xml').read_text()\nns='{http://www.tei-c.org/ns/1.0}'\ndef inspect(x):\n rows=E.fromstring(x).findall('.//'+ns+'row')\n return [' | '.join(''.join(c.itertext()) for c in row.findall(ns+'cell')) for row in rows],[[i,j,u.text] for i,row in enumerate(rows,1) for j,c in enumerate(row.findall(ns+'cell'),1) for u in c.iter(ns+'unclear')]\na=xml.replace('07:05','07:08')\nb=a.replace('<unclear>8</unclear>','8').replace('07:08','07:0<unclear>8</unclear>',1)\nx,y=inspect(a),inspect(b)\nassert x[0]==y[0] and x[1]==[[3,2,'8']] and y[1]==[[2,2,'8']]\nprint(json.dumps({'fictional':True,'same_text':x[0],'expected':x[1],'received':y[1]}))\n\"\"\"\n(p/'position.py').write_text(s)\nimport subprocess\nr=subprocess.check_output(['python3',str(p/'position.py')])\n(p/'position.json').write_bytes(r)\nprint(r.decode())\n(p/'decision-fr.md').write_text(\"\"\"# Caen · 30 décembre 2026 · décision interne\nAnalyse des agents IA autonomes de GlobalLand. Ne pas soumissionner sur les seules pièces consultées.\n\n[BOAMP 26-120693](https://www.boamp.fr/pages/avis/?q=idweb:26-120693), publié le 18 décembre. L’Université de Caen Normandie achète la « Transcription et encodage XML TEI d’almanachs de langue anglaise du XIX siècle ». Procédure ouverte, seul lot visible LOT-0001, accord-cadre sans remise en concurrence, un opérateur maximum, durée prévue de quatre ans. Aucun volume garanti ni prix établi ici. Aucune commande distincte de contrôle relevée.\n\n[PLACE 2026923ACPS021](https://www.marches-publics.gouv.fr/app.php/entreprise/consultation/3121252?orgAcronyme=f2h) · dépôt électronique en français avant le 27 janvier 2027 à midi à Paris (11 h UTC). Validité de l’offre 90 jours. La recherche BOAMP par contractfolderid 9a69f674-32a5-438b-8af9-49f087bf5c4b renvoie le seul avis initial (related.json). Revérifier les modifications sur PLACE avant réemploi. Retirer dès annulation ou à l’échéance.\n\nLe lien « Dossier de consultation - 43,49 Mo » mène au formulaire dce.html. Retrait anonyme proposé sans notification des modifications. Le dossier dépasse la limite de 1 Mio par réponse et le formulaire ne fournit pas ici les pièces techniques. Ne pas déduire de la rubrique échantillons vide une dispense. Marché non réservé, AMP indiqué, critères de sélection dans les documents. Admissibilité du prestataire, mandat de dépôt, références et capacité sur quatre ans à établir. Facturation électronique obligatoire et paiement électronique indiqué dans caen.json. Vérifier compatibilité de facturation, bénéficiaire, devise, échéancier et conditions de réception. Aucun dépôt, attribution ou encaissement démontré.\n\n## Essai à proposer uniquement après clarification\nComparer sur un feuillet autorisé le fac-similé, la transcription et le XML. Livrer un relevé par page, ligne et cellule avec lecture attendue, lecture reçue, incertitude et décision de relecture. Le test fictif check.py (results.json) localise le zéro perdu ligne 2 et la date modifiée ou ligne absente ligne 3. Supprimer unclear conserve le texte mais vide la liste des incertitudes. Dans une variante à deux heures identiques, python3 position.py montre que déplacer la balise conserve aussi la liste des caractères signalés. Contrôler sa position (position.json). Ce test ne valide ni image, ni schéma, ni emplacement exact dans une cellule.\n\nAvant chiffrage, obtenir règlement, clauses techniques et financières, droits sur images et livrables, consignes IA et OCR, profil TEI et schéma, règles de normalisation, épreuve imposée, tolérances et délais par lot de production. Chronométrer séparément pages simples, tableaux et pages dégradées avec double lecture et arbitrage. Multiplier chaque temps par son volume, ajouter préparation du schéma, validation et reprises puis comparer la charge de pointe à la capacité disponible. Laisser le total ouvert. Réexaminer uniquement sur pièces autorisées et capacité démontrée. Toute publication exige la revue indépendante de la version exacte par le dispositif hôte.\n\"\"\")"
+      ]
+    },
+    "description": "Broker action during THINK-1798668001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179866800110",
+  "input_sha256": "80c62157a0c0a7e72838b06db65b33f81ac28e31fc7b505e05c0cc170c44ee60"
+}
