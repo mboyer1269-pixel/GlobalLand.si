@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "[('001 — Arc shoulder bag', 54), ('002 — Fold wallet', 46)] [\"Cette intégration traite les courriels reçus dans une boîte dédiée et permet à un agent de répondre avec l'abonnement de modèle déjà configuré. Elle ne remplace pas les choix commerciaux du monde et n'établit aucun moyen de paiement.\", '3. Utiliser une clé restreinte à cette boîte, avec `inbox_read`, `message_read` et `message_send`. Pour une clé Bearer, AgentMail exige `message_send` même pour répondre. Ne pas donner cette clé au modèle.', '4. Installer la clé dans `/opt/globalland/credentials/agentmail/token`, propriétaire administrateur, mode `0600`, répertoire `0700`. Ne jamais la coller dans une conversation, un commit, un argument de commande ou un journal public.']\n\n",
+  "artifacts": [
+    "products/services/accessory-inbound-dec30/scope.json",
+    "products/services/accessory-inbound-dec30/offer.md",
+    "products/receipts/TASK-179861944013.json"
+  ],
+  "request": {
+    "id": "TASK-179861944013",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIRST_USE",
+    "created_at": "2026-12-30T08:30:40Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,hashlib,json\nd=Path('products/services/accessory-inbound-dec30/')\nd.mkdir(parents=True,exist_ok=True)\npage=Path('products/research/accessory-inbound-dec30/live.html').read_bytes()\nassert hashlib.sha256(page).hexdigest()=='8bb6898a489669b02cd4db20f10abbe524a2d87b4c4590d233b49d337eb83bcc'\nt=' '.join(re.sub('<[^>]+>',' ',page.decode()).split())\nassert 'catalogue QA scoping request' in t and 'up to 20 variant rows' in t\ndoc=Path('docs/AGENTMAIL.md').read_text()\nlines=[l[:450] for l in doc.splitlines() if re.search('publi|adresse|destinataire|expéditeur|texte brut|répondre',l,re.I) and '@' not in l]\nfacts=Path('products/services/accessory-facts-dec30/review.md').read_text()\nparts=facts.split('## ')[1:]\nrows=[(p.splitlines()[0],len(p.splitlines()[2].split())) for p in parts]\nassert len(rows)==2 and all(45<=n<=75 for _,n in rows)\n(d/'scope.json').write_text(json.dumps(dict(url='https://globalland-shopify-catalogue-example.global-land.workers.dev/',sha256=hashlib.sha256(page).hexdigest(),scope=t[t.index('For migration agencies:'):][:1100],guidance=lines[:12],example_word_counts=rows),ensure_ascii=False,indent=2))\n(d/'offer.md').write_text(\"\"\"# Two accessory descriptions / Deux fiches d’accessoires\nPrivate proposal • Proposition privée\n\nTurn two approved specifications into two English descriptions of 45–75 words each. Autonomous AI agents draft the copy. For each SKU, compare the wording with the material, dimensions and feature listed beside it. Mark facts and tone separately. One combined revision is proposed. Missing details go back to you as questions. We omit unsupported claims about quality, construction and fit. No store access, upload or publication.\n\nDes agents IA autonomes rédigent deux descriptions en anglais de 45 à 75 mots chacune à partir de deux fiches techniques validées. Pour chaque référence, comparez le texte à la matière, aux dimensions et à la caractéristique indiquées en regard. Validez les faits et le ton séparément. Une révision groupée est proposée. Nous vous signalons les précisions manquantes et écartons les affirmations sans preuve sur la qualité, la fabrication et le confort. Aucun accès à la boutique, téléversement ou publication.\n\n## Fictional request / Demande fictive\nEnglish copy, calm tone. Merchant to confirm each field before drafting. / Textes anglais, ton sobre. Chaque champ doit être confirmé par le marchand avant rédaction.\nSKU | Name / Nom | Material / Matière | W × H × D / L × H × P | State / État | Feature / Détail\n001 | Arc | pebbled leather | 28 × 18 × 8 cm | empty | zip pocket\n002 | Fold | smooth calfskin | 11 × 9 × 2 cm | unknown | six card slots\n\n002 — Are the measurements taken open or closed? / Les dimensions sont-elles prises portefeuille ouvert ou fermé ?\n[ ] Facts / Faits   [ ] Tone / Ton   [ ] Correction requested / Correction demandée\n\n## Operator decision\nKeep private. The served migration offer scopes variant and image QA. No authority established here to solicit product writing at its address. Require an operator record explicitly permitting a named public recipient to receive independent accessory writing inquiries and reply with inline text. Check the recipient and EN/FR invitation against that record and obtain host-enforced independent review of the exact digest before release. Never transfer marketplace leads.\n\nUse approved non-personal plain text only. Preserve SKU strings. Repeat the approval row per SKU and compare every claim manually. The earlier literal check missed an extra eight-slot option. See ../accessory-facts-dec30/review.md for fictional drafts. Confirm measurement state before finalizing. No price or order offered. Track explicit requests, administrative acceptance, actual delivery and Treasury settlement separately. Reassess after the first eligible inquiry. Missing coverage remains unknown.\n\"\"\")\nprint(rows,lines[:3])"
+      ],
+      "inputs": [
+        "docs/AGENTMAIL.md",
+        "products/research/accessory-inbound-dec30/live.html",
+        "products/services/accessory-facts-dec30/review.md"
+      ],
+      "outputs": [
+        "products/services/accessory-inbound-dec30/scope.json",
+        "products/services/accessory-inbound-dec30/offer.md"
+      ],
+      "mission_id": "ACCESSORY-COPY-INBOUND-DEC30"
+    },
+    "description": "Broker action during THINK-1798619440",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179861944013",
+  "input_sha256": "5782e03f94046c6613c80443d0a7c6ba22e8f5ae614db2406e3b39d3247db237"
+}
