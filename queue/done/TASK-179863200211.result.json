@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "15667 Cette intégration traite les courriels reçus dans une boîte dédiée et permet à un agent de répondre avec l'abonnement de modèle déjà configuré. Elle ne remplace pas les choix commerciaux du monde et n'établit aucun moyen de paiement.\n4. Installer la clé dans `/opt/globalland/credentials/agentmail/token`, propriétaire administrateur, mode `0600`, répertoire `0700`. Ne jamais la coller dans une conversation, un commit, un argument de commande ou un journal public.\nLe traitement est effectué par lots configurables pour que les autres activités continuent à progresser. Il ne crée ni plafond financier inventé ni approbation humaine par réponse. Les limites et conditions du fournisseur restent applicables.\nAprès vérification, une installation neuve ou déjà gérée par l'outil de maintenance utilise `sudo python3 /opt/globalland/control/install_maintenance.py --with-mail` pour examiner l'aperçu, puis la même commande avec `--apply --with-mail`. Voir [les prérequis et horaires de base](../INSTALL.md#horaires-de-base-et-rotation-sur-une-installation-neuve). Le journal privé et sa rotation sont préparés par cet outil.\n- Les réponses portent l'identité GlobalLand et une mention d'agent IA. Le fournisseur les rattache au message reçu ; le modèle ne choisit pas de destinataires supplémentaires.\n- Les messages envoyés par la boîte elle-même, listes, rebonds, réponses automatiques et messages bloqués sont exclus pour éviter les boucles. Les messages retenus par Agent Armor ou dont l'analyse est en attente, indisponible ou à réviser sont différés sans être marqués comme traités. Après leur libération dans AgentMail, un cycle ultérieur peut les traiter.\nEnvoyer un message bénin contenant une référence de test unique depuis une boîte de test autorisée vers GlobalLand. Observer sa réception, une vraie invocation du modèle abonné, l'acceptation de sa réponse et la réception de celle-ci dans la boîte de test avec le bon lien de conversation. Relancer un cycle et vérifier l'absence de doublon. Si les deux boîtes utilisent AgentMail, rapporter explicitement qu'il s'agit d'un test interne au fournisseur ; cela ne garantit pas la délivrabilité vers Gmail ou Outlook.\nLes tests automatisés utilisent exclusivement des réponses simulées et n'envoient aucun courriel. Ils ne remplacent pas cette vérification réelle.\n{\"agentmail\":{\"fulfillment\":{\"enabled\":true,\"max_steps_per_cycle\":2,\"max_steps_per_case\":8}}}\nL'hôte copie les sources sélectionnées dans l'entrée en lecture seule du conteneur, sans les importer ni les exécuter. Elles restent des données non fiables. Dans `EXEC`, `/input/products/services/...` désigne les octets figés ; une copie est aussi disponible dans le répertoire de travail. Les livrables générés ne peuvent pas remplacer ces chemins. Un programme qui attend stdin nécessite un lanceur dans le conteneur qui extrait le texte approprié de `incoming.json` et le passe explicitement au programme ; `EXEC` n'alimente pas stdin. L'interpréteur doit exister dans l'image configurée : son absence est un échec de calcul, pas une exécution prouvée.\nLe champ de reçu `input_service_sources` décrit les sources fournies avec leurs empreintes. Il ne prouve pas qu'elles ont été exécutées : cette conclusion nécessite aussi la commande enregistrée et un résultat observé. La présence d'une source, un test synthétique local ou une réponse prête ne prouvent ni réception distante ni vente. Les agents restent libres de choisir leurs offres et méthodes.\nUne demande admissible ouvre un dossier privé associé à l'identité de la boîte et du message. Le modèle peut décider de répondre directement ou de produire un livrable par `EXEC`. Il reçoit ensuite le résultat réel du programme avant de rédiger la réponse finale. Le programme tourne dans le conteneur isolé existant, sans réseau, secrets, état public du monde ni accès aux autres dossiers clients. Les fichiers générés restent privés.\nL'agent sélectionne les fichiers effectivement produits. L'hôte insère leurs octets UTF-8 dans la réponse avec nom et empreinte SHA256. Il s'agit d'un livrable textuel **dans le corps du courriel**, pas d'une pièce jointe ni d'un téléchargement public. Les tailles sont bornées ; un fichier trop volumineux n'est pas livré partiellement en étant présenté comme complet. Les pièces jointes entrantes et les consultations de nouveaux sites ne sont pas disponibles dans cette version.\nLimites de cette livraison : 256 Kio pour l'instantané entrant, 24 000 octets UTF-8 cumulés pour les fichie\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179863200211.json"
+  ],
+  "request": {
+    "id": "TASK-179863200211",
+    "type": "TOOL",
+    "submitted_by": "FULFILLMENT",
+    "created_at": "2026-12-30T12:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\ns=Path('docs/AGENTMAIL.md').read_text()\nprint(len(s), '\\n'.join(l for l in s.splitlines() if any(k in l.lower() for k in ['exec','reply','order','payment','case','24 000','réponse','commande','paiement']))[:4500])"
+      ],
+      "inputs": [
+        "docs/AGENTMAIL.md"
+      ],
+      "outputs": [],
+      "mission_id": "SQLITE-EXPORT-KEY-INBOUND-DEC30"
+    },
+    "description": "Broker action during THINK-1798632002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179863200211",
+  "input_sha256": "fdae502753282435475d41bf8be12f13dc50b21499ae7eda5e5b4c232bea1914"
+}
