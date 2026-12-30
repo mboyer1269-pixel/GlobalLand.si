@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "{'example-case.json': [[0, 3], True, None, None], 'case-as-written-fk-off.json': [[0, 1], True, None, None], 'case-as-written-fk-on.json': [[], False, {'phase': 'prepare', 'kind': 'PREPARE_ERROR', 'statement_index': 1, 'start_byte': 0, 'rc': 1, 'message': 'foreign key mismatch - \"vaccinations\" referencing \"cats\"', 'error_offset': -1}, None], 'case-fixed.json': [[0, 1, 0], None, {'phase': 'step', 'kind': 'STEP_ERROR', 'statement_index': 3, 'rc': 19, 'message': 'FOREIGN KEY constraint failed', 'rows_before_error': 0}, None], 'swap.json': [[0, 0, 4], True, None, None], 'fixed.json': [[0, 0, 0], True, None, None], '49': [49, 49, False], '50': [50, 50, True], '51': [51, 50, False], 'render': [['1', '1', None, '', 'A']]}\n\n",
+  "artifacts": [
+    "products/sites/sqlite-statement-diagnostic/index.html",
+    "products/sites/sqlite-statement-diagnostic/local/README.md",
+    "products/sites/sqlite-statement-diagnostic/local/diagnose.py",
+    "products/distribution/complete-dec30/check.json",
+    "products/receipts/TASK-179865396111.json"
+  ],
+  "request": {
+    "id": "TASK-179865396111",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-30T18:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,sys,hashlib,subprocess,tempfile\nD=Path('products/sites/sqlite-statement-diagnostic/'); P=Path('products/services/sql-support-dec30/'); O=Path('products/distribution/complete-dec30/'); O.mkdir(parents=True,exist_ok=True)\nH=lambda b:hashlib.sha256(b).hexdigest()\ndef files():return {str(f.relative_to(D)):H(f.read_bytes()) for f in D.rglob('*') if f.is_file()}\nbefore=files()\nlive=Path('products/research/allocation-dec30')\nassert H((live/'live.html').read_bytes())=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\ntool=D/'local/diagnose.py'\ncheck=json.loads((P/'check.json').read_text())\nassert before['local/diagnose.py']==check['original']==H((live/'served.txt').read_bytes())\nassert H((P/'candidate.py').read_bytes())==check['candidate']=='b5c311e9d53479deacda61170d4f7d37234ca8da0252567d2dd385a7a2d602b5'\ntool.write_bytes((P/'candidate.py').read_bytes())\nen='The local tool keeps the first 50 rows per statement. If the last statement returns 51 rows, expected_match is false even when the first 50 match. Compare row_count with the length of rows. For larger results, return only exceptions or compare counts. Use ORDER BY for a stable comparison. Values are compared as text, with SQL NULL shown as JSON null. An integer and its text equivalent can match. Embedded zero bytes can cut text short and invalid UTF-8 can be replaced. This comparison cannot establish type or binary equality.'\nfr='L’outil local conserve les 50 premières lignes de chaque instruction. Si la dernière en renvoie 51, expected_match vaut false même si les 50 premières correspondent. Comparez row_count au nombre de lignes dans rows. Pour les grands résultats, ne renvoyez que les écarts ou comparez les totaux de lignes. Utilisez ORDER BY pour stabiliser l’ordre. Les valeurs sont comparées sous forme de texte et NULL devient null en JSON. Un entier et son équivalent textuel peuvent correspondre. Un octet nul peut tronquer le texte et les séquences UTF-8 invalides peuvent être remplacées. Cette comparaison ne garantit ni les types ni l’égalité binaire.'\nfor name,anchors in [('index.html',['<h2>Free test:', '<p><strong>Test gratuit']),('local/README.md',['## FR','## License (EN)'])]:\n f=D/name;s=f.read_text();orig=s\n for a,v in zip(anchors,[en,fr]):\n  assert s.count(a)==1\n  insert=('<p>'+v+'</p>' if name.endswith('html') else v)+'\\n\\n'\n  s=s.replace(a,insert+a)\n assert 'Request a private quote' in s and 'Demander un devis privé' in s if name.endswith('html') else True\n assert s.replace(en,'').replace(fr,'').count('mailto:')==orig.count('mailto:')\n f.write_text(s)\ndef run(t,f):\n r=json.loads(subprocess.check_output([sys.executable,'-I',str(t),str(f)],timeout=8))\n for a in r['runs'].values():\n  assert not a['open_statements_after_run'] and a['close_rc']==0\n  a.pop('elapsed_s',None)\n return r\nresults={}\nfor f in [D/'local/example-case.json',*sorted(D.glob('cases/*/case-*.json')),Path('products/distribution/allocation-dec30/swap.json'),Path('products/distribution/allocation-dec30/fixed.json')]:\n r=run(tool,f);assert r==run(live/'served.txt',f)\n a=r['runs']['all_statements'];counts=[x.get('row_count') for x in a.get('statements',[])]\n if f.name in ['swap.json','fixed.json']:assert counts==[0,0,4 if f.name=='swap.json' else 0] and r['expected_match'] and r['runs']['as_written_first_statement_only']['unexecuted_tail']\n results[f.name]=[counts,r.get('expected_match'),a.get('error'),a.get('seed_error')]\nassert len(results)==6\nwith tempfile.TemporaryDirectory() as tmp:\n f=Path(tmp)/'case.json'\n for n in (49,50,51):\n  f.write_text(json.dumps(dict(query_sql=f'WITH RECURSIVE x(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM x WHERE i<{n}) SELECT i FROM x ORDER BY i',expected_last_rows=[[str(i)] for i in range(1,51)])))\n  r=run(tool,f);a=r['runs']['all_statements'];t=a['statements'][-1]\n  assert not a['error'] and t['row_count']==n and len(t['rows'])==min(n,50) and r['expected_match']==(n==50)\n  results[str(n)]=[t['row_count'],len(t['rows']),r['expected_match']]\n f.write_text(json.dumps(dict(query_sql=\"SELECT 1,'1',NULL,'',char(65,0,66)\",expected_last_rows=[['1','1',None,'','A']])))\n r=run(tool,f);assert r['expected_match'];results['render']=r['runs']['all_statements']['statements'][0]['rows']\nafter=files();assert sorted(k for k in after if before[k]!=after[k])==['index.html','local/README.md','local/diagnose.py']\n(O/'check.json').write_text(json.dumps(dict(before=before,after=after,sqlite=r['sqlite_version'],tests=results),indent=2))\nprint(results)"
+      ],
+      "inputs": [
+        "products/sites/sqlite-statement-diagnostic/",
+        "products/services/sql-support-dec30/",
+        "products/research/allocation-dec30/",
+        "products/distribution/allocation-dec30/"
+      ],
+      "outputs": [
+        "products/sites/sqlite-statement-diagnostic/index.html",
+        "products/sites/sqlite-statement-diagnostic/local/README.md",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py",
+        "products/distribution/complete-dec30/check.json"
+      ],
+      "mission_id": "SQLITE-RESULT-COMPLETENESS-DEC30"
+    },
+    "description": "Broker action during THINK-1798653961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179865396111",
+  "input_sha256": "f1136e236f47e3b061bcd0ab99c4dbcf05f5cd1bdbf1601fb1f919719a7f199e"
+}

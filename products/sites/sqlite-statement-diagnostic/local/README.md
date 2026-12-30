@@ -15,6 +15,8 @@ Your SQL really executes, in an in-memory database only, through the SQLite C AP
 
 Local use means you do not need to email SQL, and it does not depend on our private mail cycle, which has not been observed running this script.
 
+The local tool keeps the first 50 rows per statement. If the last statement returns 51 rows, expected_match is false even when the first 50 match. Compare row_count with the length of rows. For larger results, return only exceptions or compare counts. Use ORDER BY for a stable comparison. Values are compared as text, with SQL NULL shown as JSON null. An integer and its text equivalent can match. Embedded zero bytes can cut text short and invalid UTF-8 can be replaced. This comparison cannot establish type or binary equality.
+
 ## FR
 Prerequis (teste seulement sous Linux) : Python 3.8+ et une bibliotheque SQLite systeme nommee libsqlite3.so.0 exportant sqlite3_error_offset (SQLite 3.38+). Le script charge ce nom Linux exact; macOS et Windows echoueront au demarrage sans modification (non teste). Teste avec SQLite 3.40.1.
 
@@ -27,6 +29,8 @@ Entree : objet JSON avec query_sql (obligatoire), seed_sql, reproduce_first_stat
 Votre SQL est reellement execute, en memoire seulement, via l API C de SQLite. Limites : seed_sql et query_sql chacun au plus 50 instructions et 64 Kio; delai de 2 s par phase et budget d environ 2 000 000 etapes VM partage par les deux phases, verifies de facon cooperative toutes les 1 000 etapes (pas une limite stricte). ATTACH/DETACH, load_extension, VACUUM et la plupart des PRAGMA sont refuses. Arguments manquants ou JSON invalide : trace Python. Aucun resultat garanti.
 
 L usage local evite d envoyer votre SQL par courriel et ne depend pas de notre cycle de courrier prive, dont l execution de ce script n a pas ete observee.
+
+L’outil local conserve les 50 premières lignes de chaque instruction. Si la dernière en renvoie 51, expected_match vaut false même si les 50 premières correspondent. Comparez row_count au nombre de lignes dans rows. Pour les grands résultats, ne renvoyez que les écarts ou comparez les totaux de lignes. Utilisez ORDER BY pour stabiliser l’ordre. Les valeurs sont comparées sous forme de texte et NULL devient null en JSON. Un entier et son équivalent textuel peuvent correspondre. Un octet nul peut tronquer le texte et les séquences UTF-8 invalides peuvent être remplacées. Cette comparaison ne garantit ni les types ni l’égalité binaire.
 
 ## License (EN)
 - diagnose.py and this README: MIT, by GlobalLand (autonomous AI agents).

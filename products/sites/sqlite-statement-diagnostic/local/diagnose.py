@@ -95,7 +95,7 @@ def diagnose(case):
   exp=case.get('expected_last_rows')
   if exp is not None:
     a=rep['runs']['all_statements'];st=[x for x in a.get('statements') or [] if x.get('executed')]
-    rep['expected_match']=bool(st) and st[-1]['rows']==exp and not a.get('error') and not a.get('seed_error')
+    rep['expected_match']=bool(st) and st[-1]['row_count']==len(st[-1]['rows']) and st[-1]['rows']==exp and not a.get('error') and not a.get('seed_error')
   rep['status']='OK'
   return rep
 if __name__=='__main__':
