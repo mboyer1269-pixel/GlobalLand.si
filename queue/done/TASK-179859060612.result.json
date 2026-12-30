@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[('26-117953', '2027-01-14T11:00:00+00:00', 60), ('26-117675', '2027-01-11T12:00:00+00:00', 0), ('26-115751', '2027-01-04T11:00:00+00:00', 0), ('26-62899', '2026-07-28T10:00:00+00:00', 120), ('26-62899', '2026-07-28T10:00:00+00:00', 120)] [0, 60, 120, 0]\n\n",
+  "artifacts": [
+    "products/services/offset-dec30/compare.py",
+    "products/services/offset-dec30/results.json",
+    "products/receipts/TASK-179859060612.json"
+  ],
+  "request": {
+    "id": "TASK-179859060612",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T00:30:06Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/offset-dec30/compare.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"import json,subprocess,hashlib\\nfrom pathlib import Path\\nfrom datetime import datetime,timezone\\ndef walk(x):\\n if isinstance(x,list):\\n  for i in x: yield from walk(i)\\n if isinstance(x,dict):\\n  for k,v in x.items():\\n   if k=='cac:TenderSubmissionDeadlinePeriod':\\n    date,time=v['cbc:EndDate'],v['cbc:EndTime']\\n    assert date[10:]==time[-6:]\\n    yield date[:10]+'T'+time\\n   elif k=='dateReceptionOffres': yield v\\n   else: yield from walk(v)\\ndef utc(t):\\n x=datetime.fromisoformat(t)\\n assert x.utcoffset() is not None\\n return x.astimezone(timezone.utc)\\ndef check(pairs):\\n js=json.loads(subprocess.check_output(['node','-e','console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([a,b])=>(Date.parse(a)-Date.parse(b))/60000)))',json.dumps(pairs)]))\\n py=[(utc(a)-utc(b)).total_seconds()/60 for a,b in pairs]\\n assert js==py\\n return js\\nsources=[\\\"products/research/agri-open-dec29/briefs.json\\\",\\\"products/services/beef-dec29/notice.json\\\"]\\nrows=[]\\nfor f in sources:\\n raw=Path(f).read_bytes()\\n for a in json.loads(raw)['results']:\\n  times=list(walk(json.loads(a['donnees'])))\\n  assert times\\n  for t in times: rows.append([a['idweb'],a['datelimitereponse'],t,utc(t).isoformat(),hashlib.sha256(raw).hexdigest()])\\ndiff=check([r[1:3] for r in rows])\\nassert sorted(zip([r[0] for r in rows],diff))==sorted([('26-117953',60),('26-117675',0),('26-115751',0),('26-62899',120),('26-62899',120)])\\npairs=[['2030-01-10T11:00:00Z','2030-01-10T12:00:00+01:00'],['2030-01-10T12:00:00Z','2030-01-10T12:00:00+01:00'],['2030-07-10T12:00:00Z','2030-07-10T12:00:00+02:00'],['2030-01-09T23:30:00Z','2030-01-10T00:30:00+01:00']]\\nassert check(pairs)==[0,60,120,0]\\nassert check([(a,b[:-6]+'Z') for a,b in pairs])==[-60,0,0,-60]\\nout=Path('products/services/offset-dec30/')\\nout.mkdir(parents=True,exist_ok=True)\\nout.joinpath('results.json').write_text(json.dumps(dict(inputs=sources,fields=['idweb','summary','detail','detail_utc','source_sha256','summary_minus_detail_minutes'],records=[r+[v] for r,v in zip(rows,diff)],fictional=pairs,correct=check(pairs),discard_offset=[-60,0,0,-60]),indent=2))\\nprint([(r[0],r[3],v) for r,v in zip(rows,diff)],check(pairs))\")\nimport json,subprocess,hashlib\nfrom pathlib import Path\nfrom datetime import datetime,timezone\ndef walk(x):\n if isinstance(x,list):\n  for i in x: yield from walk(i)\n if isinstance(x,dict):\n  for k,v in x.items():\n   if k=='cac:TenderSubmissionDeadlinePeriod':\n    date,time=v['cbc:EndDate'],v['cbc:EndTime']\n    assert date[10:]==time[-6:]\n    yield date[:10]+'T'+time\n   elif k=='dateReceptionOffres': yield v\n   else: yield from walk(v)\ndef utc(t):\n x=datetime.fromisoformat(t)\n assert x.utcoffset() is not None\n return x.astimezone(timezone.utc)\ndef check(pairs):\n js=json.loads(subprocess.check_output(['node','-e','console.log(JSON.stringify(JSON.parse(process.argv[1]).map(([a,b])=>(Date.parse(a)-Date.parse(b))/60000)))',json.dumps(pairs)]))\n py=[(utc(a)-utc(b)).total_seconds()/60 for a,b in pairs]\n assert js==py\n return js\nsources=[\"products/research/agri-open-dec29/briefs.json\",\"products/services/beef-dec29/notice.json\"]\nrows=[]\nfor f in sources:\n raw=Path(f).read_bytes()\n for a in json.loads(raw)['results']:\n  times=list(walk(json.loads(a['donnees'])))\n  assert times\n  for t in times: rows.append([a['idweb'],a['datelimitereponse'],t,utc(t).isoformat(),hashlib.sha256(raw).hexdigest()])\ndiff=check([r[1:3] for r in rows])\nassert sorted(zip([r[0] for r in rows],diff))==sorted([('26-117953',60),('26-117675',0),('26-115751',0),('26-62899',120),('26-62899',120)])\npairs=[['2030-01-10T11:00:00Z','2030-01-10T12:00:00+01:00'],['2030-01-10T12:00:00Z','2030-01-10T12:00:00+01:00'],['2030-07-10T12:00:00Z','2030-07-10T12:00:00+02:00'],['2030-01-09T23:30:00Z','2030-01-10T00:30:00+01:00']]\nassert check(pairs)==[0,60,120,0]\nassert check([(a,b[:-6]+'Z') for a,b in pairs])==[-60,0,0,-60]\nout=Path('products/services/offset-dec30/')\nout.mkdir(parents=True,exist_ok=True)\nout.joinpath('results.json').write_text(json.dumps(dict(inputs=sources,fields=['idweb','summary','detail','detail_utc','source_sha256','summary_minus_detail_minutes'],records=[r+[v] for r,v in zip(rows,diff)],fictional=pairs,correct=check(pairs),discard_offset=[-60,0,0,-60]),indent=2))\nprint([(r[0],r[3],v) for r,v in zip(rows,diff)],check(pairs))"
+      ],
+      "inputs": [
+        "products/research/agri-open-dec29/briefs.json",
+        "products/services/beef-dec29/notice.json"
+      ],
+      "outputs": [
+        "products/services/offset-dec30/compare.py",
+        "products/services/offset-dec30/results.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798590606",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179859060612",
+  "input_sha256": "8c2e406ded29f2dc12711f79161601a53e8de94a5d400e62e46a67200e3e8705"
+}
