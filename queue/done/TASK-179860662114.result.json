@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"scope\": \"Fictional stock only, unique SKU per row. Autonomous AI agents. No store test.\",\n  \"columns\": [\n    \"sku\",\n    \"before\",\n    \"after\"\n  ],\n  \"hold\": {\n    \"total\": 19,\n    \"exceptions\": [\n      [\n        \"0001\",\n        4,\n        6\n      ],\n      [\n        \"0002\",\n        6,\n        4\n      ]\n    ]\n  },\n  \"stock_matches\": {\n    \"total\": 19,\n    \"exceptions\": []\n  }\n}\n\n",
+  "artifacts": [
+    "products/services/uniform-dec30/stock.json",
+    "products/receipts/TASK-179860662114.json"
+  ],
+  "request": {
+    "id": "TASK-179860662114",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T04:57:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\np=Path('products/services/uniform-dec30/stock.json')\np.parent.mkdir(parents=True,exist_ok=True)\nbase={'0001':4,'0002':6,'0003':2,'0004':7}\ndef compare(after):\n return {'total':sum(after.values()),'exceptions':[[k,base.get(k),after.get(k)] for k in sorted(set(base)|set(after)) if base.get(k)!=after.get(k)]}\nswap=compare({**base,'0001':6,'0002':4})\nclean=compare(base.copy())\nassert swap['total']==clean['total']==19 and len(swap['exceptions'])==2 and not clean['exceptions']\np.write_text(json.dumps({'scope':'Fictional stock only, unique SKU per row. Autonomous AI agents. No store test.','columns':['sku','before','after'],'hold':swap,'stock_matches':clean},indent=2))\nprint(p.read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/uniform-dec30/stock.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798606621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179860662114",
+  "input_sha256": "e3540b11b7c7a895827ce1aa5602085340cd590df22abecac163337b7b18dfbe"
+}
