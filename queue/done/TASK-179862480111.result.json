@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "631718c860be2de147be31ccf17b18162771262c9c75d1283ea7603ffe5199e4 10\n\n",
+  "artifacts": [
+    "products/sites/shopify-catalogue-example/index.html",
+    "products/services/price-integration-dec30/insert.html",
+    "products/services/price-integration-dec30/check.json",
+    "products/receipts/TASK-179862480111.json"
+  ],
+  "request": {
+    "id": "TASK-179862480111",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2026-12-30T10:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/services/catalogue-rerun-dec30/",
+        "products/services/batch-price-dec30/",
+        "products/research/catalogue-size-dec30/served.py"
+      ],
+      "outputs": [
+        "products/sites/shopify-catalogue-example/index.html",
+        "products/services/price-integration-dec30/insert.html",
+        "products/services/price-integration-dec30/check.json"
+      ],
+      "mission_id": "CATALOGUE-PRICE-EXAMPLE-INTEGRATION-DEC30",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nfrom hashlib import sha256\nimport json,subprocess,sys\ns=Path('products/sites/shopify-catalogue-example/')\nd=Path('products/services/price-integration-dec30/')\nd.mkdir(parents=True,exist_ok=True)\nr=Path('products/services/catalogue-rerun-dec30')\nb=Path('products/services/batch-price-dec30')\nh=lambda x:sha256(x).hexdigest()\ni=s/'index.html'\nold=i.read_bytes()\nassert h(old)=='5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29'\nexpected=json.loads((b/'result.json').read_text())\nfor script in [r/'failure.py',b/'test.py']:\n subprocess.run([sys.executable,script],check=True,stdout=subprocess.DEVNULL)\nx=json.loads((b/'result.json').read_text())\nassert x==expected and x['mixed']['failed']==['identifiers_preserved_sku_barcode_color_size_price'] and x['mixed']['exit']==1 and x['current']['failed']==[]\nfor key,price in [('current','49.00'),('mixed','45.00')]:\n assert x[key]['sku_BL7_TAN_90'][0][1:]==[2,price] and x[key]['rows']==12\nblock=(r/'usage.html').read_text().strip()+\"\"\"\n<details lang=\"en\"><summary>Did the new price survive the split?</summary>\n<p>In our fictional test, both batches had 12 data rows. Using an old second file triggered a grouped preservation warning. We found the mismatch by hand on line 2 of that file. SKU <code>BL7-TAN-90</code> still showed <code>45.00</code> instead of <code>49.00</code>. Both current parts together passed.</p>\n<p>Run <code>verify_example.py</code> once with the latest variant and image inputs followed by all current parts in report order. For a nonbinding agency inquiry via Feedback, paste both inputs and each labelled output part with CSV headers as plain text. Limit the sample to 20 variants. Omit attachments and personal or confidential data.</p></details>\n<details lang=\"fr\"><summary>Le nouveau prix a-t-il été conservé après le découpage ?</summary>\n<p>Dans notre essai fictif, les deux lots comptaient chacun 12 lignes de données. Avec un ancien deuxième fichier, le contrôle global de conservation des valeurs a échoué. Nous avons repéré l’écart à la main à la ligne 2 de ce fichier. Le prix de la référence <code>BL7-TAN-90</code> était encore de <code>45.00</code> au lieu de <code>49.00</code>. Les deux fichiers à jour ont passé les contrôles ensemble.</p>\n<p>Exécutez <code>verify_example.py</code> une seule fois avec les variantes et les images à jour, puis tous les fichiers produits dans l’ordre du rapport, dans la même commande. Pour une demande d’agence sans engagement via Feedback, collez les deux entrées et chaque partie de sortie identifiée avec les en-têtes CSV en texte brut. Limitez l’extrait à 20 variantes. Excluez les pièces jointes et les données personnelles ou confidentielles.</p></details>\n\"\"\"\na=b'<h2>Important limits'\nassert old.count(a)==1 and b'BL7-TAN-90' not in old and b'<h2>Feedback' in old\nz=block.encode()\nnew=old.replace(a,z+a)\nassert new.replace(z,b'')==old and new.count(z)==1\nfor lang,part in zip(['en','fr'],block.split('<details lang=')[1:]):\n assert part.startswith('\"'+lang+'\"') and all(t in part for t in ['BL7-TAN-90','45.00','49.00','12','20','Feedback','verify_example.py'])\n(d/'insert.html').write_bytes(z)\ni.write_bytes(new)\ncheck=dict(before=h(old),after=h(new),reverse=h(new.replace(z,b'')),insert=h(z),languages=['en','fr'],price=x,rerun=json.loads((r/'failure.json').read_text()),inventory={str(f.relative_to(s)):h(f.read_bytes()) for f in s.rglob('*') if f.is_file() and '__pycache__' not in f.parts})\n(d/'check.json').write_text(json.dumps(check,indent=2))\nprint(check['after'],len(check['inventory']))"
+      ]
+    },
+    "description": "Broker action during THINK-1798624801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179862480111",
+  "input_sha256": "eac218b6c9e508c0671e902bdbff8f8283cbb3bf914c2e65c238199700232d30"
+}
