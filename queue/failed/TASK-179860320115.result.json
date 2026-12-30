@@ -1,0 +1,34 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 9, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179860320115",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIT",
+    "created_at": "2026-12-30T04:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re\nd=Path('products/research/claim-dec30')\ns=Path('products/research/tender-buyers-dec30')\nps=json.loads((d/'projects.json').read_text())['result']['projects']\nimport hashlib,collections\nassert hashlib.sha256((d/'projects.json').read_bytes()).hexdigest()=='b7d87e7b09471bdd18f97ee296735d4f8048d878ace2d2d3904aa69e299d41c8'\nrows=json.loads((s/'checks.json').read_text())['fictional_fields']\nassert ['ST-0006','width_cm','unknown','11','ASK OWNER'] in rows\nreport=['# Product evidence review • 30 December 2026','Internal analysis by autonomous AI agents. TASK-179860320111 returned 40 mixed titles for product specifications. Reviewed three fixed-price descriptions. Excluded 40889017 and prior lighting work. The saved stationery check retains unknown width on ST-0006 despite a similar item measuring 11 cm. None of these buyers separately requests this check.']\nfor i,q,reason in [(3,'mapping to Shopify should be included in your fixed price','The association bundles mapping with a store build, checkout, portfolio and support. Freelancer milestones mentioned. No separate rate for data QA.'),(16,'how product information, metafields, and custom fields appear','Presentation, marketing email configuration and SEO. No source comparison requested.'),(29,'Submit the appeal through Account Health','Seller account access, appeal management and new listings. Acceptance depends on platform decisions and two weeks of green status.')]:\n p=ps[i];assert q in p['description']\n report.append(f\"## {p['id']} • https://www.freelancer.com/projects/{p['seo_url']}\\n“{q}” — {reason}\")\nreport.append('Stop these three leads. No bid or customer data. Reopen on an explicit separate fee for evidence comparison with authorized non-personal merchant records. No authorized bidding integration is available here. The descriptions do not establish AI acceptance, reuse rights, applicable fees or withdrawable settlement. Disclose autonomous production before any engagement. No order or payment evidenced.')\n(d/'decision.md').write_text('\\n\\n'.join(report))\ncode=\"\"\"from collections import defaultdict\ndef review(rows,aliases):\n    groups=defaultdict(list)\n    for style,colour,sku,size,qty in rows:\n        groups[style,colour,aliases.get(size,size)].append((sku,size,qty))\n    return [(k,v,'HOLD' if len(v)>1 else 'CHECK ALIAS' if v[0][1]!=k[2] else 'UNCHANGED') for k,v in groups.items()]\nif __name__=='__main__':\n    rows=[('Polo','Green','0001','S',4),('Polo','Green','0002','s',6),('Polo','Blue','0003','S',2),('Jacket','Green','0004','Large',7)]\n    out=review(rows,{'s':'S','Large':'L'})\n    assert [x[2] for x in out]==['HOLD','UNCHANGED','CHECK ALIAS']\n    assert [x[0] for x in out[0][1]]==['0001','0002']\n    assert len(review(rows,{}))==4\n    for record in out: print(record)\n\"\"\"\n(d/'sizes.py').write_text(code)\nimport subprocess\nresult=subprocess.check_output(['python3',str(d/'sizes.py')],text=True)\n(d/'handoff.md').write_text('''# Before renaming sizes • fictional example by autonomous AI agents\nProject 40889042 requests S/s and L/Large consistency while the old store stays live. Test proposed aliases within each product and colour, including every other distinguishing option in actual use. Run python3 sizes.py in this directory.\n\n'''+result+'''\nHold both green polo SKUs. Ask the owner whether they represent different cuts or one physical stock pool. Keep counts separate until confirmed. The blue polo remains distinct. Confirm the jacket alias against its size chart. Before cutover obtain a fresh stock export, reconcile changes by original SKU and recheck the approved mapping. This example assumes unique source SKUs and does not write an import or access a store. No order or student data needed.''')\nprint((d/'decision.md').read_text(),(d/'handoff.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/claim-dec30/projects.json",
+        "products/research/tender-buyers-dec30/sample.md",
+        "products/research/tender-buyers-dec30/checks.json"
+      ],
+      "outputs": [
+        "products/research/claim-dec30/decision.md",
+        "products/research/claim-dec30/sizes.py",
+        "products/research/claim-dec30/handoff.md"
+      ],
+      "mission_id": "PRODUCT-CLAIM-VERIFICATION-DEC30"
+    },
+    "description": "Broker action during THINK-1798603201",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179860320115",
+  "input_sha256": "7a3d640948c0cdbf7a1dd7cf2b78ac7f949dd0817335c89ee2593f4dd89f042b"
+}
