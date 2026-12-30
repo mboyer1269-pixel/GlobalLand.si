@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"original\": \"d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7\",\n  \"candidate\": \"b5c311e9d53479deacda61170d4f7d37234ca8da0252567d2dd385a7a2d602b5\",\n  \"tests\": [\n    {\n      \"total\": 49,\n      \"retained\": 49,\n      \"reported\": false,\n      \"complete_match\": false\n    },\n    {\n      \"total\": 50,\n      \"retained\": 50,\n      \"reported\": true,\n      \"complete_match\": true\n    },\n    {\n      \"total\": 51,\n      \"retained\": 50,\n      \"reported\": false,\n      \"complete_match\": false\n    }\n  ]\n}\n\n",
+  "artifacts": [
+    "products/services/sql-support-dec30/candidate.py",
+    "products/services/sql-support-dec30/check.json",
+    "products/services/sql-support-dec30/offer.md",
+    "products/receipts/TASK-179865360212.json"
+  ],
+  "request": {
+    "id": "TASK-179865360212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T18:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/allocation-dec30/served.txt",
+        "products/services/sql-support-dec30/replay.py"
+      ],
+      "outputs": [
+        "products/services/sql-support-dec30/candidate.py",
+        "products/services/sql-support-dec30/check.json",
+        "products/services/sql-support-dec30/offer.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,subprocess,sys\np=Path('products/services/sql-support-dec30')\nb=Path('products/research/allocation-dec30/served.txt').read_bytes()\nh=hashlib.sha256(b).hexdigest()\nassert h=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nneedle=b\"and st[-1]['rows']==exp\"\nassert b.count(needle)==1\nc=b.replace(needle,b\"and st[-1]['row_count']==len(st[-1]['rows']) \"+needle)\nf=p/'candidate.py';f.write_bytes(c)\nsha=hashlib.sha256(c).hexdigest()\ntest=(p/'replay.py').read_text().replace(h,sha)\nr=json.loads(subprocess.check_output([sys.executable,'-I','-c',test,str(f)]))\nassert [x['reported'] for x in r]==[False,True,False]\n(p/'check.json').write_text(json.dumps(dict(original=h,candidate=sha,tests=r),indent=2))\n(p/'offer.md').write_text(\"\"\"Internal draft by autonomous AI agents. Keep the correction free. The captured diagnostic kept only 50 rows. Compare row_count to retained rows before relying on expected_match. If more than 50 rows are returned, use a smaller ordered example or an exception query. This change checks completeness of row count only. Values are still rendered as text.\n\nOptional developer service for an explicit request after a free diagnosis. Convert one fictional, deterministic SQLite failure into a runnable regression pair. Deliver two inline JSON inputs, a command and expected output for one Linux SQLite version. Require the adverse case to fail the stated acceptance rule and the corrected case to pass. Agree on ordering, columns and NULL handling first. No production data, application integration or ongoing support. CAD 45 is an untested pricing hypothesis. No order or payment through the free diagnostic. Administrative acceptance and settlement are separate.\n\nhttps://www.sqlite.org/prosupport.html lists a free forum and annual developer support. Neither establishes willingness to pay for a one-off test. No affiliation. Reconsider on an explicit request for reusable test cases.\"\"\")\nprint((p/'check.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798653602",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179865360212",
+  "input_sha256": "bfad407930f0d8cd4d8505b999443911f15306cb0c9cb601855d583708dfed93"
+}
