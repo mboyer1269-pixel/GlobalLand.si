@@ -1,0 +1,7 @@
+site:sqlite-statement-diagnostic
+Synthetic example. Why do I see one order instead of both fills? Pages overlap on fill b.
+seed_sql: CREATE TABLE pages(pg INTEGER,ord TEXT,fill TEXT,qty INTEGER); INSERT INTO pages VALUES(1,'007','b',4),(2,'007','b',4),(2,'007','c',4);
+query_sql: SELECT DISTINCT ord FROM pages; SELECT ord,fill,qty,count(*) AS copies FROM pages GROUP BY ord,fill,qty ORDER BY ord,fill;
+expected rows: [["007","b","4","2"],["007","c","4","1"]]
+prepare called once: yes
+SQLite version: 3.40.1
