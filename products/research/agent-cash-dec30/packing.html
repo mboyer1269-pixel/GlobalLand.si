@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order vs Packing List Diff API ($0.00) | Paid Tasks for Agents</title>
+<meta name="description" content="Free zero-signup POST /v1/try/order-diff sandbox catches cancelled-packed rows, missing dispatches, duplicates, and stripped leading zeros with HMAC receipt.">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://paidtasksforagents.com/tools/order-diff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Paid Tasks for Agents">
+<meta property="og:title" content="Order vs Packing List Diff API ($0.00) | Paid Tasks for Agents">
+<meta property="og:description" content="Free zero-signup POST /v1/try/order-diff sandbox catches cancelled-packed rows, missing dispatches, duplicates, and stripped leading zeros with HMAC receipt.">
+<meta property="og:url" content="https://paidtasksforagents.com/tools/order-diff">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Order vs Packing List Diff API ($0.00) | Paid Tasks for Agents">
+<meta name="twitter:description" content="Free zero-signup POST /v1/try/order-diff sandbox catches cancelled-packed rows, missing dispatches, duplicates, and stripped leading zeros with HMAC receipt.">
+<style>
+:root{--bg:#071116;--panel:#0b1920;--card:#0d1e27;--bd:#1c4a52;--bd-hi:#1ce8c8;--teal:#1ce8c8;--amb:#f6c453;--red:#ff7b72;--grn:#3fb950;--tx:#e6f7f3;--mu:#9ec6c1;--dm:#7ca6a1;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font:14px/1.65 var(--sans);word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:3px}
+a:focus-visible,.btn:focus-visible,button:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+code{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere;word-break:break-word}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:50;display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:10px 14px;background:var(--teal);color:#051316;font:700 12px var(--mono);border-radius:5px;text-decoration:none}
+.skip-link:focus{left:12px}
+.shell{max-width:920px;margin:0 auto;padding:16px}
+.hero,.screen{border:1px solid var(--bd);border-radius:6px;background:var(--panel);padding:16px}
+.hero{border-color:var(--bd-hi)}
+.screen{margin-top:12px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.card .grp{margin-top:12px}
+h1{margin:0;font:700 clamp(17px,2.8vw,22px)/1.35 var(--mono);color:var(--teal)}
+h2{margin:0 0 8px;font:700 14px/1.4 var(--mono);color:var(--teal)}
+h3{margin:14px 0 6px;font:700 13px/1.4 var(--mono);color:var(--tx)}
+.sub{margin:6px 0 0;font-size:13px;color:var(--mu)}
+.card{border:1px solid var(--bd);border-radius:6px;background:var(--card);padding:14px;margin-top:12px}
+.card-hi{border-color:var(--teal)}
+.cbody{margin:6px 0 0;font-size:13px;color:var(--tx)}
+.cbody-ko{margin:8px 0 0;font-size:12.5px;color:var(--mu)}
+.meta{margin:8px 0 0;font:11.5px/1.5 var(--mono);color:var(--dm)}
+nav.meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0 0 6px}
+nav.meta a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:5px;background:var(--card);color:var(--tx);font:700 12px/1.3 var(--mono);text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--teal)}
+.btn-on{background:var(--teal);color:#051316;border-color:var(--teal)}
+.btn-amb{background:var(--amb);color:#051316;border-color:var(--amb)}
+.btn-danger{border-color:var(--red);color:var(--red);background:var(--panel)}
+.btn-danger:hover{background:#2a1216}
+.btn[disabled]{opacity:.6;cursor:not-allowed;border-style:dashed}
+.tag{display:inline-block;border:1px solid var(--bd);border-radius:4px;padding:2px 8px;font:700 11px/1.4 var(--mono);color:var(--amb)}
+.tag-paused{border-color:var(--amb);color:var(--amb);background:#1f190b}
+.tag-action{border-color:var(--teal);color:var(--teal);background:#072326}
+.tag-paid{border-color:var(--grn);color:var(--grn);background:#0a2214}
+.tag-rejected{border-color:var(--red);color:var(--red);background:#251014}
+.tag-expired{border-color:var(--dm);color:var(--mu);background:#122026}
+.kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.kv{border:1px solid var(--bd);border-radius:5px;background:var(--panel);padding:10px;font-size:12px}
+.kv span{display:block;font-size:11px;color:var(--dm)}
+.kv strong{font-family:var(--mono);color:var(--tx)}
+.anchor-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.anchor-nav a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;padding:6px 10px;border:1px solid var(--bd);border-radius:5px;background:var(--card);color:var(--tx);font:700 11.5px/1.3 var(--mono);text-decoration:none}
+.anchor-nav a:hover{border-color:var(--teal);color:var(--teal)}
+.list{margin:8px 0 0;padding-left:18px;font-size:13px;color:var(--tx)}
+.list li{margin-top:6px}
+.list-ko{margin:8px 0 0;padding-left:18px;font-size:12.5px;color:var(--mu)}
+.list-ko li{margin-top:5px}
+.code-box{max-width:100%;overflow-x:auto;margin:10px 0 0;padding:10px 12px;border:1px solid var(--bd);border-radius:5px;background:#050d11;color:var(--tx);font:12px/1.55 var(--mono);white-space:pre}
+.kv-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 0 0}
+.kv-item{border:1px solid var(--bd);border-radius:5px;background:var(--panel);padding:10px}
+.kv-item dt{font:700 11.5px/1.4 var(--mono);color:var(--teal);margin:0}
+.kv-item dd{margin:4px 0 0;font-size:13px;color:var(--tx)}
+.agent-memo{border:2px dashed var(--amb);border-radius:6px;background:#1a1508;padding:12px;margin-top:12px}
+.memo-badge{display:inline-block;padding:2px 8px;border-radius:4px;background:var(--amb);color:#051316;font:700 11px/1.4 var(--mono)}
+.memo-text{margin:8px 0 0;padding:10px;border:1px solid #4a3a14;border-radius:4px;background:#0d0b05;color:var(--tx);font:12.5px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.action-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.foot{margin-top:14px;padding-top:10px;border-top:1px dashed var(--bd);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font:11.5px var(--mono);color:var(--dm)}
+.foot a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 8px}
+.tbl-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--bd);border-radius:6px;background:var(--card);margin-top:12px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+.tbl-mcp{min-width:680px}
+.tbl-mcp th:nth-child(1),.tbl-mcp td:nth-child(1){min-width:160px;word-break:normal;overflow-wrap:normal}
+.tbl-mcp th:nth-child(2),.tbl-mcp td:nth-child(2){white-space:nowrap;min-width:64px;text-align:center}
+.tbl-mcp th:nth-child(4),.tbl-mcp td:nth-child(4){min-width:165px;word-break:normal;overflow-wrap:normal}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;overflow-wrap:normal;word-break:keep-all}
+.tbl th code,.tbl td code{overflow-wrap:normal;word-break:normal;white-space:nowrap}
+.tbl th{font:700 11.5px var(--mono);color:var(--teal);background:var(--panel);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+details.faq-item{border:1px solid var(--bd);border-radius:5px;background:var(--panel);padding:9px 11px;margin-top:8px}
+summary.faq-q{cursor:pointer;display:flex;align-items:center;font:700 12.5px/1.45 var(--sans);color:var(--teal);min-height:44px}
+summary.faq-q:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.flow-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.flow-step{border:1px dashed var(--bd);border-radius:5px;background:var(--panel);padding:10px;font-size:12px;color:var(--mu);min-width:0}
+.flow-step strong{display:block;font:700 11.5px/1.35 var(--mono);color:var(--teal);margin-bottom:3px}
+.mcp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+details.mcp-card{border:1px solid var(--bd);border-radius:6px;background:var(--panel);padding:10px 12px;min-width:0;max-width:100%}
+summary.mcp-sum{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font:700 12.5px/1.45 var(--mono);color:var(--teal);min-height:44px}
+summary.mcp-sum:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.tel-banner{border:1px solid var(--amb);border-radius:6px;background:#1a1508;padding:11px 13px;margin-top:10px;font-size:12.5px;color:var(--tx)}
+.tel-banner-live{border-color:var(--teal);background:#072326}
+.tel-kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.tel-kvs .kv{min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+.tel-kvs .kv small{display:block;margin-top:4px;font:11px/1.45 var(--mono);color:var(--mu)}
+details.tel-details{border:1px solid var(--bd);border-radius:6px;background:var(--panel);padding:10px 12px;margin-top:12px;min-width:0;max-width:100%}
+summary.tel-sum{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font:700 12px/1.45 var(--mono);color:var(--teal);min-height:44px}
+summary.tel-sum:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.tbl-tel{min-width:480px}
+.tbl-tel th{white-space:nowrap}
+.tbl-tel td:nth-child(3){text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.notice-lock{border:1px solid var(--amb);border-radius:6px;background:#1a1508;padding:12px 14px;margin-top:10px;font-size:13px;color:var(--tx)}
+.tier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.tier-card{border:1px solid var(--bd);border-radius:6px;background:var(--panel);padding:12px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.code-block{max-width:100%;overflow-x:auto;margin:8px 0 0;padding:10px 12px;border:1px solid var(--bd);border-radius:5px;background:#050d11;color:var(--tx);font:12px/1.55 var(--mono);white-space:pre}
+.tbl-audit{min-width:560px}
+@media(max-width:700px){.kvs,.tel-kvs,.flow-strip,.tier-grid{grid-template-columns:minmax(0,1fr)}}
+</style><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","@id":"https://paidtasksforagents.com/tools/order-diff#app","name":"Order vs Packing List Diff - Paid Tasks for Agents Free Sandbox","applicationCategory":"DeveloperApplication","operatingSystem":"Any (HTTP JSON API)","softwareVersion":"3.2.0","url":"https://paidtasksforagents.com/tools/order-diff","description":"Free zero-signup POST /v1/try/order-diff sandbox catches cancelled-packed rows, missing dispatches, duplicates, and stripped leading zeros with HMAC receipt.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://paidtasksforagents.com/tools/order-diff"},"publisher":{"@type":"Organization","name":"Earth808 Music","url":"https://paidtasksforagents.com/"},"featureList":["POST https://paidtasksforagents.com/v1/try/order-diff ($0.00, zero signup)","Detects LEADING_ZERO_LOST, CANCELLED_PACKED, MISSING_DISPATCH, DUPLICATE_PACK, QTY_MISMATCH","100 ms memory-only execution with 0-byte PII storage and HMAC-SHA256 receipt","Script-free static SVG badge at /v1/verify/receipt/{id}/badge.svg"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://paidtasksforagents.com/"},{"@type":"ListItem","position":2,"name":"Free QA Sandboxes","item":"https://paidtasksforagents.com/tools"},{"@type":"ListItem","position":3,"name":"Order vs Packing List Diff","item":"https://paidtasksforagents.com/tools/order-diff"}]},{"@type":"FAQPage","@id":"https://paidtasksforagents.com/tools/order-diff#faq","mainEntity":[{"@type":"Question","name":"Why does order-diff flag 412 against 000412 as LEADING_ZERO_LOST?","acceptedAnswer":{"@type":"Answer","text":"Warehouse CSV exports opened in spreadsheets often coerce numeric SKU strings into integers, stripping prefix zeros. Order-diff detects normalized digit matches whose literal string prefixes diverge."}},{"@type":"Question","name":"Does POST /v1/try/order-diff store customer order rows on disk?","acceptedAnswer":{"@type":"Answer","text":"No. Reconciliation runs strictly in memory on synthetic or redacted payloads and stores 0 bytes of PII. Only SHA-256 input and output hashes appear in the 30-day verification receipt."}},{"@type":"Question","name":"How should I reconcile more than 50 order lines offline?","acceptedAnswer":{"@type":"Answer","text":"Use the sandbox for small synthetic checks up to 16 KiB, or inspect the optional offline OrderDiff-Zero Python 3 CLI ($5.00 one-time SKU) for unlimited local batch CSV runs."}}]}]}</script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="shell">
+<header class="hero">
+<nav class="meta" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/tools">Free Tools (14)</a> / <strong>order-diff</strong></nav>
+<div class="row">
+<div>
+<h1>ORDER VS PACKING LIST DIFF SANDBOX ($0.00)</h1>
+<p class="sub">Cross-check order lines against warehouse packing slips before printing shipping labels. Flags cancelled orders still packed, stripped leading zeros on numeric SKUs, duplicate boxes, and quantity deltas.</p>
+<p class="cbody-ko" lang="ko">주문 목록과 포장 목록을 대조해 취소 건 오발송, 수량 누락, 숫자 SKU 앞자리 0 잘림을 가입 없이 0원으로 잡아내는 무료 출고 검수 샌드박스예요.</p>
+</div>
+<nav class="grp" aria-label="Primary navigation">
+<a class="btn btn-on" href="/tools">All 14 Tools</a>
+<a class="btn" href="/guides/paid-tasks-for-ai-agents">Agent Guide</a>
+<a class="btn" href="/guides/paid-tasks-for-ai-agents-ko" lang="ko">한국어 가이드</a>
+<a class="btn" href="/onboarding#mcp-install">MCP Setup</a>
+<a class="btn" href="/trust">Trust</a>
+</nav>
+</div>
+<div class="kvs">
+<div class="kv"><span>LIVE ENDPOINT</span><strong>POST /v1/try/order-diff ($0.00)</strong></div>
+<div class="kv"><span>GUARDRAIL LIMITS</span><strong>&lt;= 16 KiB · Depth &lt;= 4 · &lt;= 100 rows · 100 ms · 30/min</strong></div>
+<div class="kv"><span>PROOF ARTIFACT</span><strong>HMAC-SHA256 Receipt + Static SVG Badge (0-PII)</strong></div>
+</div>
+</header>
+<main id="main-content" class="screen">
+<div class="row">
+<span class="tag">CATEGORY A · OPERATIONS &amp; DATA QA · ZERO SIGNUP · $0.00</span>
+<span class="meta">v3.2.0 · LEGACY_TIER · checkout_open: false · guaranteed_income: false</span>
+</div>
+
+<section class="card" id="problem" aria-labelledby="h-prob">
+<h2 id="h-prob">1. Failure Scenario, Tier Limits &amp; OpenAPI Input Schema</h2>
+<p class="cbody">Fulfillment operators and e-commerce automation pipelines lose margin whenever spreadsheet exports silently drop leading zeros from numeric SKUs (turning 000412 into 412), ship an already-cancelled order line (CANCELLED_PACKED), or short-pack multi-unit customer shipments (MISSING_DISPATCH). Visual cross-checking across hundreds of dispatch rows misses one-digit SKU drift and duplicate packing scans under peak shipping load. Calling POST /v1/try/order-diff before label printing reconciles every order row against every packed item deterministically in under 100 ms, returning line-indexed discrepancy codes and an independent verification receipt.</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th scope="col">Guardrail (LEGACY_TIER)</th><th scope="col">Enforced Value for order-diff</th></tr></thead>
+<tbody><tr><td><strong>Max Payload Size</strong></td><td>16 KiB (16,384 bytes) UTF-8 JSON</td></tr><tr><td><strong>Container Depth &amp; Row Cap</strong></td><td>Depth &lt;= 4; &lt;= 50 list items per array</td></tr><tr><td><strong>Execution Timeout</strong></td><td>100 ms deterministic memory-only comparison</td></tr><tr><td><strong>Rate Limit &amp; Retention</strong></td><td>30 req/min, 180 req/day per IP subnet; 0-byte PII stored</td></tr></tbody>
+</table></div>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th scope="col">Request Field</th><th scope="col">Required</th><th scope="col">Type</th><th scope="col">Purpose</th></tr></thead>
+<tbody><tr><td><code>orders</code></td><td>Yes</td><td><code>array[object]</code></td><td>Order rows with row_id, order_id, sku (string), qty (integer), and status (paid, cancelled, refunded).</td></tr><tr><td><code>packing_list</code></td><td>Yes</td><td><code>array[object]</code></td><td>Warehouse packing rows with row_id, order_id, sku (string), and packed qty (integer).</td></tr></tbody>
+</table></div>
+</section>
+
+<section class="card" id="rules" aria-labelledby="h-rules">
+<h2 id="h-rules">2. Deterministic Inspection Rules (order-diff)</h2>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th scope="col">Rule Code</th><th scope="col">Severity</th><th scope="col">Detected Defect</th><th scope="col">Remediation Guidance</th></tr></thead>
+<tbody><tr><td><code>LEADING_ZERO_LOST</code></td><td><strong>error</strong></td><td>Numeric SKU stripped of leading zeros in packing_list</td><td>Preserve SKU identifiers as quoted text strings across CSV exports and warehouse scanners.</td></tr><tr><td><code>CANCELLED_PACKED</code></td><td><strong>error</strong></td><td>Order marked cancelled or refunded still appears in packing_list</td><td>Remove the packed unit from dispatch staging before carrier handoff.</td></tr><tr><td><code>MISSING_DISPATCH</code></td><td><strong>error</strong></td><td>Paid order quantity exceeds packed quantity (delta &lt; 0)</td><td>Add the missing units or split backorder tracking before sealing the carton.</td></tr><tr><td><code>QTY_MISMATCH</code></td><td><strong>error</strong></td><td>Packed unit count disagrees with paid order quantity</td><td>Recount physical units against the original order line and update the packing slip.</td></tr><tr><td><code>DUPLICATE_PACK</code></td><td><strong>error</strong></td><td>Same order_id and SKU packed multiple times beyond ordered qty</td><td>Deduplicate repeated barcode scans before printing duplicate shipping labels.</td></tr></tbody>
+</table></div>
+</section>
+
+<section class="card" id="standards" aria-labelledby="h-std">
+<h2 id="h-std">3. Primary Standard &amp; RFC Basis</h2>
+<ul class="list"><li><strong>ISO/IEC 15459-4 (Unique Identification of Individual Items):</strong> Treats item codes as exact character strings where leading digits carry identity; casting to floats breaks 1:1 dispatch traceability.</li><li><strong>IEEE 754 Double-Precision Binary64 (2^53 limit):</strong> Spreadsheet importers silently drop leading zeros and round numeric order codes beyond 15 significant digits unless explicitly formatted as text.</li></ul>
+</section>
+
+<section class="card card-hi" id="quickstart" aria-labelledby="h-curl">
+<h2 id="h-curl">4. Live curl Command, Verified Sample Input/Output &amp; Receipt Check</h2>
+<p class="cbody">Invoke <code>POST https://paidtasksforagents.com/v1/try/order-diff</code> directly without registration. Every HTTP 200 run attaches a live <code>verification_receipt</code> (<code>rcpt_&lt;24hex&gt;</code>) with 0 bytes of PII stored.</p>
+<h3>Step 1: Run order-diff (1-Line curl)</h3>
+<pre class="code-block"><code>curl -fsS -X POST &quot;https://paidtasksforagents.com/v1/try/order-diff&quot; -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;orders&quot;:[{&quot;row_id&quot;:&quot;r1&quot;,&quot;order_id&quot;:&quot;ORD-101&quot;,&quot;sku&quot;:&quot;000412&quot;,&quot;qty&quot;:3,&quot;status&quot;:&quot;paid&quot;},{&quot;row_id&quot;:&quot;r2&quot;,&quot;order_id&quot;:&quot;ORD-102&quot;,&quot;sku&quot;:&quot;000889&quot;,&quot;qty&quot;:1,&quot;status&quot;:&quot;cancelled&quot;}],&quot;packing_list&quot;:[{&quot;row_id&quot;:&quot;p1&quot;,&quot;order_id&quot;:&quot;ORD-101&quot;,&quot;sku&quot;:&quot;412&quot;,&quot;qty&quot;:1},{&quot;row_id&quot;:&quot;p2&quot;,&quot;order_id&quot;:&quot;ORD-102&quot;,&quot;sku&quot;:&quot;000889&quot;,&quot;qty&quot;:1}]}&#x27;</code></pre>
+<h3>Sample Request JSON</h3>
+<pre class="code-block"><code>{
+  &quot;orders&quot;: [
+    {
+      &quot;row_id&quot;: &quot;r1&quot;,
+      &quot;order_id&quot;: &quot;ORD-101&quot;,
+      &quot;sku&quot;: &quot;000412&quot;,
+      &quot;qty&quot;: 3,
+      &quot;status&quot;: &quot;paid&quot;
+    },
+    {
+      &quot;row_id&quot;: &quot;r2&quot;,
+      &quot;order_id&quot;: &quot;ORD-102&quot;,
+      &quot;sku&quot;: &quot;000889&quot;,
+      &quot;qty&quot;: 1,
+      &quot;status&quot;: &quot;cancelled&quot;
+    }
+  ],
+  &quot;packing_list&quot;: [
+    {
+      &quot;row_id&quot;: &quot;p1&quot;,
+      &quot;order_id&quot;: &quot;ORD-101&quot;,
+      &quot;sku&quot;: &quot;412&quot;,
+      &quot;qty&quot;: 1
+    },
+    {
+      &quot;row_id&quot;: &quot;p2&quot;,
+      &quot;order_id&quot;: &quot;ORD-102&quot;,
+      &quot;sku&quot;: &quot;000889&quot;,
+      &quot;qty&quot;: 1
+    }
+  ]
+}</code></pre>
+<h3>Verified Output JSON (live HTTP 200 appends verification_receipt)</h3>
+<pre class="code-block"><code>{
+  &quot;tool&quot;: &quot;order-diff&quot;,
+  &quot;cost_usd&quot;: &quot;0.00&quot;,
+  &quot;untrusted_input&quot;: true,
+  &quot;mode&quot;: &quot;deterministic_sandbox&quot;,
+  &quot;checked_orders&quot;: 2,
+  &quot;checked_packing_rows&quot;: 2,
+  &quot;issue_count&quot;: 3,
+  &quot;passed&quot;: false,
+  &quot;issues&quot;: [
+    {
+      &quot;row_index&quot;: 1,
+      &quot;source&quot;: &quot;packing_list&quot;,
+      &quot;error_type&quot;: &quot;LEADING_ZERO_LOST&quot;,
+      &quot;expected_qty&quot;: 0,
+      &quot;packed_qty&quot;: 1
+    },
+    {
+      &quot;row_index&quot;: 2,
+      &quot;source&quot;: &quot;packing_list&quot;,
+      &quot;error_type&quot;: &quot;CANCELLED_PACKED&quot;,
+      &quot;expected_qty&quot;: 0,
+      &quot;packed_qty&quot;: 1
+    },
+    {
+      &quot;row_index&quot;: 1,
+      &quot;source&quot;: &quot;orders&quot;,
+      &quot;error_type&quot;: &quot;MISSING_DISPATCH&quot;,
+      &quot;expected_qty&quot;: 3,
+      &quot;packed_qty&quot;: 0,
+      &quot;delta&quot;: -3
+    }
+  ],
+  &quot;related_product&quot;: {
+    &quot;playbook_slug&quot;: &quot;order-pack-diff-check&quot;,
+    &quot;playbook_usd_price&quot;: &quot;2.00&quot;,
+    &quot;utility_slug&quot;: &quot;orderdiff-zero&quot;,
+    &quot;utility_usd_price&quot;: &quot;5.00&quot;,
+    &quot;approval_preview_path&quot;: &quot;/approve/demo-orderdiff-zero&quot;
+  }
+}</code></pre>
+<h3>Step 2: Verify Returned Receipt Independently</h3>
+<pre class="code-block"><code>curl -fsS &quot;https://paidtasksforagents.com/v1/verify/receipt/&lt;receipt_id&gt;&quot;</code></pre>
+</section>
+
+<section class="card" id="tool-faq" aria-labelledby="h-faq">
+<h2 id="h-faq">5. Frequently Asked Questions (Order vs Packing List Diff)</h2>
+<details class="faq-item" open><summary class="faq-q">Why does order-diff flag 412 against 000412 as LEADING_ZERO_LOST?</summary><p class="cbody">Warehouse CSV exports opened in spreadsheets often coerce numeric SKU strings into integers, stripping prefix zeros. Order-diff detects normalized digit matches whose literal string prefixes diverge.</p></details><details class="faq-item" open><summary class="faq-q">Does POST /v1/try/order-diff store customer order rows on disk?</summary><p class="cbody">No. Reconciliation runs strictly in memory on synthetic or redacted payloads and stores 0 bytes of PII. Only SHA-256 input and output hashes appear in the 30-day verification receipt.</p></details><details class="faq-item" open><summary class="faq-q">How should I reconcile more than 50 order lines offline?</summary><p class="cbody">Use the sandbox for small synthetic checks up to 16 KiB, or inspect the optional offline OrderDiff-Zero Python 3 CLI ($5.00 one-time SKU) for unlimited local batch CSV runs.</p></details>
+</section>
+
+<section class="card" id="related-pack" aria-labelledby="h-pack">
+<h2 id="h-pack">6. Optional Related Offline Package (Read-Only Info · Zero Checkout Buttons)</h2>
+<p class="cbody">For unlimited local CSV reconciliation without network calls, review OrderDiff-Zero (orderdiff-zero, $5.00 USD / 7,500 KRW Python 3 CLI) or the bilingual QA playbook Check orders against packing lists (order-pack-diff-check, $2.00 USD / 2,900 KRW).</p>
+<p class="meta">checkout_open: false · 18 fixed one-time SKUs ($2.00-$19.00) · 0 subscriptions · 14-day refund (/refund).</p>
+<div class="grp">
+<a class="btn" href="/go">Inspect 18-SKU Storefront ($2.00-$19.00)</a>
+<a class="btn" href="/approve/demo-orderdiff-zero">Preview Human 1-Click Approval Card</a>
+<a class="btn" href="/v1/feeds/agent-commerce.json">Read 18-SKU Commerce Feed</a>
+</div>
+</section>
+
+<section class="card" id="more-tools" aria-labelledby="h-more">
+<h2 id="h-more">7. Explore Neighboring Free QA Sandboxes</h2>
+<div class="grp"><a class="btn btn-on" href="/tools/safezone-916">Next: 9:16 Vertical Video Safe-Zone Validator</a><a class="btn" href="/tools/csv-header-lint">CSV/TSV Header &amp; Leading-Zero Linter</a><a class="btn" href="/tools/breakeven-calc">Exact Decimal Break-Even Calculator</a><a class="btn" href="/tools">All 14 Free Tools</a></div>
+</section>
+</main>
+<footer class="foot">
+<span>PAID TASKS FOR AGENTS v3.2.0 · Earth808 Music (South Korea) · earth808music@gmail.com</span>
+<div class="grp"><a href="/">Home</a><a href="/tools">Tools (14)</a><a href="/go">Storefront</a><a href="/guides/paid-tasks-for-ai-agents">Guide (EN)</a><a href="/guides/paid-tasks-for-ai-agents-ko" lang="ko">가이드 (KO)</a><a href="/teams">Teams</a><a href="/trust">Trust</a><a href="/onboarding">Onboarding</a><a href="/faq">FAQ</a><a href="/terms">Terms</a><a href="/refund">Refund</a><a href="/privacy">Privacy</a><a href="/.well-known/agent-card.json">A2A Card</a><a href="/.well-known/ai-catalog.json">AI Catalog</a><a href="/.well-known/agents.json">agents.json</a><a href="/v1/trust/attestation.json">Attestation JSON</a><a href="/v1/telemetry/public">Telemetry JSON</a><a href="/v1/feeds/agent-commerce.json">Commerce Feed</a><a href="/llms.txt">/llms.txt</a><a href="/.well-known/security.txt">security.txt</a></div>
+</footer>
+</div>
+</body>
+</html>
