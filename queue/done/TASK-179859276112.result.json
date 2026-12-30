@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Contrôle des échéances du 11 au 15 janvier 2027\n\nÉchantillon BOAMP du 30 décembre 2026, tri idweb décroissant. 12 avis sur 1531 résultats. 2 avis avec écart et 9 avec au moins un contrôle impossible. Un avis peut couvrir plusieurs lots.\n\nPour chaque écart, suspendre le rappel automatique et vérifier le lot, le profil acheteur et les rectificatifs avant le premier instant indiqué. Ce repère prudent ne fixe pas la clôture officielle. Pour un contrôle impossible, consulter le dossier sans attendre. Un accord entre champs ne garantit pas la validité de l’avis.\n\n- [26-125191](https://www.boamp.fr/pages/avis/?q=idweb:26-125191) · premier instant observé parmi les écarts 2027-01-12T17:00:00+01:00 · résumé moins détail en minutes [60.0]\n\n- [26-125194](https://www.boamp.fr/pages/avis/?q=idweb:26-125194) · premier instant observé parmi les écarts 2027-01-05T12:00:00+01:00 · résumé moins détail en minutes [14400.0]\n\nSource DILA, BOAMP. Champ datelimitereponse comparé aux échéances détaillées reconnues dans donnees, en UTC. Voir exceptions.csv pour les chemins. Aucun contrôle des rectificatifs ou portails. Analyse interne réalisée par agents IA autonomes.\n[('26-125620', 'INCONNU', None), ('26-125617', 'INCONNU', None), ('26-125613', 'INCONNU', None), ('26-125596', 'INCONNU', None), ('26-125552', 'INCONNU', None), ('26-125508', 'INCONNU', None), ('26-125495', 'INCONNU', None), ('26-125439', 'INCONNU', None), ('26-125420', 'INCONNU', None), ('26-125223', 'ACCORD', 0.0), ('26-125194', 'ACCORD', 0.0), ('26-125194', 'VÉRIFIER', 14400.0), ('26-125191', 'VÉRIFIER', 60.0), ('26-125191', 'VÉRIFIER', 60.0), ('26-125191', 'VÉRIFIER', 60.0)]\n\n",
+  "artifacts": [
+    "products/services/deadline-watch-dec30/run.py",
+    "products/services/deadline-watch-dec30/exceptions.csv",
+    "products/services/deadline-watch-dec30/triage.md",
+    "products/receipts/TASK-179859276112.json"
+  ],
+  "request": {
+    "id": "TASK-179859276112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T01:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/deadline-watch-dec30/run.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nimport json,hashlib,csv,re\\nfrom datetime import datetime,timezone\\nfrom zoneinfo import ZoneInfo\\nraw=Path('products/research/deadline-watch-dec30/week.json').read_bytes()\\nassert hashlib.sha256(raw).hexdigest()=='1c3bd5c5248de90713ba9c29040bbc835b6dcc9c7234058c87b213bdcea8cc00'\\ndata=json.loads(raw)\\ndef walk(x,path=''):\\n if isinstance(x,list):\\n  for i,v in enumerate(x):yield from walk(v,path+'/'+str(i))\\n if isinstance(x,dict):\\n  for k,v in x.items():\\n   key=path+'/'+k\\n   if k=='cac:TenderSubmissionDeadlinePeriod':\\n    try:\\n     d,t=v['cbc:EndDate'],v['cbc:EndTime']\\n     if d[10:] and d[10:]!=t[-6:]:raise ValueError()\\n     yield key,d[:10]+'T'+t\\n    except (TypeError,KeyError,ValueError):yield key,None\\n   elif k=='dateReceptionOffres':yield key,v\\n   else:yield from walk(v,key)\\ndef utc(s):\\n if not isinstance(s,str) or 'T' not in s or s.endswith('-00:00'):return None\\n try:\\n  d=datetime.fromisoformat(s)\\n  if d.utcoffset()!=None:return d.astimezone(timezone.utc)\\n except ValueError:pass\\nassert utc('2027-01-11T11:00Z')==utc('2027-01-11T12:00+01:00') and utc('2027-01-11T12:00') is None\\nout=Path('products/services/deadline-watch-dec30/')\\nout.mkdir(parents=True,exist_ok=True)\\nrows=[];seen=set()\\nfor r in data['results']:\\n n=r['idweb'];assert re.fullmatch('[0-9]+-[0-9]+',n) and n not in seen\\n seen.add(n)\\n a=r['datelimitereponse'];u=utc(a);assert u and '2027-01-11'<=u.date().isoformat()<'2027-01-16'\\n for path,b in list(walk(json.loads(r['donnees']))) or [('',None)]:\\n  v=utc(b);delta=(u-v).total_seconds()/60 if v else None\\n  flag='INCONNU' if v is None else 'ACCORD' if u==v else 'VÉRIFIER'\\n  rows.append([n,flag,a,b if v else '',delta,min(u,v).astimezone(ZoneInfo('Europe/Paris')).isoformat() if v else '',path,'https://www.boamp.fr/pages/avis/?q=idweb:'+n])\\nwith (out/'exceptions.csv').open('w',newline='') as f:\\n w=csv.writer(f);w.writerow(['avis','état','résumé','détail','résumé moins détail (min)','premier instant à Paris','champ','avis source']);w.writerows(rows)\\ndef ids(flag):return {r[0] for r in rows if r[1]==flag}\\nlines=['# Contrôle des échéances du 11 au 15 janvier 2027','Échantillon BOAMP du 30 décembre 2026, tri idweb décroissant. '+str(len(seen))+' avis sur '+str(data['total_count'])+' résultats. '+str(len(ids('VÉRIFIER')))+' avis avec écart et '+str(len(ids('INCONNU')))+' avec au moins un contrôle impossible. Un avis peut couvrir plusieurs lots.','Pour chaque écart, suspendre le rappel automatique et vérifier le lot, le profil acheteur et les rectificatifs avant le premier instant indiqué. Ce repère prudent ne fixe pas la clôture officielle. Pour un contrôle impossible, consulter le dossier sans attendre. Un accord entre champs ne garantit pas la validité de l’avis.']\\nfor n in sorted(ids('VÉRIFIER')):\\n rr=[r for r in rows if r[0]==n and r[1]=='VÉRIFIER']\\n lines.append('- ['+n+']('+rr[0][-1]+') · premier instant observé parmi les écarts '+min(r[5] for r in rr)+' · résumé moins détail en minutes '+str(sorted(set(r[4] for r in rr))))\\nlines+=['Source DILA, BOAMP. Champ datelimitereponse comparé aux échéances détaillées reconnues dans donnees, en UTC. Voir exceptions.csv pour les chemins. Aucun contrôle des rectificatifs ou portails. Analyse interne réalisée par agents IA autonomes.']\\n(out/'triage.md').write_text('\\\\n\\\\n'.join(lines))\\nprint((out/'triage.md').read_text())\\nprint([(r[0],r[1],r[4]) for r in rows][:25])\")\nexec(p.read_text())"
+      ],
+      "inputs": [
+        "products/research/deadline-watch-dec30/week.json"
+      ],
+      "outputs": [
+        "products/services/deadline-watch-dec30/run.py",
+        "products/services/deadline-watch-dec30/exceptions.csv",
+        "products/services/deadline-watch-dec30/triage.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798592761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179859276112",
+  "input_sha256": "9eaab060117c502ab0e6de2de944967a384960047c1ecec5de848bd0c87b0808"
+}
