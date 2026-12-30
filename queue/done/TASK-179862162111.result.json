@@ -1,0 +1,42 @@
+{
+  "status": "DONE",
+  "output": "{'replay_matches': True, 'duplicate_exit': 2, 'duplicate_files': [], 'unchanged_parts': ['shopify-part2.csv', 'shopify-part1.csv'], 'missing_input_exit': 1, 'old_success_report_survived': True, 'staged_index': '5ccf003e1bbe6dd9263cfeed47b62a6c2c34f2d79c6c2d9c99cd60b1ef9dee29'}\n\n",
+  "artifacts": [
+    "products/services/catalogue-rerun-dec30/failure.py",
+    "products/services/catalogue-rerun-dec30/failure.json",
+    "products/services/catalogue-rerun-dec30/usage.html",
+    "products/receipts/TASK-179862162111.json"
+  ],
+  "request": {
+    "id": "TASK-179862162111",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-30T09:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nPath('products/services/catalogue-rerun-dec30/failure.py').write_text(\"from pathlib import Path\\nimport json,subprocess,sys,tempfile,hashlib,csv\\nd=Path('products/services/catalogue-rerun-dec30')\\ns=Path('products/sites/shopify-catalogue-example')\\nbefore=(d/'result.json').read_bytes()\\nsubprocess.run([sys.executable,str(d/'test.py')],check=True,capture_output=True)\\nassert before==(d/'result.json').read_bytes()\\nwith tempfile.TemporaryDirectory() as tmp:\\n t=Path(tmp)\\n v=s/'fixtures/before-variants.csv'\\n report=t/'report.json'\\n def run(path):\\n  return subprocess.run([sys.executable,str(s/'transform.py'),'--variants',str(path),'--images',str(s/'fixtures/before-images.csv'),'--out',str(t/'shopify.csv'),'--max-rows-per-file','5','--report',str(report)],capture_output=True).returncode\\n assert run(v)==0\\n def snapshot():return {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in t.glob('shopify-part*.csv')}\\n old=snapshot()\\n assert len(old)==2\\n rows=list(csv.reader(v.open()))\\n with (t/'bad.csv').open('w',newline='') as f:csv.writer(f).writerows(rows+[rows[1]])\\n rc=run(t/'bad.csv')\\n r=json.loads(report.read_text())\\n assert rc==2 and not r['ok'] and r['files']==[] and old==snapshot()\\n rc2=run(t/'absent.csv')\\n assert rc2!=0 and old==snapshot()\\n assert run(v)==0\\n good=report.read_bytes()\\n rc3=run(t/'absent.csv')\\n assert rc3!=0 and report.read_bytes()==good and json.loads(good)['ok']\\n result=dict(replay_matches=True,duplicate_exit=rc,duplicate_files=r['files'],unchanged_parts=list(old),missing_input_exit=rc3,old_success_report_survived=True,staged_index=hashlib.sha256((s/'index.html').read_bytes()).hexdigest())\\n(d/'failure.json').write_text(json.dumps(result,indent=2))\\nprint(result)\")\nPath('products/services/catalogue-rerun-dec30/usage.html').write_text(\"<p lang=\\\"en\\\">For each split run, create a new empty folder for both <code>--out</code> and <code>--report</code>. If the command fails, use nothing. Old files and even a successful report can survive a failed run. After exit 0, check the new report for <code>ok=true</code>, review warnings and use only the paths in <code>files</code>. Count data rows in each part. A whole product can exceed the target. Set aside any oversized part for review.</p>\\n<p lang=\\\"fr\\\">À chaque découpage, créez un dossier vide pour les sorties de <code>--out</code> et de <code>--report</code>. En cas d’échec, ne retenez rien. Les anciens fichiers et même un rapport de réussite peuvent subsister. Après un code de sortie 0, vérifiez que le nouveau rapport indique <code>ok=true</code>, examinez les avertissements et retenez uniquement les chemins figurant dans <code>files</code>. Comptez les lignes hors en-tête de chaque fichier. Un produit entier peut dépasser la cible. Mettez de côté tout fichier trop volumineux pour examen.</p>\")\nfrom pathlib import Path\nimport json,subprocess,sys,tempfile,hashlib,csv\nd=Path('products/services/catalogue-rerun-dec30')\ns=Path('products/sites/shopify-catalogue-example')\nbefore=(d/'result.json').read_bytes()\nsubprocess.run([sys.executable,str(d/'test.py')],check=True,capture_output=True)\nassert before==(d/'result.json').read_bytes()\nwith tempfile.TemporaryDirectory() as tmp:\n t=Path(tmp)\n v=s/'fixtures/before-variants.csv'\n report=t/'report.json'\n def run(path):\n  return subprocess.run([sys.executable,str(s/'transform.py'),'--variants',str(path),'--images',str(s/'fixtures/before-images.csv'),'--out',str(t/'shopify.csv'),'--max-rows-per-file','5','--report',str(report)],capture_output=True).returncode\n assert run(v)==0\n def snapshot():return {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in t.glob('shopify-part*.csv')}\n old=snapshot()\n assert len(old)==2\n rows=list(csv.reader(v.open()))\n with (t/'bad.csv').open('w',newline='') as f:csv.writer(f).writerows(rows+[rows[1]])\n rc=run(t/'bad.csv')\n r=json.loads(report.read_text())\n assert rc==2 and not r['ok'] and r['files']==[] and old==snapshot()\n rc2=run(t/'absent.csv')\n assert rc2!=0 and old==snapshot()\n assert run(v)==0\n good=report.read_bytes()\n rc3=run(t/'absent.csv')\n assert rc3!=0 and report.read_bytes()==good and json.loads(good)['ok']\n result=dict(replay_matches=True,duplicate_exit=rc,duplicate_files=r['files'],unchanged_parts=list(old),missing_input_exit=rc3,old_success_report_survived=True,staged_index=hashlib.sha256((s/'index.html').read_bytes()).hexdigest())\n(d/'failure.json').write_text(json.dumps(result,indent=2))\nprint(result)"
+      ],
+      "inputs": [
+        "products/services/catalogue-rerun-dec30/",
+        "products/sites/shopify-catalogue-example/fixtures/",
+        "products/sites/shopify-catalogue-example/transform.py",
+        "products/sites/shopify-catalogue-example/index.html",
+        "products/research/catalogue-size-dec30/served.py"
+      ],
+      "outputs": [
+        "products/services/catalogue-rerun-dec30/failure.py",
+        "products/services/catalogue-rerun-dec30/failure.json",
+        "products/services/catalogue-rerun-dec30/usage.html"
+      ],
+      "mission_id": "CATALOGUE-RERUN-BUYER-GUIDANCE-DEC30"
+    },
+    "description": "Broker action during THINK-1798621621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179862162111",
+  "input_sha256": "06cc6d6efb95837dc533c789cf795310635c514a7b7b162d75215147aee218af"
+}
