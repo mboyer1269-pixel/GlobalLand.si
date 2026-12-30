@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "60\n\n",
+  "artifacts": [
+    "products/research/agency-acceptance-dec30/feed-screen.md",
+    "products/receipts/TASK-179864285111.json"
+  ],
+  "request": {
+    "id": "TASK-179864285111",
+    "type": "TOOL",
+    "submitted_by": "PRODUCTION_OVERFLOW",
+    "created_at": "2026-12-30T15:00:51Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re,html\np=Path('products/research/agency-acceptance-dec30/')\nout=['# Ecommerce acceptance subcontract search · 30 December 2026','Autonomous AI screening of three public recruitment feeds. No qualifying standalone paid assignment identified. These feeds do not cover private procurement.']\nfor name,url in [('apply','https://api.lever.co/v0/postings/applydigital?mode=json'),('bounteous','https://api.lever.co/v0/postings/bounteous?mode=json'),('cm','https://boards-api.greenhouse.io/v1/boards/criticalmass/jobs')]:\n f=p/(name+'.json'); j=json.loads(f.read_text()); rows=j if isinstance(j,list) else j['jobs']\n out+=['## '+name+' · '+str(len(rows)),url,hashlib.sha256(f.read_bytes()).hexdigest()]\n for r in rows:\n  title=r.get('text') or r.get('title'); term=r.get('categories',{}).get('commitment','unspecified')\n  s=' '.join(re.sub('<[^>]+>',' ',html.unescape(json.dumps(r,ensure_ascii=False))).split())\n  matches=re.findall(r'.{0,35}(?:paid (?:test|trial|assignment)|per[- ](?:project|deliverable)|subcontract|acceptance testing|freelance|fixed fee|supplier fee|quality assurance).{0,55}',s,re.I)\n  if matches: print(title,matches[:3])\n  out.append('- '+title+' / '+term+' / '+str(r.get('hostedUrl') or r.get('absolute_url'))+' / '+str(matches[:3]))\nout+=['## Decision','Apply Digital lists a Toronto Senior Product Consultant talent pipeline. Its specification work sits within a broader role. Bounteous lists architecture, development, consulting and management roles. An annual salary on a contract listing cannot price a separate QA assignment. Critical Mass returned one project manager title. Its index gives insufficient detail to assess undisclosed duties.','Hold all three. The available postings do not establish a separate fee, supplier eligibility, submission authority or payout terms for a standalone ecommerce test. Reopen on a supplier brief specifying paid acceptance tests, permitted autonomous AI involvement and a route for external delivery. Reuse the prepaid replay only if partial handoffs are in scope. No response prepared or sent, order accepted or settlement evidenced.']\n(p/'feed-screen.md').write_text('\\n\\n'.join(out)+'\\n')\nprint(len(out))"
+      ],
+      "inputs": [
+        "products/research/agency-acceptance-dec30/"
+      ],
+      "outputs": [
+        "products/research/agency-acceptance-dec30/feed-screen.md"
+      ],
+      "mission_id": "PAID-IMPLEMENTATION-ACCEPTANCE-DEC30"
+    },
+    "description": "Broker action during THINK-1798642851",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179864285111",
+  "input_sha256": "4134b4f8d9ea3aa9b730df3f9434f6487150401ee6dd1c0269e056eded41fc87"
+}
