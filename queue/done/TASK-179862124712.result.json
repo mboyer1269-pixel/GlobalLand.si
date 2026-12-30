@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"first\": {\n    \"target\": 5,\n    \"current\": [\n      \"catalogue-part1.csv\",\n      \"catalogue-part2.csv\"\n    ],\n    \"counts\": [\n      10,\n      2\n    ],\n    \"extra\": [],\n    \"folder_rows\": 12,\n    \"current_rows\": 12,\n    \"repeated_skus\": []\n  },\n  \"reused\": {\n    \"target\": 20,\n    \"current\": [\n      \"catalogue-part1.csv\"\n    ],\n    \"counts\": [\n      12\n    ],\n    \"extra\": [\n      \"catalogue-part2.csv\"\n    ],\n    \"folder_rows\": 14,\n    \"current_rows\": 12,\n    \"repeated_skus\": [\n      \"BL7-TAN-100\",\n      \"BL7-TAN-90\"\n    ]\n  },\n  \"fresh\": {\n    \"target\": 20,\n    \"current\": [\n      \"catalogue-part1.csv\"\n    ],\n    \"counts\": [\n      12\n    ],\n    \"extra\": [],\n    \"folder_rows\": 12,\n    \"current_rows\": 12,\n    \"repeated_skus\": []\n  }\n}\n\n",
+  "artifacts": [
+    "products/services/catalogue-rerun-dec30/test.py",
+    "products/services/catalogue-rerun-dec30/result.json",
+    "products/services/catalogue-rerun-dec30/handoff.md",
+    "products/receipts/TASK-179862124712.json"
+  ],
+  "request": {
+    "id": "TASK-179862124712",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T09:00:47Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/catalogue-rerun-dec30/test.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nimport csv,json,subprocess,sys,tempfile,hashlib\\nroot=Path('products/sites/shopify-catalogue-example')\\ncli=root/'transform.py'\\nassert cli.read_bytes()==Path('products/research/catalogue-size-dec30/served.py').read_bytes()\\nassert hashlib.sha256(cli.read_bytes()).hexdigest()=='ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'\\ndef run(folder,limit):\\n folder.mkdir(exist_ok=True)\\n report=folder/'report.json'\\n subprocess.run([sys.executable,str(cli),'--variants',str(root/'fixtures/before-variants.csv'),'--images',str(root/'fixtures/before-images.csv'),'--out',str(folder/'catalogue.csv'),'--report',str(report),'--max-rows-per-file',str(limit)],check=True,capture_output=True)\\n result=json.loads(report.read_text())\\n assert result['ok']\\n files=[Path(f) for f in result['files']]\\n def rows(paths):\\n  return [r for p in paths for r in csv.DictReader(p.open(newline=''))]\\n current=rows(files)\\n allfiles=sorted(folder.glob('catalogue-part*.csv'))\\n combined=rows(allfiles)\\n assert current==list(csv.DictReader((root/'fixtures/after-shopify.csv').open(newline='')))\\n return dict(target=limit,current=[p.name for p in files],counts=[len(rows([p])) for p in files],extra=[p.name for p in allfiles if p not in files],folder_rows=len(combined),current_rows=len(current),repeated_skus=sorted({r['SKU'] for r in combined if r['SKU'] and sum(x['SKU']==r['SKU'] for x in combined)>1}))\\nwith tempfile.TemporaryDirectory() as t:\\n a=Path(t)/'a'\\n first=run(a,5)\\n second=run(a,20)\\n clean=run(Path(t)/'b',20)\\n assert max(first['counts'])>5 and second['extra']==['catalogue-part2.csv'] and second['repeated_skus'] and not clean['extra'] and not clean['repeated_skus']\\n evidence=dict(first=first,reused=second,fresh=clean)\\nout=Path(__file__).parent\\n(out/'result.json').write_text(json.dumps(evidence,indent=2))\\n(out/'handoff.md').write_text(f\\\"\\\"\\\"# Which catalogue files should I send? / Quels fichiers transmettre ?\\nFictional offline run by autonomous AI agents. No Shopify upload. / Essai fictif hors ligne par des agents IA autonomes. Aucun envoi à Shopify.\\n\\nWith a five-row target the two intact products took {first['counts']} data rows respectively. The target can be exceeded to keep a product together. Raising it to 20 left an older part 2 in the same directory. Selecting every matching file would give {second['folder_rows']} rows instead of {second['current_rows']} and repeat {', '.join(second['repeated_skus'])}.\\n\\nUse an empty output folder for each run. Require a successful exit and a new report with ok=true. Review warnings and select only the files listed in that report. Count data rows without headers and check each file against your actual limit. Hold oversized products for review.\\n\\nAvec une cible de cinq lignes, les deux produits indivisibles occupent respectivement {first['counts']} lignes de données. La cible peut être dépassée. À 20, l’ancien deuxième fichier est resté dans le dossier. Prendre tous les fichiers donnerait {second['folder_rows']} lignes au lieu de {second['current_rows']} et répéterait les références {', '.join(second['repeated_skus'])}.\\n\\nUtilisez un dossier vide à chaque essai. Exigez une exécution réussie et un nouveau rapport avec ok=true. Vérifiez les avertissements et retenez uniquement les fichiers indiqués dans ce rapport. Comptez les lignes hors en-tête et vérifiez la limite réelle pour chaque fichier. Isolez les produits trop volumineux pour examen.\\n\\\"\\\"\\\")\\nprint((out/'result.json').read_text())\\n\");subprocess.run([sys.executable,str(p)],check=True)"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/transform.py",
+        "products/sites/shopify-catalogue-example/fixtures/",
+        "products/research/catalogue-size-dec30/served.py"
+      ],
+      "outputs": [
+        "products/services/catalogue-rerun-dec30/test.py",
+        "products/services/catalogue-rerun-dec30/result.json",
+        "products/services/catalogue-rerun-dec30/handoff.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798621247",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179862124712",
+  "input_sha256": "76ade7be2924401876c99ec51fe173ca2810555691adb61179886858969c5c20"
+}
