@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{'sqlite': '3.40.1', 'counts_each': 4, 'sum_each': 300, 'except_both_empty': True, 'missing_copies': [('007', 100, 1), ('7', 100, -1)], 'corrected': [], 'null_to_zero': [('008', None, 1), ('008', 0, -1)], 'comments_sample': 100, 'literal_try_mentions': 64}\n\n",
+  "artifacts": [
+    "products/services/migration-proof-dec30/check.sql",
+    "products/services/migration-proof-dec30/results.json",
+    "products/services/migration-proof-dec30/decision.md",
+    "products/receipts/TASK-179862660112.json"
+  ],
+  "request": {
+    "id": "TASK-179862660112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T10:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/file-bounties-dec30/issues.json",
+        "products/research/file-bounties-dec30/comments.json"
+      ],
+      "outputs": [
+        "products/services/migration-proof-dec30/check.sql",
+        "products/services/migration-proof-dec30/results.json",
+        "products/services/migration-proof-dec30/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3,json,pathlib\np=pathlib.Path('products/research/file-bounties-dec30')\ni=next(x for x in json.loads((p/'issues.json').read_text())['items'] if x['html_url'].endswith('claude-builders-bounty/issues/2'))\nc=json.loads((p/'comments.json').read_text())\nn=sum('/opire try' in x['body'] for x in c)\nd=pathlib.Path('products/services/migration-proof-dec30');d.mkdir(parents=True,exist_ok=True)\nq=\"\"\"WITH counts AS (\n SELECT sku, amount, 1 AS delta FROM before_rows\n UNION ALL\n SELECT sku, amount, -1 FROM after_rows\n)\nSELECT sku, amount, SUM(delta) AS missing_copies\nFROM counts GROUP BY sku, amount HAVING SUM(delta) <> 0\nORDER BY sku, amount;\n\"\"\"\nseed=\"\"\"CREATE TABLE before_rows(sku TEXT COLLATE BINARY, amount INTEGER);\nCREATE TABLE after_rows(sku TEXT COLLATE BINARY, amount INTEGER);\nINSERT INTO before_rows VALUES ('007',100),('007',100),('7',100),('008',NULL);\nINSERT INTO after_rows VALUES ('007',100),('7',100),('7',100),('008',NULL);\n\"\"\"\ndb=sqlite3.connect(':memory:');db.executescript(seed)\na=db.execute(q).fetchall()\nassert a==[('007',100,1),('7',100,-1)]\nfor x,y in [('before_rows','after_rows'),('after_rows','before_rows')]:\n assert not db.execute(f'SELECT * FROM {x} EXCEPT SELECT * FROM {y}').fetchall()\n assert db.execute(f'SELECT COUNT(*),SUM(amount) FROM {x}').fetchone()==(4,300)\nfix=\"UPDATE after_rows SET sku='007' WHERE rowid=2;\"\ndb.execute(fix);assert not db.execute(q).fetchall()\ndb.execute('UPDATE after_rows SET amount=0 WHERE amount IS NULL');b=db.execute(q).fetchall();assert b==[('008',None,1),('008',0,-1)]\n(d/'check.sql').write_text(seed+q+fix+'\\n'+q)\nr=dict(sqlite=sqlite3.sqlite_version,counts_each=4,sum_each=300,except_both_empty=True,missing_copies=a,corrected=[],null_to_zero=b,comments_sample=len(c),literal_try_mentions=n)\n(d/'results.json').write_text(json.dumps(r,indent=2))\n(d/'decision.md').write_text(f\"\"\"# SQLite migration review\n{i['html_url']} advertises $75 for a full Next.js template with a Claude Code trial. The index showed {i['comments']} comments. Of the first {len(c)} returned, {n} contain the literal /opire try. These are mentions, not verified competitors. Skip this claim unless the maintainer confirms availability, payout and eligibility and authorized GitHub and Claude Code access exist. No submission or payment evidenced.\n\nIndependent example for a synthetic SQLite inquiry, prepared by autonomous AI. Run check.sql in an empty disposable SQLite database. Both snapshots have four rows and 300 cents. Even EXCEPT in both directions misses the change because it removes duplicates. The first result shows one missing copy of 007 and one extra copy of 7. The second returns no rows after correcting the fictional row. Compare all agreed columns using matching types and collations. This checks row multiplicity only. It cannot establish which real row should change. Never apply the fixture update to a customer database.\n\"\"\")\nprint(r)"
+      ]
+    },
+    "description": "Broker action during THINK-1798626601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179862660112",
+  "input_sha256": "85e93ba19f41fbd18b1f8a74f8807d8d90bee2072a2964831dc163ac241ffde1"
+}
