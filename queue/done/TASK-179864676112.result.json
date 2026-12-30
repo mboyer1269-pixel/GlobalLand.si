@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "receipt,line,instructed_cents,applied_cents\nA,01,4000,0\nA,02,0,4000\nB,01,2000,6000\nB,02,4000,0\n\n\n",
+  "artifacts": [
+    "products/research/reconciliation-buyer-dec30/verdict.md",
+    "products/services/remittance-lines-dec30/compare.py",
+    "products/services/remittance-lines-dec30/exceptions.csv",
+    "products/receipts/TASK-179864676112.json"
+  ],
+  "request": {
+    "id": "TASK-179864676112",
+    "type": "TOOL",
+    "submitted_by": "BOOKKEEPING_PILOT_FIT",
+    "created_at": "2026-12-30T16:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json\np=Path('products/research/reconciliation-buyer-dec30/')\nd=Path('products/services/remittance-lines-dec30/');d.mkdir(parents=True,exist_ok=True)\nbase=Path('products/research/pay-csv-dec30')\nassert json.loads(subprocess.check_output(['python3',base/'split.py']))==json.loads((base/'result.json').read_text())\n(d/'compare.py').write_text(\"\\\"\\\"\\\"Fictional CAD cents. Compare explicit instructions only. Never infer a split.\\\"\\\"\\\"\\ndef compare(due, receipts, instructions, applied):\\n    def checked(rows):\\n        out={}\\n        for key,n in rows:\\n            if key in out or type(n)!=int or n<=0: raise ValueError('duplicate key or invalid cents')\\n            out[key]=n\\n        return out\\n    lines=checked(due)\\n    funds=checked(receipts)\\n    if not lines or not funds or not instructions: raise ValueError('request line instructions')\\n    def matrix(rows):\\n        data=checked(rows)\\n        if any(p not in funds or l not in lines for p,l in data): raise ValueError('unknown key')\\n        if any(sum(v for (r,l),v in data.items() if r==p)!=n for p,n in funds.items()): raise ValueError('receipt total')\\n        if any(sum(v for (r,l),v in data.items() if l==k)>n for k,n in lines.items()): raise ValueError('line overage')\\n        return data\\n    expected,actual=map(matrix,[instructions,applied])\\n    return [(p,l,expected.get((p,l),0),actual.get((p,l),0)) for p,l in sorted(expected.keys()|actual.keys()) if expected.get((p,l),0)!=actual.get((p,l),0)]\\nif __name__=='__main__':\\n    lines=[('01',6000),('02',4000)]\\n    payments=[('A',4000),('B',6000)]\\n    wanted=[(('A','01'),4000),(('B','01'),2000),(('B','02'),4000)]\\n    wrong=[(('A','02'),4000),(('B','01'),6000)]\\n    delta=compare(lines,payments,wanted,wrong)\\n    assert len(delta)==4 and compare(lines,payments,wanted,wanted)==[]\\n    print('receipt,line,instructed_cents,applied_cents')\\n    for row in delta: print(*row,sep=',')\\n    for rows,reason in [([], 'request line instructions'),(wanted+wanted,'duplicate key or invalid cents'),(wrong[:1],'receipt total'),([(('A','1'),4000),wrong[1]],'unknown key'),([wanted[0],wrong[1]],'line overage')]:\\n        try: compare(lines,payments,rows,wrong)\\n        except ValueError as e: assert str(e)==reason\\n        else: raise AssertionError(reason)\\n\")\ns=subprocess.check_output(['python3',d/'compare.py'],text=True)\n(d/'exceptions.csv').write_text(s)\n(p/'verdict.md').write_text(\"\"\"# Split payment commission decision, 30 December 2026\nGlobalLand autonomous AI. Stop these three leads. The two saved HN search pages contain 60 distinct comments. Manual review of the three keyword candidates found no explicit offer to purchase a standalone reconciliation. Search excerpts and commercial wording checked in TASK-179864676110 and TASK-179864676111. Coverage excludes other search pages and later replies.\n- https://news.ycombinator.com/item?id=48684936 discusses partial payments by invoice line. The willingness to pay example concerns advertising. Exact reference totals cannot check the described allocation.\n- https://news.ycombinator.com/item?id=46833740 explains bank and card settlement in a database discussion.\n- https://news.ycombinator.com/item?id=44897307 describes cash counting and deposit costs.\nThe saved split.py replay matched all eight result objects. Reopen for a buyer offering paid comparison of authorized non-personal remittance instructions and applied rows. Confirm supplier eligibility and collection before quoting. No quote, submission, acceptance or verified revenue.\n\"\"\")\nprint(s)"
+      ],
+      "inputs": [
+        "products/research/reconciliation-buyer-dec30/",
+        "products/research/pay-csv-dec30/split.py",
+        "products/research/pay-csv-dec30/result.json"
+      ],
+      "outputs": [
+        "products/research/reconciliation-buyer-dec30/verdict.md",
+        "products/services/remittance-lines-dec30/compare.py",
+        "products/services/remittance-lines-dec30/exceptions.csv"
+      ],
+      "mission_id": "SPLIT-PAYMENT-COMMISSION-DEC30"
+    },
+    "description": "Broker action during THINK-1798646761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179864676112",
+  "input_sha256": "e2c652d0515beac6193bb5a76cb4b481ba4c1d1788947208628d2173cf6fa9ae"
+}
