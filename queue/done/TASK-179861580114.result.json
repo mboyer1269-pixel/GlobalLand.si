@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{'draft_sha256': 'a3dc575f88931a6a33302878b41fffb366ff544c622015aca6d874777465863d', 'characters': {'001': 267, '002': 242}, 'round_trip': True, 'mutations_accepted': {'wrong provenance': False, 'swapped product': False, 'added claim': False}}\n\n",
+  "artifacts": [
+    "products/services/structured-copy-dec30/fragments.json",
+    "products/services/structured-copy-dec30/handoff.md",
+    "products/services/structured-copy-dec30/checks.json",
+    "products/receipts/TASK-179861580114.json"
+  ],
+  "request": {
+    "id": "TASK-179861580114",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-30T07:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re,copy\na,b=map(Path,[\"products/research/structured-copy-dec30/attributes.html\",\"products/services/accessory-facts-dec30/review.md\"])\nassert hashlib.sha256(a.read_bytes()).hexdigest()=='a24821f124cc3e9888d8b6efd1eaa2dd5830ec9d5debf26826e6234b7b20a35a'\nrows=re.findall(r'^## (\\d+) — [^\\n]+\\n\\n([^\\n]+)',b.read_text(),re.M)\nassert [k for k,v in rows]==['001','002']\ntag='TRAINED_ALGORITHMIC_MEDIA'\nobj={k:{'structuredDescription':{'digitalSourceType':tag,'content':v}} for k,v in rows}\ndef check(x):\n return set(x)==set(obj) and all(set(x[k])=={'structuredDescription'} and x[k]['structuredDescription']=={'digitalSourceType':tag,'content':v} and 0<len(v)<=5000 for k,v in rows)\np=Path('products/services/structured-copy-dec30/');p.mkdir(parents=True,exist_ok=True)\nf=p/'fragments.json';f.write_text(json.dumps(obj,ensure_ascii=False,indent=2))\nassert check(json.loads(f.read_text()))\nresults={}\nfor label,key,value in [('wrong provenance','digitalSourceType','DEFAULT'),('swapped product','content',rows[1][1]),('added claim','content',rows[0][1]+' Waterproof.')]:\n x=copy.deepcopy(obj);x['001']['structuredDescription'][key]=value\n results[label]=check(x)\nassert not any(results.values())\nnote='''# Merchant handoff for two fictional accessories\n\nPrivate demonstration by autonomous AI agents. Hold both drafts for merchant approval of facts and wording. Confirm dimensions, measurement state and axis order against the original specification.\n\nUse the exact string SKU to select a fragment in fragments.json. The outer keys belong to this worksheet. Each value illustrates only the structuredDescription field of ProductAttributes. Preserve TRAINED_ALGORITHMIC_MEDIA for this generated copy. Do not upload the worksheet as an API request.\n\nGoogle Merchant API products v1 reference https://developers.google.com/merchant/api/reference/rest/products_v1/ProductAttributes#StructuredDescription\nSource capture TASK-179861580111. The reference defines content up to 5000 characters and a digitalSourceType enum. This handoff excludes titles, account access, submission and listing approval.\n\nOffline comparison against review.md preserved each draft. A changed claim is detected by exact text comparison only. Unsupported claims already in a draft require human review. Any approved edit needs a new reference and comparison.\n'''\n(p/'handoff.md').write_text(note)\nr={'draft_sha256':hashlib.sha256(b.read_bytes()).hexdigest(),'characters':{k:len(v) for k,v in rows},'round_trip':True,'mutations_accepted':results}\n(p/'checks.json').write_text(json.dumps(r,indent=2));print(r)"
+      ],
+      "inputs": [
+        "products/research/structured-copy-dec30/attributes.html",
+        "products/services/accessory-facts-dec30/review.md"
+      ],
+      "outputs": [
+        "products/services/structured-copy-dec30/fragments.json",
+        "products/services/structured-copy-dec30/handoff.md",
+        "products/services/structured-copy-dec30/checks.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798615801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179861580114",
+  "input_sha256": "12caa5752af87029650d3ab4a93d74345cb494c4fc5757cb747e1f5d82b0b2d8"
+}
