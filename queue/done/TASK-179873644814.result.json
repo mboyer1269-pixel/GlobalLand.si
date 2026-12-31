@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"control\": {\n    \"clamped\": [\n      [\n        \"A\",\n        \"0\"\n      ],\n      [\n        \"B\",\n        \"0\"\n      ]\n    ],\n    \"signed\": [\n      [\n        \"A\",\n        \"0\"\n      ],\n      [\n        \"B\",\n        \"0\"\n      ]\n    ]\n  },\n  \"case\": {\n    \"clamped\": [\n      [\n        \"A\",\n        \"0\"\n      ],\n      [\n        \"B\",\n        \"0\"\n      ]\n    ],\n    \"signed\": [\n      [\n        \"A\",\n        \"-1\"\n      ],\n      [\n        \"B\",\n        \"0\"\n      ]\n    ]\n  },\n  \"fictional\": true,\n  \"sqlite\": \"3.40.1\",\n  \"clamped_query\": \"WITH transfer(bin,delta) AS (VALUES('A',-2),('B',2)) SELECT bin,max(0,qty+CASE WHEN minute<570 THEN delta ELSE 0 END-book) AS variance FROM counts JOIN transfer USING(bin) ORDER BY bin\",\n  \"signed_query\": \"WITH transfer(bin,delta) AS (VALUES('A',-2),('B',2)) SELECT bin,qty+CASE WHEN minute<570 THEN delta ELSE 0 END-book AS variance FROM counts JOIN transfer USING(bin) ORDER BY bin\"\n}\n\n",
+  "artifacts": [
+    "products/research/sqlite-scope-dec31/clamp.json",
+    "products/receipts/TASK-179873644814.json"
+  ],
+  "request": {
+    "id": "TASK-179873644814",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T17:00:48Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,sqlite3\nd=Path('products/distribution/bin-time-dec31')\nout={}\nfor name in ['control','case']:\n a=json.loads((d/(name+'.json')).read_text())\n db=sqlite3.connect(':memory:')\n db.executescript(a['seed_sql'])\n sql=a['query_sql'].split(';')[1].strip()\n bad=sql.replace('qty+CASE WHEN minute<570 THEN delta ELSE 0 END-book','max(0,qty+CASE WHEN minute<570 THEN delta ELSE 0 END-book)')\n assert bad!=sql\n def run(q):return [[str(x) for x in row] for row in db.execute(q)]\n assert run(sql)==a['expected_last_rows']\n assert (run(bad)==run(sql))==(name=='control')\n out[name]=dict(clamped=run(bad),signed=run(sql))\nout.update(fictional=True,sqlite=sqlite3.sqlite_version,clamped_query=bad,signed_query=sql)\np=Path('products/research/sqlite-scope-dec31/clamp.json')\np.parent.mkdir(exist_ok=True,parents=True)\np.write_text(json.dumps(out,indent=2))\nprint(p.read_text())"
+      ],
+      "inputs": [
+        "products/distribution/bin-time-dec31/case.json",
+        "products/distribution/bin-time-dec31/control.json"
+      ],
+      "outputs": [
+        "products/research/sqlite-scope-dec31/clamp.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798736448",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179873644814",
+  "input_sha256": "9d1d38fc72d7d5dd94fc07c11387673eba8d390d4cc0f9b8e41ca6820750b309"
+}

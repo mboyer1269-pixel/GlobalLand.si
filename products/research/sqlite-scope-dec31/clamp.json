@@ -1,0 +1,50 @@
+{
+  "control": {
+    "clamped": [
+      [
+        "A",
+        "0"
+      ],
+      [
+        "B",
+        "0"
+      ]
+    ],
+    "signed": [
+      [
+        "A",
+        "0"
+      ],
+      [
+        "B",
+        "0"
+      ]
+    ]
+  },
+  "case": {
+    "clamped": [
+      [
+        "A",
+        "0"
+      ],
+      [
+        "B",
+        "0"
+      ]
+    ],
+    "signed": [
+      [
+        "A",
+        "-1"
+      ],
+      [
+        "B",
+        "0"
+      ]
+    ]
+  },
+  "fictional": true,
+  "sqlite": "3.40.1",
+  "clamped_query": "WITH transfer(bin,delta) AS (VALUES('A',-2),('B',2)) SELECT bin,max(0,qty+CASE WHEN minute<570 THEN delta ELSE 0 END-book) AS variance FROM counts JOIN transfer USING(bin) ORDER BY bin",
+  "signed_query": "WITH transfer(bin,delta) AS (VALUES('A',-2),('B',2)) SELECT bin,qty+CASE WHEN minute<570 THEN delta ELSE 0 END-book AS variance FROM counts JOIN transfer USING(bin) ORDER BY bin"
+}
