@@ -1,0 +1,54 @@
+{
+  "sqlite": "3.40.1",
+  "fictional": true,
+  "seed": "CREATE TABLE sessions(cohort TEXT,status TEXT,rating INTEGER); INSERT INTO sessions VALUES ('A','Present',0),('A','Present',4),('A','Absent',NULL),('A','Cancelled',NULL),('B','Present',NULL),('B','Absent',NULL),('C','Cancelled',NULL);",
+  "query": "WITH g AS (SELECT cohort, SUM(status='Present') AS attended, SUM(status IN ('Present','Absent')) AS eligible, SUM(CASE WHEN status='Present' THEN rating END) AS points, COUNT(CASE WHEN status='Present' THEN rating END) AS rated FROM sessions GROUP BY cohort) SELECT SUM(attended), SUM(eligible), ROUND(100.0*SUM(attended)/NULLIF(SUM(eligible),0),2), ROUND(AVG(100.0*attended/NULLIF(eligible,0)),2), SUM(rated), 1.0*SUM(points)/NULLIF(SUM(rated),0) FROM g;",
+  "columns": [
+    "attended",
+    "eligible",
+    "pooled_percent",
+    "unweighted_percent",
+    "rated",
+    "mean_rating"
+  ],
+  "tests": [
+    {
+      "case": "baseline",
+      "change": "",
+      "actual": [
+        3,
+        5,
+        60.0,
+        58.33,
+        2,
+        2.0
+      ]
+    },
+    {
+      "case": "no_ratings",
+      "change": "UPDATE sessions SET rating=NULL",
+      "actual": [
+        3,
+        5,
+        60.0,
+        58.33,
+        0,
+        null
+      ]
+    },
+    {
+      "case": "cancelled_only",
+      "change": "UPDATE sessions SET status='Cancelled'",
+      "actual": [
+        0,
+        0,
+        null,
+        null,
+        0,
+        null
+      ]
+    }
+  ],
+  "source_control_sha256": "9d4b76422e4eaf53906488b9c1daf5ba32780ef60047b6fc70575fedc7b828ee",
+  "limits": "Python SQLite reference only. Diagnostic entry point and Excel recalculation not tested here."
+}
