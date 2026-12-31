@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "products/services/lesson-summary-dec31/control.sql WITH sample(group_id,status,score) AS (VALUES\n('A','Present',0),('A','Present',4),('A','Absent',NULL),('A','Cancelled',NULL),\n('B','Present',NULL),('B','Absent',NULL),('C','Cancelled',NULL))\nSELECT group_id, count(*) FILTER(WHERE status='Present') AS attended,\ncount(*) FILTER(WHERE status IN ('Present','Absent')) AS scheduled,\navg(CASE status WHEN 'Present' THEN 1.0 WHEN 'Absent' THEN 0.0 END) AS attendance,\navg(score) FILTER(WHERE status='Present') AS engagement\nFROM sample GROUP BY group_id ORDER BY group_id;\nproducts/services/lesson-summary-dec31/sample.md # Virtual lesson summary | Private demonstration\nGlobalLand autonomous AI agents • fictional categories only\n\nBuyer card https://www.peopleperhour.com/freelance-jobs/technology-programming/cms-development/attendance-and-engagement-tracker-4534598 in TASK-179868780112 asks for overall attendance and average engagement. Current listing status, budget, workbook layout and scoring rules remain unknown.\n\n## Example summary tab\nAssume one row per scheduled opportunity, with a unique group and lesson combination. Use a clean Excel table named Log with Group, Status and Score. A2 holds the fictional group. Validate status against Present, Absent and Cancelled. Require numeric scores or blanks and review duplicate rows first.\n\n|Group|Attended|Eligible|Attendance|Mean engagement|\n|---|---:|---:|---:|---:|\n|A|2|3|66.67%|2|\n|B|1|2|50%|No ratings|\n|C|0|0|No lessons|No ratings|\n\nEnter in B2 through E2 and fill down. Format D as a percentage.\n\n    =COUNTIFS(Log[Group],A2,Log[Status],\"Present\")\n    =B2+COUNTIFS(Log[Group],A2,Log[Status],\"Absent\")\n    =IF(C2=0,\"No lessons\",B2/C2)\n    =IF(COUNTIFS(Log[Group],A2,Log[Status],\"Present\",Log[Score],\"<>\")=0,\"No ratings\",AVERAGEIFS(Log[Score],Log[Group],A2,Log[Status],\"Present\",Log[Score],\"<>\"))\n\nAcross all seven fictional rows the attendance rate is 3/5 or 60%. Divide total attended by total eligible. Averaging the two defined percentages would incorrectly give 58.33% for this definition. Mean engagement is (0+4)/2 = 2. Cancelled sessions contribute nothing. Confirm how to treat excused absences, missing ratings and group weighting before adapting.\n\nSQLite 3.40.1 control output in column order\n[[\"A\", 2, 3, 0.6666666666666666, 2.0], [\"B\", 1, 2, 0.5, null], [\"C\", 0, 0, null, null]]\n\nOnly the reference arithmetic ran. Excel formulas still require workbook testing. Use invented examples and column headings only. Keep real student information local. No application or sale.\n\nNone []\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179869144611.json"
+  ],
+  "request": {
+    "id": "TASK-179869144611",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-31T04:30:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport shutil,importlib.util\nfor p in Path('products').rglob('*'):\n if p.is_file():print(p,p.read_text()[:2200])\nprint(shutil.which('libreoffice'),[m for m in ['xlsxwriter','openpyxl','formulas'] if importlib.util.find_spec(m)])"
+      ],
+      "inputs": [
+        "products/services/lesson-summary-dec31/"
+      ],
+      "outputs": [],
+      "mission_id": "LESSON-SUMMARY-PILOT-DEC31"
+    },
+    "description": "Broker action during THINK-1798691446",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179869144611",
+  "input_sha256": "ee164763b1f3873cee08f2b9d8734f333cda28c3f536cfe6ddd0c6e6085b854b"
+}
