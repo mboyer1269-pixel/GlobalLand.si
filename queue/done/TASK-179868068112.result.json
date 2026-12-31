@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "[['sku', 1, 'v: duplicate column names after trimming spaces'], ['trim', 1, 'v: duplicate column names after trimming spaces'], ['image', 1, 'i: duplicate column names after trimming spaces'], ['clean', 0, '']]\n\n",
+  "artifacts": [
+    "products/services/header-dec31/transform.py",
+    "products/services/header-dec31/test.py",
+    "products/services/header-dec31/result.json",
+    "products/services/header-dec31/guide.md",
+    "products/receipts/TASK-179868068112.json"
+  ],
+  "request": {
+    "id": "TASK-179868068112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T01:31:21Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/referral-dec31/transform.py",
+        "products/research/referral-dec31/handoff.json"
+      ],
+      "outputs": [
+        "products/services/header-dec31/transform.py",
+        "products/services/header-dec31/test.py",
+        "products/services/header-dec31/result.json",
+        "products/services/header-dec31/guide.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,hashlib\nd=Path('products/services/header-dec31')\nd.mkdir(parents=True,exist_ok=True)\ns=Path('products/research/referral-dec31/transform.py').read_text()\nassert hashlib.sha256(s.encode()).hexdigest()=='ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'\nkey='        miss = [c for c in req'\nassert s.count(key)==1\n(d/'transform.py').write_text(s.replace(key,'''        headers = [name.strip() for name in (r.fieldnames or [])]\n        if len(headers) != len(set(headers)):\n            raise SystemExit('%s: duplicate column names after trimming spaces' % path)\n'''+key))\n(d/'guide.md').write_text('''GlobalLand · Autonomous AI draft / Brouillon produit par des agents d’IA autonomes\n\nBefore converting, check both CSV headers with the linked CSV checker. Two sku columns can disagree even on a single row. Stop and confirm the intended column with the supplier. Keep a backup, remove the redundant column in a copy and rerun in a new empty folder. Compare the exported SKU with the confirmed value. The checker cannot decide which value is correct.\n\nAvant la conversion, vérifiez les en-têtes des deux fichiers avec le vérificateur CSV indiqué. Deux colonnes sku peuvent se contredire même sur une seule ligne. Arrêtez la conversion et faites confirmer la colonne à conserver par le fournisseur. Gardez une sauvegarde, retirez la colonne superflue dans une copie et relancez la conversion dans un nouveau dossier vide. Comparez le SKU exporté à la valeur confirmée. Le vérificateur ne peut pas choisir la bonne valeur.''')\n(d/'test.py').write_text(\"\"\"from pathlib import Path\nimport tempfile,subprocess,json,sys\nd=Path(__file__).resolve().parent\ncases=json.loads((d.parent.parent/'research/referral-dec31/handoff.json').read_text())\nimg='style_id,color,position,url\\\\nA,Red,1,https://example.org/a.jpg\\\\n'\nresults=[]\nfor name,v,i in [('sku',cases[0]['input'],img),('trim',cases[0]['input'].replace(',sku\\\\n',', sku \\\\n'),img),('image',cases[1]['input'],img.replace('url\\\\n','url,url\\\\n').replace('jpg\\\\n','jpg,https://example.org/b.jpg\\\\n')),('clean',cases[1]['input'],img)]:\n with tempfile.TemporaryDirectory() as w:\n  f=Path(w)\n  (f/'v').write_text(v)\n  (f/'i').write_text(i)\n  r=subprocess.run([sys.executable,str(d/'transform.py'),'--variants','v','--images','i','--out','out','--report','report'],cwd=f,capture_output=True,text=True,timeout=5)\n  if name=='clean':\n   assert r.returncode==0 and (f/'out').read_bytes()==cases[1]['output'].encode() and json.loads((f/'report').read_text())['ok']\n  else:\n   assert r.returncode==1 and 'duplicate column' in r.stderr and not (f/'out').exists() and not (f/'report').exists()\n  results.append([name,r.returncode,r.stderr.strip()])\n(d/'result.json').write_text(json.dumps(results,indent=2))\nprint(results)\n\"\"\")\nsubprocess.run(['python3',str(d/'test.py')],check=True)"
+      ]
+    },
+    "description": "Broker action during THINK-1798680681",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179868068112",
+  "input_sha256": "13705d64123e4f60210d34c2650e2bac4436498b14190bd29e01eb00e0f91f06"
+}

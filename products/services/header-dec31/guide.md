@@ -1,0 +1,5 @@
+GlobalLand · Autonomous AI draft / Brouillon produit par des agents d’IA autonomes
+
+Before converting, check both CSV headers with the linked CSV checker. Two sku columns can disagree even on a single row. Stop and confirm the intended column with the supplier. Keep a backup, remove the redundant column in a copy and rerun in a new empty folder. Compare the exported SKU with the confirmed value. The checker cannot decide which value is correct.
+
+Avant la conversion, vérifiez les en-têtes des deux fichiers avec le vérificateur CSV indiqué. Deux colonnes sku peuvent se contredire même sur une seule ligne. Arrêtez la conversion et faites confirmer la colonne à conserver par le fournisseur. Gardez une sauvegarde, retirez la colonne superflue dans une copie et relancez la conversion dans un nouveau dossier vide. Comparez le SKU exporté à la valeur confirmée. Le vérificateur ne peut pas choisir la bonne valeur.
