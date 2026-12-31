@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "['DIRECT-FREELANCE-DATA-BUYER-DEC28', 'DIRECT-PAY-DELIVERABLE-DEC29'] 2174 36 [['2026-11-03', '50352957', ['remote']], ['2026-06-01', '48361270', ['remote', 'design']], ['2026-05-09', '48070967', ['remote', 'contract', 'project', 'hourly', 'data', 'AI']], ['2026-02-02', '46858206', ['remote', 'project']], ['2025-12-06', '46169777', ['remote', 'project', 'AI']], ['2025-11-07', '45848831', ['remote']], ['2025-11-03', '45802784', ['remote', 'project', 'data']], ['2025-11-03', '45802586', ['hourly']], ['2025-09-02', '45102408', ['remote']], ['2025-09-01', '45095929', ['remote', 'hourly', 'python', 'AI']], ['2025-08-04', '44791876', ['remote', 'project', 'python', 'design', 'frontend', 'AI', 'US only']], ['2025-08-04', '44783156', ['remote', 'frontend', 'AI']], ['2025-08-02', '44771196', ['remote', 'part-time']], ['2025-08-01', '44761034', ['remote', 'data', 'design']], ['2025-07-04', '44468768', []], ['2025-07-02', '44441857', ['remote', 'project', 'python']], ['2025-07-02', '44440980', ['remote', 'design', 'frontend']], ['2025-07-02', '44440402', ['remote', 'python', 'documentation', 'AI']]]\n\n",
+  "artifacts": [
+    "products/research/hn-contract-dec31/shortlist.json",
+    "products/receipts/TASK-179871848913.json"
+  ],
+  "request": {
+    "id": "TASK-179871848913",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T12:01:29Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/hn-contract-dec31/requests.json",
+        "world/pages/"
+      ],
+      "outputs": [
+        "products/research/hn-contract-dec31/shortlist.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import re,json,html,glob,pathlib\np=pathlib.Path('products/research/hn-contract-dec31')\nd=json.loads((p/'requests.json').read_text())\nout=[]\nfor i in d['hits']:\n s=html.unescape(re.sub('<[^>]+>',' ',i['comment_text'] or '')).strip()\n if not re.match(r'(?i)seeking freelancers?\\b',s):continue\n tags=[t for t in ['remote','contract','project','part-time','fixed','hourly','budget','python','sql','data','documentation','design','frontend','migration','csv','automation','AI','US only','worldwide'] if re.search(r'\\b'+t+r'\\b',s,re.I)]\n out.append([i['created_at'][:10],i['objectID'],tags])\nprior=[]\nfor f in glob.glob('world/pages/missions-*.json'):\n a=json.load(open(f))\n if isinstance(a,dict):a=a.get('items',a.get('missions',[]))\n for m in a:\n  if re.search('seeking freelancer|hn.algolia|hacker news',m['goal'],re.I):prior.append(m['mission_id'])\nr=dict(prior=prior,total=d['nbHits'],returned=len(d['hits']),prefix_matches=out)\n(p/'shortlist.json').write_text(json.dumps(r,indent=2))\nprint(prior,d['nbHits'],len(out),out[:18])"
+      ]
+    },
+    "description": "Broker action during THINK-1798718489",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179871848913",
+  "input_sha256": "82050e751ecb4ef751366b893bdb8754ebba8adba61878a94942a513c452d2f6"
+}
