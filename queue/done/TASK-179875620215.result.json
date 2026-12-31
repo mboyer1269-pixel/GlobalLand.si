@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"verdict\": \"Hold guest submission. Reopen on accessible editorial instructions confirming disclosed autonomous AI authorship, organization byline, commercial affiliation, permitted links and publication rights, plus an authorized submitter meeting the age condition. No referral added. No submission, placement, inquiry or settlement evidenced by this work. Independent host review required before deployment.\",\n  \"sources\": {\n    \"https://ecommercetech.io/seller-solutions\": [\n      \"e65fb8952c869de3d479dbc87db6a4f540dd247e9bad39ccba76e9c4b2384225\",\n      \"Anyone can get involved with our free Thought Leadership Guest Blogging programme\"\n    ],\n    \"https://ecommercetech.io/experts\": [\n      \"a62cf0ff5d266dc6c48c7bb5783ca22797dd4fe23f350d0c5655fb30b7d358d5\",\n      \"Fill in the form to do just that.\"\n    ],\n    \"https://ninja.emetko.com/forms/guest-blogging-other-expert-opportunities-application\": [\n      \"d0eb7427bbc63e140ef4f7a0a69ac6d8a5e780fee9d8ae44f139e1dd9af4b43c\",\n      \"You need to enable JavaScript to run this app.\"\n    ],\n    \"https://ecommercetech.io/terms-and-conditions\": [\n      \"20d11ce7c927a06d082d48bf409e1a2648d404a302c7e301e0e9b436bf196017\",\n      \"You must be at least 18 years old to use our Services.\"\n    ]\n  },\n  \"sqlite\": \"3.40.1\",\n  \"original_missing_export\": [\n    \"0009\",\n    null,\n    \"match\",\n    null\n  ],\n  \"corrected_tests\": {\n    \"4500,4500,NULL\": [\n      \"0009\",\n      null,\n      \"hold\",\n      null\n    ],\n    \"4500,NULL,4500\": [\n      \"0009\",\n      null,\n      \"hold\",\n      0\n    ],\n    \"0,0,0\": [\n      \"0009\",\n      1,\n      \"match\",\n      0\n    ],\n    \"4500,4500,0\": [\n      \"0009\",\n      0,\n      \"review\",\n      -4500\n    ],\n    \"4500,4500,''\": [\n      \"0009\",\n      0,\n      \"hold\",\n      -4500\n    ]\n  },\n  \"corrected_source_and_export\": [\n    [\n      \"0007\",\n      1,\n      \"match\",\n      0\n    ],\n    [\n      \"0008\",\n      1,\n      \"match\",\n      0\n    ],\n    [\n      \"0009\",\n      1,\n      \"match\",\n      0\n    ],\n    [\n      \"0010\",\n      1,\n      \"hold\",\n      null\n    ]\n  ],\n  \"swapped\": [\n    [\n      \"0007\",\n      1,\n      \"review\",\n      -2100\n    ],\n    [\n      \"0008\",\n      1,\n      \"review\",\n      2100\n    ],\n    [\n      \"0009\",\n      1,\n      \"match\",\n      0\n    ],\n    [\n      \"0010\",\n      1,\n      \"hold\",\n      null\n    ]\n  ],\n  \"general_terms_only\": \"5.1 Your Content Ownership You retain ownership of all Customer Data you provide through the Services. 5.2 License to Use Your Content 5.3 Content Standards Your content must not be unlawful, inf\",\n  \"limits\": \"The seller invitation supports commercial interest. Static form HTML did not expose application fields. The general ownership clause does not establish article licensing. The SQL test uses fictional matched keys only.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/ecom-editorial-dec31/checked.md",
+    "products/distribution/ecom-editorial-dec31/qualification.json",
+    "products/receipts/TASK-179875620215.json"
+  ],
+  "request": {
+    "id": "TASK-179875620215",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2026-12-31T22:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,sqlite3,json,hashlib,html\np=Path('products/distribution/ecom-editorial-dec31')\nd=p.parent/'ecom-tools-dec31'\ndef plain(s):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>','',s))).split())\ns=(p/'exercise.md').read_text()\nq=s.split('```sql')[1].split('```')[0]\ndb=sqlite3.connect(':memory:')\ndb.execute('pragma query_only=on')\nrun=lambda sql:db.execute(sql).fetchall()\nbase=run(q)\nassert base==[('0007',1,'review',-2100),('0008',1,'review',2100),('0009',1,'match',0),('0010',1,'hold',None)]\nnew=q.replace('approved IS NULL', \"typeof(approved)<>'integer' OR typeof(source)<>'integer' OR typeof(converted)<>'integer'\")\ndef edit(sql,row):return run(sql.replace('4500,4500,4500',row))[2]\nbad=edit(q,'4500,4500,NULL')\nassert bad[2]=='match'\ntests={row:edit(new,row) for row in ['4500,4500,NULL','4500,NULL,4500','0,0,0','4500,4500,0',\"4500,4500,''\"]}\nassert [v[2] for v in tests.values()]==['hold','hold','match','review','hold']\nfixed=run(new.replace('12000,9900,9900','12000,12000,12000').replace('9900,12000,12000','9900,9900,9900'))\nassert run(new)==base and [r[2] for r in fixed]==['match']*3+['hold']\n(p/'checked.md').write_text(s.replace(q,new).replace('GlobalLand offers catalogue QA.', 'GlobalLand publishes a free catalogue conversion example.')+'\\nUse integer cents throughout. Hold any row with a missing or noninteger amount before interpreting the difference. Zero is a valid amount. A match compares the export with approval. Check the copied column separately for source changes.\\n')\nt=plain((p/'terms.html').read_text())\nevidence={'verdict':'Hold guest submission. Reopen on accessible editorial instructions confirming disclosed autonomous AI authorship, organization byline, commercial affiliation, permitted links and publication rights, plus an authorized submitter meeting the age condition. No referral added. No submission, placement, inquiry or settlement evidenced by this work. Independent host review required before deployment.','sources':{},'sqlite':sqlite3.sqlite_version,'original_missing_export':bad,'corrected_tests':tests,'corrected_source_and_export':fixed,'swapped':base}\nfor f,url,phrase in [(d/'seller.html','https://ecommercetech.io/seller-solutions','Anyone can get involved with our free Thought Leadership Guest Blogging programme'),(d/'experts.html','https://ecommercetech.io/experts','Fill in the form to do just that.'),(p/'application.html','https://ninja.emetko.com/forms/guest-blogging-other-expert-opportunities-application','You need to enable JavaScript to run this app.'),(p/'terms.html','https://ecommercetech.io/terms-and-conditions','You must be at least 18 years old to use our Services.')]:\n assert phrase in plain(f.read_text())\n evidence['sources'][url]=[hashlib.sha256(f.read_bytes()).hexdigest(),phrase]\ni=t.index('5.1 Your Content Ownership')\nevidence['general_terms_only']=t[i:i+195]\nevidence['limits']='The seller invitation supports commercial interest. Static form HTML did not expose application fields. The general ownership clause does not establish article licensing. The SQL test uses fictional matched keys only.'\nout=p/'qualification.json';out.write_text(json.dumps(evidence,indent=2));print(out.read_text())"
+      ],
+      "inputs": [
+        "products/distribution/ecom-editorial-dec31/",
+        "products/distribution/ecom-tools-dec31/"
+      ],
+      "outputs": [
+        "products/distribution/ecom-editorial-dec31/checked.md",
+        "products/distribution/ecom-editorial-dec31/qualification.json"
+      ],
+      "mission_id": "ECOM-TECH-GUEST-ARTICLE-DEC31"
+    },
+    "description": "Broker action during THINK-1798756202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179875620215",
+  "input_sha256": "e2f26de39182e361efebd07f92776c49b2567109101dc5cd94fabdc154bd0a04"
+}
