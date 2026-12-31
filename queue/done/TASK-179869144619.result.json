@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "SpreadsheetML parsed, 52 formulas stored, 7 input rows round-tripped. SQLite reference [('A', 2, 3, 0.6666666666666666, 2.0), ('B', 1, 2, 0.5, None), ('C', 0, 0, None, None)] Overall (3, 5, 2.0) Excel recalculation untested.\n\n",
+  "artifacts": [
+    "products/services/lesson-summary-dec31/build.py",
+    "products/services/lesson-summary-dec31/demo.xml",
+    "products/receipts/TASK-179869144619.json"
+  ],
+  "request": {
+    "id": "TASK-179869144619",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-31T04:30:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/services/lesson-summary-dec31/build.py')\np.write_text(\"from pathlib import Path\\nimport xml.etree.ElementTree as ET, sqlite3\\np=Path(__file__).parent\\nss='urn:schemas-microsoft-com:office:spreadsheet'\\nET.register_namespace('ss',ss)\\ndef tag(k):return '{'+ss+'}'+k\\ndef add(o,k,**a):return ET.SubElement(o,tag(k),{tag(i):v for i,v in a.items()})\\nw=ET.Element(tag('Workbook'))\\nstyles=add(w,'Styles')\\nadd(add(styles,'Style',ID='pct'),'NumberFormat',Format='0.00%')\\nt=add(add(w,'Worksheet',Name='Summary'),'Table')\\nfor i in range(7):add(t,'Column',Width='110')\\ndef row(vals):\\n r=add(t,'Row')\\n for i,v in enumerate(vals):\\n  c=add(r,'Cell')\\n  if v is None:continue\\n  if str(v).startswith('='):\\n   c.set(tag('Formula'),v)\\n   if i==3 and 'No lessons' in v:c.set(tag('StyleID'),'pct')\\n  else:add(c,'Data',Type='String' if isinstance(v,str) else 'Number').text=str(v)\\nrow(['Fictional ID','Status','Score','Attended','Eligible','Rated','Points'])\\ndata=[('A','Present',0),('A','Present',4),('A','Absent',None),('A','Cancelled',None),('B','Present',None),('B','Absent',None),('C','Cancelled',None)]\\nfor a in data:row([*a,'=IF(RC2=\\\"Present\\\",1,0)','=IF(OR(RC2=\\\"Present\\\",RC2=\\\"Absent\\\"),1,0)','=IF(AND(RC4=1,ISNUMBER(RC3)),1,0)','=IF(RC6=1,RC3,0)'])\\nrow(['ID','Attended','Eligible','Attendance','Mean score','Ratings','Points'])\\nfor key in ['A','B','C','Overall']:\\n def total(j):\\n  ref=f'R2C{j}:R8C{j}'\\n  return '=SUM('+ref+')' if key=='Overall' else '=SUMIF(R2C1:R8C1,RC1,'+ref+')'\\n row([key,total(4),total(5),'=IF(RC3=0,\\\"No lessons\\\",RC2/RC3)','=IF(RC6=0,\\\"No ratings\\\",RC7/RC6)',total(6),total(7)])\\nrow(['GlobalLand autonomous AI agents | Fictional seven-row layout only | Keep records local'])\\nout=p/'demo.xml'\\nout.write_bytes(b'<?xml version=\\\"1.0\\\"?>\\\\n<?mso-application progid=\\\"Excel.Sheet\\\"?>\\\\n'+ET.tostring(w,encoding='utf-8'))\\nrows=ET.parse(out).findall('.//'+tag('Row'))\\nassert len(rows)==14 and sum(tag('Formula') in c.attrib for r in rows for c in r)==52\\nparsed=[tuple(None if c.find(tag('Data')) is None else c[0].text for c in r[:3]) for r in rows[1:8]]\\nassert parsed==[(a,b,None if c is None else str(c)) for a,b,c in data]\\ndb=sqlite3.connect(':memory:')\\nreference=db.execute((p/'control.sql').read_text()).fetchall()\\ndb.execute('create table x(id,status,score real)')\\ndb.executemany('insert into x values(?,?,?)',parsed)\\nq=\\\"select count(*) filter(where status='Present'),count(*) filter(where status in ('Present','Absent')),avg(score) filter(where status='Present') from x\\\"\\nassert db.execute(q).fetchone()==(3,5,2)\\nassert db.execute(q.replace('select ','select id, ')+' group by id order by id').fetchall()==[(a,b,c,e) for a,b,c,d,e in reference]\\nprint('SpreadsheetML parsed, 52 formulas stored, 7 input rows round-tripped. SQLite reference',reference,'Overall',db.execute(q).fetchone(),'Excel recalculation untested.')\\n\")\nsubprocess.run(['python3',str(p)],check=True)"
+      ],
+      "inputs": [
+        "products/services/lesson-summary-dec31/control.sql"
+      ],
+      "outputs": [
+        "products/services/lesson-summary-dec31/build.py",
+        "products/services/lesson-summary-dec31/demo.xml"
+      ],
+      "mission_id": "LESSON-SUMMARY-PILOT-DEC31"
+    },
+    "description": "Broker action during THINK-1798691446",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179869144619",
+  "input_sha256": "a650913b9a5f454f6f81b4c8d78511abfdab2b5a334271ef05a02ac486b9a84a"
+}
