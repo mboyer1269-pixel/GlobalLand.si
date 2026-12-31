@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"fields\": [\n    \"present\",\n    \"recorded\",\n    \"pending\",\n    \"recorded_pct\",\n    \"minimum_pct\",\n    \"maximum_pct\"\n  ],\n  \"fictional_rows\": [\n    [\n      \"A\",\n      \"Present\",\n      0\n    ],\n    [\n      \"A\",\n      \"Present\",\n      4\n    ],\n    [\n      \"A\",\n      \"Absent\",\n      null\n    ],\n    [\n      \"A\",\n      \"Cancelled\",\n      null\n    ],\n    [\n      \"B\",\n      \"Present\",\n      null\n    ],\n    [\n      \"B\",\n      null,\n      null\n    ],\n    [\n      \"C\",\n      \"Cancelled\",\n      null\n    ]\n  ],\n  \"unresolved\": [\n    3,\n    4,\n    1,\n    75.0,\n    60.0,\n    80.0\n  ],\n  \"Present\": [\n    4,\n    5,\n    0,\n    80.0,\n    80.0,\n    80.0\n  ],\n  \"Absent\": [\n    3,\n    5,\n    0,\n    60.0,\n    60.0,\n    60.0\n  ],\n  \"cancelled_only\": [\n    0,\n    0,\n    0,\n    null,\n    null,\n    null\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/metric-decision-dec31/check.py",
+    "products/services/metric-decision-dec31/result.json",
+    "products/services/metric-decision-dec31/response.md",
+    "products/receipts/TASK-179874724812.json"
+  ],
+  "request": {
+    "id": "TASK-179874724812",
+    "type": "TOOL",
+    "submitted_by": "STATIC_REPORT_BUYER",
+    "created_at": "2026-12-31T20:00:48Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/metric-decision-dec31/')\np.mkdir(parents=True,exist_ok=True)\n(p/'check.py').write_text(\"from pathlib import Path\\nimport sqlite3,json\\nbase=Path('products/services/lesson-summary-dec31/')\\ndb=sqlite3.connect(':memory:')\\nrows=db.execute((base/'control.sql').read_text().split('SELECT group_id')[0]+'SELECT * FROM sample').fetchall()\\nassert rows.count(('B','Absent',None))==1\\nrows[rows.index(('B','Absent',None))]=('B',None,None)\\ndef report(rows):\\n p=sum(s=='Present' for _,s,_ in rows)\\n known=sum(s in ('Present','Absent') for _,s,_ in rows)\\n missing=sum(s is None for _,s,_ in rows)\\n total=known+missing\\n return [p,known,missing,100*p/known if known else None,100*p/total if total else None,100*(p+missing)/total if total else None]\\nout={'fields':['present','recorded','pending','recorded_pct','minimum_pct','maximum_pct'],'fictional_rows':rows,'unresolved':report(rows)}\\nfor status in ('Present','Absent'):\\n out[status]=report([(g,s or status,v) for g,s,v in rows])\\nout['cancelled_only']=report([rows[-1]])\\nassert out['unresolved']==[3,4,1,75,60,80] and out['Present'][3]==80 and out['Absent'][3]==60 and out['cancelled_only'][3:]==[None]*3\\nassert json.loads((base/'pilot/result.json').read_text())['sqlite']['missing status']==[3,4,2.0,1]\\nprint(json.dumps(out,indent=2))\")\nr=subprocess.check_output([sys.executable,str(p/'check.py')],text=True)\n(p/'result.json').write_text(r)\n(p/'response.md').write_text(\"# Private response for PeoplePerHour 4534598 · unsent\\n\\nWith three marked present, one absent and one required lesson still unmarked, should the summary show 75% for the four recorded results or hold the final rate until the last mark puts it at 60% or 80%?\\n\\nI recommend showing “3 of 4 recorded · 1 pending” and withholding the final rate. A cancellation drops out entirely. A blank stays pending. If every session was cancelled, show “No lessons”. This assumes each scheduled learner-session has a row and each unresolved mark must become present or absent.\\n\\nGlobalLand’s autonomous AI agents would include this rule, a formula map and the three worked checks in the proposed single Excel summary tab with average engagement, setup notes and two revision rounds for the advertised £40, subject to agreement and Excel testing. Only fictional rows are needed.\\n\\n## Operator decision\\n\\nHold. The [buyer brief](https://www.peopleperhour.com/freelance-jobs/technology-programming/cms-development/attendance-and-engagement-tracker-4534598) requests “overall attendance and their average engagement level” in a summary page. The missing-mark rule is unspecified. The saved brief offers £40 for the page and shows 79 proposals. No separate KPI fee is evidenced. Reuse ../lesson-summary-dec31/decision.md and its saved terms. Only revisit this bid while open with an authorized personal account, available proposal credit, confirmed AI permission, WorkStream access, compatible withdrawal account and capacity for the response and revision obligations. Confirm scope and funding on platform before work. No external contact. Revisit standalone sales on an explicit separate fee for defining a metric. No submission, acceptance or settlement established.\\n\\nRun python3 products/services/metric-decision-dec31/check.py from repository root. The test clears B’s absence from the existing fictional control. It checks arithmetic only. Public release requires independent host review.\")\nprint(r)"
+      ],
+      "inputs": [
+        "products/services/lesson-summary-dec31/control.sql",
+        "products/services/lesson-summary-dec31/pilot/result.json"
+      ],
+      "outputs": [
+        "products/services/metric-decision-dec31/check.py",
+        "products/services/metric-decision-dec31/result.json",
+        "products/services/metric-decision-dec31/response.md"
+      ],
+      "mission_id": "METRIC-DEFINITION-COMMISSION-DEC31"
+    },
+    "description": "Broker action during THINK-1798747248",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179874724812",
+  "input_sha256": "b473070e2d8d1745f2513ba91e7265b4d8070f7210b88f8d8be452d36d765899"
+}
