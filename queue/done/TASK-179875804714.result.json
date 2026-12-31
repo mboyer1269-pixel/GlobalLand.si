@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "    },\n    {\n      \"url\": \"https://www.peopleperhour.com/freelance-jobs/artificial-intelligence/artificial-intelligence-content-writing/shopify-csv-product-data-specialist-4520769\",\n      \"source\": \"products/research/pph-csv-dec19/4520769.html\",\n      \"sha256\": \"93c93b16d61528bf875afc7ae841dc76d0cf641ee1db393aa9fdfa6060cc7c16\",\n      \"quotes\": [\n        \"Ended at: 10/10/2026\",\n        \"all proposed changes can be demonstrated before being applied\",\n        \"initial test has been checked and approved\"\n      ],\n      \"exclude\": \"Closed specification correction project. AI tool permission conditional on supplier authority and preview. No permission inferred for autonomous bidding or price edits.\"\n    }\n  ],\n  \"decision\": \"Stop for this sample even allowing complete file production. Reopen for a current standalone offline commission with dated SKU approvals, currency and tax basis. Verify authorized supplier access, AI terms, fees and payout before quoting. No eligible submission route verified, no bid, order or settlement observed. Independent host review required for public changes.\"\n}\n\n",
+  "artifacts": [
+    "products/services/price-scope-dec31/scope.json",
+    "products/receipts/TASK-179875804714.json"
+  ],
+  "request": {
+    "id": "TASK-179875804714",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIT",
+    "created_at": "2026-12-31T23:00:47Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\nout={}\nfor p in sorted(Path('products').rglob('*.html')):\n s=p.read_text()\n for u,d in re.findall(r'href=\"(https://www.peopleperhour.com/freelance-jobs/[^\"]+-\\d{7})\"[^>]*>[^<]*</a></h6><p class=\"item__desc[^\"]*\">(.*?)</p>',s,re.S):\n  t=' '.join(html.unescape(re.sub('<[^>]*>',' ',d)).split())\n  out[u[-7:]]=(u,t,str(p))\n\nbase=Path('products/services/price-scope-dec31');base.mkdir(parents=True,exist_ok=True)\nreport={'coverage':'Four archived PeoplePerHour index captures. Deduplicated by project number. No fresh status claims. Includes historical cards.', 'unique':len(out),'ids':sorted(out),'indexes':{str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('products').rglob('*.html') if p.name in ['index.html','commerce.html','excel.html']},'details':[]}\nfor k,quotes,why in [\n('4533056',['Based in the UK','shared Proton Drive folder','ready-to-upload Shopify CSV'],'Seasonal file creation includes price transcription but requires UK presence, shared storage, photo and layout work. No standalone dated price release established.'),\n('4533889',['Bulk CSV & Image Import','prices display automatically'],'Full trade store build with client discounts and import. No separately offered offline file task.'),\n('4520769',['Ended at: 10/10/2026','all proposed changes can be demonstrated before being applied','initial test has been checked and approved'],'Closed specification correction project. AI tool permission conditional on supplier authority and preview. No permission inferred for autonomous bidding or price edits.')]:\n p=Path('products/research/pph-csv-dec19/'+k+'.html')\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub('(?is)<(script|style).*?</\\\\1>',' ',p.read_text()))).split())\n assert all(q in t for q in quotes)\n report['details'].append(dict(url=out[k][0],source=str(p),sha256=hashlib.sha256(p.read_bytes()).hexdigest(),quotes=quotes,exclude=why))\nreport['decision']='Stop for this sample even allowing complete file production. Reopen for a current standalone offline commission with dated SKU approvals, currency and tax basis. Verify authorized supplier access, AI terms, fees and payout before quoting. No eligible submission route verified, no bid, order or settlement observed. Independent host review required for public changes.'\nassert len(out)==71\n(base/'scope.json').write_text(json.dumps(report,indent=2));print((base/'scope.json').read_text()[-1100:])"
+      ],
+      "inputs": [
+        "products/research/pph-csv-dec19/",
+        "products/research/price-brief-dec31/",
+        "products/research/excel-demand-dec19/index.html"
+      ],
+      "outputs": [
+        "products/services/price-scope-dec31/scope.json"
+      ],
+      "mission_id": "PRICE-HOLD-AGENCY-PURCHASE-DEC31"
+    },
+    "description": "Broker action during THINK-1798758047",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179875804714",
+  "input_sha256": "a287b9c29c618b39c3b61cd1d887abe37a45140232c3df5670a7894d0c404e49"
+}
