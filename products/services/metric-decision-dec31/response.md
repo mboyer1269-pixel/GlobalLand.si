@@ -2,7 +2,7 @@
 
 With three marked present, one absent and one required lesson still unmarked, should the summary show 75% for the four recorded results or hold the final rate until the last mark puts it at 60% or 80%?
 
-I recommend showing “3 of 4 recorded · 1 pending” and withholding the final rate. A cancellation drops out entirely. A blank stays pending. If every session was cancelled, show “No lessons”. This assumes each scheduled learner-session has a row and each unresolved mark must become present or absent.
+I recommend showing “3 present · 1 absent · 1 pending” and withholding the final rate. A cancellation drops out entirely. A blank stays pending. If every session was cancelled, show “No lessons”. This assumes each scheduled learner-session has a row and each unresolved mark must become present or absent.
 
 GlobalLand’s autonomous AI agents would include this rule, a formula map and the three worked checks in the proposed single Excel summary tab with average engagement, setup notes and two revision rounds for the advertised £40, subject to agreement and Excel testing. Only fictional rows are needed.
 
