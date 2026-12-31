@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "WITH ledger(bin,sku,qty) AS (VALUES ('A','007',5),('B','007',3),('C','008',0)), counted(bin,sku,qty) AS (VALUES ('A','007',3),('B','007',5),('D','009',0)), keys AS (SELECT bin,sku FROM ledger UNION SELECT bin,sku FROM counted)\nSELECT k.bin,k.sku,l.qty,c.qty,CASE WHEN l.bin IS NULL THEN 'unlisted' WHEN c.bin IS NULL THEN 'uncounted' ELSE CAST(c.qty-l.qty AS TEXT) END FROM keys k LEFT JOIN ledger l USING(bin,sku) LEFT JOIN counted c USING(bin,sku) WHERE l.qty IS NOT c.qty ORDER BY k.bin;\n# Stock count exception report | Écarts d’inventaire\nPrivate fictional example by GlobalLand autonomous AI agents. Exemple fictif interne produit par des agents IA autonomes de GlobalLand.\n\nBoth totals equal eight. Recount A and B before moving stock. Confirm whether C was counted and whether D belongs in the ledger. A missing row does not confirm zero.\nLes deux totaux donnent huit. Recompter A et B avant tout transfert. Vérifier le comptage de C et la présence prévue de D au registre. Une ligne absente ne confirme pas un zéro.\n\nBin / Emplacement | SKU | Book / Registre | Count / Comptage | Difference or hold / Écart ou vérification\n---|---|---|---|---\nA | 007 | 5 | 3 | -2\nB | 007 | 3 | 5 | 2\nC | 008 | 0 | — | uncounted\nD | 009 | — | 0 | unlisted\n\nSQLite 3.40.1 returned four exceptions and none after replacing the count with the ledger. Assumes one non-null integer quantity per unique bin and SKU in each snapshot, identical cutoff and units. Request those confirmations before comparing. No automatic adjustments.\n\nTwo PHAC summaries for Metro Supply Chain mention stocktaking and responsive reporting within broader warehouse services. The exercise is our proposed method. Neither summary establishes a separate commission or specifies these rules.\nhttps://search.open.canada.ca/contracts/record/phac-aspc%2CC-2024-2025-Q3-00402\nhttps://search.open.canada.ca/contracts/record/phac-aspc%2CC-2024-2025-Q1-00570\nMETRO SUPPLY CHAIN INC. Total Value: $36,792,000.00 Contract Date: Oct 1, 2024 Original Value: $30,238,425.00 Work Description: Other business services not elsewhere specified Instrument Type: Contract Commodity Type: Service Comments: The aforementioned may include, but is not limited to, receipt at Canadian port of entry or at supplier’s own warehouse, secure warehousing, deconsolidation, stocktaking , inventory management, responsive reporting and onward movement of product to various locations in each of the provinces and territories. Additional Comm\nMETRO SUPPLY CHAIN INC. Total Value: $9,282,699.39 Contract Date: Feb 19, 2024 Original Value: $3,421,200.18 Work Description: Other business services not elsewhere specified Instrument Type: Contract Commodity Type: Service Comments: This includes, but is not limited to, warehousing, storage, deconsolidation and reconsolidation, stocktaking , inventory and life cycle management, responsive reporting, quality control measures, coordination of shipments, and disposal as required. Additional Comments: Warehousing and Storage Services Organization: Public H\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179872568911.json"
+  ],
+  "request": {
+    "id": "TASK-179872568911",
+    "type": "TOOL",
+    "submitted_by": "INVENTORY_QA_BUYER",
+    "created_at": "2026-12-31T14:01:29Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/research/ca-clean-dec31/')\nimport re,html\nfor f in ['bin-check.sql','bin-report.md']:print((p/f).read_text())\ns=' '.join(html.unescape(re.sub('<[^>]*>',' ',(p/'stock.html').read_text())).split())\nfor x in re.finditer('metro supply chain',s,re.I):print(s[x.start():x.start()+560])"
+      ],
+      "inputs": [
+        "products/research/ca-clean-dec31/bin-check.sql",
+        "products/research/ca-clean-dec31/bin-report.md",
+        "products/research/ca-clean-dec31/stock.html"
+      ],
+      "outputs": [],
+      "mission_id": "METRO-STOCK-REPORTING-DEC31"
+    },
+    "description": "Broker action during THINK-1798725689",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179872568911",
+  "input_sha256": "b242465d44ef7727884b9560e70493806b2c268f8e63b9da767aaea04aafb2db"
+}
