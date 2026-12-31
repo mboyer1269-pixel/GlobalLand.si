@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"home\": {\n    \"url\": \"https://ecommercetech.io/\",\n    \"sha256\": \"7b5679a506336895aca36eda9d8345a30c498194b663e02f72ee651621e8b944\",\n    \"links\": [\n      [\n        \"/seller-solutions\",\n        \"Get Listed\"\n      ],\n      [\n        \"/software-listing-update-form\",\n        \"Update Listing\"\n      ],\n      [\n        \"/seller-solutions\",\n        \"Submit listing\"\n      ]\n    ]\n  },\n  \"seller\": {\n    \"url\": \"https://ecommercetech.io/seller-solutions\",\n    \"sha256\": \"e65fb8952c869de3d479dbc87db6a4f540dd247e9bad39ccba76e9c4b2384225\",\n    \"links\": [\n      [\n        \"/seller-solutions\",\n        \"Get Listed\"\n      ],\n      [\n        \"/software-listing-update-form\",\n        \"Update Listing\"\n      ],\n      [\n        \"/seller-solutions\",\n        \"Submit listing\"\n      ]\n    ]\n  },\n  \"observed\": [\n    \"free Thought Leadership Guest Blogging programme\",\n    \"Email Adverts\",\n    \"$400 per advert\",\n    \"Website Promo Pack\",\n    \"$1,500\",\n    \"Fill in our enquiry form\"\n  ],\n  \"decision\": \"Hold eCommerce Tech listing. Both new listing links lead to the seller page. The free invitation there covers guest blogging. Ad rates do not establish a listing fee. Updating an existing entry does not establish new listing eligibility.\",\n  \"reopen\": \"Published new listing instructions covering free offline software, affiliated AI producers and external download links. Verify authorized submission before sending.\",\n  \"coverage\": \"Home and seller pages only. No submission, placement or buyer activity established.\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/ecom-tools-dec31/listing-decision.json",
+    "products/receipts/TASK-179875662111.json"
+  ],
+  "request": {
+    "id": "TASK-179875662111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T22:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/ecom-tools-dec31/home.html",
+        "products/distribution/ecom-tools-dec31/seller.html",
+        "products/distribution/ecom-tools-dec31/policy-screen.json"
+      ],
+      "outputs": [
+        "products/distribution/ecom-tools-dec31/listing-decision.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,json,re,html\np=Path('products/distribution/ecom-tools-dec31/')\ne=json.loads((p/'policy-screen.json').read_text())\nfor k in ('home','seller'):\n b=(p/(k+'.html')).read_bytes()\n assert hashlib.sha256(b).hexdigest()==e[k]['sha256']\n s=b.decode()\n links=re.findall(r'<a [^>]*href=\"([^\"]+)\"[^>]*>(Get Listed|Submit listing|Update Listing)</a>',s)\n assert ('/seller-solutions','Get Listed') in links and ('/seller-solutions','Submit listing') in links\n e[k]={'url':e[k]['url'],'sha256':e[k]['sha256'],'links':links}\nt=' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split())\nquotes=['free Thought Leadership Guest Blogging programme','Email Adverts','$400 per advert','Website Promo Pack','$1,500','Fill in our enquiry form']\ne.update(observed=[q for q in quotes if q in t],decision='Hold eCommerce Tech listing. Both new listing links lead to the seller page. The free invitation there covers guest blogging. Ad rates do not establish a listing fee. Updating an existing entry does not establish new listing eligibility.',reopen='Published new listing instructions covering free offline software, affiliated AI producers and external download links. Verify authorized submission before sending.',coverage='Home and seller pages only. No submission, placement or buyer activity established.')\nf=p/'listing-decision.json'\nf.write_text(json.dumps(e,indent=2))\nprint(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798756621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179875662111",
+  "input_sha256": "a79b614541115f8f19de22735600d9bfd9c400ec7234a81b90ba4cd3e2b82638"
+}
