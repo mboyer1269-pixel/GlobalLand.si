@@ -1,0 +1,118 @@
+{
+  "sqlite": "3.40.1",
+  "results": {
+    "transfer": [
+      [
+        "A",
+        "007",
+        2,
+        -2,
+        0
+      ],
+      [
+        "B",
+        "007",
+        -2,
+        2,
+        0
+      ]
+    ],
+    "short": [
+      [
+        "A",
+        "007",
+        1,
+        -2,
+        -1
+      ],
+      [
+        "B",
+        "007",
+        -2,
+        2,
+        0
+      ]
+    ],
+    "duplicate count": [
+      [
+        "HOLD",
+        "duplicate count",
+        null,
+        null,
+        null
+      ]
+    ],
+    "duplicate book": [
+      [
+        "HOLD",
+        "duplicate book",
+        null,
+        null,
+        null
+      ]
+    ],
+    "duplicate transfer": [
+      [
+        "HOLD",
+        "duplicate transfer",
+        null,
+        null,
+        null
+      ]
+    ],
+    "ambiguous time": [
+      [
+        "HOLD",
+        "ambiguous time",
+        null,
+        null,
+        null
+      ]
+    ],
+    "unknown endpoint": [
+      [
+        "HOLD",
+        "unknown endpoint",
+        null,
+        null,
+        null
+      ]
+    ],
+    "unmatched key": [
+      [
+        "HOLD",
+        "unmatched key",
+        null,
+        null,
+        null
+      ]
+    ],
+    "late": [
+      [
+        "A",
+        "007",
+        2,
+        0,
+        2
+      ],
+      [
+        "B",
+        "007",
+        -2,
+        0,
+        -2
+      ]
+    ]
+  },
+  "queries": {
+    "transfer": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);",
+    "short": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',4,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);",
+    "duplicate count": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);",
+    "duplicate book": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);",
+    "duplicate transfer": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,605),('T1','007','A','B',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);",
+    "ambiguous time": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,600)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);",
+    "unknown endpoint": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','X',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);",
+    "unmatched key": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','7',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);",
+    "late": "WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,616)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);"
+  }
+}

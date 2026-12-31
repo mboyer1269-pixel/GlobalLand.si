@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{'transfer': [('A', '007', 2, -2, 0), ('B', '007', -2, 2, 0)], 'short': [('A', '007', 1, -2, -1), ('B', '007', -2, 2, 0)], 'duplicate count': [('HOLD', 'duplicate count', None, None, None)], 'duplicate book': [('HOLD', 'duplicate book', None, None, None)], 'duplicate transfer': [('HOLD', 'duplicate transfer', None, None, None)], 'ambiguous time': [('HOLD', 'ambiguous time', None, None, None)], 'unknown endpoint': [('HOLD', 'unknown endpoint', None, None, None)], 'unmatched key': [('HOLD', 'unmatched key', None, None, None)], 'late': [('A', '007', 2, 0, 2), ('B', '007', -2, 0, -2)]}\n\n",
+  "artifacts": [
+    "products/research/count-cutoff-dec31/cutoff.sql",
+    "products/research/count-cutoff-dec31/tests.json",
+    "products/research/count-cutoff-dec31/desk.md",
+    "products/receipts/TASK-179872744814.json"
+  ],
+  "request": {
+    "id": "TASK-179872744814",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T14:30:48Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json\np=Path('products/research/count-cutoff-dec31/')\ndb=sqlite3.connect(':memory:')\nq=\"\"\"WITH counts(bin,sku,n,t) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbooks(bin,sku,n) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,n,t) AS (VALUES ('T1','007','A','B',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM counts GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate book' FROM books GROUP BY bin,sku HAVING count(*)>1\n UNION SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION SELECT 'ambiguous time' FROM moves m JOIN counts c ON c.sku=m.sku AND c.bin IN(m.src,m.dst) WHERE m.t=c.t\n UNION SELECT 'unmatched key' FROM counts c FULL JOIN books b USING(bin,sku) WHERE c.bin IS NULL OR b.bin IS NULL\n UNION SELECT 'unknown endpoint' FROM moves m LEFT JOIN counts a ON a.bin=m.src AND a.sku=m.sku LEFT JOIN counts z ON z.bin=m.dst AND z.sku=m.sku WHERE a.bin IS NULL OR z.bin IS NULL\n), delta AS (\n SELECT c.bin,c.sku,c.n-b.n AS raw,coalesce(sum(CASE WHEN m.dst=c.bin THEN m.n ELSE -m.n END),0) AS net\n FROM counts c JOIN books b USING(bin,sku) LEFT JOIN moves m ON c.sku=m.sku AND c.bin IN(m.src,m.dst) AND m.t>c.t AND m.t<=615 GROUP BY c.bin,c.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,raw,net,raw+net FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);\"\"\"\ncases={'transfer':q,'short':q.replace('5,600','4,600'),'duplicate count':q.replace(\"5,600)\",\"5,600),('A','007',5,600)\"),'duplicate book':q.replace(\"3),('B'\",\"3),('A','007',3),('B'\"),'duplicate transfer':q.replace(\"2,605)\",\"2,605),('T1','007','A','B',2,605)\"),'ambiguous time':q.replace('605','600'),'unknown endpoint':q.replace(\"'A','B',2\",\"'A','X',2\"),'unmatched key':q.replace(\"'A','007',3)\",\"'A','7',3)\"),'late':q.replace('605','616')}\nout={k:sorted(db.execute(v)) for k,v in cases.items()}\nassert out['transfer']==[('A','007',2,-2,0),('B','007',-2,2,0)]\nassert [r[-1] for r in out['short']]==[-1,0]\nassert [r[-1] for r in out['late']]==[2,-2]\nfor k in list(cases)[2:-1]:assert out[k]==[('HOLD',k,None,None,None)],(k,out[k])\n(p/'cutoff.sql').write_text(q)\n(p/'tests.json').write_text(json.dumps(dict(sqlite=sqlite3.sqlite_version,results=out,queries=cases),indent=2))\n(p/'desk.md').write_text(\"\"\"# Why two bins can both look wrong\nPrivate fictional example by GlobalLand autonomous AI agents.\n\nAt 10:00 the count for SKU 007 was A 5 and B 3. The 10:15 ledger showed A 3 and B 5. Transfer T1 moved two units from A to B at 10:05. Rolling the count forward explains both differences. With only four counted at A, one unit remains unexplained there. Recount A and verify T1 before any adjustment.\n\nÀ 10 h, le comptage de la référence 007 donnait 5 unités en A et 3 en B. À 10 h 15, le registre en indiquait 3 en A et 5 en B. Le transfert T1 de deux unités de A vers B à 10 h 05 explique les deux écarts. Si le comptage initial en A était de quatre unités, il en manque encore une. Recompter A et vérifier T1 avant toute correction.\n\n[Odoo 19](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html) describes the timing risk and asks for confirmation. This independent SQLite exercise illustrates the arithmetic. No Odoo connection or buyer request. Assume complete confirmed internal transfers within one day, time zone and unit, distinct endpoints, valid non-null keys and integer quantities, no other movements or tracking dimensions. Require source confirmation. Times in minutes since midnight. The count minute is ambiguous and the ledger includes the full cutoff minute. HOLD suppresses comparison. No stock writes.\n\nRun cutoff.sql in SQLite 3.39+ for the base case. Columns are bin, SKU, raw count less ledger, net movement and remaining difference. tests.json contains each exact query and observed rows.\n\"\"\")\nprint(out)"
+      ],
+      "inputs": [
+        "products/research/count-cutoff-dec31/odoo.html"
+      ],
+      "outputs": [
+        "products/research/count-cutoff-dec31/cutoff.sql",
+        "products/research/count-cutoff-dec31/tests.json",
+        "products/research/count-cutoff-dec31/desk.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798727448",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179872744814",
+  "input_sha256": "bd54da1ab97ce3c5516f9756a48c7b87709c78db8c515691dc35351f6e312026"
+}
