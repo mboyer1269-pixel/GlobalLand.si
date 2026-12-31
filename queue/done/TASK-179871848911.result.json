@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "['products/research/cash-csv-dec24/contributor-decision.md', 'products/research/cash-csv-dec24/tutorial-merged.json', 'products/research/cash-csv-dec24/assignment-comments.json']\n['products/research/paid-export-dec29/decision.md', 'products/research/paid-export-dec29/screen.md', 'products/research/paid-export-dec29/bounties.md', 'products/research/paid-export-dec29/announcements.json', 'products/research/paid-export-dec29/decisions.json', 'products/research/paid-export-dec29/CONTRIBUTING.md', 'products/research/paid-export-dec29/README.md']\nNONE 0 ### Lateralus version\n\nmain at 95218201e43799f5c1081e2bc02cdf28da0c95c3 (source checkout)\n\n### Python version\n\nPython 3.12.16\n\n### Operating System\n\nLinux\n\n### Component\n\nCompiler / Parser\n\n### Bug description\n\nLooking up generated column 0 returns the source file for column 9. Looking up column 1 returns the correct file. A debugger mapping the first character of this line would point to the wrong file and line.\n\n### Reproduction code\n\n```lateralus\nfrom lateralus_lang.source_map import SourceMap\n\nmapping = SourceMap()\nmapping.add_mapping(7, 0, 10, 0, \"left.ltl\")\nmapping.add_mapping(7, 9, 24, 0, \"right.ltl\")\n\nfor col in (0, 1, 8, 9):\n    source = mapping.find_source(7, col)\n    print(col, source.source_file, source.src_line)\n```\n\n### Expected behavior\n\nColumn 0 has an exact mapping to left.ltl, line 10. Columns 0, 1 and 8 should all return left.ltl. Only column 9 should return right.ltl.\n\n### Actual behavior\n\n```shell\n0 right.ltl 24\n1 left.ltl 10\n8 left.ltl 10\n9 right.ltl 24\n```\n\n### Additional context\n\nRun the Python reproducer from the repository root. find_source treats explicit zero as a lookup for the whole line and picks the rightmost mapping. Using None for an omitted column would let line-only callers keep their current behavior.\n\nPlease consider this for the $10 bug-report bounty and credit Benjamin Kincses.\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179871848911.json"
+  ],
+  "request": {
+    "id": "TASK-179871848911",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T12:01:29Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,glob\nfor p in glob.glob('world/pages/missions-*.json'):\n d=json.load(open(p))\n if isinstance(d,dict):d=d.get('items',d.get('missions',[]))\n for m in d:\n  if m['mission_id'].startswith(('SPONSOR-MERGE','LATERALUS-TUTORIAL')):print(m['evidence'])\nd=json.load(open('products/research/mapping-sponsor-dec31/search.json'))\nfor i in d['items']:\n if 'lateralus-lang/issues/1675' in i['html_url']:print(i['author_association'],i['comments'],i['body'][:1600])"
+      ],
+      "inputs": [
+        "world/pages/",
+        "products/research/mapping-sponsor-dec31/search.json"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798718489",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179871848911",
+  "input_sha256": "e256a8247c492e8bc7016c517f0ca5d063328b7bccba2d545a225f9e5e8837e0"
+}
