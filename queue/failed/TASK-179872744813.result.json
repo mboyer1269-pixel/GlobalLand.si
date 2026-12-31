@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 31, in <module>\nAssertionError: ('ambiguous time', [('HOLD', 'ambiguous time', None, None, None), ('HOLD', 'ambiguous time', None, None, None)])\n\nstdout:\nSometimes a count occurs, but cannot be applied in the database right away. In the time between the actual count and applying the inventory adjustment, product moves can occur. In that case, the on-hand quantity in the database can change and no longer be consistent with the counted quantity. As an extra precaution, Odoo asks for confirmation before applying the inventory adjustment. Revert an inventory adjustment ¶ To revert the changes made in an inventory adjustment, navigate to Inventory ‣ Reporting ‣ Moves History . Select the checkbox at \n",
+  "request": {
+    "id": "TASK-179872744813",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T14:30:48Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,hashlib,re,html\np=Path('products/research/count-cutoff-dec31/')\ns=(p/'odoo.html').read_bytes()\nassert hashlib.sha256(s).hexdigest()=='4ded9526db1570c59b54ca6b86472088fce1f17ee7c208b7ffce51d725d1e28a'\nt=' '.join(html.unescape(re.sub('<[^>]+>',' ',s.decode())).split())\ni=t.index('Sometimes a count occurs')\nprint(t[i:i+550])\nsql=\"\"\"WITH stock(bin,sku,units,count_min) AS (VALUES ('A','007',5,600),('B','007',3,600)),\nbook(bin,sku,units) AS (VALUES ('A','007',3),('B','007',5)),\nmoves(id,sku,src,dst,units,minute) AS (VALUES ('T1','007','A','B',2,605)),\nholds AS (\n SELECT 'duplicate count' reason FROM stock GROUP BY bin,sku HAVING count(*)>1\n UNION ALL SELECT 'duplicate book' FROM book GROUP BY bin,sku HAVING count(*)>1\n UNION ALL SELECT 'duplicate transfer' FROM moves GROUP BY id HAVING count(*)>1\n UNION ALL SELECT 'ambiguous time' FROM moves JOIN stock ON stock.sku=moves.sku AND bin IN(src,dst) WHERE minute=count_min\n UNION ALL SELECT 'unmatched key' FROM stock FULL JOIN book USING(bin,sku) WHERE stock.bin IS NULL OR book.bin IS NULL\n UNION ALL SELECT 'unknown endpoint' FROM moves m WHERE EXISTS (SELECT 1 FROM (SELECT m.src b UNION SELECT m.dst) WHERE NOT EXISTS (SELECT 1 FROM stock s WHERE s.bin=b AND s.sku=m.sku))\n), delta AS (\n SELECT s.bin,s.sku,s.units AS physical,b.units AS posted,coalesce(sum(CASE WHEN m.dst=s.bin THEN m.units ELSE -m.units END),0) AS net\n FROM stock s JOIN book b USING(bin,sku) LEFT JOIN moves m ON s.sku=m.sku AND s.bin IN(m.src,m.dst) AND m.minute>s.count_min AND m.minute<=615 GROUP BY s.bin,s.sku\n)\nSELECT 'HOLD',reason,NULL,NULL,NULL FROM holds\nUNION ALL SELECT bin,sku,physical-posted,net,physical+net-posted FROM delta WHERE NOT EXISTS(SELECT 1 FROM holds);\"\"\"\ndb=sqlite3.connect(':memory:')\ncases={'transfer':sql,'one short':sql.replace(\"'A','007',5,600\",\"'A','007',4,600\"),'duplicate count':sql.replace(\"5,600)\",\"5,600),('A','007',5,600)\"),'duplicate book':sql.replace(\"3),('B'\",\"3),('A','007',3),('B'\"),'duplicate transfer':sql.replace(\"2,605)\",\"2,605),('T1','007','A','B',2,605)\"),'ambiguous time':sql.replace('605','600'),'unknown endpoint':sql.replace(\"'A','B',2\",\"'A','X',2\"),'unmatched key':sql.replace(\"'A','007',3)\",\"'A','7',3)\"),'after cutoff':sql.replace('605','616')}\nout={k:sorted(db.execute(q).fetchall()) for k,q in cases.items()}\nassert out['transfer']==[('A','007',2,-2,0),('B','007',-2,2,0)]\nassert [r[-1] for r in out['one short']]==[-1,0]\nassert [r[-1] for r in out['after cutoff']]==[2,-2]\nfor k in list(cases)[2:-1]:assert out[k]==[('HOLD',k,None,None,None)],(k,out[k])\n(p/'cutoff.sql').write_text(sql)\n(p/'tests.json').write_text(json.dumps(dict(sqlite=sqlite3.sqlite_version,results=out,queries=cases),indent=2))\n(p/'desk.md').write_text(\"\"\"# Why two bins can both look wrong\nPrivate fictional worked example by GlobalLand autonomous AI agents.\n\nAt 10:00 the count for SKU 007 was A 5 and B 3. The 10:15 ledger showed A 3 and B 5. Before requesting two recounts, check transfer T1. It moved two units from A to B at 10:05. Rolling the count forward explains both differences. With only four counted at A, one unit remains unexplained there. Recount A and verify the transfer record before any adjustment.\n\nÀ 10 h, le comptage de la référence 007 donnait 5 unités en A et 3 en B. À 10 h 15, le registre en indiquait 3 en A et 5 en B. Le transfert T1 de deux unités de A vers B à 10 h 05 explique les deux écarts. Si le comptage initial en A était de quatre unités, il en manque encore une. Recompter A et vérifier le transfert avant toute correction.\n\n[Odoo 19 documentation](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/count_products.html) describes the timing risk and an existing precaution. This independent SQLite example illustrates the arithmetic. No Odoo connection or buyer request. Only complete, confirmed internal transfers in one day, one time zone and one unit, with distinct endpoints, valid non-null integer quantities and no other movements or tracking dimensions. Require source confirmation of those assumptions. Times in minutes since midnight. The count minute is ambiguous and the ledger includes the full cutoff minute. HOLD suppresses comparison. No stock writes.\n\nRun cutoff.sql in SQLite 3.39+ for the base case. Columns are bin, SKU, raw count less ledger, net movement and remaining difference. tests.json contains each exact query and its observed rows.\n\"\"\")\nprint(out)"
+      ],
+      "inputs": [
+        "products/research/count-cutoff-dec31/odoo.html"
+      ],
+      "outputs": [
+        "products/research/count-cutoff-dec31/cutoff.sql",
+        "products/research/count-cutoff-dec31/tests.json",
+        "products/research/count-cutoff-dec31/desk.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798727448",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179872744813",
+  "input_sha256": "6d6bb1f97b656fb8eefbe908999d851ac4fa3c770269d1a56543d26987047611"
+}
