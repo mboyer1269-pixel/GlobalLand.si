@@ -1,0 +1,15 @@
+{
+  "case_id": "attendance",
+  "seed_sql": "CREATE TABLE sessions(cohort TEXT,status TEXT,rating INTEGER); INSERT INTO sessions VALUES ('A','Present',0),('A','Present',4),('A','Absent',NULL),('A','Cancelled',NULL),('B','Present',NULL),('B','Absent',NULL),('C','Cancelled',NULL);",
+  "query_sql": "WITH rates AS (\n SELECT cohort, avg(100.0*(status='Present')) AS pct\n FROM sessions WHERE status IN ('Present','Absent') GROUP BY cohort\n)\nSELECT round(avg(pct),2) AS cohort_mean_pct FROM rates;\nSELECT count(*) FILTER (WHERE status='Present') AS attended,\n count(*) AS eligible, round(avg(100.0*(status='Present')),2) AS pooled_pct,\n count(rating) FILTER (WHERE status='Present') AS rated,\n avg(rating) FILTER (WHERE status='Present') AS mean_rating\nFROM sessions WHERE status IN ('Present','Absent');",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "3",
+      "5",
+      "60.0",
+      "2",
+      "2.0"
+    ]
+  ]
+}

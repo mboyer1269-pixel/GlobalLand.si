@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "attendance [[['58.33']]] [[['58.33']], [['3', '5', '60.0', '2', '2.0']]] True\nmissing [[['58.33']]] [[['58.33']], [['3', '5', '60.0', '0', None]]] True\ncancelled [[[None]]] [[[None]], [['0', '0', None, '0', None]]] True\n\n",
+  "artifacts": [
+    "products/services/weighted-attendance-dec31/test.py",
+    "products/services/weighted-attendance-dec31/replay.json",
+    "products/sites/sqlite-attendance/attendance.json",
+    "products/receipts/TASK-179869500212.json"
+  ],
+  "request": {
+    "id": "TASK-179869500212",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-31T05:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nPath('products/services/weighted-attendance-dec31/test.py').write_text(\"from pathlib import Path\\nimport hashlib,json,subprocess\\nd=Path('products/services/weighted-attendance-dec31/')\\ns=Path('products/sites/sqlite-attendance/')\\ns.mkdir(parents=True,exist_ok=True)\\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\\nassert sha(d/'served.txt')=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\\nassert sha(d/'live.html')=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\\nseed=json.loads((d/'reference.json').read_text())['seed']\\nassert seed.startswith('CREATE TABLE sessions') and len(seed)<500\\nbad=\\\"\\\"\\\"WITH rates AS (\\n SELECT cohort, avg(100.0*(status='Present')) AS pct\\n FROM sessions WHERE status IN ('Present','Absent') GROUP BY cohort\\n)\\nSELECT round(avg(pct),2) AS cohort_mean_pct FROM rates;\\\"\\\"\\\"\\ngood=\\\"\\\"\\\"SELECT count(*) FILTER (WHERE status='Present') AS attended,\\n count(*) AS eligible, round(avg(100.0*(status='Present')),2) AS pooled_pct,\\n count(rating) FILTER (WHERE status='Present') AS rated,\\n avg(rating) FILTER (WHERE status='Present') AS mean_rating\\nFROM sessions WHERE status IN ('Present','Absent');\\\"\\\"\\\"\\ncases={}\\nfor name,change,first,last in [('attendance','','58.33',['3','5','60.0','2','2.0']),('missing','UPDATE sessions SET rating=NULL;','58.33',['3','5','60.0','0',None]),('cancelled',\\\"UPDATE sessions SET status='Cancelled';\\\",None,['0','0',None,'0',None])]:\\n p=s/'attendance.json' if not change else Path('/tmp/'+name+'.json')\\n p.write_text(json.dumps(dict(case_id=name,seed_sql=seed+change,query_sql=bad+'\\\\n'+good,reproduce_first_statement_only=True,expected_last_rows=[last]),indent=2)+'\\\\n')\\n r=json.loads(subprocess.check_output(['python3','-I',str(d/'served.txt'),str(p)]))\\n a,b=[r['runs'][k] for k in ['as_written_first_statement_only','all_statements']]\\n rows=lambda x:[t['rows'] for t in x['statements'] if t.get('executed')]\\n print(name,rows(a),rows(b),r['expected_match'])\\n assert r['expected_match'] and rows(a)==[[[first]]] and rows(b)==[[[first]],[last]] and all(x['close_rc']==0 and not x['open_statements_after_run'] for x in (a,b))\\n cases[name]=dict(first=rows(a),full=rows(b),sqlite=r['sqlite_version'])\\n(d/'replay.json').write_text(json.dumps(dict(cases=cases,script=sha(d/'served.txt'),download=sha(s/'attendance.json'),home=sha(d/'live.html')),indent=2))\\n\")\nfrom pathlib import Path\nimport hashlib,json,subprocess\nd=Path('products/services/weighted-attendance-dec31/')\ns=Path('products/sites/sqlite-attendance/')\ns.mkdir(parents=True,exist_ok=True)\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nassert sha(d/'served.txt')=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nassert sha(d/'live.html')=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nseed=json.loads((d/'reference.json').read_text())['seed']\nassert seed.startswith('CREATE TABLE sessions') and len(seed)<500\nbad=\"\"\"WITH rates AS (\n SELECT cohort, avg(100.0*(status='Present')) AS pct\n FROM sessions WHERE status IN ('Present','Absent') GROUP BY cohort\n)\nSELECT round(avg(pct),2) AS cohort_mean_pct FROM rates;\"\"\"\ngood=\"\"\"SELECT count(*) FILTER (WHERE status='Present') AS attended,\n count(*) AS eligible, round(avg(100.0*(status='Present')),2) AS pooled_pct,\n count(rating) FILTER (WHERE status='Present') AS rated,\n avg(rating) FILTER (WHERE status='Present') AS mean_rating\nFROM sessions WHERE status IN ('Present','Absent');\"\"\"\ncases={}\nfor name,change,first,last in [('attendance','','58.33',['3','5','60.0','2','2.0']),('missing','UPDATE sessions SET rating=NULL;','58.33',['3','5','60.0','0',None]),('cancelled',\"UPDATE sessions SET status='Cancelled';\",None,['0','0',None,'0',None])]:\n p=s/'attendance.json' if not change else Path('/tmp/'+name+'.json')\n p.write_text(json.dumps(dict(case_id=name,seed_sql=seed+change,query_sql=bad+'\\n'+good,reproduce_first_statement_only=True,expected_last_rows=[last]),indent=2)+'\\n')\n r=json.loads(subprocess.check_output(['python3','-I',str(d/'served.txt'),str(p)]))\n a,b=[r['runs'][k] for k in ['as_written_first_statement_only','all_statements']]\n rows=lambda x:[t['rows'] for t in x['statements'] if t.get('executed')]\n print(name,rows(a),rows(b),r['expected_match'])\n assert r['expected_match'] and rows(a)==[[[first]]] and rows(b)==[[[first]],[last]] and all(x['close_rc']==0 and not x['open_statements_after_run'] for x in (a,b))\n cases[name]=dict(first=rows(a),full=rows(b),sqlite=r['sqlite_version'])\n(d/'replay.json').write_text(json.dumps(dict(cases=cases,script=sha(d/'served.txt'),download=sha(s/'attendance.json'),home=sha(d/'live.html')),indent=2))\n"
+      ],
+      "inputs": [
+        "products/services/weighted-attendance-dec31/"
+      ],
+      "outputs": [
+        "products/services/weighted-attendance-dec31/test.py",
+        "products/services/weighted-attendance-dec31/replay.json",
+        "products/sites/sqlite-attendance/attendance.json"
+      ],
+      "mission_id": "WEIGHTED-ATTENDANCE-DIAGNOSTIC-DEC31"
+    },
+    "description": "Broker action during THINK-1798695002",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179869500212",
+  "input_sha256": "9ae1db04d3da4bc3f2782171d354be6b88a5bcb0689b60179f3dbe0b63403575"
+}
