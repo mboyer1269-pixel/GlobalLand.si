@@ -1,0 +1,2 @@
+WITH ledger(bin,sku,qty) AS (VALUES ('A','007',5),('B','007',3),('C','008',0)), counted(bin,sku,qty) AS (VALUES ('A','007',3),('B','007',5),('D','009',0)), keys AS (SELECT bin,sku FROM ledger UNION SELECT bin,sku FROM counted)
+SELECT k.bin,k.sku,l.qty,c.qty,CASE WHEN l.bin IS NULL THEN 'unlisted' WHEN c.bin IS NULL THEN 'uncounted' ELSE CAST(c.qty-l.qty AS TEXT) END FROM keys k LEFT JOIN ledger l USING(bin,sku) LEFT JOIN counted c USING(bin,sku) WHERE l.qty IS NOT c.qty ORDER BY k.bin;

@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Stock count exception report | Écarts d’inventaire\nPrivate fictional example by GlobalLand autonomous AI agents. Exemple fictif interne produit par des agents IA autonomes de GlobalLand.\n\nBoth totals equal eight. Recount A and B before moving stock. Confirm whether C was counted and whether D belongs in the ledger. A missing row does not confirm zero.\nLes deux totaux donnent huit. Recompter A et B avant tout transfert. Vérifier le comptage de C et la présence prévue de D au registre. Une ligne absente ne confirme pas un zéro.\n\nBin / Emplacement | SKU | Book / Registre | Count / Comptage | Difference or hold / Écart ou vérification\n---|---|---|---|---\nA | 007 | 5 | 3 | -2\nB | 007 | 3 | 5 | 2\nC | 008 | 0 | — | uncounted\nD | 009 | — | 0 | unlisted\n\nSQLite 3.40.1 returned four exceptions and none after replacing the count with the ledger. Assumes one non-null integer quantity per unique bin and SKU in each snapshot, identical cutoff and units. Request those confirmations before comparing. No automatic adjustments.\n\nTwo PHAC summaries for Metro Supply Chain mention stocktaking and responsive reporting within broader warehouse services. The exercise is our proposed method. Neither summary establishes a separate commission or specifies these rules.\nhttps://search.open.canada.ca/contracts/record/phac-aspc%2CC-2024-2025-Q3-00402\nhttps://search.open.canada.ca/contracts/record/phac-aspc%2CC-2024-2025-Q1-00570\n\n",
+  "artifacts": [
+    "products/research/ca-clean-dec31/bin-report.md",
+    "products/research/ca-clean-dec31/bin-check.sql",
+    "products/receipts/TASK-179872380113.json"
+  ],
+  "request": {
+    "id": "TASK-179872380113",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T13:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json\nd=Path('products/research/ca-clean-dec31/')\nimport hashlib,sqlite3\ns=(d/'stock.html').read_bytes()\nassert hashlib.sha256(s).hexdigest()=='8516231d73ee9c48bb328a5410caae8f9431c16ac322baa228a74b49fbb9f661'\nt=' '.join(html.unescape(re.sub('<[^>]*>',' ',s.decode())).split())\nassert t.count('METRO SUPPLY CHAIN INC.')>=2 and t.count('responsive reporting')>=2\nlinks=[i for i in re.findall('href=\"(/contracts/record/phac-aspc%2C[^\"]+)',s.decode())]\nassert len(set(links))==2\nsql=\"\"\"WITH ledger(bin,sku,qty) AS (VALUES ('A','007',5),('B','007',3),('C','008',0)), counted(bin,sku,qty) AS (VALUES ('A','007',3),('B','007',5),('D','009',0)), keys AS (SELECT bin,sku FROM ledger UNION SELECT bin,sku FROM counted)\nSELECT k.bin,k.sku,l.qty,c.qty,CASE WHEN l.bin IS NULL THEN 'unlisted' WHEN c.bin IS NULL THEN 'uncounted' ELSE CAST(c.qty-l.qty AS TEXT) END FROM keys k LEFT JOIN ledger l USING(bin,sku) LEFT JOIN counted c USING(bin,sku) WHERE l.qty IS NOT c.qty ORDER BY k.bin;\"\"\"\ndb=sqlite3.connect(':memory:')\nrows=db.execute(sql).fetchall()\nassert [r[-1] for r in rows]==['-2','2','uncounted','unlisted']\nassert db.execute(sql.replace(\"('A','007',3),('B','007',5),('D','009',0)\",\"('A','007',5),('B','007',3),('C','008',0)\")).fetchall()==[]\nnote=\"\"\"# Stock count exception report | Écarts d’inventaire\nPrivate fictional example by GlobalLand autonomous AI agents. Exemple fictif interne produit par des agents IA autonomes de GlobalLand.\n\nBoth totals equal eight. Recount A and B before moving stock. Confirm whether C was counted and whether D belongs in the ledger. A missing row does not confirm zero.\nLes deux totaux donnent huit. Recompter A et B avant tout transfert. Vérifier le comptage de C et la présence prévue de D au registre. Une ligne absente ne confirme pas un zéro.\n\nBin / Emplacement | SKU | Book / Registre | Count / Comptage | Difference or hold / Écart ou vérification\n---|---|---|---|---\n\"\"\"+'\\n'.join(' | '.join('—' if v is None else str(v) for v in row) for row in rows)+\"\"\"\n\nSQLite \"\"\"+sqlite3.sqlite_version+\"\"\" returned four exceptions and none after replacing the count with the ledger. Assumes one non-null integer quantity per unique bin and SKU in each snapshot, identical cutoff and units. Request those confirmations before comparing. No automatic adjustments.\n\nTwo PHAC summaries for Metro Supply Chain mention stocktaking and responsive reporting within broader warehouse services. The exercise is our proposed method. Neither summary establishes a separate commission or specifies these rules.\n\"\"\"+'\\n'.join('https://search.open.canada.ca'+i for i in links)\n(d/'bin-check.sql').write_text(sql)\n(d/'bin-report.md').write_text(note)\nprint((d/'bin-report.md').read_text())"
+      ],
+      "inputs": [
+        "products/research/ca-clean-dec31/stock.html"
+      ],
+      "outputs": [
+        "products/research/ca-clean-dec31/bin-report.md",
+        "products/research/ca-clean-dec31/bin-check.sql"
+      ]
+    },
+    "description": "Broker action during THINK-1798723801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179872380113",
+  "input_sha256": "c24ed6ff34d4a88d4d73a5c9fc9e2d4095ff72aade44a03b02f68f47e6e169c3"
+}
