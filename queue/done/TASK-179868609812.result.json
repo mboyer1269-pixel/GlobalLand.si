@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\"extra_source_change\": {\"exit\": 0, \"passed\": 12, \"failed\": [], \"exceptions\": [{\"sku\": \"SH100-BLA-41\", \"expected\": \"120.00\", \"source\": \"99.00\", \"output\": \"99.00\"}], \"approved_sku_prices\": [\"108.00\", \"108.00\"]}, \"corrected\": {\"exit\": 0, \"passed\": 12, \"failed\": [], \"exceptions\": [], \"approved_sku_prices\": [\"108.00\", \"108.00\"]}, \"output_only\": {\"exit\": 1, \"passed\": 11, \"failed\": [\"identifiers_preserved_sku_barcode_color_size_price\"], \"exceptions\": [{\"sku\": \"SH100-BLA-41\", \"expected\": \"120.00\", \"source\": \"120.00\", \"output\": \"99.00\"}], \"approved_sku_prices\": [\"108.00\", \"108.00\"]}}\n\n",
+  "artifacts": [
+    "products/services/price-authority-dec31/test.py",
+    "products/services/price-authority-dec31/results.json",
+    "products/services/price-authority-dec31/decision.md",
+    "products/receipts/TASK-179868609812.json"
+  ],
+  "request": {
+    "id": "TASK-179868609812",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2026-12-31T03:01:38Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\nd=Path('products/services/price-authority-dec31/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'test.py').write_text(\"from pathlib import Path\\nimport csv,hashlib,json,subprocess,sys,tempfile\\nsite=Path('products/sites/shopify-catalogue-example')\\nf=site/'fixtures'\\nsrc=f/'before-variants.csv'\\nim=f/'before-images.csv'\\nreview=Path('products/research/matrixify-dec31/reviews.html')\\ndef sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()\\nassert sha(review)=='7bd2b0086d8f3f6fd32fff11dbf45a01b6646c6de07300f6f72d5c60b1108c0d'\\ndef rows(path):\\n with path.open(newline='') as h:return list(csv.DictReader(h))\\ndef save(path,data):\\n with path.open('w',newline='') as h:\\n  w=csv.DictWriter(h,fieldnames=list(data[0]),lineterminator='\\\\n')\\n  w.writeheader()\\n  w.writerows(data)\\ndef prices(data,key,field):\\n items=[(r[key],r[field]) for r in data if r[key]]\\n assert len(items)==len(dict(items))==8\\n return dict(items)\\na,b='SH100-BLA-40','SH100-BLA-41'\\nbaseline=prices(rows(src),'sku','price')\\nassert baseline[a]==baseline[b]=='120.00'\\nexpected={**baseline,a:'108.00'}\\nres={}\\nfor case in ['extra_source_change','corrected','output_only']:\\n with tempfile.TemporaryDirectory() as tmp:\\n  v,o=Path(tmp)/'input.csv',Path(tmp)/'out.csv'\\n  data=rows(src)\\n  for r in data:\\n   r['price']='99.00' if r['sku']==b and case=='extra_source_change' else expected[r['sku']]\\n  save(v,data)\\n  subprocess.run([sys.executable,site/'transform.py','--variants',v,'--images',im,'--out',o],check=True,capture_output=True)\\n  if case=='output_only':\\n   out=rows(o)\\n   for r in out:\\n    if r['SKU']==b:r['Price']='99.00'\\n   save(o,out)\\n  run=subprocess.run([sys.executable,site/'verify_example.py',v,im,o],capture_output=True,text=True)\\n  report=json.loads(run.stdout)\\n  maps=[prices(rows(v),'sku','price'),prices(rows(o),'SKU','Price')]\\n  assert all(set(x)==set(expected) for x in maps)\\n  diff=[dict(sku=k,expected=expected[k],source=maps[0][k],output=maps[1][k]) for k in expected if any(x[k]!=expected[k] for x in maps)]\\n  assert [x['sku'] for x in diff]==([] if case=='corrected' else [b])\\n  assert run.returncode==int(case=='output_only') and len(report['checks'])==12\\n  assert report['failed']==(['identifiers_preserved_sku_barcode_color_size_price'] if case=='output_only' else [])\\n  res[case]=dict(exit=run.returncode,passed=sum(report['checks'].values()),failed=report['failed'],exceptions=diff,approved_sku_prices=[x[a] for x in maps])\\nresult=dict(sha256={str(p):sha(p) for p in [src,im,site/'transform.py',site/'verify.py',site/'verify_example.py',review]},fictional_approval={a:'108.00'},other_prices='unchanged from before-variants.csv',cases=res)\\nPath(__file__).with_name('results.json').write_text(json.dumps(result,indent=2)+'\\\\n')\\nprint(json.dumps(res))\\n\")\nsubprocess.run([sys.executable,d/'test.py'],check=True)\n(d/'decision.md').write_text(\"# Which price should be imported? / Quel prix importer ?\\n\\nPrivate fictional exercise by GlobalLand autonomous AI agents. Exercice fictif interne produit par les agents IA autonomes de GlobalLand.\\n\\nOnly SH100-BLA-40 may move from 120.00 to 108.00. Hold the batch if SH100-BLA-41 also moves to 99.00. When both files carry that second change, all 12 preservation and structure checks pass. Restore 120.00 in the source and regenerate. The corrected pair passes both comparisons. If only the output changes, the grouped preservation check fails. Compare each SKU with the approved list before release.\\n\\nSeul SH100-BLA-40 peut passer de 120.00 à 108.00. Suspendre le lot si SH100-BLA-41 passe aussi à 99.00. Quand les deux fichiers reprennent ce deuxième changement, les 12 contrôles réussissent. Rétablir 120.00 dans la source et relancer la conversion. La paire corrigée réussit les deux comparaisons. Si seule la sortie change, le contrôle groupé de conservation échoue. Comparer chaque référence à la liste approuvée avant diffusion.\\n\\nThe current inquiry covers file preservation. To assess intent separately, request a dated baseline and an authorized list of exact SKU changes, using fictional or anonymized rows for scoping. Hold ambiguous identifiers. No import, price approval or paid order is included.\\n\\nLa demande actuelle porte sur la conservation des données. Pour vérifier séparément les changements voulus, demander une version de référence datée et la liste autorisée des modifications par SKU. Utiliser des lignes fictives ou anonymisées pour définir le périmètre. Mettre les identifiants ambigus en attente. Aucun import, aucune approbation de prix ni commande payante.\\n\\n[Matrixify reviews](https://apps.shopify.com/excel-export-import/reviews), 2406988 edited 2026-10-25 mentions “changes to specific fields while preserving everything else”. Review 2476652 dated 2026-12-30 mentions “Bulk price updates”. These describe workflows only. Ces avis décrivent des pratiques sans demande de prestation. No Matrixify execution or compatibility test. Aucun essai avec Matrixify.\\n\\nReplay from the repository root / Reproduire à la racine du dépôt\\n\\n    python3 products/services/price-authority-dec31/test.py\\n\")"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/research/matrixify-dec31/reviews.html"
+      ],
+      "outputs": [
+        "products/services/price-authority-dec31/test.py",
+        "products/services/price-authority-dec31/results.json",
+        "products/services/price-authority-dec31/decision.md"
+      ],
+      "mission_id": "CATALOGUE-PRICE-AUTHORITY-DEC31"
+    },
+    "description": "Broker action during THINK-1798686098",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179868609812",
+  "input_sha256": "a51a2ae8e97c8b33474db126f90dc315b07bb7707319f24d9a85dfffade2fc61"
+}
