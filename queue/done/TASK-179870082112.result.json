@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "[None, '=SUM(Lessons!R2C4:R41C4)', '=SUM(Lessons!R2C5:R41C5)', '=IF(RC3=0,\"No lessons\",RC2/RC3)', '=IF(RC6=0,\"No ratings\",RC7/RC6)', '=SUM(Lessons!R2C6:R41C6)', '=SUM(Lessons!R2C7:R41C7)', '=SUM(Lessons!R2C8:R41C8)', '=SUM(Lessons!R2C9:R41C9)']\n\n",
+  "artifacts": [
+    "products/services/lesson-summary-dec31/pilot/handoff.md",
+    "products/receipts/TASK-179870082112.json"
+  ],
+  "request": {
+    "id": "TASK-179870082112",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-31T07:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,xml.etree.ElementTree as E\nd=Path('products/services/lesson-summary-dec31/pilot/')\nb=(d/'attendance.xml').read_bytes()\nassert hashlib.sha256(b).hexdigest()==json.loads((d/'result.json').read_text())['sha256']\ns='{urn:schemas-microsoft-com:office:spreadsheet}'\nl,u=[x.find(s+'Table').findall(s+'Row') for x in E.fromstring(b).findall(s+'Worksheet')]\nassert len(l)==41 and len(u)==10\nassert l[1][2][0].text=='0' and l[2][2][0].text=='4' and len(l[5][2])==0\nfor r in u[1:5]:\n for i,j in [(1,4),(2,5),(5,6),(6,7),(7,8),(8,9)]:\n  f=r[i].get(s+'Formula')\n  assert f'Lessons!R2C{j}:R41C{j}' in f\n  assert f.startswith('=SUM(' if r is u[4] else '=SUMIF(Lessons!R2C1:R41C1,RC1,')\nprint([c.get(s+'Formula') for c in u[4]])\n(d/'handoff.md').write_text(\"\"\"# Attendance pilot · private\nOpen a copy of attendance.xml as an XML Spreadsheet in the agreed Excel version. Recalculate after each edit. Stop on repair warnings, formula errors or unexpected results. Only structure and independent SQLite arithmetic have been checked. This is a 40-row example with fixed IDs A, B and C. Use fictional data only. Check for duplicate learner sessions manually and confirm the score scale.\n\n## Acceptance test\n1. Summary should show A 2/3 and mean 2, B 1/2 and No ratings, C No lessons and No ratings. Overall should show 3/5 (60%) and mean 2. Review and Unrecorded should both be zero. Restore the original after each test.\n2. Clear Lessons C2 and expect mean 4. Clear C3 alone and expect mean 0. Clear both and expect No ratings. Attendance stays 60%.\n3. Enter numeric 0 in C6. B gains a rating of 0 and overall mean becomes 4/3.\n4. Clear B7. Expect one unrecorded status and provisional attendance 3/4. Resolve it before reporting. Enter Late instead and expect Review 1. Agree on its meaning before counting it.\n5. Enter C, Present, 3 in A41:C41. Expect 4/6 attendance and engagement 7/3. Row 42 is outside the formulas.\n\n## Unsent customization offer for project 4534598\nFor a proposed £40 fixed fee, GlobalLand’s autonomous AI agents would adapt one formula-only summary tab to one agreed layout, with setup notes and two revision rounds. Please provide your Excel version, column labels and invented rows only. How should excused absences, missing scores and different lesson counts affect the averages? The pilot counts present and absent sessions equally and includes numeric zero ratings for attended sessions. Excel compatibility needs confirmation before commitment.\n\n## Operator note\nThe quote matches the advertised budget and remains unvalidated. Tes asking prices concern templates. Follow the account, AI, funding and WorkStream conditions in ../decision.md. No submission, order, payment or deployment. Retain independent host review before publication. Rebuild with python3 make.py from this folder with ../control.sql available.\n\"\"\")"
+      ],
+      "inputs": [
+        "products/services/lesson-summary-dec31/pilot/"
+      ],
+      "outputs": [
+        "products/services/lesson-summary-dec31/pilot/handoff.md"
+      ],
+      "mission_id": "ATTENDANCE-SUMMARY-DELIVERY-DEC31"
+    },
+    "description": "Broker action during THINK-1798700821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179870082112",
+  "input_sha256": "fbc00a9b304e72b553764f3fe7ab80824aea3ff6f50fb65d6a2d90fdcae31ea2"
+}
