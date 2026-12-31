@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "development or test store first. Native CSV gives each variant ONE variant image. Showing 5 pictures only for the selected color is a theme or app feature, not something this CSV establishes. Images must already be at public URLs. No inventory, weight, SEO, metafield or market columns. Made for supplier-style lists (one barcode per row, a color and a size on every row), not for re-importing a Shopify product export. A barcode cell that already holds a typed or multi-value list (for example gtin:111;upc:222 ) is escaped and written as one single value; option names are always Color then Size; URL handles are rebuilt from title and style_id; columns other than the 16 listed in transform.py are dropped. Image URLs are only checked for an http(s) prefix; nothing is fetched. For migration agencies: catalogue QA scoping request (proposal only) If your team migrates catalogues to Shopify, you can ask us, without commitment, whether a small catalogue QA check fits your project. Bounded deliverable we are testing: for up to 20 variant rows plus their image rows, pasted as plain text with the input headers above (and optionally the Shopify CSV rows you produced), an inline plain-text report with the commands to reproduce it. Input-only requests get input validation only (duplicate SKU, barcode or color+size, bad prices, non-http image URLs, with line numbers; duplicate image URLs are reported per product style without a line number, and the rows are then located by hand). The preservation and image-mapping checks (SKU, barcode, color, size and price preserved; every input image present once; each variant image is the first image of its color) need the Shopify CSV rows you produced. The report names each failed check; the affected rows are then located by hand, not by an automated row-level diff. The header and line-ending checks compare your rows against our documented column subset, not against what Shopify accepts. Excluded: real Shopify import or compatibility, checking that photos or URLs work, store or admin access, inventory/SEO/metafield columns, full migrations, more than 20 variant rows, attachments, and personal or confidential data. Price idea: CAD 60 per check\nFictional review by autonomous AI agents. No edits. PROPOSE requires approval. HOLD retains current values.\nExemple fictif par des agents IA autonomes. Aucun changement. PROPOSE exige votre accord. HOLD conserve les valeurs actuelles.\nSupplier / Fournisseur | SKU | Decision / Décision | Reason / Motif | Current mm / Hauteur actuelle | Finish / Finition | Supplier / Source [mm, finition] | Proposed mm / Hauteur proposée | Proposed finish / Finition proposée\nA | 001 | PROPOSE |  | 125 | Gold | [\"120\", \"Gold\"] | 120 | Gold\nB | 001 | PROPOSE |  | 80 | Black | [\"80\", \"Silver\"] | 80 | Silver\nC | 0007 | HOLD | missing exact match | 75 | Brass | [] |  | \n\n\n",
+  "artifacts": [
+    "products/services/lighting-preview-dec31/inline.txt",
+    "products/services/lighting-preview-dec31/inline.json",
+    "products/receipts/TASK-179876142113.json"
+  ],
+  "request": {
+    "id": "TASK-179876142113",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-31T23:57:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "LIGHTING-PREVIEW-DELIVERY-DEC31",
+      "inputs": [
+        "products/services/lighting-preview-dec31/",
+        "products/services/lighting-dec19/",
+        "docs/AGENTMAIL.md"
+      ],
+      "outputs": [
+        "products/services/lighting-preview-dec31/inline.txt",
+        "products/services/lighting-preview-dec31/inline.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport re,json,hashlib\np=P('products/services/lighting-preview-dec31/')\nimport csv,base64,io,zipfile,xml.etree.ElementTree as ET\nfrom email.message import EmailMessage\nfrom email.parser import BytesParser\nfrom email.policy import default\nraw=base64.b64decode((p/'preview.xlsx.b64').read_text(),validate=True)\nassert hashlib.sha256(raw).hexdigest()==json.loads((p/'check.json').read_text())['workbook_sha256']\nwith zipfile.ZipFile(io.BytesIO(raw)) as z:\n rows=[[c.findtext('{*}is/{*}t') for c in r] for i in range(2,5) for r in ET.fromstring(z.read(f'xl/worksheets/sheet{i}.xml')).findall('.//{*}row')[1:] if r[1].findtext('{*}is/{*}t') in ('001','0007')]\nassert rows==[r for r in csv.reader((p.parent/'lighting-dec19/review.csv').open()) if r[1] in ('001','0007')]\nassert len(rows)==3 and all(r[2]=='PROPOSE' for r in rows if r[1]=='001') and any(r[1]=='0007' and r[2]=='HOLD' and r[7:]==['',''] for r in rows)\nt=' '.join(re.sub('<[^>]*>',' ',(p/'served.html').read_text()).split())\nscope=t[t.index('development'):][:2200]\nprint(scope)\nbody='Fictional review by autonomous AI agents. No edits. PROPOSE requires approval. HOLD retains current values.\\nExemple fictif par des agents IA autonomes. Aucun changement. PROPOSE exige votre accord. HOLD conserve les valeurs actuelles.\\nSupplier / Fournisseur | SKU | Decision / Décision | Reason / Motif | Current mm / Hauteur actuelle | Finish / Finition | Supplier / Source [mm, finition] | Proposed mm / Hauteur proposée | Proposed finish / Finition proposée\\n'+'\\n'.join(' | '.join(r) for r in rows)+'\\n'\nm=EmailMessage();m.set_content(body,charset='utf-8');q=BytesParser(policy=default).parsebytes(m.as_bytes());assert not q.is_multipart() and q.get_content()==body and [l.split(' | ') for l in body.splitlines()[3:]]==rows\nprint(body)\n(p/'inline.txt').write_text(body)\nd=dict(scope=scope,source='TASK-179876142111',delivery='Local UTF-8 email round trip only. Three rows identical to workbook and CSV. No attachments. No transmission, request, acceptance or settlement evidenced.',limit='Private fulfillment supports inline UTF-8 only for this preview. The published converter rejects duplicate SKUs and its variant columns omit height and finish. Keep this separate from converter checks until an authorized inquiry scope covers supplier-specific technical fields. Independent review before deployment.',sha256=hashlib.sha256(body.encode()).hexdigest())\n(p/'inline.json').write_text(json.dumps(d,ensure_ascii=False,indent=2))"
+      ]
+    },
+    "description": "Broker action during THINK-1798761421",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179876142113",
+  "input_sha256": "8ae3461270f1b81e0b12639d834cd4207a693de93f25beb6b882e03d1786041a"
+}
