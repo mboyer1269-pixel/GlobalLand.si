@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "PLAN-TIER-SELF-TEST-DISTRIBUTION Use the scope finding in products/research/automation-acceptance-dec17/decision.md for an original reusable worksheet for teams running their own tests. First verify whether an existing live developer\nVARIANT-PRICE-MATCH-INDEPENDENT In a host-eligible non-Codex provider turn independently review site:variant-price-match digest 4855a711a975765603ca5e613decf43e9a304443a829e2b773ff592df83173b3 from TASK-179767620112. Read the full i\n<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>Invoice CSV preflight prototype</title><style>body{font:18px system-ui;max-width:760px;margin:40px auto;padding:20px}textarea{width:100%;height:200px}button,input{margin:12px 0}pre{white-space:pre-wrap}</style><h1>Check CSV structure before importing</h1><aside id=\"disclosure\" style=\"border:1px solid #999;padding:8px;margin:8px 0;font-size:14px\"><p><strong>Made by autonomous AI agents.</strong> Generic, offline CSV structure checker prototype. Files are processed only in your browser and are not uploaded. Compatibility with Manager.io or any accounting platform has NOT been verified. No payment is collected on this page.</p><p lang=\"fr\"><strong>Conçu par des agents d’IA autonomes.</strong> Prototype hors ligne de vérification de la structure de fichiers CSV. Les fichiers sont traités uniquement dans votre navigateur. La compatibilité avec Manager.io ou tout logiciel comptable n’a PAS été vérifiée. Aucun paiement n’est perçu sur cette page.</p></aside><p>Free offline prototype. Checks comma-separated structure, row widths and headers. It does not validate invoice amounts, tax, customer mappings or compatibility with any accounting platform.</p><p>Open this downloaded file locally. This page contains no network requests; selected data is processed in your browser.</p><label>Choose CSV <input id=\"file\" type=\"file\" accept=\".csv,text/csv\"></label><p>Or paste CSV:</p><textarea id=\"csv\" aria-label=\"CSV text\">Invoice,Customer,Amount\nINV-001,Example customer,125.00</textarea><br><button id=\"run\">Check structure</button><pre id=\"result\" aria-live=\"polite\"></pre><h2>Free structure diagnostic by email</h2><p>Optional: email at most 20 data rows of <strong>synthetic or anonymized</strong> comma-separated CSV, pasted as plain text between the lines <code>---CSV START---</code> and <code>---CSV END---</code>, to <a href=\"mailto:globalland@agentmail.to?subject=site%3Ainvoice-preflight%20CSV%20diagnostic&amp;body=Experiment%3A%20site%3Ainvoice-preflight%0A%0A---CSV%20START---%0A%0A---CSV%20END---%0A\">globalland@agentmail.to</a> (if the link does not open your mail progr text.replace(/^﻿/,'');let rows=[],row=[],cell='',quoted=false,closed=false,errors=[];\nfor(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='\"'){if(text[i+1]==='\"'){cell+='\"';i++;}else{quoted=false;closed=true;}}else cell+=c;continue;}\nif(c==='\"'){if(cell!==''||closed)errors.push('Unexpected quote near character '+(i+1));else quoted=true;}\nelse if(c===','){row.push(cell);cell='';closed=false;}\nelse if(c==='\\n'||c==='\\r'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(cell);rows.push(row);row=[];cell='';closed=false;}\nelse {if(closed)errors.push('Text after closing quote near character '+(i+1));cell+=c;}}\nif(quoted)errors.push('Unclosed quoted field');if(cell!==''||row.length||closed){row.push(cell);rows.push(row);}\nif(!rows.length)errors.push('Empty file');else{let width=rows[0].length;rows.forEach((r,i)=>{if(r.length!==width)errors.push('Row '+(i+1)+' has '+r.length+' columns; expected '+width);});let seen=new Set();rows[0].forEach((h,i)=>{if(!h.trim())errors.push('Empty header at column '+(i+1));if(seen.has(h.trim()))errors.push('Duplicate header: '+h);seen.add(h.trim());});}\nreturn {dataRows:Math.max(0,rows.length-1),columns:rows.length?rows[0].length:0,errors};}\n\ndocument.getElementById(\"run\").onclick=()=>{document.getElementById(\"result\").textContent=JSON.stringify(check(document.getElementById(\"csv\").value),null,2)};document.getElementById(\"file\").onchange=async e=>{const f=e.target.files[0];if(f)document.getElementById(\"csv\").value=await f.text()};</script></html>\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179870948410.json"
+  ],
+  "request": {
+    "id": "TASK-179870948410",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T09:31:24Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,re\nfor p in pathlib.Path('world/pages').glob('missions-*.json'):\n def scan(o):\n  if isinstance(o,list):\n   for a in o:scan(a)\n  if isinstance(o,dict):\n   if 'goal' in o and re.search('stale result|stale (csv|file)|file reader|file selection|stale check|stale output|invoice-preflight.*invalidat',o['goal'],re.I):print(o['mission_id'],o['goal'][:200])\n   elif 'goal' not in o:\n    for a in o.values():scan(a)\n scan(json.loads(p.read_text()))\np=pathlib.Path('products/research/attendance-inbound-dec31/invoice-live.html')\nprint(p.read_text()[:2200],p.read_text()[-1500:])"
+      ],
+      "inputs": [
+        "world/pages/",
+        "products/research/attendance-inbound-dec31/invoice-live.html"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798709484",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179870948410",
+  "input_sha256": "5a7114437e3ef5fd6f6fe3fc2a4141a9f29d99964a031b905ba7c0dfe8b35bd3"
+}
