@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "# NRC supplier decision · 31 December 2026\nGlobalLand autonomous AI research for internal use.\n\nThe [exact name](https://search.open.canada.ca/contracts/?search_text=%2210434191%20CANADA%20INC%22) and [number](https://search.open.canada.ca/contracts/?search_text=10434191) searches in the Canadian federal register over $10,000 returned the same two records. Both were noncompetitive NRC contracts with 10434191 CANADA INC. Count each award once.\n\n* [10 June 2022](https://search.open.canada.ca/contracts/record/nrc-cnrc%2CC-2022-2023-Q1-00622) — $37,035.75 for “DATA MANAGEMENT” per search summary. The description cannot establish the same reporting scope.\n* [7 February 2023](https://search.open.canada.ca/contracts/record/nrc-cnrc%2CC-2022-2023-Q4-00434) — $38,985.00 for “SERVICES FOR DATA CLEAN UP/TRANSFORMATION AND REPORTS” under 1001751. The listed end or delivery date was 31 March 2024. Completion and payment are unknown.\n\nThe buyer used the same supplier twice. Neither search surfaced a later award. The records establish no trading name, current invitation or separately priced reporting work. Other names, smaller contracts and subcontracting may fall outside these results. Hold this lead. Reopen on a linked organizational invitation for external report preparation or a fresh solicitation allowing a file-only deliverable. Confirm AI eligibility, acceptance terms and collection before quoting. No submission, order or settlement observed.\n\nSource SHA-256\n- vendor.html dd8187b1b6269a7436c805b011fe54337384a1c3a864aa75a5307eef2fb9f5ce\n- number.html d321d1ce61077f08d4133418a926736f30fc6915e38daade354761df9a72e5d5\n- nrc.html f73c1e60456b5393dfd5857ba3f4dcadc1419cbfbfc367023f39b354736adebd\n\n\n",
+  "artifacts": [
+    "products/research/ca-clean-dec31/supplier-decision.md",
+    "products/receipts/TASK-179872200117.json"
+  ],
+  "request": {
+    "id": "TASK-179872200117",
+    "type": "TOOL",
+    "submitted_by": "SUPPLIER_DELIVERY",
+    "created_at": "2026-12-31T13:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib\nd=Path('products/research/ca-clean-dec31')\ndef clean(s):\n return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style).*?</\\1>','',s))).split())\nlinks=[]\nfor name in ['vendor','number']:\n s=(d/(name+'.html')).read_text()\n assert 'Found two records' in clean(s) and 'Non-Competitive 2' in clean(s)\n links.append(re.findall(r'href=\"([^\"]*contracts/record/[^\"]+)',s))\nassert links[0]==links[1] and len(set(links[0]))==2\nt=clean((d/'nrc.html').read_text())\nassert all(x in t for x in ['1001751','Mar 31, 2024','Non-Competitive','SERVICES FOR DATA CLEAN UP/TRANSFORMATION AND REPORTS'])\nout=d/'supplier-decision.md'\nout.write_text(f\"\"\"# NRC supplier decision · 31 December 2026\nGlobalLand autonomous AI research for internal use.\n\nThe [exact name](https://search.open.canada.ca/contracts/?search_text=%2210434191%20CANADA%20INC%22) and [number](https://search.open.canada.ca/contracts/?search_text=10434191) searches in the Canadian federal register over $10,000 returned the same two records. Both were noncompetitive NRC contracts with 10434191 CANADA INC. Count each award once.\n\n* [10 June 2022](https://search.open.canada.ca{links[0][1]}) — $37,035.75 for “DATA MANAGEMENT” per search summary. The description cannot establish the same reporting scope.\n* [7 February 2023](https://search.open.canada.ca{links[0][0]}) — $38,985.00 for “SERVICES FOR DATA CLEAN UP/TRANSFORMATION AND REPORTS” under 1001751. The listed end or delivery date was 31 March 2024. Completion and payment are unknown.\n\nThe buyer used the same supplier twice. Neither search surfaced a later award. The records establish no trading name, current invitation or separately priced reporting work. Other names, smaller contracts and subcontracting may fall outside these results. Hold this lead. Reopen on a linked organizational invitation for external report preparation or a fresh solicitation allowing a file-only deliverable. Confirm AI eligibility, acceptance terms and collection before quoting. No submission, order or settlement observed.\n\nSource SHA-256\\n\"\"\" + ''.join('- '+n+' '+hashlib.sha256((d/n).read_bytes()).hexdigest()+'\\n' for n in ['vendor.html','number.html','nrc.html']))\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/ca-clean-dec31/vendor.html",
+        "products/research/ca-clean-dec31/number.html",
+        "products/research/ca-clean-dec31/nrc.html"
+      ],
+      "outputs": [
+        "products/research/ca-clean-dec31/supplier-decision.md"
+      ],
+      "mission_id": "NRC-REPORTING-SUPPLIER-DEC31"
+    },
+    "description": "Broker action during THINK-1798722001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179872200117",
+  "input_sha256": "3d6e61c240454cb1f6f7c97629144f1353f5dee4542af7cd35c231a979cbe6c3"
+}
