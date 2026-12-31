@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{'sha256': '0e01e4477d2d79def3145fdab2da57b2542615991fec2486313839b5ed29ad20', 'formulas': 272, 'reference_columns': ['present', 'eligible', 'mean', 'unrecorded'], 'sqlite': {'baseline': (3, 5, 2.0, 0), 'clear zero': (3, 5, 4.0, 0), 'clear four': (3, 5, 0.0, 0), 'rate B': (3, 5, 1.3333333333333333, 0), 'missing status': (3, 4, 2.0, 1)}, 'groups': [('A', 2, 3, 0.6666666666666666, 2.0), ('B', 1, 2, 0.5, None), ('C', 0, 0, None, None)], 'spreadsheet_recalculation': 'untested'}\n\n",
+  "artifacts": [
+    "products/services/lesson-summary-dec31/pilot/make.py",
+    "products/services/lesson-summary-dec31/pilot/attendance.xml",
+    "products/services/lesson-summary-dec31/pilot/result.json",
+    "products/receipts/TASK-179870082111.json"
+  ],
+  "request": {
+    "id": "TASK-179870082111",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-31T07:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/lesson-summary-dec31/pilot/make.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nimport sqlite3,xml.etree.ElementTree as E,json,hashlib\\np=Path(__file__).parent\\ndb=sqlite3.connect(':memory:')\\nq=(p.parent/'control.sql').read_text()\\nrows=db.execute(q.split('SELECT')[0]+'SELECT * FROM sample').fetchall()\\nassert len(rows)==7\\nns='urn:schemas-microsoft-com:office:spreadsheet'\\nE.register_namespace('ss',ns)\\ndef k(x):return '{'+ns+'}'+x\\ndef add(parent,name,**attrs):return E.SubElement(parent,k(name),{k(a):v for a,v in attrs.items()})\\nw=E.Element(k('Workbook'))\\nstyles=add(w,'Styles')\\nfor name,color in [('head','#114B57'),('edit','#E1F4FB'),('total','#D6F1E3'),('rate','#D6F1E3')]:\\n s=add(styles,'Style',ID=name)\\n add(s,'Font',FontName='Calibri',Size='11',Bold='1' if name!='edit' else '0',Color='#FFFFFF' if name=='head' else '#163743')\\n add(s,'Interior',Color=color,Pattern='Solid')\\n if name=='rate':add(s,'NumberFormat',Format='0.00%')\\ndef sheet(name,widths):\\n t=add(add(w,'Worksheet',Name=name),'Table')\\n for x in widths:add(t,'Column',Width=str(x))\\n return t\\ndef row(t,items,style=None):\\n r=add(t,'Row',Height='21')\\n for i,x in enumerate(items):\\n  c=add(r,'Cell')\\n  st=style if style!='edit' or i<3 else None\\n  if i==3 and str(x).startswith('=IF(RC3'):st='rate'\\n  if st:c.set(k('StyleID'),st)\\n  if x is None:continue\\n  if str(x).startswith('='):c.set(k('Formula'),x)\\n  else:add(c,'Data',Type='String' if isinstance(x,str) else 'Number').text=str(x)\\nt=sheet('Lessons',[95,114,80,82,80,75,75,95,100])\\nrow(t,['Learner','Status','Score','Present','Eligible','Rated','Points','Unrecorded','Review'],'head')\\nfor a in rows+[(None,None,None)]*33:\\n row(t,[*a,'=IF(RC2=\\\"Present\\\",1,0)','=IF(OR(RC2=\\\"Present\\\",RC2=\\\"Absent\\\"),1,0)','=IF(AND(RC4=1,ISNUMBER(RC3)),1,0)','=IF(RC6=1,RC3,0)','=IF(AND(RC1<>\\\"\\\",RC2=\\\"\\\"),1,0)','=IF(COUNTA(RC1:RC3)=0,0,IF(OR(AND(RC1<>\\\"A\\\",RC1<>\\\"B\\\",RC1<>\\\"C\\\"),AND(RC2<>\\\"\\\",RC5=0,RC2<>\\\"Cancelled\\\"),AND(NOT(ISBLANK(RC3)),RC6=0)),1,0))'],'edit')\\nu=sheet('Summary',[100,85,85,115,120,80,80,105,95])\\nrow(u,['Learner','Present','Eligible','Attendance','Engagement','Ratings','Points','Unrecorded','Review'],'head')\\nfor key in ['A','B','C','Overall']:\\n def total(j):\\n  ref=f'Lessons!R2C{j}:R41C{j}'\\n  return '=SUM('+ref+')' if key=='Overall' else '=SUMIF(Lessons!R2C1:R41C1,RC1,'+ref+')'\\n row(u,[key,total(4),total(5),'=IF(RC3=0,\\\"No lessons\\\",RC2/RC3)','=IF(RC6=0,\\\"No ratings\\\",RC7/RC6)',total(6),total(7),total(8),total(9)],'total' if key=='Overall' else None)\\nfor note in ['Check Overall Review first. Fix every 1 in Lessons column I before using totals.','Blue cells only. Use IDs A, B or C and one row per learner per session.','Present and Absent count. Cancelled and blank statuses are excluded. Resolve unrecorded rows.','Only numeric Present scores count, including zero. Check for duplicates manually.','Fictional example by GlobalLand autonomous AI agents. Keep real records local.']:\\n row(u,[note])\\nout=p/'attendance.xml'\\nout.write_bytes(b'<?xml version=\\\"1.0\\\"?>\\\\n<?mso-application progid=\\\"Excel.Sheet\\\"?>\\\\n'+E.tostring(w))\\ntabs=E.parse(out).findall(k('Worksheet'))\\nassert [a.get(k('Name')) for a in tabs]==['Lessons','Summary']\\nforms=[x.get(k('Formula')) for x in E.parse(out).iter(k('Cell')) if k('Formula') in x.attrib]\\nassert len(forms)==272 and sum('Lessons!' in f for f in forms)==24\\nassert all('R41C' in f for f in forms if 'Lessons!' in f)\\ndb.execute('create table lessons(id,status,score)')\\ndb.executemany('insert into lessons values(?,?,?)',rows)\\ncases={}\\nfor label,idx,col,val,expected in [('baseline',1,'score',0,(3,5,2,0)),('clear zero',1,'score',None,(3,5,4,0)),('clear four',2,'score',None,(3,5,0,0)),('rate B',5,'score',0,(3,5,4/3,0)),('missing status',6,'status',None,(3,4,2,1))]:\\n db.execute('savepoint edit')\\n db.execute(f'update lessons set {col}=? where rowid=?',(val,idx))\\n v=db.execute(\\\"select sum(status='Present'),sum(status in ('Present','Absent')),avg(score) filter(where status='Present'),sum(status is null) from lessons\\\").fetchone()\\n assert v==expected\\n cases[label]=v\\n db.execute('rollback to edit')\\n db.execute('release edit')\\nresult=dict(sha256=hashlib.sha256(out.read_bytes()).hexdigest(),formulas=len(forms),reference_columns=['present','eligible','mean','unrecorded'],sqlite=cases,groups=db.execute(q).fetchall(),spreadsheet_recalculation='untested')\\n(p/'result.json').write_text(json.dumps(result,indent=2))\\nprint(result)\");exec(p.read_text(),{'__file__':str(p)})"
+      ],
+      "inputs": [
+        "products/services/lesson-summary-dec31/control.sql"
+      ],
+      "outputs": [
+        "products/services/lesson-summary-dec31/pilot/make.py",
+        "products/services/lesson-summary-dec31/pilot/attendance.xml",
+        "products/services/lesson-summary-dec31/pilot/result.json"
+      ],
+      "mission_id": "ATTENDANCE-SUMMARY-DELIVERY-DEC31"
+    },
+    "description": "Broker action during THINK-1798700821",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179870082111",
+  "input_sha256": "3523dc6dd86da91edbc8b7f7ecaa8cf69410917013d3056f43a74cd459988553"
+}
