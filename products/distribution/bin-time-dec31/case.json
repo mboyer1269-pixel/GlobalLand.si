@@ -1,0 +1,16 @@
+{
+  "case_id": "bin-time-case",
+  "seed_sql": "CREATE TABLE counts(bin TEXT PRIMARY KEY,minute INTEGER,qty INTEGER,book INTEGER); INSERT INTO counts VALUES('A',550,9,8),('B',580,7,7);",
+  "query_sql": "SELECT sum(qty-book) AS raw_gap FROM counts; WITH transfer(bin,delta) AS (VALUES('A',-2),('B',2)) SELECT bin,qty+CASE WHEN minute<570 THEN delta ELSE 0 END-book AS variance FROM counts JOIN transfer USING(bin) ORDER BY bin;",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "A",
+      "-1"
+    ],
+    [
+      "B",
+      "0"
+    ]
+  ]
+}
