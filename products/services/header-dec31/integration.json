@@ -1,0 +1,68 @@
+{
+  "inventory": {
+    "verify_example.py": "e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30",
+    "index.html": "461111f8f2abdfdab7833020fd91c0c26f53a82588b0e57cd8798cc803f3558a",
+    "llms.txt": "de491bd0d11bc5f62fac5bc69733ef418e68d91a5afd835f3774108c5e0d7f42",
+    "worked-catalogue-qa-report.json": "75f8a0c721c40b4ea90ce59b87de34194ea91b8371c1ba9b6dfe560de2df94d0",
+    "transform.py": "0ab9037e198482d57a852dfdf7321446d1fb7bd6f74cbd59488162b8f8dcb105",
+    "7c2e9a41d86b35f0e1a4c97d2b58e360.txt": "4bd6207947cafa1135c94294aa859f204bd56c9b1b8f19297572e9ee8c686eba",
+    "verify.py": "54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39",
+    "fixtures/after-shopify.csv": "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357",
+    "fixtures/before-variants.csv": "5122a95f5611807b028ea7148a27ffc1f2f5459f89c0c8b071d163f2ef975eac",
+    "fixtures/before-images.csv": "894a95cd61cc49b7957e3faa260864649c1bdb34b6e28f8acfef9414e88f5f0d"
+  },
+  "reverse": "631718c860be2de147be31ccf17b18162771262c9c75d1283ea7603ffe5199e4",
+  "diff": [
+    "--- \n",
+    "+++ \n",
+    "@@ -26,6 +26,9 @@\n",
+    " def read(path, req):",
+    "     with open(path, newline='', encoding='utf-8-sig') as f:",
+    "         r = csv.DictReader(f)",
+    "+        headers = [name.strip() for name in (r.fieldnames or [])]",
+    "+        if len(headers) != len(set(headers)):",
+    "+            raise SystemExit('%s: duplicate column names after trimming spaces' % path)",
+    "         miss = [c for c in req if c not in (r.fieldnames or [])]",
+    "         if miss:",
+    "             raise SystemExit('%s: missing columns %s' % (path, miss))"
+  ],
+  "cases": [
+    [
+      "sku",
+      1,
+      "v: duplicate column names after trimming spaces"
+    ],
+    [
+      "trim",
+      1,
+      "v: duplicate column names after trimming spaces"
+    ],
+    [
+      "image",
+      1,
+      "i: duplicate column names after trimming spaces"
+    ],
+    [
+      "clean",
+      0,
+      ""
+    ]
+  ],
+  "fixture_and_split": {
+    "0": [
+      12,
+      [
+        "31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357"
+      ]
+    ],
+    "5": [
+      12,
+      [
+        "b4c691e5315388df4b9126f1583ad7387f717fb127ce5a4ccff050ec8c5f6123",
+        "c720ef861acfef88fd742ce8fdc6696342bcda89b7d03b37409c537da4a71202"
+      ]
+    ]
+  },
+  "stale_files_unchanged": true,
+  "price_matches": true
+}

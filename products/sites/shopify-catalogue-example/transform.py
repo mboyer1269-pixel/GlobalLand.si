@@ -26,6 +26,9 @@ def esc_barcode(b):
 def read(path, req):
     with open(path, newline='', encoding='utf-8-sig') as f:
         r = csv.DictReader(f)
+        headers = [name.strip() for name in (r.fieldnames or [])]
+        if len(headers) != len(set(headers)):
+            raise SystemExit('%s: duplicate column names after trimming spaces' % path)
         miss = [c for c in req if c not in (r.fieldnames or [])]
         if miss:
             raise SystemExit('%s: missing columns %s' % (path, miss))

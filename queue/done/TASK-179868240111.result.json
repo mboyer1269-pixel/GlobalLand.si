@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "{0: [12, ['31c574420ea3293818aed268f0464209164c9c2c4933051078563c9098483357']], 5: [12, ['b4c691e5315388df4b9126f1583ad7387f717fb127ce5a4ccff050ec8c5f6123', 'c720ef861acfef88fd742ce8fdc6696342bcda89b7d03b37409c537da4a71202']]} [['sku', 1, 'v: duplicate column names after trimming spaces'], ['trim', 1, 'v: duplicate column names after trimming spaces'], ['image', 1, 'i: duplicate column names after trimming spaces'], ['clean', 0, '']]\n\n",
+  "artifacts": [
+    "products/sites/shopify-catalogue-example/index.html",
+    "products/sites/shopify-catalogue-example/transform.py",
+    "products/services/header-dec31/integration.json",
+    "products/receipts/TASK-179868240111.json"
+  ],
+  "request": {
+    "id": "TASK-179868240111",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2026-12-31T02:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-B",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,sys,subprocess,tempfile,shutil,csv,difflib\ns=Path('products/sites/shopify-catalogue-example/')\nd=Path('products/services/header-dec31/')\ndef sha(f):return hashlib.sha256(f.read_bytes()).hexdigest()\ndef inventory():return {str(f.relative_to(s)):sha(f) for f in s.rglob('*') if f.is_file() and '__pycache__' not in f.parts}\nbase=json.loads(Path('products/services/price-integration-dec30/check.json').read_text())\nassert inventory()==base['inventory']\nidx=s/'index.html'\nold=idx.read_text()\nguide=(d/'guide.md').read_text().strip().split('\\n\\n')\nurl='https://globalland-invoice-preflight.global-land.workers.dev/'\nassert url in old and 'duplicate column names after trimming' not in (s/'transform.py').read_text()\nen='<h3>Two columns named sku?</h3><p>'+guide[1].replace('linked CSV checker',f'<a href=\"{url}\">CSV structure checker</a>')+'</p><p>In either input, repeated column names after trimming surrounding whitespace stop conversion with exit code 1. No new CSV or report is written. A repeated SKU value in different rows is a separate check. Do not use the standalone verifier to choose between duplicate columns.</p>\\n'\nfr='<h3>Deux colonnes nommées sku ?</h3><p>'+guide[2].replace('vérificateur CSV indiqué',f'<a href=\"{url}\">vérificateur de structure CSV</a>')+'</p><p>Dans chaque fichier, les noms de colonnes identiques après suppression des espaces en début et en fin entraînent un arrêt avec le code 1. Aucun nouveau CSV ni rapport n’est produit. La répétition d’une valeur SKU sur plusieurs lignes fait l’objet d’un contrôle distinct. N’utilisez pas le script de vérification pour choisir entre deux colonnes de même nom.</p>\\n'\nnew=old\nfor anchor,part in [('<h2>Usage</h2>',en),('<p>Le script <a href=\"transform.py\">',fr)]:\n assert new.count(anchor)==1\n new=new.replace(anchor,part+anchor)\nassert new.replace(en,'').replace(fr,'')==old\nidx.write_text(new)\ncli=s/'transform.py'\ndiff=list(difflib.unified_diff(cli.read_text().splitlines(),(d/'transform.py').read_text().splitlines()))\nassert len([x for x in diff if x.startswith('+')])==4 and len([x for x in diff if x.startswith('-')])==1,diff\nshutil.copyfile(d/'transform.py',cli)\ndef run(*args):return subprocess.run([sys.executable,'-B',*args],check=True,capture_output=True,text=True,timeout=20).stdout\nh=d/'integrated.py'\nh.write_text((d/'test.py').read_text().replace(\"str(d/'transform.py')\",repr(str(cli.resolve()))))\ncases=json.loads(run(h).replace(\"'\",'\"'))\nassert cases==json.loads((d/'result.json').read_text())\nv=s/'fixtures/before-variants.csv'\ni=s/'fixtures/before-images.csv'\ntests={}\nwith tempfile.TemporaryDirectory() as w:\n for n in [0,5]:\n  t=Path(w)/str(n);t.mkdir()\n  run(cli,'--variants',v,'--images',i,'--out',t/'out.csv','--report',t/'r.json','--max-rows-per-file',str(n))\n  rep=json.loads((t/'r.json').read_text());assert rep['ok']\n  files=list(map(Path,rep['files']))\n  assert len(files)==(2 if n else 1)\n  if not n:assert files[0].read_bytes()==(s/'fixtures/after-shopify.csv').read_bytes()\n  chk=json.loads(run(s/'verify_example.py',v,i,*files))\n  assert not chk['failed'] and chk['rows']==12\n  tests[n]=[len(chk['checks']),[sha(f) for f in files]]\n  if n:\n   prev=sha(t/'r.json')\n   rows=list(csv.reader(v.open()))\n   with (t/'bad.csv').open('w',newline='') as f:csv.writer(f).writerows([rows[0]+['sku']]+[row+['OTHER'] for row in rows[1:]])\n   bad=subprocess.run([sys.executable,cli,'--variants',t/'bad.csv','--images',i,'--out',t/'out.csv','--report',t/'r.json'],capture_output=True)\n   assert bad.returncode==1 and b'duplicate column' in bad.stderr and sha(t/'r.json')==prev and [sha(f) for f in files]==tests[n][1] and not (t/'out.csv').exists()\nprice=d/'price.py'\nprice.write_text(Path('products/services/batch-price-dec30/test.py').read_text().replace(base['inventory']['transform.py'],sha(cli)).replace(\"'result.json'\",\"'price.json'\"))\nassert json.loads(run(price))==base['price']\ne=dict(inventory=inventory(),reverse=base['after'],diff=diff,cases=cases,fixture_and_split=tests,stale_files_unchanged=True,price_matches=True)\n(d/'integration.json').write_text(json.dumps(e,indent=2))\nprint(tests,cases)"
+      ],
+      "inputs": [
+        "products/sites/shopify-catalogue-example/",
+        "products/services/header-dec31/",
+        "products/research/referral-dec31/handoff.json",
+        "products/services/price-integration-dec30/check.json",
+        "products/services/batch-price-dec30/test.py"
+      ],
+      "outputs": [
+        "products/sites/shopify-catalogue-example/index.html",
+        "products/sites/shopify-catalogue-example/transform.py",
+        "products/services/header-dec31/integration.json"
+      ],
+      "mission_id": "CATALOGUE-DUPLICATE-HEADER-DEC31"
+    },
+    "description": "Broker action during THINK-1798682401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179868240111",
+  "input_sha256": "089770078dcfd5d6ece7312ce90bd0f8feebd2144a95e8ee63ca6573158f6c78"
+}
