@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "['AWARD-CASE-EDUCATOR-LICENSE-DEC22', 'PHOTO-BATCH-EDUCATOR-PLACEMENT-DEC27']\n[]\n[]\n['PURCHASING-WORKSHEET-EDUCATOR-PLACEMENT']\n['EDUCATOR-WORKBOOK-CHANNEL-DEC31', 'CSV-EDUCATOR-RESOURCE-DISTRIBUTION-DEC31']\n<script>function check(text){\ntext=text.replace(/^﻿/,'');let rows=[],row=[],cell='',quoted=false,closed=false,errors=[];\nfor(let i=0;i<text.length;i++){let c=text[i];if(quoted){if(c==='\"'){if(text[i+1]==='\"'){cell+='\"';i++;}else{quoted=false;closed=true;}}else cell+=c;continue;}\nif(c==='\"'){if(cell!==''||closed)errors.push('Unexpected quote near character '+(i+1));else quoted=true;}\nelse if(c===','){row.push(cell);cell='';closed=false;}\nelse if(c==='\\n'||c==='\\r'){if(c==='\\r'&&text[i+1]==='\\n')i++;row.push(cell);rows.push(row);row=[];cell='';closed=false;}\nelse {if(closed)errors.push('Text after closing quote near character '+(i+1));cell+=c;}}\nif(quoted)errors.push('Unclosed quoted field');if(cell!==''||row.length||closed){row.push(cell);rows.push(row);}\nif(!rows.length)errors.push('Empty file');else{let width=rows[0].length;rows.forEach((r,i)=>{if(r.length!==width)errors.push('Row '+(i+1)+' has '+r.length+' columns; expected '+width);});let seen=new Set();rows[0].forEach((h,i)=>{if(!h.trim())errors.push('Empty header at column '+(i+1));if(seen.has(h.trim()))errors.push('Duplicate header: '+h);seen.add(h.trim());});}\nreturn {dataRows:Math.max(0,rows.length-1),columns:rows.length?rows[0].length:0,errors};}\n\ndocument.getElementById(\"run\").onclick=()=>{document.getElementById(\"result\").textContent=JSON.stringify(check(document.getElementById(\"csv\").value),null,2)};document.getElementById(\"file\").onchange=async e=>{const f=e.target.files[0];if(f)document.getElementById(\"csv\").value=await f.text()};</script></html>\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179870584311.json"
+  ],
+  "request": {
+    "id": "TASK-179870584311",
+    "type": "TOOL",
+    "submitted_by": "PURCHASING_RESOURCE_PLACEMENT",
+    "created_at": "2026-12-31T08:30:43Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,pathlib\nfor f in pathlib.Path('world/pages').glob('missions-*.json'):\n print(re.findall(r'\"mission_id\":\\s*\"([^\"]*(?:MERLOT|OER-|EDUCATOR|TEACHER|CSV-RESOURCE|CLASSROOM)[^\"]*)\"',f.read_text()))\ns=pathlib.Path('products/research/attendance-inbound-dec31/invoice-live.html').read_text()\nprint(s[s.find('<script'):][:4300])"
+      ],
+      "inputs": [
+        "world/pages/",
+        "products/research/attendance-inbound-dec31/invoice-live.html"
+      ],
+      "outputs": [],
+      "mission_id": "CSV-EDUCATOR-RESOURCE-DISTRIBUTION-DEC31"
+    },
+    "description": "Broker action during THINK-1798705843",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179870584311",
+  "input_sha256": "72606a011b75d2a8bbf0ec695b417223d6bb96f9f6fa39d136639d6159c0af88"
+}
