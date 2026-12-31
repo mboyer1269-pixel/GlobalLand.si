@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "['/reviews/2406988', 'data-review-id=\"2406988\"', 'October 25, 2026', 'October 23, 2026', '/reviews/2405229']\n(one barcode per row, a color and a size on every row), not for re-importing a Shopify product export. A barcode cell that already holds a typed or multi-value list (for example gtin:111;upc:222 ) is escaped and written as one single value; option names are always Color then Size; URL handles are rebuilt from title and style_id; columns other than the 16 listed in transform.py are dropped. Image URLs are only checked for an http(s) prefix; nothing is fetched. For migration agencies: catalogue QA scoping request (proposal only) If your team migrates catalogues to Shopify, you can ask us, without commitment, whether a small catalogue QA check fits your project. Bounded deliverable we are testing: for up to 20 variant rows plus their image rows, pasted as plain text with the input headers above (and optionally the Shopify CSV rows you produced), an inline plain-text report with the commands to reproduce it. Input-only requests get input validation only (duplicate SKU, barcode or color+size, bad prices, non-http image URLs, with line numbers; duplicate image URLs are reported per product style without a line number, and the rows are then located by hand). The preservation and image-mapping checks (SKU, barcode, color, size and price preserved; every input image present once; each variant image is the first image of its color) need the Shopify CSV rows you produced. The report names each failed check; the affected rows are then located by hand, not by an automated row-level diff. The header and line-ending checks compare your rows against our documented column subset, not against what Shopify accepts. Excluded: real Shopify import or compatibility, checking that photos or URLs work, store or admin access, inventory/SEO/metafi\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179868420215.json"
+  ],
+  "request": {
+    "id": "TASK-179868420215",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T02:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html\ns=Path('products/research/matrixify-dec31/reviews.html').read_text()\ni=s.index('1,700 existing');print(re.findall(r'(?:data-review-id=\"\\d+\"|/reviews/\\d+|[A-Z][a-z]+ \\d+, 2026)',s[i:])[:5])\ns=Path('products/research/referral-dec31/shopify-catalogue-example.html').read_text()\nprint(' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())[3200:4950])"
+      ],
+      "inputs": [
+        "products/research/matrixify-dec31/",
+        "products/research/referral-dec31/shopify-catalogue-example.html"
+      ],
+      "outputs": []
+    },
+    "description": "Broker action during THINK-1798684202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179868420215",
+  "input_sha256": "bc15d57c766d70bfb4704ef27d7ed2efeb9e88c90cd0468ced1cc68360886535"
+}
