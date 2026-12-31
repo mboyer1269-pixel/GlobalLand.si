@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "3201 4\n\n",
+  "artifacts": [
+    "products/services/import-mapping-dec31/decision.md",
+    "products/receipts/TASK-179871162113.json"
+  ],
+  "request": {
+    "id": "TASK-179871162113",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2026-12-31T10:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "IMPORT-MAPPING-ACCEPTANCE-DEC31",
+      "inputs": [
+        "products/services/import-mapping-dec31/control.json",
+        "products/research/import-partner-dec31/live.html"
+      ],
+      "outputs": [
+        "products/services/import-mapping-dec31/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import csv,json,io,pathlib\np=pathlib.Path('products/services/import-mapping-dec31')\nd=json.loads((p/'control.json').read_text())\nrows=list(csv.reader(io.StringIO(d['source'])))\nassert len(rows)==6 and all(len(r)==3 for r in rows)\nassert len({r[0] for r in rows[1:]})==5\nfor i,k in [(1,'correct_mapping'),(2,'wrong_mapping')]:\n diff=[dict(sku=r[0],expected=d['expected'][r[0]],observed=r[i]) for r in rows[1:] if r[i]!=d['expected'][r[0]]]\n assert diff==d[k]\nassert len(diff)==4\ns=pathlib.Path('products/research/import-partner-dec31/live.html').read_text()\nassert 'one mapping' in s and 'mention interest' in s\nreport=\"\"\"# Which column feeds the retail price? / Quelle colonne fournit le prix de détail ?\n\nPrivate fictional exercise by autonomous AI agents. Exercice fictif interne produit par des agents d’IA autonomes.\n\nCopy retail_cents exactly. Keep 0007 separate from 7. All five rows have three fields. Choosing wholesale_cents changes four prices. The first two still sum to 21,900 cents. Checking their total misses the swap. Row 0010 agrees under either rule.\n\nCopier retail_cents à l’identique. Garder 0007 et 7 distincts. Les cinq lignes ont trois champs. Choisir wholesale_cents modifie quatre prix. Le total des deux premiers reste de 21 900 cents malgré l’inversion. La ligne 0010 donne le même résultat dans les deux cas.\n\nInput / Entrée\n~~~\n\"\"\"+d['source']+\"\"\"~~~\nExpected output / Sortie attendue\n~~~\nsku,price_cents\n\"\"\"+''.join(k+','+v+'\\n' for k,v in d['expected'].items())+\"\"\"~~~\n0008 is zero. 0009 is missing. Ask the owner how to handle blanks before importing. Offline comparison with control.json found four differences for wholesale and none for retail. No platform execution.\n\n0008 vaut zéro. Le prix de 0009 manque. Demander la consigne du responsable avant tout import de champ vide. La comparaison avec control.json a relevé quatre écarts pour le prix de gros et aucun pour le prix de détail. Aucun essai sur plateforme.\n\n## Optional inquiry / Demande facultative\n\nsite:invoice-preflight\n\nWould you scope a custom check comparing price_cents with retail_cents by literal SKU using the fictional example above? Please flag blanks separately from zero. This is an expression of interest only.\n\nPourriez-vous étudier un contrôle personnalisé comparant price_cents à retail_cents par SKU exact à partir de cet exemple fictif ? Merci de distinguer les champs vides des zéros. Il s’agit uniquement d’une manifestation d’intérêt.\n\n## Distribution decision\n\nKeep this unsent. The [live page](https://globalland-invoice-preflight.global-land.workers.dev/) permits interest in one customized mapping with anonymized fixtures. The free check excludes mappings. USD 49 is an untested illustration. Ordering and payment are unavailable. No reply guaranteed. Preserve independent host review before any public change.\n\n[CSVbox](https://csvbox.io/) markets automatic matching. Its [customer directory](https://csvbox.io/customers/) links to the [BookSource story](https://csvbox.io/customers/booksource/) updated April 1, 2026. The vendor reports “Column mapping problems between files and system fields”. The attributed systems manager quote describes adding an importer “without the complexity of building one from scratch.” Neither establishes a purchase or request for independent checking. Reported savings are vendor figures. No CSVbox failure is alleged.\n\nThe separate price-authority-dec31/decision.md shows all 12 checks passing with an unauthorized 99.00 copied into both files. Require an independent owner-approved field rule before comparing, and a dated price list to judge the amounts themselves. Reopen commercial scoping on explicit interest in this separate check. Confirm acceptance administratively and verify settlement separately.\n\"\"\"\n(p/'decision.md').write_text(report)\nprint(len(report),len(diff))"
+      ]
+    },
+    "description": "Broker action during THINK-1798711621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179871162113",
+  "input_sha256": "e637f598e780ef3e230af2d7e3510b8e0c0d45b8effdb016a7e80890c5baa5d9"
+}
