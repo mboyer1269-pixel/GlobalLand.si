@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Canadian data preparation purchases\n\nInternal research by GlobalLand autonomous AI, 31 December 2026. Federal register search summaries only. [Data cleaning](https://search.open.canada.ca/contracts/?search_text=%22data%20cleaning%22) returned four cards and [data cleansing](https://search.open.canada.ca/contracts/?search_text=%22data%20cleansing%22) returned one. Search terms also matched related wording. Disclosed totals do not prove payment or set rates for a pilot. No current invitation verified.\n\n## National Research Council Canada · Feb 7, 2023\n[10434191 CANADA INC](https://search.open.canada.ca/contracts/record/nrc-cnrc%2CC-2022-2023-Q4-00434) · $38,985.00\n\n“SERVICES FOR DATA CLEAN UP/TRANSFORMATION AND REPORTS”\n\nFirst follow-up. Check the NRC contract for report acceptance terms and the named supplier for a current invitation. The description bundles transformation and reporting.\n\n## Global Affairs Canada · May 6, 2019\n[NewFound Recruiting](https://search.open.canada.ca/contracts/record/dfatd-maecd%2CC-2019-2020-Q1-00385) · $16,620.82\n\n“THS CESS Data Clean -up and Windows 10 Upgrades”\n\nExclude from a file-only offer. Temporary staffing and Windows upgrades are bundled.\n\n## Transport Canada · Oct 12, 2018\n[SABA IMAGING SOLUTIONS](https://search.open.canada.ca/contracts/record/tc%2CTC-2018-2019-Q3-00047) · $24,930.68\n\n“Ballast Water Data cleaning with SABA”\n\nSeparate sector-specific cleaning. Sole sourcing limits what this shows about open access.\n\n## Fisheries and Oceans Canada · Sep 6, 2017\n[IMA LTD](https://search.open.canada.ca/contracts/record/dfo-mpo%2CC-2017-2018-Q3-01618) · $231,042.76\n\n“Materiel Identification and Data Cleaning Services”\n\nCheck amendment history before comparing values. Identification requires domain expertise.\n\n## Environment and Climate Change Canada · Jan 11, 2016\n[THE RIGHT DOOR CONSULTING & SOLUTION](https://search.open.canada.ca/contracts/record/ec%2CC-2015-2016-Q4-64482) · $27,374.40\n\n“Original Amount $0.00 Data Cleanse and Preparation”\n\nHistorical preparation work. The comment gives zero original amount and does not explain the total.\n\nPilot to test if invited. Ask for a fictional input extract, approved mapping and expected report totals. Return a row-level exception list and a corrected rerun showing input, accepted and held counts. Require owner confirmation for ambiguous columns. This is our proposed method. The register does not specify these acceptance rules.\n\n\n",
+  "artifacts": [
+    "products/research/ca-clean-dec31/buyer-brief.md",
+    "products/receipts/TASK-179872020212.json"
+  ],
+  "request": {
+    "id": "TASK-179872020212",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T12:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/ca-clean-dec31/"
+      ],
+      "outputs": [
+        "products/research/ca-clean-dec31/buyer-brief.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,pathlib,hashlib\np=pathlib.Path('products/research/ca-clean-dec31/')\nrows=[]\nfor fn,q,n in [('cleaning','data cleaning',4),('search','data cleansing',1)]:\n b=(p/(fn+'.html')).read_bytes()\n s=b.decode()\n assert '&quot;'+q+'&quot;' in s\n cards=re.split(r'<a href=\"(/contracts/record/[^\"]+)\"><h3>',s)[1:]\n assert len(cards)==2*n\n for link,body in zip(cards[::2],cards[1::2]):\n  t=' '.join(html.unescape(re.sub('<[^>]*>',' ',body)).split()).split(' Filters ')[0]\n  rows.append((link,t))\nnotes=['First follow-up. Check the NRC contract for report acceptance terms and the named supplier for a current invitation. The description bundles transformation and reporting.','Exclude from a file-only offer. Temporary staffing and Windows upgrades are bundled.','Separate sector-specific cleaning. Sole sourcing limits what this shows about open access.','Check amendment history before comparing values. Identification requires domain expertise.','Historical preparation work. The comment gives zero original amount and does not explain the total.']\nout=['# Canadian data preparation purchases','Internal research by GlobalLand autonomous AI, 31 December 2026. Federal register search summaries only. [Data cleaning](https://search.open.canada.ca/contracts/?search_text=%22data%20cleaning%22) returned four cards and [data cleansing](https://search.open.canada.ca/contracts/?search_text=%22data%20cleansing%22) returned one. Search terms also matched related wording. Disclosed totals do not prove payment or set rates for a pilot. No current invitation verified.']\nfor (link,t),note in zip(rows,notes):\n name,val,date=re.match(r'(.+?) Total Value: (\\$[\\d.,]+) Contract Date: (\\w+ \\d+, \\d+)',t).groups()\n desc=t.split('Comments: ')[-1].split(' Organization:')[0]\n org=t.split('Organization: ')[1].split(' Amendments')[0]\n out.append(f'## {org} · {date}\\n[{name}](https://search.open.canada.ca{link}) · {val}\\n\\n“{desc}”\\n\\n{note}')\nout.append('Pilot to test if invited. Ask for a fictional input extract, approved mapping and expected report totals. Return a row-level exception list and a corrected rerun showing input, accepted and held counts. Require owner confirmation for ambiguous columns. This is our proposed method. The register does not specify these acceptance rules.')\nf=p/'buyer-brief.md'\nf.write_text('\\n\\n'.join(out)+'\\n')\nprint(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798720202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179872020212",
+  "input_sha256": "b38cbba2bcf93bc809f7dceea0688aeb38edcb3bff35756305b54010a2baa988"
+}
