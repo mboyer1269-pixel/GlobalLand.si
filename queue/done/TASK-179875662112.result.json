@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"fictional\": true,\n  \"cases\": 216,\n  \"held\": 208,\n  \"baseline\": [\n    [\n      \"0007\",\n      1,\n      \"review\",\n      -2100\n    ],\n    [\n      \"0008\",\n      1,\n      \"review\",\n      2100\n    ],\n    [\n      \"0009\",\n      1,\n      \"match\",\n      0\n    ],\n    [\n      \"0010\",\n      1,\n      \"hold\",\n      null\n    ]\n  ],\n  \"blank_export\": [\n    \"0009\",\n    null,\n    \"hold\",\n    null\n  ],\n  \"zero_export\": [\n    \"0009\",\n    0,\n    \"review\",\n    -4500\n  ]\n}\nPrior blank result ('0009', 0, 'hold', -4500)\n\n",
+  "artifacts": [
+    "products/services/price-hold-dec31/example.md",
+    "products/services/price-hold-dec31/test.py",
+    "products/services/price-hold-dec31/results.json",
+    "products/receipts/TASK-179875662112.json"
+  ],
+  "request": {
+    "id": "TASK-179875662112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T22:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/ecom-editorial-dec31/checked.md"
+      ],
+      "outputs": [
+        "products/services/price-hold-dec31/example.md",
+        "products/services/price-hold-dec31/test.py",
+        "products/services/price-hold-dec31/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/price-hold-dec31/')\np.mkdir(parents=True,exist_ok=True)\ns=Path('products/distribution/ecom-editorial-dec31/checked.md').read_text()\nq=s.split('```sql')[1].split('```')[0]\nimport sqlite3\nold=sqlite3.connect(':memory:').execute(q.replace('4500,4500,4500',\"4500,4500,''\")).fetchall()[2]\nassert old[-1]==-4500\ns=s.replace('source=converted AS preserved',\"\"\"CASE WHEN typeof(source)='integer' AND typeof(converted)='integer'\n THEN source=converted END AS preserved\"\"\").replace('converted-approved AS difference_cents',\"\"\"CASE WHEN typeof(approved)='integer' AND typeof(source)='integer'\n AND typeof(converted)='integer' THEN converted-approved END AS difference_cents\"\"\").replace('before interpreting the difference','and suppress its difference')\n(p/'example.md').write_text(s)\ncode=\"\"\"from pathlib import Path\nimport json,sqlite3,itertools\np=Path(__file__).parent\ndb=sqlite3.connect(':memory:')\nq=(p/'example.md').read_text().split('```sql')[1].split('```')[0]\nbase=db.execute(q).fetchall()\nassert base==[('0007',1,'review',-2100),('0008',1,'review',2100),('0009',1,'match',0),('0010',1,'hold',None)]\ntest=q.replace('4500,4500,4500','?,?,?')\nn=holds=0\nfor row in itertools.product([None,'','4500',45.5,0,4500],repeat=3):\n a,b,c=row\n got=db.execute(test,row).fetchall()[2]\n valid=all(type(x)==int for x in row)\n expected=('0009',int(b==c) if type(b)==type(c)==int else None,('match' if a==c else 'review') if valid else 'hold',c-a if valid else None)\n assert got==expected,(row,got,expected)\n n+=1\n holds+=int(not valid)\nout=dict(sqlite=sqlite3.sqlite_version,fictional=True,cases=n,held=holds,baseline=base,blank_export=db.execute(test,(4500,4500,'')).fetchall()[2],zero_export=db.execute(test,(4500,4500,0)).fetchall()[2])\nf=p/'results.json'\nf.write_text(json.dumps(out,indent=2))\nprint(f.read_text())\n\"\"\"\n(p/'test.py').write_text(code)\nprint('Prior blank result',old)\nimport subprocess,sys\nsubprocess.run([sys.executable,str(p/'test.py')],check=True)"
+      ]
+    },
+    "description": "Broker action during THINK-1798756621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179875662112",
+  "input_sha256": "86687c75ecb58af2911eba7359f41e2c98cdca91ebaf61f24f3482cf26447b88"
+}
