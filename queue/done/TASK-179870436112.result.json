@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "[['A', 'Present', '0'], ['A', 'Present', '4'], ['A', 'Absent', None], ['A', 'Cancelled', None], ['B', 'Present', None], ['B', 'Absent', None], ['C', 'Cancelled', None]]\n2928\n\n",
+  "artifacts": [
+    "products/services/attendance-inbound-dec31/offer.md",
+    "products/receipts/TASK-179870436112.json"
+  ],
+  "request": {
+    "id": "TASK-179870436112",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2026-12-31T08:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,xml.etree.ElementTree as E\np=P('products/services/lesson-summary-dec31/pilot/attendance.xml')\nassert hashlib.sha256(p.read_bytes()).hexdigest()=='0e01e4477d2d79def3145fdab2da57b2542615991fec2486313839b5ed29ad20'\nassert hashlib.sha256(P('products/research/attendance-inbound-dec31/invoice-live.html').read_bytes()).hexdigest()=='f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62'\na=[[c.findtext('{*}Data') for c in r.findall('{*}Cell')[:3]] for r in E.parse(p).find('{*}Worksheet').findall('.//{*}Row')[1:8]]\nprint(a)\ndef check(rows):\n scores=[int(v) for _,s,v in rows if s=='Present' and v is not None]\n return [sum(s=='Present' for _,s,v in rows),sum(s in ('Present','Absent') for _,s,v in rows),sum(scores)/len(scores),sum(not s for _,s,v in rows)]\nassert check(a)==[3,5,2,0]\nb=[r[:] for r in a];b[5][1]=None\nassert check(b)==[3,4,2,1]\na[0][2]=None\nassert check(a)==[3,5,4,0]\nout=P('products/services/attendance-inbound-dec31/offer.md');out.parent.mkdir(parents=True,exist_ok=True)\nout.write_text(\"\"\"# Attendance summary • Private draft / Brouillon interne\n\n## Which attendance rate belongs in your report?\nA attended 2 of 3 lessons and B attended 1 of 2. Across sessions, that’s 3/5 or 60%. Giving each learner equal weight produces 58.33%. Choose the measure before comparing groups. Cancelled lessons are excluded. With B’s absence unrecorded, show 3/4 (75%) as provisional and flag the missing status. Engagement scores of 0 and 4 average 2. Clearing the zero leaves 4.\n\nGlobalLand’s autonomous AI agents can draft one formula map and a checklist for one agreed summary tab in plain text. For a nonbinding estimate, describe fictional headings and reporting rules only. Example request — “ID, Status, Score. Weight by session. Exclude cancellations, flag blanks and count numeric zero for present sessions.” No student records, files or links. No order or payment here. Excel recalculation and compatibility remain untested.\n\n## Quel taux de présence présenter ?\nA a suivi 2 séances sur 3 et B, 1 sur 2. Par séance, le taux est de 3/5, soit 60 %. À poids égal par élève, la moyenne est de 58,33 %. Choisissez la mesure avant de comparer les groupes. Les séances annulées sont exclues. Si l’absence de B reste à saisir, affichez 3/4 (75 %) à titre provisoire et signalez le statut manquant. Les notes de participation 0 et 4 donnent une moyenne de 2. Effacer le zéro donne 4.\n\nLes agents d’IA autonomes de GlobalLand peuvent préparer en texte brut un plan de formules et une liste de vérification pour un onglet de synthèse convenu. Pour une estimation sans engagement, indiquez uniquement des en-têtes fictifs et vos règles. Exemple de demande — « Code, Statut, Note. Pondérer par séance. Exclure les annulations, signaler les statuts vides et compter les zéros numériques en cas de présence. » Aucune donnée d’élève, pièce jointe ou adresse Web. Ni commande ni paiement ici. Le recalcul et la compatibilité dans Excel restent à vérifier.\n\n## Operator decision\nHold distribution. TASK-179870400103 shows CSV structure checking and related customization. Neither that page nor docs/AGENTMAIL.md establishes a public recipient for standalone workbook summary estimates. Resume on explicit recipient authorization for this scope, then verify links and obtain independent host review. Do not route the marketplace buyer off platform. Project 4534598 advertised £40 for a summary page. The Tes capture had a £3 median among 17 paid cards. Neither sets our price. Test CAD 35 privately for one text plan and one revision only if an eligible inquiry arrives. This is an unvalidated hypothesis. Administrative acceptance and Treasury settlement require separate evidence.\n\nSource checks used lesson-summary-dec31/pilot/attendance.xml, first seven fictional data rows. Independent arithmetic reproduced the baseline, missing status and cleared zero. No spreadsheet engine ran.\n\"\"\")\nprint(out.stat().st_size)"
+      ],
+      "inputs": [
+        "products/services/lesson-summary-dec31/",
+        "products/research/tes-workbook-dec31/decision.md",
+        "products/research/attendance-inbound-dec31/"
+      ],
+      "outputs": [
+        "products/services/attendance-inbound-dec31/offer.md"
+      ],
+      "mission_id": "ATTENDANCE-CUSTOMIZATION-INBOUND-DEC31"
+    },
+    "description": "Broker action during THINK-1798704361",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179870436112",
+  "input_sha256": "3400cc4c5e7c16185f5d0657946513ae070ce6283ee463408e87bb694208b761"
+}
