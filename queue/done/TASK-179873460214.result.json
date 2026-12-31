@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{'served': ['d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7', {'case as_written_first_statement_only': [[['1']]], 'case all_statements': [[['1']], [['A', '-1'], ['B', '0']]], 'sqlite': '3.40.1', 'control as_written_first_statement_only': [[['2']]], 'control all_statements': [[['2']], [['A', '0'], ['B', '0']]]}], 'staged': ['b5c311e9d53479deacda61170d4f7d37234ca8da0252567d2dd385a7a2d602b5', {'case as_written_first_statement_only': [[['1']]], 'case all_statements': [[['1']], [['A', '-1'], ['B', '0']]], 'sqlite': '3.40.1', 'control as_written_first_statement_only': [[['2']]], 'control all_statements': [[['2']], [['A', '0'], ['B', '0']]]}]}\nedc7fe6e3a0e4511a88dc4fb3751ed687d29543d5a562ac17f3049ba89989bb6\n\n",
+  "artifacts": [
+    "products/distribution/bin-time-dec31/check.py",
+    "products/distribution/bin-time-dec31/home.diff",
+    "products/distribution/bin-time-dec31/integration.json",
+    "products/receipts/TASK-179873460214.json"
+  ],
+  "request": {
+    "id": "TASK-179873460214",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2026-12-31T16:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "BIN-TIME-SQLITE-DISTRIBUTION-DEC31",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/distribution/bin-time-dec31/check.py')\np.write_text(\"from pathlib import Path\\nimport hashlib,json,subprocess,sys,re,difflib\\nd=Path('products/distribution/bin-time-dec31')\\ns=Path('products/sites/sqlite-statement-diagnostic')\\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\\nproof=json.loads((d/'proof.json').read_text())\\nout={}\\nfor label,exe in [('served',d/'served.txt'),('staged',s/'local/diagnose.py')]:\\n if label=='served': assert sha(exe)=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\\n data={}\\n for name in ['case','control']:\\n  file=d/(name+'.json')\\n  r=json.loads(subprocess.check_output([sys.executable,'-I',str(exe),str(file)],timeout=6))\\n  assert r['expected_match'] and r['status']=='OK'\\n  for mode,run in r['runs'].items():\\n   assert not any(run.get(k) for k in ['error','seed_error','open_statements_after_run','close_rc'])\\n   data[name+' '+mode]=[st['rows'] for st in run['statements'] if st['executed']]\\n  data['sqlite']=r['sqlite_version']\\n assert data==proof\\n out[label]=[sha(exe),data]\\nprint(out)\\nimport tempfile,shutil\\nen=(d/'en.html').read_text()\\nfr=(d/'fr.html').read_text()\\nbase=(s/'index.html').read_text()\\nlive=(d/'live.html').read_text()\\npage=base\\nfor anchor,block in [('<h2>Free test: diagnosis',en),('<p><strong>Test gratuit',fr)]:\\n assert page.count(anchor)==live.count(anchor)==1\\n page=page.replace(anchor,block+anchor)\\nassert page.replace(en,'').replace(fr,'')==base\\nwith tempfile.TemporaryDirectory() as t:\\n root=Path(t)/'copy'\\n shutil.copytree(s,root)\\n for old,new in [('case','short'),('control','even')]:\\n  target=root/('local/bin-'+new+'.json')\\n  assert not target.exists()\\n  shutil.copyfile(d/(old+'.json'),target)\\n  out[target.name]=sha(target)\\n (root/'index.html').write_text(page)\\n for block in (en,fr):\\n  links=re.findall('href=\\\"([^\\\"]+)\\\"',block)\\n  assert links==['local/bin-short.json','local/bin-even.json']\\n  for l in links:\\n   assert (root/l).is_file()\\n   assert json.loads(subprocess.check_output(['python3','diagnose.py',Path(l).name],cwd=root/'local',timeout=5))['expected_match']\\n out['candidate']=sha(root/'index.html')\\n out['baseline']=sha(s/'index.html')\\n out['links_checked']=4\\n out['reverse']=True\\n (d/'home.diff').write_text(''.join(difflib.unified_diff(base.splitlines(True),page.splitlines(True),'a/index.html','b/index.html')))\\n(d/'integration.json').write_text(json.dumps(out,indent=2))\\nprint(out['candidate'])\\n\")\nsubprocess.run(['python3',str(p)],check=True)"
+      ],
+      "inputs": [
+        "products/distribution/bin-time-dec31/",
+        "products/sites/sqlite-statement-diagnostic/"
+      ],
+      "outputs": [
+        "products/distribution/bin-time-dec31/check.py",
+        "products/distribution/bin-time-dec31/home.diff",
+        "products/distribution/bin-time-dec31/integration.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798734602",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179873460214",
+  "input_sha256": "ef957055c908e5bbd1c6518b61ac98fc2409b164f452280ba9227d3c74ab78f0"
+}
