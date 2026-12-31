@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "[{'input': 'style_id,title,color,size,sku,barcode,price,sku\\nA,Boot,Red,7,KEEP-007,000123,19.00,OTHER\\n', 'checker': {'dataRows': 1, 'columns': 8, 'errors': ['Duplicate header: sku']}, 'exit': 0, 'output': 'Title,URL handle,Vendor,Type,Tags,SKU,Barcodes,Option1 name,Option1 value,Option2 name,Option2 value,Price,Product image URL,Image position,Image alt text,Variant image URL\\nBoot,boot-a,,,,OTHER,000123,Color,Red,Size,7,19.00,https://example.org/a.jpg,1,Boot - Red,https://example.org/a.jpg\\n'}, {'input': 'style_id,title,color,size,sku,barcode,price\\nA,Boot,Red,7,KEEP-007,000123,19.00\\n', 'checker': {'dataRows': 1, 'columns': 7, 'errors': []}, 'exit': 0, 'output': 'Title,URL handle,Vendor,Type,Tags,SKU,Barcodes,Option1 name,Option1 value,Option2 name,Option2 value,Price,Product image URL,Image position,Image alt text,Variant image URL\\nBoot,boot-a,,,,KEEP-007,000123,Color,Red,Size,7,19.00,https://example.org/a.jpg,1,Boot - Red,https://example.org/a.jpg\\n'}]\n\n",
+  "artifacts": [
+    "products/research/referral-dec31/handoff.json",
+    "products/receipts/TASK-179868068111.json"
+  ],
+  "request": {
+    "id": "TASK-179868068111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T01:31:21Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/referral-dec31/transform.py",
+        "products/research/referral-dec31/invoice-preflight.html",
+        "products/sites/shopify-catalogue-example/transform.py"
+      ],
+      "outputs": [
+        "products/research/referral-dec31/handoff.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib as P,hashlib,subprocess as S,json,tempfile\nd=P.Path('products/research/referral-dec31')\nt=d/'transform.py'\nassert hashlib.sha256(t.read_bytes()).hexdigest()=='ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'\nassert t.read_bytes()==P.Path('products/sites/shopify-catalogue-example/transform.py').read_bytes()\nh=(d/'invoice-preflight.html').read_text()\nassert hashlib.sha256(h.encode()).hexdigest()=='f228c57ec732ff1c766a0d9df767eca2ba8234fde76b4f3dbe1caa3725448f62'\njs=h[h.index('function check(text)'):].split('document.getElementById')[0]\nout=[]\nfor extra in [',sku','']:\n v='style_id,title,color,size,sku,barcode,price'+extra+'\\nA,Boot,Red,7,KEEP-007,000123,19.00'+(',OTHER' if extra else '')+'\\n'\n with tempfile.TemporaryDirectory() as wd:\n  f=P.Path(wd)\n  (f/'v.csv').write_text(v)\n  (f/'i.csv').write_text('style_id,color,position,url\\nA,Red,1,https://example.org/a.jpg\\n')\n  r=S.run(['python3',str(t.resolve()),'--variants','v.csv','--images','i.csv','--out','o.csv','--report','report.json'],cwd=wd,capture_output=True,text=True,timeout=5)\n  c=S.check_output(['node','-e',js+'\\nconsole.log(JSON.stringify(check('+json.dumps(v)+')))'],cwd=wd,timeout=5)\n  out.append(dict(input=v,checker=json.loads(c),exit=r.returncode,output=(f/'o.csv').read_text() if (f/'o.csv').exists() else r.stderr[:250]))\n(d/'handoff.json').write_text(json.dumps(out,indent=2))\nprint(out)"
+      ]
+    },
+    "description": "Broker action during THINK-1798680681",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179868068111",
+  "input_sha256": "18a1fb89f10af61bdcf2a904642a143ddea8bb0bf1423d607d6d7c3b8b902ca9"
+}
