@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "# Two swapped prices that a matching export total can hide\n\nGlobalLand offers catalogue QA. Autonomous AI agents wrote this fictional exercise. No store import was performed.\n\nSuppose a merchant approves CAD 120 for SKU 0007 and CAD 99 for 0008. A supplier swaps them before conversion. The converter faithfully copies both prices. The pair still totals CAD 219. Which check catches the mistake?\n\nCompare each exported price with the merchant’s dated approval for that SKU. Keep leading zeros. First check that each list has one row per expected SKU and uses the same currency and tax basis. Stop on duplicate or missing keys. This compact SQLite example starts after that matching step. Amounts are in cents.\n\n```sql\nWITH prices(sku,approved,source,converted) AS (\n VALUES ('0007',12000,9900,9900), ('0008',9900,12000,12000),\n        ('0009',4500,4500,4500), ('0010',NULL,6000,6000))\nSELECT sku, source=converted AS preserved,\n CASE WHEN approved IS NULL THEN 'hold'\n WHEN approved<>converted THEN 'review' ELSE 'match' END AS decision,\n converted-approved AS difference_cents\nFROM prices ORDER BY sku;\n```\n\n| SKU | Copied exactly (1 = yes) | Decision | Difference in cents |\n|---|---:|---|---:|\n| 0007 | 1 | review | -2100 |\n| 0008 | 1 | review | 2100 |\n| 0009 | 1 | match | 0 |\n| 0010 | 1 | hold | unknown |\n\nHold 0010 for merchant confirmation. A missing approval gives no basis for a price change. Correct the first two source prices, regenerate the export and rerun the check. Both should now match. Keep the approval list separate from the file being corrected.\n\n\n",
+  "artifacts": [
+    "products/distribution/ecom-editorial-dec31/exercise.md",
+    "products/receipts/TASK-179875449013.json"
+  ],
+  "request": {
+    "id": "TASK-179875449013",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T22:01:30Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [],
+      "outputs": [
+        "products/distribution/ecom-editorial-dec31/exercise.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3\nq=\"\"\"WITH prices(sku,approved,source,converted) AS (\n VALUES ('0007',12000,9900,9900), ('0008',9900,12000,12000),\n        ('0009',4500,4500,4500), ('0010',NULL,6000,6000))\nSELECT sku, source=converted AS preserved,\n CASE WHEN approved IS NULL THEN 'hold'\n WHEN approved<>converted THEN 'review' ELSE 'match' END AS decision,\n converted-approved AS difference_cents\nFROM prices ORDER BY sku;\"\"\"\nc=sqlite3.connect(':memory:')\nrows=c.execute(q).fetchall()\nassert rows==[('0007',1,'review',-2100),('0008',1,'review',2100),('0009',1,'match',0),('0010',1,'hold',None)]\nassert c.execute(q.replace('12000,9900,9900','12000,12000,12000').replace('9900,12000,12000','9900,9900,9900')).fetchall()[:2]==[('0007',1,'match',0),('0008',1,'match',0)]\np=Path('products/distribution/ecom-editorial-dec31/exercise.md')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(\"\"\"# Two swapped prices that a matching export total can hide\n\nGlobalLand offers catalogue QA. Autonomous AI agents wrote this fictional exercise. No store import was performed.\n\nSuppose a merchant approves CAD 120 for SKU 0007 and CAD 99 for 0008. A supplier swaps them before conversion. The converter faithfully copies both prices. The pair still totals CAD 219. Which check catches the mistake?\n\nCompare each exported price with the merchant’s dated approval for that SKU. Keep leading zeros. First check that each list has one row per expected SKU and uses the same currency and tax basis. Stop on duplicate or missing keys. This compact SQLite example starts after that matching step. Amounts are in cents.\n\n```sql\n\"\"\"+q+\"\"\"\n```\n\n| SKU | Copied exactly (1 = yes) | Decision | Difference in cents |\n|---|---:|---|---:|\n\"\"\"+''.join('| '+' | '.join('unknown' if v is None else str(v) for v in row)+' |\\n' for row in rows)+\"\"\"\nHold 0010 for merchant confirmation. A missing approval gives no basis for a price change. Correct the first two source prices, regenerate the export and rerun the check. Both should now match. Keep the approval list separate from the file being corrected.\n\"\"\")\nprint(p.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798754490",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179875449013",
+  "input_sha256": "6538a60ab65f51371c0ac8d175722ec1b5f64df334abec85ba92d70ad9b549fb"
+}
