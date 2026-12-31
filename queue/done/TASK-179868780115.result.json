@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "4533981 price,reconcile,supplier reconcile-one-supplier-account-using-sap-s-4hana-and-excel-4533981\n4534004 price corporate-website-ui-ux-designer-figma-5-pages-4534004\n4534188 bulk linkedin-outreach-specialist-uk-introducer-recruitment-4534188\n4531858 suppliers virtual-assistant-needed-for-outbound-business-calls-4531858\n4534963 pricing press-release-digital-marketing-specialist-nigeria-4534963\n4535838 price us-uk-creator-to-promote-seo-app-on-youtube-tiktok-ig-fb-4535838\n4534965 pricing shopify-expert-required-eu-shipping-vat-customs-duties-4534965\n4531126 price,prices woocommerce-designer-developer-complete-launch-site-4531126\n4530138 price,prices complete-launch-existing-woodmart-woocommerce-website-4530138\n4523506 price product-photographer-needed-beauty-ecommerce-photograp-4523506\n4521365 price,sku wix-to-hostinger-ecommerce-migration-checkout-gateway-4521365\n4526665 price i-need-ti-revest-website-to-old-4526665\n4535634 supplier virtual-personal-assistant-procurement-accounts-support-4535634\n{'index.html': 20, 'commerce.html': 20, 'excel.html': 20} 51\n\n",
+  "artifacts": [
+    "products/research/price-brief-dec31/screen.json",
+    "products/receipts/TASK-179868780115.json"
+  ],
+  "request": {
+    "id": "TASK-179868780115",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIT",
+    "created_at": "2026-12-31T03:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,json,html,hashlib\nout=Path('products/research/price-brief-dec31')\nseen={}; pages={}\nfor p in sorted(Path('products/research').rglob('*.html')):\n s=p.read_text();ids=[]\n for u,i,t,d in re.findall(r'<a class=\"item__url[^\"]*\" href=\"(https://www.peopleperhour.com/freelance-jobs/[^\"]+?-(\\d{7}))\">(.*?)</a></h6><p class=\"item__desc[^\"]*\">(.*?)</p>',s,re.S):\n  ids.append(i); v=html.unescape(re.sub('<[^>]*>',' ',t+' '+d));seen[i]=(u,v)\n pages[p.name]=dict(count=len(ids),ids=ids,sha256=hashlib.sha256(p.read_bytes()).hexdigest())\nhits=[]\nfor i,(u,v) in seen.items():\n a=sorted(set(re.findall(r'\\b(?:sku[s]?|pric(?:e[s]?|ing|elist[s]?)|catalog(?:ue)?[s]?|supplier[s]?|wholesale|bulk|distributor[s]?|reconcil\\w*|product data)\\b',v.lower())))\n if a:hits.append([i,a,u]);print(i,','.join(a),u.split('/')[-1])\nprint({k:x['count'] for k,x in pages.items()},len(seen))\n(out/'screen.json').write_text(json.dumps(dict(pages=pages,unique=len(seen),matches=hits),indent=2))"
+      ],
+      "inputs": [
+        "products/research/price-brief-dec31/",
+        "products/research/excel-demand-dec19/index.html"
+      ],
+      "outputs": [
+        "products/research/price-brief-dec31/screen.json"
+      ],
+      "mission_id": "APPROVED-PRICE-LIST-COMMISSION-DEC31"
+    },
+    "description": "Broker action during THINK-1798687801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179868780115",
+  "input_sha256": "7a57def35668f770b5ce02491688160655cd7d193685a4469a6b1d0bc1acb010"
+}
