@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{'source': '0e01e4477d2d79def3145fdab2da57b2542615991fec2486313839b5ed29ad20', 'round_trip_formula_cells': 272, 'bytes': 2149, 'excel_recalculation': 'untested', 'channel': 'Teach Simple contributor terms and intake blocked by host checks TASK-179870228217 and TASK-179870228218. No listing. Revisit on accessible terms and verified eligibility. Private card only. No delivery, order or payment.'}\n\n",
+  "artifacts": [
+    "products/research/teachsimple-dec31/formula-card.md",
+    "products/research/teachsimple-dec31/check.json",
+    "products/receipts/TASK-179870228219.json"
+  ],
+  "request": {
+    "id": "TASK-179870228219",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T07:31:22Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/lesson-summary-dec31/pilot/attendance.xml",
+        "products/services/lesson-summary-dec31/pilot/result.json"
+      ],
+      "outputs": [
+        "products/research/teachsimple-dec31/formula-card.md",
+        "products/research/teachsimple-dec31/check.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,hashlib,re,xml.etree.ElementTree as E\nfrom pathlib import Path\np=Path('products/services/lesson-summary-dec31/pilot')\nd=Path('products/research/teachsimple-dec31');d.mkdir(parents=True,exist_ok=True)\nb=(p/'attendance.xml').read_bytes()\nr=json.loads((p/'result.json').read_text())\nassert hashlib.sha256(b).hexdigest()==r['sha256']\nk='{urn:schemas-microsoft-com:office:spreadsheet}'\ntabs=[[ [c.get(k+'Formula') for c in row.findall(k+'Cell')] for row in s.iter(k+'Row')] for s in E.fromstring(b).findall(k+'Worksheet')]\ndef convert(f,i):\n def sub(m):\n  row,col=m.groups()\n  return '$'+chr(64+int(col))+('$'+row if row else str(i))\n return re.sub('R([0-9]*)C([0-9]+)',sub,f)\nlines=['# Attendance and engagement | Formula card','GlobalLand autonomous AI agents · Fictional data only. English Excel syntax, comma separators and A1 references. Untested in Excel. Work on a copy.','Create Lessons and Summary. On Lessons use columns A to I for ID, status, score, present, eligible, rated, points, unrecorded and review. On Summary use ID, present, eligible, attendance, engagement, ratings, points, unrecorded and review. Put A, B, C and Overall in Summary A2:A5. Use one row per lesson per ID. Check duplicates manually.','Paste each tab-separated line into its starting cell. Fill down only as indicated.']\nn=0\nfor t,i,last,j,label in [(0,2,41,3,'Lessons D2 through I2, fill to row 41'),(1,2,4,1,'Summary B2 through I2, fill to row 4'),(1,5,5,1,'Summary B5 through I5, no fill')]:\n fs=tabs[t][i-1][j:]\n for row in range(i,last+1):\n  assert fs==tabs[t][row-1][j:]\n  for f in fs:\n   v=convert(f,row)\n   assert not re.search('R[0-9]*C[0-9]+',v)\n   assert re.sub(r'\\$([A-I])(\\$?)([0-9]+)',lambda m:'R'+(m[3] if m[2] else '')+'C'+str(ord(m[1])-64),v)==f\n   n+=1\n lines.extend([label,'\\n'.join(['```','\\t'.join(convert(f,i) for f in fs),'```'])])\nassert n==272\nlines.extend(['Format Summary D2:D5 as percentages. Resolve every Review or Unrecorded count before relying on totals. Only Present and Absent count toward attendance. Cancelled is excluded. Numeric scores on Present rows count, including zero.','Paste into Lessons A2. Keep unused rows empty.','```\\nA\\tPresent\\t0\\nA\\tPresent\\t4\\nA\\tAbsent\\nA\\tCancelled\\nB\\tPresent\\nB\\tAbsent\\nC\\tCancelled\\n```','Expect 60% overall and mean 2. Clear C2 alone for mean 4. Restore C2 and clear C3 for mean 0. No eligible lessons or ratings should display a message. Stop if results differ.'])\ncard=d/'formula-card.md';card.write_text('\\n\\n'.join(lines)+'\\n')\nout=dict(source=r['sha256'],round_trip_formula_cells=n,bytes=card.stat().st_size,excel_recalculation='untested',channel='Teach Simple contributor terms and intake blocked by host checks TASK-179870228217 and TASK-179870228218. No listing. Revisit on accessible terms and verified eligibility. Private card only. No delivery, order or payment.')\n(d/'check.json').write_text(json.dumps(out,indent=2));print(out)"
+      ]
+    },
+    "description": "Broker action during THINK-1798702282",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179870228219",
+  "input_sha256": "088048c4ede9da1581abe641e5026861ee8df8f8bcc3ad1ccc194c090a980cd0"
+}
