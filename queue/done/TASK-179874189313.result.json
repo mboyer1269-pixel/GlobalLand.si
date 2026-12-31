@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"served_intended\": {\n    \"bad\": {\n      \"match\": false,\n      \"rows\": [\n        [\n          \"A\",\n          \"0\"\n        ],\n        [\n          \"B\",\n          \"0\"\n        ]\n      ]\n    },\n    \"good\": {\n      \"match\": true,\n      \"rows\": [\n        [\n          \"A\",\n          \"-1\"\n        ],\n        [\n          \"B\",\n          \"0\"\n        ]\n      ]\n    },\n    \"original_pair_check\": true,\n    \"exact_rows_check\": true\n  },\n  \"served_wrong_reason\": {\n    \"bad\": {\n      \"match\": false,\n      \"rows\": [\n        [\n          \"B\",\n          \"0\"\n        ],\n        [\n          \"A\",\n          \"-1\"\n        ]\n      ]\n    },\n    \"good\": {\n      \"match\": true,\n      \"rows\": [\n        [\n          \"A\",\n          \"-1\"\n        ],\n        [\n          \"B\",\n          \"0\"\n        ]\n      ]\n    },\n    \"original_pair_check\": true,\n    \"exact_rows_check\": false\n  },\n  \"staged_intended\": {\n    \"bad\": {\n      \"match\": false,\n      \"rows\": [\n        [\n          \"A\",\n          \"0\"\n        ],\n        [\n          \"B\",\n          \"0\"\n        ]\n      ]\n    },\n    \"good\": {\n      \"match\": true,\n      \"rows\": [\n        [\n          \"A\",\n          \"-1\"\n        ],\n        [\n          \"B\",\n          \"0\"\n        ]\n      ]\n    },\n    \"original_pair_check\": true,\n    \"exact_rows_check\": true\n  },\n  \"staged_wrong_reason\": {\n    \"bad\": {\n      \"match\": false,\n      \"rows\": [\n        [\n          \"B\",\n          \"0\"\n        ],\n        [\n          \"A\",\n          \"-1\"\n        ]\n      ]\n    },\n    \"good\": {\n      \"match\": true,\n      \"rows\": [\n        [\n          \"A\",\n          \"-1\"\n        ],\n        [\n          \"B\",\n          \"0\"\n        ]\n      ]\n    },\n    \"original_pair_check\": true,\n    \"exact_rows_check\": false\n  }\n}\n\n",
+  "artifacts": [
+    "products/services/regression-specificity-dec31/test.py",
+    "products/services/regression-specificity-dec31/results.json",
+    "products/receipts/TASK-179874189313.json"
+  ],
+  "request": {
+    "id": "TASK-179874189313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T18:31:33Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/regression-value-dec31/",
+        "products/distribution/bin-time-dec31/served.txt",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/services/regression-specificity-dec31/test.py",
+        "products/services/regression-specificity-dec31/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nd=Path('products/services/regression-specificity-dec31')\nd.mkdir(parents=True,exist_ok=True)\np=d/'test.py'\np.write_text(\"\"\"import json,subprocess,sys,tempfile,hashlib\nfrom pathlib import Path\nbase=Path('products/services/regression-value-dec31')\ndata={}\nfor label,path in [('served','products/distribution/bin-time-dec31/served.txt'),('staged','products/sites/sqlite-statement-diagnostic/local/diagnose.py')]:\n assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==json.loads((base/'results.json').read_text())[label]['sha256']\n def run(kind,mutate=False):\n  obj=json.loads((base/('case-'+kind+'.json')).read_text())\n  if mutate: obj['query_sql']=obj['query_sql'].replace('ORDER BY bin','ORDER BY bin DESC')\n  with tempfile.TemporaryDirectory() as t:\n   p=Path(t)/'case.json'\n   p.write_text(json.dumps(obj))\n   r=json.loads(subprocess.check_output([sys.executable,'-I',path,str(p)],timeout=6))\n  assert r['status']=='OK'\n  return dict(match=r['expected_match'],rows=[s['rows'] for s in r['runs']['all_statements']['statements'] if s['executed']][-1])\n good=run('signed')\n assert good==dict(match=True,rows=[['A','-1'],['B','0']])\n for name,bad in [('intended',run('clamped')),('wrong_reason',run('signed',True))]:\n  old=bad['match'] is False and good['match'] is True\n  precise=old and bad['rows']==[['A','0'],['B','0']]\n  assert old and precise==(name=='intended')\n  data[label+'_'+name]=dict(bad=bad,good=good,original_pair_check=old,exact_rows_check=precise)\nout=Path('products/services/regression-specificity-dec31/results.json')\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text(json.dumps(data,indent=2))\nprint(out.read_text())\n\"\"\")\nimport runpy\nrunpy.run_path(str(p))"
+      ]
+    },
+    "description": "Broker action during THINK-1798741893",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179874189313",
+  "input_sha256": "15dc2eb3208afa2b14674f3d60197d501ebbe796744e7037764fad9ab2f20b50"
+}
