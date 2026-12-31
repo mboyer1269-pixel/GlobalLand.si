@@ -19,12 +19,26 @@ Enregistrer chaque ligne sous son case_id suivi de .json à côté de diagnose.p
 ```
 
 ```sh
-python3 -I diagnose.py case-clamped.json > bad.json && python3 -I diagnose.py case-signed.json > good.json && python3 -c 'import json,sys; a,b=[json.load(open(f)) for f in ("bad.json","good.json")]; sys.exit(0 if a["status"]==b["status"]=="OK" and a["expected_match"] is False and b["expected_match"] is True else 1)'
+python3 -I diagnose.py case-clamped.json > bad.json && python3 -I diagnose.py case-signed.json > good.json && python3 -I -c '
+import json, sys
+def check(path, match, rows):
+    with open(path) as f:
+        report = json.load(f)
+    steps = report["runs"]["all_statements"]["statements"]
+    final = [s["rows"] for s in steps if s["executed"]][-1]
+    return report["status"] == "OK" and report["expected_match"] is match and final == rows
+bad = check("bad.json", False, [["A","0"],["B","0"]])
+good = check("good.json", True, [["A","-1"],["B","0"]])
+sys.exit(0 if bad and good else 1)
+'
 ```
 
 Expected / Attendu · exit 0 for the pair / code 0 pour la paire
 - case-clamped → A 0, B 0 → false
 - case-signed → A −1, B 0 → true
+
+Exit 0 confirms these two ordered results and their match flags on this fixture. A reversed sort with the correct shortage must fail the pair check. Other expressions could produce identical rows. To establish the cause, compare the two SQL expressions and change only the clamp while keeping the data and sort fixed.
+Le code 0 confirme les deux résultats ordonnés et les indicateurs de correspondance sur ces données. Un tri inversé avec le bon manque doit faire échouer le test de la paire. D’autres expressions peuvent produire les mêmes lignes. Pour isoler la cause, modifier uniquement le remplacement des valeurs négatives par zéro en conservant les données et le tri.
 
 Only if you want a reusable pair designed for one failure, provide fictional plain-text SQL and confirm column order, sorting, NULL handling and expected rows. The optional work covers two inline cases and a replay command for one version. No production access, inventory changes, application integration or ongoing support. No order or payment here.
 Pour une paire réutilisable adaptée à un seul défaut, fournir du SQL fictif en texte brut et confirmer l’ordre des colonnes, le tri, le traitement des valeurs NULL et les lignes attendues. La prestation facultative comprend deux cas en texte et une commande pour une version. Aucun accès à la production, changement de stock, travail d’intégration ou suivi continu. Aucune commande ni aucun paiement ici.

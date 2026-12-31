@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "{'handoff_sha256': '7faf9c5fb2e37f0778bdde70e83030238f1ea1a3423da7fa24ee4b6e4c78de62', 'served': {'sha256': 'd141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7', 'intended': [0, [[False, [['A', '0'], ['B', '0']]], [True, [['A', '-1'], ['B', '0']]]]], 'reversed': [1, [[False, [['B', '0'], ['A', '-1']]], [True, [['A', '-1'], ['B', '0']]]]], 'both_pass': [1, [[True, [['A', '-1'], ['B', '0']]], [True, [['A', '-1'], ['B', '0']]]]]}, 'staged': {'sha256': 'b5c311e9d53479deacda61170d4f7d37234ca8da0252567d2dd385a7a2d602b5', 'intended': [0, [[False, [['A', '0'], ['B', '0']]], [True, [['A', '-1'], ['B', '0']]]]], 'reversed': [1, [[False, [['B', '0'], ['A', '-1']]], [True, [['A', '-1'], ['B', '0']]]]], 'both_pass': [1, [[True, [['A', '-1'], ['B', '0']]], [True, [['A', '-1'], ['B', '0']]]]]}}\n\n",
+  "artifacts": [
+    "products/services/regression-value-dec31/handoff.md",
+    "products/services/regression-specificity-dec31/literal.py",
+    "products/services/regression-specificity-dec31/literal.json",
+    "products/receipts/TASK-179874368812.json"
+  ],
+  "request": {
+    "id": "TASK-179874368812",
+    "type": "TOOL",
+    "submitted_by": "OFFER_ACCEPTANCE",
+    "created_at": "2026-12-31T19:01:28Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/regression-value-dec31/handoff.md')\ns=p.read_text()\np.write_text(s.split('```sh')[0]+\"```sh\\npython3 -I diagnose.py case-clamped.json > bad.json && python3 -I diagnose.py case-signed.json > good.json && python3 -I -c '\\nimport json, sys\\ndef check(path, match, rows):\\n    with open(path) as f:\\n        report = json.load(f)\\n    steps = report[\\\"runs\\\"][\\\"all_statements\\\"][\\\"statements\\\"]\\n    final = [s[\\\"rows\\\"] for s in steps if s[\\\"executed\\\"]][-1]\\n    return report[\\\"status\\\"] == \\\"OK\\\" and report[\\\"expected_match\\\"] is match and final == rows\\nbad = check(\\\"bad.json\\\", False, [[\\\"A\\\",\\\"0\\\"],[\\\"B\\\",\\\"0\\\"]])\\ngood = check(\\\"good.json\\\", True, [[\\\"A\\\",\\\"-1\\\"],[\\\"B\\\",\\\"0\\\"]])\\nsys.exit(0 if bad and good else 1)\\n'\\n```\\n\\nExpected / Attendu · exit 0 for the pair / code 0 pour la paire\\n- case-clamped → A 0, B 0 → false\\n- case-signed → A −1, B 0 → true\\n\\nExit 0 confirms these two ordered results and their match flags on this fixture. A reversed sort with the correct shortage must fail the pair check. Other expressions could produce identical rows. To establish the cause, compare the two SQL expressions and change only the clamp while keeping the data and sort fixed.\\nLe code 0 confirme les deux résultats ordonnés et les indicateurs de correspondance sur ces données. Un tri inversé avec le bon manque doit faire échouer le test de la paire. D’autres expressions peuvent produire les mêmes lignes. Pour isoler la cause, modifier uniquement le remplacement des valeurs négatives par zéro en conservant les données et le tri.\\n\\n\"+'Only if'+s.split('Only if')[1])\nPath('products/services/regression-specificity-dec31/literal.py').write_text(\"import json,hashlib,tempfile,subprocess\\nfrom pathlib import Path\\nbase=Path('products/services/regression-value-dec31/')\\nout=Path('products/services/regression-specificity-dec31/')\\ndoc=(base/'handoff.md').read_text()\\ncmd=doc.split('```sh\\\\n')[1].split('\\\\n```')[0]\\n\\ncases=[json.loads(x) for x in doc.split('```json\\\\n')[1].split('\\\\n```')[0].splitlines()]\\nassert cases==[json.loads((base/f'case-{k}.json').read_text()) for k in ('clamped','signed')]\\nrecord={'handoff_sha256':hashlib.sha256(doc.encode()).hexdigest()}\\nfor label,path in [('served','products/distribution/bin-time-dec31/served.txt'),('staged','products/sites/sqlite-statement-diagnostic/local/diagnose.py')]:\\n script=Path(path).read_bytes()\\n digest=hashlib.sha256(script).hexdigest()\\n assert digest==json.loads((base/'results.json').read_text())[label]['sha256']\\n record[label]={'sha256':digest}\\n rev=dict(cases[1],query_sql=cases[1]['query_sql'].replace('ORDER BY bin;', 'ORDER BY bin DESC;'))\\n for name,first,expected in [('intended',cases[0],0),('reversed',rev,1),('both_pass',cases[1],1)]:\\n  with tempfile.TemporaryDirectory() as tmp:\\n   d=Path(tmp)\\n   (d/'diagnose.py').write_bytes(script)\\n   for k,c in zip(('clamped','signed'),(first,cases[1])): (d/f'case-{k}.json').write_text(json.dumps(c))\\n   r=subprocess.run(['/bin/sh','-c',cmd],cwd=d,timeout=15,capture_output=True)\\n   assert not r.stderr and r.returncode==expected,r\\n   pair=[]\\n   for f in ['bad','good']:\\n    x=json.loads((d/(f+'.json')).read_text())\\n    assert x['status']=='OK'\\n    pair.append([x['expected_match'],[s['rows'] for s in x['runs']['all_statements']['statements'] if s['executed']][-1]])\\n   assert pair[0]=={'intended':[False,[['A','0'],['B','0']]],'reversed':[False,[['B','0'],['A','-1']]],'both_pass':[True,[['A','-1'],['B','0']]]}[name]\\n   assert pair[1]==[True,[['A','-1'],['B','0']]]\\n   record[label][name]=[r.returncode,pair]\\n(out/'literal.json').write_text(json.dumps(record))\\nprint(record)\")\nexec(Path('products/services/regression-specificity-dec31/literal.py').read_text())"
+      ],
+      "inputs": [
+        "products/services/regression-value-dec31/",
+        "products/services/regression-specificity-dec31/",
+        "products/distribution/bin-time-dec31/served.txt",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/services/regression-value-dec31/handoff.md",
+        "products/services/regression-specificity-dec31/literal.py",
+        "products/services/regression-specificity-dec31/literal.json"
+      ],
+      "mission_id": "SQLITE-PAIR-SPECIFICITY-DEC31"
+    },
+    "description": "Broker action during THINK-1798743688",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179874368812",
+  "input_sha256": "a473eca81277d6d14b7f4daaad23fc1cf65517e52e69501b145495440187f779"
+}
