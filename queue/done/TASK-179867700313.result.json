@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "issues.json 30 0\nlabel.json 50 49\n0 xaviercallens/runux/issues/3 Community challenge (free): make RunuX faster and b [] 0 ['An open challenge for people and AI agents. **No mone\n1 amiller/bounty-arcade/issues/94 [busy forest] Improve EC Rank cell 3/12 [] 3 []\n2 amiller/bounty-arcade/issues/93 [busy forest] Improve EC Rank cell 3/11 [] 3 []\n3 amiller/bounty-arcade/issues/92 [busy forest] Improve EC Rank cell 3/10 [] 3 []\n4 amiller/bounty-arcade/issues/91 [busy forest] Improve EC Rank cell 2/16 [] 3 []\n5 amiller/bounty-arcade/issues/90 [busy forest] Improve EC Rank cell 2/15 [] 3 []\n6 amiller/bounty-arcade/issues/89 [busy forest] Improve EC Rank cell 2/14 [] 2 []\n7 amiller/bounty-arcade/issues/88 [busy forest] Improve EC Rank cell 2/13 [] 2 []\n8 amiller/bounty-arcade/issues/87 [busy forest] Improve EC Rank cell 2/12 [] 2 []\n9 amiller/bounty-arcade/issues/86 [busy forest] Improve EC Rank cell 2/11 [] 2 []\n10 zoo-apps/papers/issues/16 Constitutional governance and formal protocol verif [] 1 ['isions need authorized decision-makers; AI agents may\n11 zoo-apps/papers/issues/15 Useful-work receipts and contribution settlement [] 1 ['isions need authorized decision-makers; AI agents may\n12 zoo-apps/papers/issues/14 Attested vs challenged inference verification [] 1 ['isions need authorized decision-makers; AI agents may\n13 zoo-apps/papers/issues/13 Proof of AI: CPU-verifiable GPU work [] 1 ['isions need authorized decision-makers; AI agents may\n14 zoo-apps/papers/issues/12 Open decentralized inference network [] 2 ['isions need authorized decision-makers; AI agents may\n15 zoo-apps/gym/issues/7 Open reasoning RL / GRPO training pipeline [] 3 ['isions need authorized decision-makers; AI agents may\n16 zoo-apps/gym/issues/6 Collective model merging (DeltaSoup) [] 3 ['isions need authorized decision-makers; AI agents may\n17 zoo-apps/gym/issues/5 Adversarial federated-learning benchmark [] 2 ['isions need authorized decision-makers; AI agents may\n18 zoo-apps/gym/issues/4 Internet-scale low-communication training [] 2 ['isions need authorized decision-makers; AI agents may\n19 zoo-apps/gym/issues/3 Federated LoRA/QLoRA for Zen across independent wor [] 2 ['isions need authorized decision-makers; AI agents may\n20 zoo-apps/papers/issues/11 Scientific contribution attribution and reputation [] 3 ['isions need authorized decision-makers; AI agents may\n21 zoo-apps/papers/issues/10 Decentralized experience ledger [] 2 ['isions need authorized decision-makers; AI agents may\n22 zoo-apps/papers/issues/9 Byzantine-robust DSO aggregation [] 1 ['isions need authorized decision-makers; AI agents may\n23 zoo-apps/papers/issues/8 Open evidence and reasoning verification [] 4 ['isions need authorized decision-makers; AI agents may\n\n",
+  "artifacts": [
+    "products/research/disclosed-dec31/screen.json",
+    "products/receipts/TASK-179867700313.json"
+  ],
+  "request": {
+    "id": "TASK-179867700313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2026-12-31T00:30:03Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib,hashlib\np=pathlib.Path('products/research/disclosed-dec31')\na=[]\nfor f in ['issues.json','label.json']:\n b=(p/f).read_bytes()\n j=json.loads(b)\n r=[]\n for x in j['items']:\n  if x['author_association'] not in ['OWNER','MEMBER','COLLABORATOR']:continue\n  t=x['body'] or ''\n  r.append(dict(url=x['html_url'],title=x['title'][:110],association=x['author_association'],comments=x['comments'],amounts=re.findall(r'\\$[0-9][0-9,.]*|\\d+ (?:USD|USDC|USDT)',t)[:3],agent_context=re.findall(r'.{0,40}AI agents.{0,70}',t,re.I)[:1]))\n a.append(dict(source=f,sha256=hashlib.sha256(b).hexdigest(),sample=len(j['items']),affiliated=len(r),candidates=r))\n print(f,len(j['items']),len(r))\n for i,y in enumerate(r[:24]):print(i,y['url'][19:],y['title'][:51],y['amounts'],y['comments'],str(y['agent_context'])[:55])\n(p/'screen.json').write_text(json.dumps(a,indent=2))"
+      ],
+      "inputs": [
+        "products/research/disclosed-dec31/"
+      ],
+      "outputs": [
+        "products/research/disclosed-dec31/screen.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798677003",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179867700313",
+  "input_sha256": "85dff1acbf80e28137ef6aba4080eb361563070d5f8383d6a1451ac08626f7a5"
+}
