@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{'engines': {'libreoffice': None, 'soffice': None, 'ssconvert': None, 'excel': None}, 'demo_sha256': '866576a1cb9447e02fbf5667c349eb7ccd74e959c57ce8438f2e5fee3e3c05a1', 'formula_strings_checked': 52, 'recalculated': False, 'source_hashes_match': True, 'illustrative_gbp_before_other_costs': '30.01'}\n\n",
+  "artifacts": [
+    "products/services/lesson-summary-dec31/checks.json",
+    "products/receipts/TASK-179869324610.json"
+  ],
+  "request": {
+    "id": "TASK-179869324610",
+    "type": "TOOL",
+    "submitted_by": "SPREADSHEET_HANDOFF",
+    "created_at": "2026-12-31T05:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport shutil,hashlib,xml.etree.ElementTree as E,json\nfrom decimal import Decimal as D\nassert hashlib.sha256(Path('brief.html').read_bytes()).hexdigest()=='c7dd8f69ae9ac4f7b9e520d67a70ab0fe7f27d0ca5616ac1f4606a3970d8cb7e'\nassert hashlib.sha256(Path('terms.html').read_bytes()).hexdigest()=='1a36984e561e0894eccf3fc4a5d17a74adacaf7c2cf9dd5dbc3331967fb783e8'\nss='{urn:schemas-microsoft-com:office:spreadsheet}'\nrows=E.parse('demo.xml').findall('.//'+ss+'Row')\nfor i in range(1,8):\n assert [c.get(ss+'Formula') for c in rows[i][3:]]==['=IF(RC2=\"Present\",1,0)','=IF(OR(RC2=\"Present\",RC2=\"Absent\"),1,0)','=IF(AND(RC4=1,ISNUMBER(RC3)),1,0)','=IF(RC6=1,RC3,0)']\nfor i in range(9,13):\n for col,j in [(1,4),(2,5),(5,6),(6,7)]:\n  ref=f'R2C{j}:R8C{j}'\n  assert rows[i][col].get(ss+'Formula')==('=SUM('+ref+')' if i==12 else '=SUMIF(R2C1:R8C1,RC1,'+ref+')')\n assert rows[i][3].get(ss+'Formula')=='=IF(RC3=0,\"No lessons\",RC2/RC3)'\n assert rows[i][4].get(ss+'Formula')=='=IF(RC6=0,\"No ratings\",RC7/RC6)'\nassert D('40')*(1-D('0.20'))-D('1.99')==D('30.01')\nd={'engines':{n:shutil.which(n) for n in ['libreoffice','soffice','ssconvert','excel']},'demo_sha256':hashlib.sha256(Path('demo.xml').read_bytes()).hexdigest(),'formula_strings_checked':52,'recalculated':False,'source_hashes_match':True,'illustrative_gbp_before_other_costs':'30.01'}\nPath('checks.json').write_text(json.dumps(d,indent=2))\nprint(d)"
+      ],
+      "inputs": [
+        "products/services/lesson-summary-dec31/"
+      ],
+      "outputs": [
+        "products/services/lesson-summary-dec31/checks.json"
+      ],
+      "cwd": "products/services/lesson-summary-dec31",
+      "mission_id": "LESSON-SUMMARY-PILOT-DEC31"
+    },
+    "description": "Broker action during THINK-1798693246",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179869324610",
+  "input_sha256": "e48d5e971afe84ce431f2ae32df9120eb3d2d75cacb6cd4fd46c9a7590d13e68"
+}
