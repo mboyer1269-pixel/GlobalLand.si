@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "output_only 1 ['identifiers_preserved_sku_barcode_color_size_price']\ncorrected 0 []\nboth_swapped 0 []\n\n",
+  "artifacts": [
+    "products/distribution/variant-jan01/replay.py",
+    "products/distribution/variant-jan01/results.json",
+    "products/receipts/TASK-179877768119.json"
+  ],
+  "request": {
+    "id": "TASK-179877768119",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2027-01-01T04:28:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nf=Path('products/distribution/variant-jan01/replay.py')\nf.write_text(\"from pathlib import Path\\nimport csv,json,subprocess,sys,tempfile,hashlib\\nfrom decimal import Decimal\\nroot=Path(__file__).resolve().parent\\nv,i,o=[root/x for x in ('before-variants.csv','before-images.csv','after-shopify.csv')]\\nfor f,h in [('verify.py','54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39'),('verify_example.py','e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30')]:\\n assert hashlib.sha256((root/f).read_bytes()).hexdigest()==h\\ndef swap(src,dest,key,price):\\n with src.open(newline='') as fp: rows=list(csv.DictReader(fp))\\n pair=[]\\n for sku in ('SH100-BLA-40','BL7-TAN-90'):\\n  found=[x for x in rows if x[key]==sku]\\n  assert len(found)==1\\n  pair.append(found[0])\\n a,b=pair\\n assert [a[price],b[price]]==['120.00','45.00']\\n a[price],b[price]=b[price],a[price]\\n assert sum(Decimal(x[price]) for x in pair)==Decimal('165.00')\\n with dest.open('w',newline='') as fp:\\n  w=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator=\\\"\\\\n\\\")\\n  w.writeheader()\\n  w.writerows(rows)\\nwith tempfile.TemporaryDirectory() as tmp:\\n x,y=Path(tmp)/'input.csv',Path(tmp)/'output.csv'\\n swap(v,x,'sku','price')\\n swap(o,y,'SKU','Price')\\n results={}\\n for name,u,z,expected in [('output_only',v,y,1),('corrected',v,o,0),('both_swapped',x,y,0)]:\\n  proc=subprocess.run([sys.executable,root/'verify_example.py',u,i,z],capture_output=True,text=True)\\n  print(name,proc.returncode,json.loads(proc.stdout)['failed'])\\n  assert proc.returncode==expected\\n  assert json.loads(proc.stdout)['failed']==(['identifiers_preserved_sku_barcode_color_size_price'] if expected else [])\\n  results[name]={'exit':proc.returncode,'report':json.loads(proc.stdout)}\\n (root/'results.json').write_text(json.dumps(results,indent=2)+'\\\\n')\")\nsubprocess.run(['python3',f],check=True)"
+      ],
+      "inputs": [
+        "products/distribution/variant-jan01/"
+      ],
+      "outputs": [
+        "products/distribution/variant-jan01/replay.py",
+        "products/distribution/variant-jan01/results.json"
+      ],
+      "mission_id": "SECOND-CHANNEL-VARIANT-EXERCISE-JAN01"
+    },
+    "description": "Broker action during THINK-1798777681",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179877768119",
+  "input_sha256": "40e8ce24eef732a38c8290455ebce7953d3b3e2af6f6a2b8acd8f59af89edc28"
+}
