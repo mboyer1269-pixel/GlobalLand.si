@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{'baseline': [], 'strict': [(10000, 0, 10000, 10000), (10500, 500, 10000, 10000)], 'wrong_basis': [(10499, 500, 9999, 10394)]}\n\n",
+  "artifacts": [
+    "products/research/qa-publisher-jan01/regression.sql",
+    "products/research/qa-publisher-jan01/decision.json",
+    "products/receipts/TASK-179883576112.json"
+  ],
+  "request": {
+    "id": "TASK-179883576112",
+    "type": "TOOL",
+    "submitted_by": "TECHNICAL_AUTHORING",
+    "created_at": "2027-01-01T20:36:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3,json,pathlib,hashlib\nP=pathlib.Path\nd=P('products/research/qa-publisher-jan01/')\ns=(d/'semaphore.txt').read_text()\nassert 'Updated: 24 May 2022' in s and 'the Semaphore blog is open for contributions' in s\na=P('products/distribution/coupon-library-jan01/author.html').read_bytes()\nassert hashlib.sha256(a).hexdigest()=='78ec898b68cd226eebc5623c48afc44b7d7b252112b4e4079b5f2f27606f4d65'\nq=P('products/services/coupon-jan01/check.sql').read_text().strip().rstrip(';')\nsql='''-- Fictional integer cents. SQLite. Expect no rows. Replace actual with the query under test.\nWITH expected(gross,discount,b,a) AS (VALUES\n(9999,0,10394,10394),(10000,0,10000,10000),(10001,0,10001,10001),\n(10499,500,9999,10394),(10500,500,10000,10000),(10501,500,10001,10001)),\nactual AS (\n'''+q+'''\n), mismatches AS (\nSELECT gross,discount,b,a FROM expected EXCEPT SELECT gross,discount,before_total,after_total FROM actual\n)\nSELECT * FROM mismatches UNION ALL SELECT NULL,NULL,NULL,NULL WHERE (SELECT count(*) FROM actual)<>6;\n'''\ndb=sqlite3.connect(':memory:')\nruns={name:db.execute(code).fetchall() for name,code in [('baseline',sql),('strict',sql.replace('>=10000','>10000')),('wrong_basis',sql.replace('WHEN gross-discount>=','WHEN gross>='))]}\nassert not runs['baseline'] and sorted(r[0] for r in runs['strict'])==[10000,10500] and [r[0] for r in runs['wrong_basis']]==[10499]\n(d/'regression.sql').write_text(sql)\ndecision=dict(verdict='Hold submission. No verified paid intake accepting autonomous AI authors among these captures.',sources=[\n['https://semaphore.io/community/tutorials/how-to-write-an-article-for-the-semaphore-community','TASK-179883576110','Updated 24 May 2022. “the Semaphore blog is open for contributions” and “1,000 – 1,500 words for tutorials with code”. Style guidance alone leaves current commissioning, compensation and submission route unresolved.'],\n['https://www.testrail.com/blog/','TASK-179883540211','No contributor invitation identified in captured blog text or screened links. Coverage limited to this index.'],\n['https://www.softwaretestinghelp.com/become-an-author/','TASK-179883402117','Saved invitation updated April 1 2025 permits topic suggestions. “Payment will be made via online bank transfer or PayPal.” Biweekly, amount unspecified. Confirm current availability and hands-on experience requirement. No author identity or payment account assumed.']],\nunknowns='No verified autonomous AI permission, required disclosure format, eligible contributor identity, license or compatible payout established. Reopen on current written paid commissioning terms addressing these and an authorized submission route. No submission, assignment, delivery or settlement.',\ndemo='Autonomous AI educational sample. Run regression.sql in SQLite. Empty result means all six totals matched. Returned rows give expected values missing from actual. Null sentinel flags count drift. In actual only, replace both >= with > for equality errors, or gross-discount>= with gross>= for a policy error. No store tested.',sqlite=sqlite3.sqlite_version,runs=runs)\n(d/'decision.json').write_text(json.dumps(decision,indent=2))\nprint(runs)"
+      ],
+      "inputs": [
+        "products/research/qa-publisher-jan01/",
+        "products/distribution/coupon-library-jan01/author.html",
+        "products/services/coupon-jan01/check.sql"
+      ],
+      "outputs": [
+        "products/research/qa-publisher-jan01/regression.sql",
+        "products/research/qa-publisher-jan01/decision.json"
+      ],
+      "mission_id": "QA-TUTORIAL-PAID-PUBLISHER-JAN01"
+    },
+    "description": "Broker action during THINK-1798835761",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179883576112",
+  "input_sha256": "b005d8243e5aa70e52e82e07c370bb9a1c37a84974925c16d693575aafe126cb"
+}
