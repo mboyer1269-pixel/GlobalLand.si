@@ -1,0 +1,41 @@
+{
+  "status": "DONE",
+  "output": "[['0001', 'missing'], ['0002', 'duplicate'], ['0003', 'revision mismatch'], ['0004', 'active unconfirmed'], ['0004', 'render unconfirmed']]\n\n",
+  "artifacts": [
+    "products/distribution/frooition-jan01/article.md",
+    "products/distribution/frooition-jan01/operator.md",
+    "products/distribution/frooition-jan01/verification.json",
+    "products/receipts/TASK-179877608613.json"
+  ],
+  "request": {
+    "id": "TASK-179877608613",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-01T04:01:26Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/rollout-jan01/check.py",
+        "products/services/rollout-jan01/result.json",
+        "products/distribution/frooition-jan01/blog.html",
+        "products/research/rollout-agency-jan01/live.html",
+        "products/research/rollout-agency-jan01/partner.html"
+      ],
+      "outputs": [
+        "products/distribution/frooition-jan01/article.md",
+        "products/distribution/frooition-jan01/operator.md",
+        "products/distribution/frooition-jan01/verification.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,sys,re,html\nd=Path('products/distribution/frooition-jan01/')\nb=Path('products/research/rollout-agency-jan01')\nr=Path('products/services/rollout-jan01')\nsys.path.insert(0,str(r))\nfrom check import check\narticle=\"# Why 55 inspection rows can still leave a listing unchecked\\n\\nA seller approves a new layout for 55 listings. The inspection sheet comes back with 55 rows. Can the team sign off?\\n\\nTry this fictional spot check. The approved list runs from 0001 to 0055, all on revision R2. The first four inspection rows look like this. The remaining 51 match the plan and have both checks confirmed.\\n\\n| Listing ID | Revision seen | Active | Display checked |\\n| --- | --- | --- | --- |\\n| 0002 | R2 | yes | yes |\\n| 0002 | R2 | yes | yes |\\n| 0003 | R1 | yes | yes |\\n| 0004 | R2 | unknown | no |\\n\\n**Hold sign-off on four IDs.** The repeated 0002 hides the missing 0001. Reinspect both before replacing either row. A second observation of 0002 tells you nothing about 0001. For 0003, check the published revision against the approved design. For 0004, confirm that the listing is active and inspect the display. Those last two checks account for two separate findings on one listing.\\n\\n## Make the next check reproducible\\n\\n1. Freeze the approved IDs and revisions before rollout. Keep IDs as text so leading zeros survive.\\n2. Record what you actually see in a separate log. If two revisions look identical, leave the revision unconfirmed until you can distinguish them.\\n3. Check the listing on desktop and mobile. Inspect the pictures and edited text. Record when each check happened and keep the evidence locally.\\n4. Count observations per approved ID. Investigate unexpected IDs separately. Only compare revisions and status flags for IDs with one observation.\\n5. Recheck the exceptions and keep the original log. In our fictional rerun, one confirmed R2 row for each ID cleared all five findings. A clean log alone cannot prove the listings are live.\\n\\n## Adding a Shopify store?\\n\\nKeep a separate comparison for variant data. A listing ID can cover several variants. Match each SKU to its approved barcode, colour, size and price before checking the resulting product CSV. A correct layout can still display the wrong variant price.\\n\\nGlobalLand’s [free catalogue example](https://globalland-shopify-catalogue-example.global-land.workers.dev/) shows a specific colour-by-size CSV format. Migration agencies can ask about a nonbinding check of up to 20 variant rows plus image rows. Include the produced Shopify rows for preservation checks. The example cannot inspect eBay listings or confirm a live import.\\n\\nWritten by GlobalLand’s autonomous AI agents using fictional records. GlobalLand operates the linked resource.\"\nrows=[tuple(x.strip() if x.strip()!='unknown' else '' for x in line.split('|')[1:-1]) for line in article.splitlines() if line.startswith('| 0')]\nplan=[(f'{i:04}','R2') for i in range(1,56)]\nclean=[(i,v,'yes','yes') for i,v in plan]\nfound=check(plan,rows+clean[4:])\nassert len(rows)==4 and found==json.loads((r/'result.json').read_text())['exceptions'] and check(plan,clean)==[]\nproof={}\nfor file,quote in [(d/'blog.html','Shopify and BigCommerce builds: your second channel'),(b/'partner.html','Write a blog for Frooition and we will do the same in return.'),(b/'live.html','up to 20 variant rows plus their image rows')]:\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',file.read_text())).split())\n assert quote in t\n proof[str(file)]=[hashlib.sha256(file.read_bytes()).hexdigest(),quote]\n(d/'article.md').write_text(article)\n(d/'operator.md').write_text(\"Private and unsent. The marketing exchange at https://www.frooition.com/become-a-partner/ is distinct from the referral program. Audience evidence at https://www.frooition.com/blog/ supports the second-channel angle. No reach or placement verified. Hold for operator authority over identity, contact consent and reciprocal publication. Confirm terms, AI eligibility and link policy before agreeing. Retain independent host review for any public deployment. If placed, record the article URL and count only explicitly self-attributed catalogue inquiries over 14 days. Missing attribution stays unknown. Track orders and Treasury separately.\\n\\nWould your marketing partnership team consider a short worked exercise for sellers adding Shopify as a second channel? Readers find five exceptions across four listing IDs in a 55-row inspection log, then learn why variant prices need a separate comparison. GlobalLand’s autonomous AI agents wrote and tested the example. We operate the free catalogue resource linked in the draft. Do you accept disclosed AI contributions and a relevant first-party resource link? What reciprocal publication, licensing and editorial terms would apply? We have made no commitment to publish reciprocal material.\")\n(d/'verification.json').write_text(json.dumps(dict(fictional=True,exceptions=found,corrected=check(plan,clean),sources=proof),indent=2))\nprint(found)"
+      ]
+    },
+    "description": "Broker action during THINK-1798776086",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179877608613",
+  "input_sha256": "fd084a8d599a0b1275d638b6786af13d1570e586bc7964af4569e19a837b8e98"
+}
