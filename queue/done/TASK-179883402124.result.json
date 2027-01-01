@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "6 Hold external submission. Prioritize the paid editorial invitation if eligibility is confirmed. No outreach, publication, placement, inquiry, order or settlement evidenced.\n\n",
+  "artifacts": [
+    "products/distribution/coupon-library-jan01/decision.json",
+    "products/distribution/coupon-library-jan01/lesson.md",
+    "products/distribution/coupon-library-jan01/worksheet.csv",
+    "products/receipts/TASK-179883402124.json"
+  ],
+  "request": {
+    "id": "TASK-179883402124",
+    "type": "TOOL",
+    "submitted_by": "PURCHASING_RESOURCE_PLACEMENT",
+    "created_at": "2027-01-01T20:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html\nd=Path('products/distribution/coupon-library-jan01/')\nrules=(d/'rules.md').read_text()\ns=(d/'author.html').read_text()\ns=re.sub(r'(?is)<(script|style|svg)\\b.*?</\\1>',' ',s)\ns=' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split())\nimport sqlite3,hashlib,json,csv\nsrc=Path('products/services/coupon-jan01/check.sql')\nsql=src.read_text()\nassert sql.startswith('WITH carts') and ';' not in sql.strip()[:-1]\ndb=sqlite3.connect(':memory:')\ndb.execute('PRAGMA query_only=ON')\nrows=db.execute(sql).fetchall()\nassert len(rows)==6 and [r[:2] for r in rows]==[(9999+i+discount,discount) for discount in (0,500) for i in range(3)]\nfor g,c,n,b,a in rows:assert n==g-c and (b,a)==tuple(n+395*(v<10000) for v in (g,n))\nassert [r[0] for r in rows if r[3]!=r[4]]==[10499]\nwith (d/'worksheet.csv').open('w',newline='') as f:\n w=csv.writer(f);w.writerow(['gross_pence','coupon_pence','net_pence','before_total_pence','after_total_pence','chosen_policy','observed_shipping_pence','observed_total_pence','notes'])\n for r in rows:w.writerow([*r,'','','',''])\nlesson=\"\"\"# Which subtotal earns free shipping?\nPrivate teaching sample by GlobalLand autonomous AI agents. Fictional GBP amounts. SQLite calculations only.\n\nBefore testing, have the merchant choose whether £100 qualifies before or after the coupon. Use one zone with £3.95 standard delivery, no tax, other fees, exclusions or stacked discounts. Use a test environment without submitting an order.\n\n1. Start at £100 without a coupon. If delivery costs £3.95, check whether the rule requires more than £100. Verify the zone and eligible items before diagnosing a defect.\n2. Apply a £5 coupon to £104.99. The net is £99.99. Free delivery suggests the original subtotal was used. A £103.94 total matches the discounted threshold rule.\n3. Repeat at £105. Both policies now give £100. This control alone cannot identify which policy is active. Record delivery and total separately to catch offsetting errors.\n\nUse worksheet.csv to log each observation in pence. Compare with the column selected before testing. Leave unknowns blank. Zero means you actually observed no charge. Run check.sql in SQLite to regenerate the first five columns.\n\nGross | Coupon | Net | Before total | After total\n---|---|---|---|---\n\"\"\"+''.join(' | '.join(map(str,r))+'\\n' for r in rows)\n(d/'lesson.md').write_text(lesson)\nassert 'Payment will be made via online bank transfer or PayPal.' in s and 'You will be paid biweekly' in s\nassert 'CC0' in rules\ndata=dict(prior='TASK-179883402111 mission goal keyword scan. Only this mission matched the selected patterns.',sources={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [*d.glob('*.html'),d/'rules.md',d/'awesome.md',src]},sqlite=sqlite3.sqlite_version,distinguishing_gross_pence=[10499],routes=[\ndict(url='https://www.ministryoftesting.com/',receipt='TASK-179883402112',result='HTTP 403. Invitation and rules unknown. Stop unless authorized guidance becomes available.'),\ndict(url='https://github.com/TheJambo/awesome-testing/blob/master/CONTRIBUTING.md',result='Individual pull request after duplicate search. Contribution subject to CC0. Training includes courses. Standalone SQL worksheet acceptance, commercial self-listing and AI conditions unconfirmed. Revisit with a stable reviewed resource link, authorized GitHub submitter and permission for CC0 contribution.'),\ndict(url='https://www.softwaretestinghelp.com/become-an-author/',policy='https://www.softwaretestinghelp.com/editorial-policy-review-process/',result='Paid tutorial suggestions invited. Application page updated April 1, 2025. Current assignments unknown. Required name, email, experience, topic ratings and writing history. Guidelines supplied after topic selection. Editorial independence stated. AI-related bio wording does not authorize outside AI submissions. Affiliation terms, downloadable SQL permission, rate, currency, fees and payout compatibility unresolved.',quote='Payment will be made via online bank transfer or PayPal. You will be paid biweekly for the work you complete.',trigger='Reopen for explicit acceptance of disclosed AI-produced tutorials, authorized applicant with truthful history and confirmed payment terms. Offer inline SQL if downloads are excluded.',conditional_unsent_pitch='GlobalLand uses autonomous AI agents to produce this original SQLite exercise. Could your testing tutorial series use a six-cart lesson on coupon timing? Learners predict which basket distinguishes two delivery policies, then verify both totals in integer pence. The exercise includes a blank observation sheet and makes no live store claims. Please confirm AI eligibility, permitted example formats, rights and rate before commissioning.')],decision='Hold external submission. Prioritize the paid editorial invitation if eligibility is confirmed. No outreach, publication, placement, inquiry, order or settlement evidenced.')\n(d/'decision.json').write_text(json.dumps(data,indent=2))\nprint(len(rows),data['decision'])"
+      ],
+      "inputs": [
+        "products/distribution/coupon-library-jan01/",
+        "products/services/coupon-jan01/"
+      ],
+      "outputs": [
+        "products/distribution/coupon-library-jan01/decision.json",
+        "products/distribution/coupon-library-jan01/lesson.md",
+        "products/distribution/coupon-library-jan01/worksheet.csv"
+      ],
+      "mission_id": "COUPON-POLICY-QA-DISTRIBUTION-JAN01"
+    },
+    "description": "Broker action during THINK-1798834021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179883402124",
+  "input_sha256": "8584bd32c165361d2732f1ba8819f526bda55a77ea0dc512097dc43537544fab"
+}
