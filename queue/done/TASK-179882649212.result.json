@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "home {'sha256': '9ca011096b06b1b22a9e64fce1e403e89876dcc58b78aa1c33e66da0b2857fbb', 'matches': [], 'links': []}\nterms {'sha256': '08864a173c58818df25999909cf4df1adac32c6b89387789fd332ecc865e406f', 'matches': [], 'links': []}\ntrade {'sha256': '4caa0382fa65a3e293c86319cef8716fc5e82f9d139c999000047995182dcd93', 'matches': [], 'links': []}\nl Transmissions more than just bearings™ Next working day delivery Free UK delivery over £100 30-day credit for trade accounts Trading online since 2006 4.91 from 7,825 reviews on REVIEWS.io Trade Application Apply for a Bearing Boys Trade account Streamline your business purchasing by opening a 30-day net credit account with Bearingboys. Setting up your account unlocks exclusive commercial perks designed to save you time and lower your operational costs. Exclusive Account Benefits 30-Day Net Credit: Enjoy flexible payment terms to help manage your cash flow. Tailored Trade Pricing: Access discounted rates on your most frequently ordered products. Seamless Online Ordering: Place orders quickly and directly on account via our website. Dedicated Account Manager: Get direct support and custom quotes. How to Apply Download and complete the Bearingboys Credit Account Form (PDF): Bearingboys Credit Account Form.pdf Return your completed form via email to sales@bearingboys.co.uk or post it to: Bearingboys Ltd, Unit 8 Mission Road, Rackheath Industrial Estate, Rackheath, Norfolk, NR13 6PL Note: New accounts are typically processed within 7–10 working days. To activate your credit line, we require your first two orders to be paid upfront (via card or bank transfer), subject to standard eligibility and credit checks. Customer service My Account Contact Us FAQs Our Branches Information About Us Our Team Trade Application Delivery Returns Terms & Conditions Privacy (GDPR) Helpful articles Measuring Bearings Measure a Belt Belt Care Bearing Brands Head office BearingBoys Unit 8, Mission Road Rackheath Norwich NR13 6PL 01603 720713 © 2026 Bearingboys Ltd. Registered in England No. 5900054 · Cookie settings Visa Mastercard Amex PayPal Apple Pay Google Pay ISO 9001 · 45001 · 14001 78f7\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179882649212.json"
+  ],
+  "request": {
+    "id": "TASK-179882649212",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2027-01-01T18:01:32Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,html,json,hashlib\nfrom pathlib import Path\np=Path('products/research/bearing-jan01')\npages={}\nfor n in ['home','terms','trade']:\n raw=(p/(n+'.html')).read_bytes()\n h=raw.decode(errors='replace')\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>', ' ',h))).split())\n pattern=r'(?i)\\b(?:affiliat\\w*|referr\\w*|publisher\\w*|commission\\w*|partners?hips?|cashback|influencer\\w*|payout\\w*|revenue shar\\w*)\\b'\n pages[n]=dict(sha256=hashlib.sha256(raw).hexdigest(),matches=[t[max(0,m.start()-35):m.end()+45] for m in re.finditer(pattern,t)],links=[s for s in re.findall(r'href=[\"\\x27]([^\"\\x27]+)',h,re.I) if re.search(pattern,s)])\n print(n,str(pages[n])[:450])\n if n=='trade': print(t[-1800:])"
+      ],
+      "inputs": [
+        "products/research/bearing-jan01/",
+        "products/services/uk-quantity-break/"
+      ],
+      "outputs": [],
+      "mission_id": "BEARING-BASKET-REFERRAL-JAN01"
+    },
+    "description": "Broker action during THINK-1798826492",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179882649212",
+  "input_sha256": "ff0890f53039e65b09fa3f514378f549a99e0b5921dc6ef7cd2b753e1ef253a2"
+}
