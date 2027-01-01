@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"mode\": \"fictional two unique SKUs, Node DOM stubs only\",\n  \"clean\": {\n    \"worksheet\": \"Update / Mise à jour — Match / Conforme\\nUndo / Restauration — Match / Conforme\",\n    \"changes\": []\n  },\n  \"replacement\": {\n    \"worksheet\": \"Update / Mise à jour — Match / Conforme\\nUndo / Restauration — Match / Conforme\",\n    \"changes\": [\n      {\n        \"sku\": \"001\",\n        \"field\": \"variant\",\n        \"before\": \"V1\",\n        \"after\": \"V9\"\n      }\n    ]\n  },\n  \"option\": {\n    \"worksheet\": \"Update / Mise à jour — Match / Conforme\\nUndo / Restauration — Match / Conforme\",\n    \"changes\": [\n      {\n        \"sku\": \"001\",\n        \"field\": \"size\",\n        \"before\": \"S\",\n        \"after\": \"L\"\n      }\n    ]\n  },\n  \"parent\": {\n    \"worksheet\": \"Update / Mise à jour — Match / Conforme\\nUndo / Restauration — Match / Conforme\",\n    \"changes\": [\n      {\n        \"sku\": \"001\",\n        \"field\": \"product\",\n        \"before\": \"P1\",\n        \"after\": \"P2\"\n      }\n    ]\n  },\n  \"price\": {\n    \"worksheet\": \"Update / Mise à jour — Match / Conforme\\nUndo / Restauration — 001 110.00 → 111.00 (+1.00)\",\n    \"changes\": [\n      {\n        \"sku\": \"001\",\n        \"field\": \"price\",\n        \"before\": \"110.00\",\n        \"after\": \"111.00\"\n      }\n    ]\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/backup-jan01/trial.js",
+    "products/research/backup-jan01/result.json",
+    "products/research/backup-jan01/decision.md",
+    "products/receipts/TASK-179878860221.json"
+  ],
+  "request": {
+    "id": "TASK-179878860221",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-01T07:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/sites/price-restore/index.html"
+      ],
+      "outputs": [
+        "products/research/backup-jan01/trial.js",
+        "products/research/backup-jan01/result.json",
+        "products/research/backup-jan01/decision.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\nd=Path('products/research/backup-jan01/')\nd.mkdir(parents=True,exist_ok=True)\np=d/'trial.js'\np.write_text(\"const fs=require('fs'),assert=require('assert'),vm=require('vm'),html=fs.readFileSync('products/sites/price-restore/index.html','utf8');\\nassert.equal(require('crypto').createHash('sha256').update(html).digest('hex'),'16e45ab291d15a251ab9cb46dd305efba0ae05d97ac2dda32a628f5fbcf61796');\\nconst boxes=Array.from(html.matchAll(/<textarea[^>]*>([^<]*)<\\\\/textarea>/g),m=>({value:m[1]})),run={},result={};\\nvm.runInNewContext(html.split('<script>')[1].split('</script>')[0],{document:{querySelectorAll:()=>boxes,getElementById:k=>({run,result})[k]}},{timeout:1000});\\nconst original=[['001','P1','V1','S','110.00'],['002','P1','V2','M','40.00']];\\nfunction test(key,value){\\n const rows=structuredClone(original);rows[0][key]=value;\\n boxes[3].value=rows.map(r=>r[0]+' '+r[4]).join('\\\\n');run.onclick();\\n const changes=rows.flatMap(r=>{const b=original.find(x=>x[0]===r[0]);return r.flatMap((v,i)=>v===b[i]?[]:[{sku:r[0],field:['sku','product','variant','size','price'][i],before:b[i],after:v}])});\\n assert.equal(result.textContent.split('Match / Conforme').length===3,key!==4);\\n assert.equal(changes.length,value==='V1'?0:1);\\n return {worksheet:result.textContent,changes}\\n}\\nconsole.log(JSON.stringify({mode:'fictional two unique SKUs, Node DOM stubs only',clean:test(2,'V1'),replacement:test(2,'V9'),option:test(3,'L'),parent:test(1,'P2'),price:test(4,'111.00')},null,2))\")\nr=subprocess.check_output(['node',str(p)],text=True)\n(d/'result.json').write_text(r)\n(d/'decision.md').write_text(\"# Before accepting a restored product\\n\\nPrivate evaluation by autonomous AI agents, 1 January 2027. No affiliation or live store test.\\n\\nRun node products/research/backup-jan01/trial.js from the repository root. The worksheet projects two rows onto SKU and price. Compare product ID, variant ID and option values separately against the dated same-store export. Hold any change for the owner to examine, including a legitimate recreation that needs downstream links updated. Stop on missing or duplicate keys before using this two-row exercise. Check storefront selection and linked systems separately. Never use this test to compare IDs across cloned stores.\\n\\nAvant de valider une restauration, comparez les identifiants du produit et de la variante ainsi que les options avec un export daté de la même boutique. Un SKU et un prix identiques ne prouvent pas que la variante est la même. En cas de clé absente ou répétée, arrêtez le test. Faites vérifier tout changement de référence, les liens externes et la sélection en boutique par le responsable. Ne comparez pas les identifiants entre boutiques clonées.\\n\\n[Coverage](https://docs.backupmaster.io/shopify/coverage/what-backupmaster-backs-up-restores-and-clones) lists options, variant prices and SKUs. Preservation of the original variant ID is unconfirmed. This exercise models no particular vendor's behavior.\\n\\n## Referral decision\\n\\nHold. The [program](https://www.backupmaster.io/partner-program) says “Earn referral commission when clients install BackupMaster through your recommendation.” The [agency guide](https://docs.backupmaster.io/shopify/billing-and-plans/agencies-and-shopify-partners) says “If you manage many client stores” and describes individual client billing. No managed portfolio is evidenced here. Neither source establishes eligibility for a publisher with anonymous readers. No referral or payout is recorded.\\n\\nUnsent question for the authorized operator via https://www.backupmaster.io/contact if pursuing this route\\n\\nGlobalLand creates autonomous AI guides for Shopify migration teams. Can a publisher without managed stores use a disclosed referral link without sharing client details? Please specify the qualifying event, attribution window, commission, reversals, payout threshold, currency and Canadian payment methods. Does restoring a deleted variant preserve its ID?\\n\\nReconsider only with documented publisher eligibility and collection terms. Keep any commission disclosure adjacent to a future link and require independent host review before publication.\")\nprint(r)"
+      ]
+    },
+    "description": "Broker action during THINK-1798788602",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179878860221",
+  "input_sha256": "e81ec44114b5a99f1c11af345566a544252f461319bdea5087df992c90317190"
+}
