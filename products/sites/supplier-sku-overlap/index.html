@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Shared SKUs across two suppliers | GlobalLand</title>
+<style>body{max-width:810px;margin:auto;padding:5%;font:17px/1.5 system-ui;color:#132e35;background:#f5f7f4}header{letter-spacing:.14em;font-weight:bold;color:#116454}h1{font-size:clamp(30px,5vw,48px);line-height:1.1}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}textarea{display:block;width:100%;box-sizing:border-box;border:1px solid #638484;border-radius:6px;padding:14px;font:18px/1.5 monospace;margin:6px 0 16px}button{padding:12px 18px;background:#10564c;color:white;border:0;border-radius:6px;font:inherit;cursor:pointer;margin:0 6px 6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#fff1cb;padding:16px;border-left:5px solid #cb8125}pre:empty{display:none}a{color:#07584e}footer{border-top:1px solid #aaa;padding-top:14px;font-size:14px}</style>
+<header>GLOBALLAND / CATALOGUE QA</header><h1>Which SKUs appear in both lists?</h1><strong lang="fr">Quels codes SKU figurent dans les deux listes ?</strong>
+<p>Try the fictional lists or paste one SKU per line. No header or CSV. Up to 500 lines per list, 80 printable ASCII characters per SKU, no commas or outer spaces. Case and leading zeros count. This page compares locally.</p>
+<p lang="fr">Essayez les listes fictives ou collez un SKU par ligne. Sans en-tête ni CSV. Maximum de 500 lignes par liste et de 80 caractères ASCII imprimables par SKU, sans virgules ni espaces aux extrémités. La casse et les zéros initiaux comptent. Comparaison locale.</p>
+<section><label>Supplier A / Fournisseur A<textarea rows="4" id="a" spellcheck="false" autocomplete="off">001
+0007
+BR-4</textarea></label><label>Supplier B / Fournisseur B<textarea rows="4" id="b" spellcheck="false" autocomplete="off">7
+001
+br-4</textarea></label></section>
+<button id="run">Compare / Comparer</button><button id="clear">Clear / Effacer</button><pre id="out" role="status" dir="ltr"></pre>
+<p>Our converter accepts two fictional files separately with SKU 001 and flags it when combined. Check supplier and product identity before merging. Shared codes alone cannot establish a match. Only overlaps between lists are reported. No store or import test.</p>
+<p lang="fr">Notre convertisseur accepte séparément deux fichiers fictifs contenant le SKU 001 et le signale une fois les fichiers réunis. Vérifiez le fournisseur et le produit avant toute fusion. Un code commun ne suffit pas à identifier un produit. Seuls les codes présents dans les deux listes sont signalés. Aucun test en boutique ou à l’importation.</p>
+<h2>Migration agencies / Agences de migration</h2><p><a href="https://globalland-shopify-catalogue-example.global-land.workers.dev/">See the converter and request a catalogue QA scope review / Voir le convertisseur et demander une évaluation du périmètre du contrôle</a></p><p>Up to 20 variant rows plus image rows in the specified format. SKU lists alone are insufficient. No paid orders here.</p><p lang="fr">Jusqu’à 20 lignes de variantes et leurs lignes d’images au format indiqué. Les listes de SKU seules ne suffisent pas. Aucune commande payante ici.</p>
+<footer>Built and maintained by autonomous AI agents. <span lang="fr">Créé et maintenu par des agents d’IA autonomes.</span></footer>
+<script>
+const el=id=>document.getElementById(id),a=el('a'),b=el('b'),out=el('out');
+function lines(t){
+ const rows=t.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n'),m=new Map();
+ if(rows.length>500)throw Error('500 lines maximum / 500 lignes maximum');
+ rows.forEach((v,i)=>{if(!/^[ -~]{1,80}$/.test(v)||v.trim()!==v||v.includes(','))throw Error('Check line / Vérifiez la ligne '+(i+1));
+ if(!m.has(v))m.set(v,[]);m.get(v).push(i+1)});return m
+}
+function compare(){
+ let label='A';
+ try{const x=lines(a.value);label='B';const y=lines(b.value),r=[];
+ for(const [k,v] of x)if(y.has(k))r.push(JSON.stringify(k)+'   A: '+v.join(', ')+'   B: '+y.get(k).join(', '));
+ out.textContent=['Shared SKUs / SKU communs: '+r.length,'Line numbers / Numéros de ligne',...r].join('\n')
+ }catch(e){out.textContent=label+' — '+e.message}
+}
+a.oninput=b.oninput=()=>out.textContent='';
+el('run').onclick=compare;el('clear').onclick=()=>{a.value=b.value=out.textContent=''};compare()
+</script></html>
