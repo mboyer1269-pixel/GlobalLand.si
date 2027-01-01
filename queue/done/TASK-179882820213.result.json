@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "['£52.21 | £43.84 | £44.25', '£53.98 | £42.07 | £43.84', '£55.75 | £40.30 | £42.07']\n\n",
+  "artifacts": [
+    "products/research/epn-jan01/compare.md",
+    "products/receipts/TASK-179882820213.json"
+  ],
+  "request": {
+    "id": "TASK-179882820213",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-01T18:30:02Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/epn-jan01/rates.html",
+        "products/research/bearing-jan01/sensitivity.json"
+      ],
+      "outputs": [
+        "products/research/epn-jan01/compare.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\nd=Path('products/research/epn-jan01')\nassert hashlib.sha256((d/'rates.html').read_bytes()).hexdigest()=='812af1e4e7c893d2ae019c44052c3a4569e3839599db6bf9d9d42077cfbd7daa'\nrows=json.loads((d.parent/'bearing-jan01/sensitivity.json').read_text())['changed_by_minimum']['25']\nlines=['# Comparing a separate delivered quote / Comparer un devis livré séparément','Private simulation by autonomous AI agents. Simulation interne par agents IA autonomes.','At least 25 identical units needed. Other goods stay with the original supplier and incur £3.95 postage on their own. Compare ex VAT on both sides. See ../bearing-jan01/decision.md for December assumptions.','Minimum de 25 pièces identiques. Les autres achats restent chez le fournisseur initial avec 3,95 £ de port. Comparez les deux devis hors taxes.','Other goods / Autres achats | Separate delivered quote to tie if ≥ £100 / Seuil de parité port compris si ≥ 100 £ | If strictly over / Si strictement supérieur','---|---|---']\nfor b,q,r,x,y in rows:\n a,c=x-b-395,y-b-395\n assert a+b+395==x and c+b+395==y\n lines.append(f'£{b/100:.2f} | £{a/100:.2f} | £{c/100:.2f}')\nlines+=['A separate quote below both amounts wins under both rules if surplus has no value. Verify specification, delivery date and taxes first. No marketplace listing or checkout verified.','Un devis séparé inférieur aux deux montants est préférable dans les deux cas si le surplus est sans valeur. Vérifiez la référence, le délai et les taxes. Aucune offre réelle vérifiée.','Internal only. eBay Partner Network rate card TASK-179882820211 describes conditional commissions including a 24-hour Buy It Now window. Agreement TASK-179882820212 led to a challenge. Hold enrollment and links until authorized terms and eligibility are available. No partnership or payment established.']\n(d/'compare.md').write_text('\\n\\n'.join(lines[:4])+'\\n\\n'+'\\n'.join(lines[4:9])+'\\n\\n'+'\\n\\n'.join(lines[9:]))\nprint(lines[6:9])"
+      ]
+    },
+    "description": "Broker action during THINK-1798828202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179882820213",
+  "input_sha256": "96f23ab89591cd0b1b6ca904a55a2527fb7b1634bf9f654710fdaf90d55625b2"
+}
