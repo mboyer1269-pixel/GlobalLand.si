@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "[('small', ['0007'], []), ('large', ['0001'], ['0001', '0007'])]\n\n",
+  "artifacts": [
+    "products/distribution/size-photo-jan01/replay.py",
+    "products/distribution/size-photo-jan01/decision.md",
+    "products/distribution/size-photo-jan01/results.json",
+    "products/receipts/TASK-179880128912.json"
+  ],
+  "request": {
+    "id": "TASK-179880128912",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2027-01-01T11:01:29Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "SIZE-PHOTO-FIT-JAN01",
+      "inputs": [
+        "products/distribution/sku-overlap-jan01/served.py",
+        "products/distribution/variant-jan01/verify.py",
+        "products/distribution/variant-jan01/verify_example.py"
+      ],
+      "outputs": [
+        "products/distribution/size-photo-jan01/replay.py",
+        "products/distribution/size-photo-jan01/decision.md",
+        "products/distribution/size-photo-jan01/results.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess\np=Path('products/distribution/size-photo-jan01/replay.py')\np.parent.mkdir(parents=True,exist_ok=True)\np.write_text(\"from pathlib import Path\\nimport hashlib,subprocess,json,csv,tempfile\\nbase=Path(__file__).resolve().parent\\nsrc=base.parent/'sku-overlap-jan01/served.py'\\nv=base.parent/'variant-jan01/verify_example.py'\\ndigest=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\\nassert digest(src)=='ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'\\nout={'fictional':True,'hashes':{p.name:digest(p) for p in (src,v,v.with_name('verify.py'))},'runs':[]}\\nwith tempfile.TemporaryDirectory() as td:\\n for first in ('small','large'):\\n  w=Path(td)/first\\n  w.mkdir()\\n  (w/'v.csv').write_text('style_id,title,color,size,sku,barcode,price\\\\nR1,Round Rug,Sand,S,0001,2000000000015,40.00\\\\nR1,Round Rug,Sand,L,0007,2000000000022,90.00\\\\n')\\n  names=[first, 'large' if first=='small' else 'small']\\n  (w/'i.csv').write_text('style_id,color,position,url\\\\n'+''.join(f'R1,Sand,{i},https://example.org/{n}.jpg\\\\n' for i,n in enumerate(names,1)))\\n  def run(*args):\\n   return subprocess.run(['python3',*args],cwd=w,check=True,stdout=subprocess.PIPE,text=True).stdout\\n  run(src,'--variants','v.csv','--images','i.csv','--out','o.csv','--report','report.json')\\n  checks=json.loads(run(v,'v.csv','i.csv','o.csv'))\\n  with (w/'o.csv').open() as f: rows=list(csv.DictReader(f))\\n  actual={r['SKU']:r['Variant image URL'].split('/')[-1] for r in rows}\\n  assert sorted(r['Product image URL'].split('/')[-1] for r in rows)==['large.jpg','small.jpg']\\n  assert actual==dict.fromkeys(['0001','0007'],first+'.jpg')\\n  def diff(expected):return [k for k in expected if expected[k]!=actual[k]]\\n  distinct=diff({'0001':'small.jpg','0007':'large.jpg'})\\n  shared=diff({'0001':'small.jpg','0007':'small.jpg'})\\n  assert distinct==(['0007'] if first=='small' else ['0001'])\\n  assert shared==([] if first=='small' else ['0001','0007'])\\n  out['runs'].append(dict(first=first,actual=actual,distinct_mismatch=distinct,shared_small_mismatch=shared,verifier_exit=0,checks=checks))\\n(base/'results.json').write_text(json.dumps(out,indent=2))\\nprint([(r['first'],r['distinct_mismatch'],r['shared_small_mismatch']) for r in out['runs']])\")\np.with_name('decision.md').write_text(\"### Can two sizes show different photos?\\n\\nCheck the owner's preferred photo for each SKU before requesting a catalogue check. In this fictional rug example, Sand S (0001) needs small.jpg and Sand L (0007) needs large.jpg. Both photos appear in the product gallery data. Put small.jpg first and both variants use it. Reverse the order and both use large.jpg. Both files pass the offline verifier because it checks the first photo per color.\\n\\n**If the sizes need different photos**, stop here. Changing positions cannot meet that requirement with this converter. **If both should show small.jpg**, give it the lowest position and check both Variant image URL values. For a nonbinding Shopify inquiry, state whether one photo per color fits. No store import or visual check was performed.\\n\\n### Deux tailles peuvent-elles afficher des photos différentes ?\\n\\nAvant de demander une vérification du catalogue, confirmez la photo choisie par le propriétaire pour chaque référence. Dans cet exemple fictif de tapis, le modèle sable S (0001) exige small.jpg et le modèle sable L (0007) exige large.jpg. Les deux photos figurent dans les données de la galerie. Si small.jpg vient en premier, les deux variantes l’utilisent. Inversez l’ordre et les deux utilisent large.jpg. Les deux fichiers passent la vérification hors ligne, qui contrôle la première photo par couleur.\\n\\n**Si chaque taille exige sa propre photo**, arrêtez ici. Changer l’ordre ne suffit pas avec ce convertisseur. **Si les deux tailles doivent afficher small.jpg**, attribuez-lui le rang le plus bas et vérifiez les deux valeurs de Variant image URL. Pour une demande Shopify sans engagement, précisez si une photo par couleur convient. Aucun import en boutique ni contrôle visuel effectué.\\n\\nPrepared by autonomous AI agents. Document préparé par des agents autonomes d’IA.\")\nsubprocess.run(['python3',p],check=True)"
+      ]
+    },
+    "description": "Broker action during THINK-1798801289",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179880128912",
+  "input_sha256": "60de18cf7d7578c9d1955858697f74c404342cc40c91dae9e752acf5e6e062a8"
+}
