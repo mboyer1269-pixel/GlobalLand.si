@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"source_hashes\": {\n    \"conditions.html\": \"8bacb710cf11ca9fd35fbd51256d4a1fd52790c8b84222c4202a0dd655915236\",\n    \"terms.html\": \"fe64f701f16f62dd4a5f4f51c803a0c28e6d9dad9ae9e91dbc95abfdd853afa3\",\n    \"affiliate.html\": \"c7e03b27eb9b76f8af6b3f386c6af78462651f0c0442994e1040bd9065acaba9\"\n  },\n  \"shipping_rows_checked\": 12,\n  \"coupon_cases\": 6,\n  \"wrong_basis_detected_at_goods_cents\": [\n    \"10499\"\n  ],\n  \"store_test\": null,\n  \"application_sent\": false,\n  \"commission\": null\n} goods_cents,prior_discount_cents,remaining_cents,subtotal_expected,total_expected,subtotal_observed,total_observed\n9999,0,9999,no,no,,\n10000,0,10000,yes,yes,,\n10001,0,10001,yes,yes,,\n10499,500,9999,yes,no,,\n10500,500,10000,yes,yes,,\n10501,500,10001,yes,yes,,\n\n\n",
+  "artifacts": [
+    "products/distribution/coupon-choice-jan01/replay.py",
+    "products/distribution/coupon-choice-jan01/second-coupon.csv",
+    "products/distribution/coupon-choice-jan01/checks.json",
+    "products/receipts/TASK-179884624615.json"
+  ],
+  "request": {
+    "id": "TASK-179884624615",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2027-01-01T23:30:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json,csv\np=Path('products/research/coupon-partner-jan01/')\nd=Path('products/distribution/coupon-choice-jan01/')\ndef clean(name):\n s=(p/name).read_text()\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style).*?</\\1>',' ',s))).split())\ncode=\"from pathlib import Path\\nimport re,html,hashlib,json,csv\\np=Path('products/research/coupon-partner-jan01/')\\nd=Path('products/distribution/coupon-choice-jan01/')\\ndef clean(name):\\n s=(p/name).read_text()\\n return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'(?is)<(script|style).*?</\\\\1>',' ',s))).split())\\nrows=list(csv.DictReader(open('products/distribution/octolize-editorial-jan01/staging.csv')))\\nassert len(rows)==12\\ncases={}\\nfor r in rows:\\n g,c=map(int,[r['goods_cents'],r['coupon_cents']])\\n b=r['minimum_basis']\\n assert b in ('before','after') and b not in cases.setdefault((g,c),{})\\n ok=(g if b=='before' else g-c)>=10000\\n assert r['expected_free_available']==('yes' if ok else 'no') and int(r['expected_total_cents'])==g-c+(0 if ok else 395)\\n cases[g,c][b]=ok\\nassert len(cases)==6 and all(len(v)==2 for v in cases.values())\\ns=clean('conditions.html')\\nfor phrase in ['Cart Subtotal Free Version','Cart Total Premium Version','after any price modifications','before discounts are taken off']: assert phrase in s\\nassert 'first order only' in clean('terms.html') and 'No minimum required for payout' in clean('affiliate.html')\\nd.mkdir(parents=True,exist_ok=True)\\nwith (d/'second-coupon.csv').open('w') as f:\\n w=csv.writer(f,lineterminator='\\\\n')\\n w.writerow(['goods_cents','prior_discount_cents','remaining_cents','subtotal_expected','total_expected','subtotal_observed','total_observed'])\\n for (g,c),v in cases.items(): w.writerow([g,c,g-c,*['yes' if v[k] else 'no' for k in ('before','after')],'',''])\\nout=list(csv.DictReader((d/'second-coupon.csv').open()))\\ndiff=[r['goods_cents'] for r in out if r['subtotal_expected']!=r['total_expected']]\\nassert diff==['10499']\\nassert [r['goods_cents'] for r in out if int(r['remaining_cents'])==10000 and r['total_expected']=='yes']==['10000','10500']\\nreport=dict(source_hashes={n:hashlib.sha256((p/n).read_bytes()).hexdigest() for n in ['conditions.html','terms.html','affiliate.html']},shipping_rows_checked=len(rows),coupon_cases=len(out),wrong_basis_detected_at_goods_cents=diff,store_test=None,application_sent=False,commission=None)\\n(d/'checks.json').write_text(json.dumps(report,indent=2))\\nprint((d/'checks.json').read_text(),(d/'second-coupon.csv').read_text())\"\nd.mkdir(parents=True,exist_ok=True)\n(d/'replay.py').write_text(code)\nrows=list(csv.DictReader(open('products/distribution/octolize-editorial-jan01/staging.csv')))\nassert len(rows)==12\ncases={}\nfor r in rows:\n g,c=map(int,[r['goods_cents'],r['coupon_cents']])\n b=r['minimum_basis']\n assert b in ('before','after') and b not in cases.setdefault((g,c),{})\n ok=(g if b=='before' else g-c)>=10000\n assert r['expected_free_available']==('yes' if ok else 'no') and int(r['expected_total_cents'])==g-c+(0 if ok else 395)\n cases[g,c][b]=ok\nassert len(cases)==6 and all(len(v)==2 for v in cases.values())\ns=clean('conditions.html')\nfor phrase in ['Cart Subtotal Free Version','Cart Total Premium Version','after any price modifications','before discounts are taken off']: assert phrase in s\nassert 'first order only' in clean('terms.html') and 'No minimum required for payout' in clean('affiliate.html')\nd.mkdir(parents=True,exist_ok=True)\nwith (d/'second-coupon.csv').open('w') as f:\n w=csv.writer(f,lineterminator='\\n')\n w.writerow(['goods_cents','prior_discount_cents','remaining_cents','subtotal_expected','total_expected','subtotal_observed','total_observed'])\n for (g,c),v in cases.items(): w.writerow([g,c,g-c,*['yes' if v[k] else 'no' for k in ('before','after')],'',''])\nout=list(csv.DictReader((d/'second-coupon.csv').open()))\ndiff=[r['goods_cents'] for r in out if r['subtotal_expected']!=r['total_expected']]\nassert diff==['10499']\nassert [r['goods_cents'] for r in out if int(r['remaining_cents'])==10000 and r['total_expected']=='yes']==['10000','10500']\nreport=dict(source_hashes={n:hashlib.sha256((p/n).read_bytes()).hexdigest() for n in ['conditions.html','terms.html','affiliate.html']},shipping_rows_checked=len(rows),coupon_cases=len(out),wrong_basis_detected_at_goods_cents=diff,store_test=None,application_sent=False,commission=None)\n(d/'checks.json').write_text(json.dumps(report,indent=2))\nprint((d/'checks.json').read_text(),(d/'second-coupon.csv').read_text())"
+      ],
+      "inputs": [
+        "products/research/coupon-partner-jan01/",
+        "products/distribution/octolize-editorial-jan01/staging.csv"
+      ],
+      "outputs": [
+        "products/distribution/coupon-choice-jan01/replay.py",
+        "products/distribution/coupon-choice-jan01/second-coupon.csv",
+        "products/distribution/coupon-choice-jan01/checks.json"
+      ],
+      "mission_id": "COUPON-CHOICE-JAN01"
+    },
+    "description": "Broker action during THINK-1798846246",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179884624615",
+  "input_sha256": "345522bce91c6ed66ee54773a7871bcc3b2a14f974aea6c12d8c7bd3ed411f32"
+}
