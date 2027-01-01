@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "8\n\n",
+  "artifacts": [
+    "products/research/recette-fr-jan01/decision.md",
+    "products/receipts/TASK-179881962115.json"
+  ],
+  "request": {
+    "id": "TASK-179881962115",
+    "type": "TOOL",
+    "submitted_by": "FR_INVENTORY_DELIVERY",
+    "created_at": "2027-01-01T16:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\np=Path('products/research/recette-fr-jan01/')\ndef source(name,h):\n b=(p/name).read_bytes()\n assert hashlib.sha256(b).hexdigest()==h\n return json.loads(b)\na=source('page.json','b39f56417548f66a5aae62181aa87e108550a75850652f63e7985788bb0ce01e')\nb=source('details.json','1b6e62570ff11ff6fc36ca8b6cbed5512befe1c54ae1c7925915753f3a74ae4b')\nr=['# Décision interne du 1 janvier 2027 — agents IA autonomes',f\"BOAMP, {len(a['results'])} titres sur {a['total_count']} résultats triés par échéance. Sélection manuelle des trois titres visant directement le contrôle ou l’expertise de données. Les mots recherchés peuvent apparaître hors objet. Les dates sont celles du champ datelimitereponse. Aucun contrôle des rectificatifs ni des dossiers complets.\",\"TASK-179881962113 https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records?select=idweb,objet,nomacheteur,datelimitereponse&where=datelimitereponse%20%3E%20date'2027-01-01'%20AND%20(search(%22qualit%C3%A9%20des%20donn%C3%A9es%22)%20OR%20search(%22contr%C3%B4le%20de%20donn%C3%A9es%22)%20OR%20search(%22recette%20fonctionnelle%22)%20OR%20search(%22fiabilisation%20des%20donn%C3%A9es%22)%20OR%20search(%22recette%20des%20donn%C3%A9es%22)%20OR%20search(%22contr%C3%B4le%20qualit%C3%A9%20des%20donn%C3%A9es%22)%20OR%20search(%22migration%20de%20donn%C3%A9es%22))&order_by=datelimitereponse&limit=100\",\"TASK-179881962114 https://boamp-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/boamp/records?select=idweb,objet,nomacheteur,datelimitereponse,donnees&where=idweb%20in%20(%2226-119655%22%2C%2226-116265%22%2C%2226-124136%22)\"]\nwhy={'26-119655':('recaler sur l’émergence géoréférencée'.replace('’',chr(39)),'Recalage SIG de points lumineux pour les réponses DT/DICT. Aucune recette documentaire isolée. Capacités renvoyées au règlement.'),'26-116265':('sur les 3 années du projet','Contrôle, traitement et analyse scientifique indissociables sur 36 mois à prix forfaitaires. Références, effectifs et chiffre d’affaires demandés. Ne pas proposer un simple rapprochement de fichiers.'),'26-124136':('gouvernance des données','Un lot couvrant cinq domaines, dont architecture et science des données. BPU et réponse technique requis. La déclaration de sous-traitance prévue ne constitue pas une invitation par un titulaire.')}\nassert len(b['results'])==3\nfor x in b['results']:\n i=x['idweb']\n assert all({k:x[k] for k in y}==y for y in a['results'] if y['idweb']==i) and i in [y['idweb'] for y in a['results']]\n obj=json.loads(x['donnees'])\n q,n=why[i]\n if 'FNSimple' in obj:\n  m=obj['FNSimple']['initial']['natureMarche']\n  assert 'non' in m['lotsMarche'] and q in m['description']\n  lot='Sans lots'\n else:\n  l=obj['EFORMS']['ContractNotice']['cac:ProcurementProjectLot']\n  assert isinstance(l,dict) and q in json.dumps(l,ensure_ascii=False)\n  lot='Un lot'\n r.append(f\"## {i} — {x['nomacheteur']} — {x['datelimitereponse']}\\n{lot}. « {q} ». {n}\")\nr.append('Écarter ces trois avis pour cette offre. Aucun lot autonome de comparaison hors ligne démontré. Admissibilité du fournisseur et de l’IA, dépôt et encaissement non vérifiés. Aucune offre envoyée. Réexaminer sur lot distinct ou demande rémunérée explicite de contrôle sur exports non sensibles avec critères de réception. Réutiliser alors la fiche SIRS si les pièces jointes font partie du périmètre.')\n(p/'decision.md').write_text('\\n\\n'.join(r))\nprint(len(r))"
+      ],
+      "inputs": [
+        "products/research/recette-fr-jan01/"
+      ],
+      "outputs": [
+        "products/research/recette-fr-jan01/decision.md"
+      ],
+      "mission_id": "FR-INDEPENDENT-DATA-RECETTE-JAN01"
+    },
+    "description": "Broker action during THINK-1798819621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179881962115",
+  "input_sha256": "ed0ff32bd68e7c42a95ed87faaa51a568675ed74d6b0ce69ae0b833d4afd2ac7"
+}
