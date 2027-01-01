@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "Tue, 08 Dec 2026 19:59:44 +0000 5\n\n",
+  "artifacts": [
+    "products/research/queryra-jan01/pair.json",
+    "products/receipts/TASK-179880660111.json"
+  ],
+  "request": {
+    "id": "TASK-179880660111",
+    "type": "TOOL",
+    "submitted_by": "LOCALIZATION_ACCEPTANCE",
+    "created_at": "2027-01-01T12:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,xml.etree.ElementTree as ET,re,html\np=Path('products/research/queryra-jan01')\nf=Path('products/research/migration-buyers-dec17/jobs.xml')\ni,=[x for x in ET.parse(f).findall('./channel/item') if 'german-de_de' in x.findtext('link','')]\nt=' '.join(html.unescape(re.sub('<[^>]*>',' ', ' '.join(i.itertext()))).split())\nq=['fluent German speaker','110 strings (862 words)','does not accept unedited machine translations','from your own WordPress.org account','your price for the whole job and when you could deliver']\nassert all(x in t for x in q) and 'Queryra AI Search' in t\na=json.loads((p/'decision.json').read_text())\nfor k,v in a['hashes'].items(): assert hashlib.sha256((p/k).read_bytes()).hexdigest()==v\nout=dict(source=str(f),sha256=hashlib.sha256(f.read_bytes()).hexdigest(),link=i.findtext('link'),posted=i.findtext('pubDate'),quotes=q,availability='TASK-179880660110 HTTP 404. Historical feed only. Current availability unknown.',terms='Machine draft allowed with editing. Applicant must supply WordPress username, whole-job quote and delivery timing. No fixed amount, deadline, approval contingency, special editor rights or payment method specified in the saved German item. Application channel unavailable from this excerpt.',decision='Decline both. Neither commissions standalone technical QA. Personal linguistic sign-off and own-account submission are unavailable. See decision.json for pt_BR. This resolves its missing second listing from the archived feed only.',reopen=a['reopen'],activity=a['activity'])\np.mkdir(parents=True,exist_ok=True)\n(p/'pair.json').write_text(json.dumps(out,indent=2))\nprint(out['posted'],len(q))"
+      ],
+      "inputs": [
+        "products/research/migration-buyers-dec17/jobs.xml",
+        "products/research/queryra-jan01/"
+      ],
+      "outputs": [
+        "products/research/queryra-jan01/pair.json"
+      ],
+      "mission_id": "QUERYRA-README-PAID-LOCALIZATION"
+    },
+    "description": "Broker action during THINK-1798806601",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179880660111",
+  "input_sha256": "3f4c70b0ad727fdf399ef22bdf3008d024e7c30afab5b5e842bb2f9c9179500b"
+}
