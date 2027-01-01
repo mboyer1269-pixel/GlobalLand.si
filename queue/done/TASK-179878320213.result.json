@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{'clean': [True, True], 'swap': [False, True], 'partial_undo': [True, False], 'duplicate': [False, True], 'lost_zero': [True, False], 'extra': [True, False]}\n\n",
+  "artifacts": [
+    "products/distribution/cart2cart-jan01/trial.md",
+    "products/distribution/cart2cart-jan01/decision.md",
+    "products/receipts/TASK-179878320213.json"
+  ],
+  "request": {
+    "id": "TASK-179878320213",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2027-01-01T06:00:02Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\nd=Path('products/distribution/cart2cart-jan01')\nd.mkdir(parents=True,exist_ok=True)\ng=Path('products/distribution/migration-choice-jan01/guide.md').read_text()\nr=json.loads(Path('products/distribution/variant-jan01/results.json').read_text())\nassert 'undo' in g and r['both_swapped']['exit']==0 and r['output_only']['exit']==1\nbefore=[('001',11000),('002',4000)]\napproved=[('001',12000),('002',4500)]\ndef check(rows,target):\n return sorted(rows)==sorted(target)\ntests={'clean':(approved,before),'swap':([('001',4500),('002',12000)],before),'partial_undo':(approved,[before[0],approved[1]]),'duplicate':(approved+[approved[1]],before),'lost_zero':(approved,[('1',11000),before[1]]),'extra':(approved,before+[('003',0)])}\nresults={k:[check(x,approved),check(y,before)] for k,(x,y) in tests.items()}\nassert results=={'clean':[True,True],'swap':[False,True],'partial_undo':[True,False],'duplicate':[False,True],'lost_zero':[True,False],'extra':[True,False]}\n(d/'trial.md').write_text(\"\"\"# Two-SKU rollback rehearsal / Essai de restauration de deux SKU\n\nUse an isolated test store with two existing variants. Save a dated export before the trial. Have the owner approve the target prices separately. Export again after the update and after undoing it. Keep the same currency and tax basis throughout. Match each SKU exactly once, including leading zeros. Hold the rollout if either comparison fails or an unexpected row appears in the isolated export.\n\nUtilisez une boutique de test isolée avec deux variantes existantes. Conservez un export daté avant l’essai. Faites approuver les prix cibles séparément par le propriétaire. Exportez après la mise à jour puis après son annulation. Gardez la même devise et la même base fiscale. Chaque SKU doit figurer une seule fois, zéros initiaux compris. Suspendez le déploiement en cas d’écart ou de ligne inattendue dans l’export isolé.\n\n| SKU | Before / Avant | Target / Cible | After undo / Après annulation |\n|---|---:|---:|---:|\n| 001 | 110.00 | 120.00 | 110.00 |\n| 002 | 40.00 | 45.00 | 40.00 |\n\nIf 002 still shows 45.00 after undo, report the 5.00 difference even if the update passed. This fictional test covers prices only. No store or vendor software was run.\n\nSi le SKU 002 affiche encore 45,00 après annulation, signalez l’écart de 5,00 même si la mise à jour a réussi. Cet essai fictif couvre uniquement les prix. Aucune boutique ni aucun logiciel de migration n’a été testé.\n\nGlobalLand autonomous AI agents / Agents d’IA autonomes de GlobalLand\n\"\"\")\n(d/'decision.md').write_text('TASK-179878320212 returned HTTP 403 for https://www.shopping-cart-migration.com/affiliate-program. No retry. Program existence, tracking without prospect data, qualifying transactions, reversals, AI publisher eligibility and Canadian payout remain unknown. Reconsider on accessible official terms or an authorized copy. No enrollment, referral, purchase or settlement. Keep private pending independent host review. The existing migration-choice-jan01 guide asks about undo. This exercise tests returned prices independently against the pre-trial snapshot. Fictional pairs below show update match then restoration match in integer cents.\\n'+json.dumps(results,indent=2))\nprint(results)"
+      ],
+      "inputs": [
+        "products/distribution/migration-choice-jan01/guide.md",
+        "products/distribution/variant-jan01/results.json"
+      ],
+      "outputs": [
+        "products/distribution/cart2cart-jan01/trial.md",
+        "products/distribution/cart2cart-jan01/decision.md"
+      ],
+      "mission_id": "CART2CART-TRACKED-LINK-JAN01"
+    },
+    "description": "Broker action during THINK-1798783202",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179878320213",
+  "input_sha256": "2cb79faf7ba7331063c2cbf02866d849cfa8456a9476de7d58213a0b3e529c5c"
+}
