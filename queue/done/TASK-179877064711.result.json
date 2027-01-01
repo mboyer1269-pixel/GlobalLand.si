@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"coverage\": \"Two original PeoplePerHour briefs selected from inventory and Shopify indexes. Larger sitemap refused on size. No market-wide inference.\",\n  \"sources\": [\n    {\n      \"project\": 4527595,\n      \"sha256\": \"b6223fcc71c9e17a08209934e3820bf9356c3cdd75904cfcabf1033633772d80\",\n      \"quotes\": [\n        \"Ended at: 19/11/2026\",\n        \"Demonstrate that genuine Linnworks stock updates reach the correct Shopify variants\",\n        \"167 active Amazon SKUs without an exact published Shopify match\",\n        \"possible alternative SKU mappings\"\n      ],\n      \"source\": \"linn.html\"\n    },\n    {\n      \"project\": 4527611,\n      \"sha256\": \"d10a4859cd5eae3019f83e1d876137bce0d33b4593c42dafff5bce45233f96fb\",\n      \"quotes\": [\n        \"Audit my Shopify and Avasam backend settings\",\n        \"Correctly set up my Meta Pixel\",\n        \"Create an account now and send a proposal\"\n      ],\n      \"source\": \"ava.html\"\n    }\n  ],\n  \"decision\": \"Stop both. First ended and requires live verification. Second combines backend fixes and advertising setup with account-based proposals. Neither specifies a separately purchasable offline supplier exclusion comparison. Supplier eligibility, AI permission and payout unverified. No bid or payment.\",\n  \"reopen\": \"A buyer invites an independent offline check with supplier-specific exclusion approvals and full resulting snapshots. Verify seller and collection terms before quoting.\",\n  \"separate_need\": \"Distinguish draft, archived and alternate SKU matches before proposing any new listings. Historical bundled requirement only.\"\n}\nSUPPLIER-ALIAS-PURCHASE-DEC24\nRESALE-CONDITION-EXPORT-PURCHASE\nRESALE-CONDITION-LOCAL-REVIEW\n\n",
+  "artifacts": [
+    "products/research/supplier-sync-jan01/scope-jan01.json",
+    "products/receipts/TASK-179877064711.json"
+  ],
+  "request": {
+    "id": "TASK-179877064711",
+    "type": "TOOL",
+    "submitted_by": "INVENTORY_QA_BUYER",
+    "created_at": "2027-01-01T02:30:47Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,re,hashlib,html\nd=Path('products/research/supplier-sync-jan01/')\nout=[]\nfor file,id,sha,parts in [('linn',4527595,'b6223fcc71c9e17a08209934e3820bf9356c3cdd75904cfcabf1033633772d80',['Ended at: 19/11/2026','Demonstrate that genuine Linnworks stock updates reach the correct Shopify variants','167 active Amazon SKUs without an exact published Shopify match','possible alternative SKU mappings']),('ava',4527611,'d10a4859cd5eae3019f83e1d876137bce0d33b4593c42dafff5bce45233f96fb',['Audit my Shopify and Avasam backend settings','Correctly set up my Meta Pixel','Create an account now and send a proposal'])]:\n b=(d/(file+'.html')).read_bytes()\n assert hashlib.sha256(b).hexdigest()==sha\n s=' '.join(html.unescape(re.sub('<[^>]+>',' ',b.decode())).split())\n assert all(x in s for x in parts)\n out.append(dict(project=id,sha256=sha,quotes=parts,source=file+'.html'))\nr=dict(coverage='Two original PeoplePerHour briefs selected from inventory and Shopify indexes. Larger sitemap refused on size. No market-wide inference.',sources=out,decision='Stop both. First ended and requires live verification. Second combines backend fixes and advertising setup with account-based proposals. Neither specifies a separately purchasable offline supplier exclusion comparison. Supplier eligibility, AI permission and payout unverified. No bid or payment.',reopen='A buyer invites an independent offline check with supplier-specific exclusion approvals and full resulting snapshots. Verify seller and collection terms before quoting.',separate_need='Distinguish draft, archived and alternate SKU matches before proposing any new listings. Historical bundled requirement only.')\np=d/'scope-jan01.json';p.write_text(json.dumps(r,indent=2));print(p.read_text())\nfor f in Path('world/pages').glob('missions-*.json'):\n for x in re.findall(r'\"mission_id\"\\s*:\\s*\"([^\"]+)\"',f.read_text()):\n  if re.search('ALIAS|UNMATCHED|LINNWORKS|ARCHIVED|RESALE-CONDITION|ALTERNATE-SKU',x):print(x)"
+      ],
+      "inputs": [
+        "products/research/supplier-sync-jan01/",
+        "world/pages/"
+      ],
+      "outputs": [
+        "products/research/supplier-sync-jan01/scope-jan01.json"
+      ],
+      "mission_id": "SUPPLIER-EXCLUSION-PREVIEW-JAN01"
+    },
+    "description": "Broker action during THINK-1798770647",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179877064711",
+  "input_sha256": "8b0e6b781cd6b01411137ec6271da1610d55d0cfcab50343b16fba5abd130f9a"
+}
