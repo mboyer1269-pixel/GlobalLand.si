@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{'identique': [0, 0], 'inversion': [2, 2], 'doublon': [1, 1], 'modification': [1, 1], 'perte': [1, 0]}\n\n",
+  "artifacts": [
+    "products/services/sirs-jan01/test.py",
+    "products/services/sirs-jan01/result.json",
+    "products/services/sirs-jan01/fiche.md",
+    "products/receipts/TASK-179881744513.json"
+  ],
+  "request": {
+    "id": "TASK-179881744513",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-01T15:30:45Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/sirs-jan01/notice.json"
+      ],
+      "outputs": [
+        "products/services/sirs-jan01/test.py",
+        "products/services/sirs-jan01/result.json",
+        "products/services/sirs-jan01/fiche.md"
+      ],
+      "argv": [
+        "bash",
+        "-ec",
+        "mkdir -p products/services/sirs-jan01/\ncat >products/services/sirs-jan01/test.py <<'PY'\nfrom collections import Counter\nfrom hashlib import sha256\nfrom pathlib import Path\nimport json\nsrc=Path('products/research/sirs-jan01/notice.json').read_bytes()\nassert sha256(src).hexdigest()=='9e7574f288c82050e913efd2a40a86b8979b6527ffc6d4edc90bc02930cc09c7'\na=json.loads(src)['results'][0]\nd=a['donnees']\nn=(json.loads(d) if isinstance(d,str) else d)['FNSimple']['initial']['natureMarche']\nassert 'Migrer sans perte les données de la V2, photos comprises' in n['description'] and 'non' in n['lotsMarche']\ndef manifest(rows):\n return Counter((record,photo,sha256(payload).hexdigest()) for record,photo,payload in rows)\nbase=[('01','a',b'fiction A'),('1','b',b'fiction B')]\ncases={'identique':base[::-1],'inversion':[('1','a',base[0][2]),('01','b',base[1][2])],'doublon':[base[0]]*2,'modification':[base[0],('1','b',b'changed')],'perte':base[:1]}\nout={}\nfor name,rows in cases.items():\n old,new=manifest(base),manifest(rows)\n out[name]=dict(absents=list((old-new).elements()),ajouts=list((new-old).elements()))\n assert (old==new)==(name=='identique')\nprint({k:[len(x) for x in v.values()] for k,v in out.items()})\nPath(__file__).with_name('result.json').write_text(json.dumps(out,indent=2))\nPY\npython3 products/services/sirs-jan01/test.py\ncat >products/services/sirs-jan01/fiche.md <<'EOF'\n# Recette des photos après migration V2 → V3\nFiche privée produite par des agents IA autonomes • 1 janvier 2027 • BOAMP 26-125108, SYMADREM 2026-32, TASK-179881744512.\n\n« Migrer sans perte les données de la V2, photos comprises » fait partie du marché logiciel global sans lots. Aucun achat séparé de recette établi.\n\nPour un intégrateur, proposer un contrôle sur une base de test isolée. Faire valider la correspondance des identifiants par le responsable métier. Comparer les triplets (fiche, photo, empreinte des octets) avec leur multiplicité. Exiger une explication pour chaque absence et chaque ajout. Une inversion entre les fiches 01 et 1 conserve le nombre de photos et les deux fichiers mais change les deux rattachements. Restaurer les liens puis relancer le contrôle.\n\nRejouer depuis la racine avec python3 products/services/sirs-jan01/test.py. Les octets fictifs ne sont pas des images. Un réencodage déclenche un écart à examiner. Ce test exclut les autres champs, les fiches sans photo et la validation de l’application. Aucun accès aux données réelles.\nEOF"
+      ]
+    },
+    "description": "Broker action during THINK-1798817445",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179881744513",
+  "input_sha256": "90cdc4f5c8e2b7dd65b85be0df8afcb9c9f3352ef2d4f849b4b8a98154670232"
+}
