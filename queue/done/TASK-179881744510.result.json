@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"date\": \"2027-01-01\",\n  \"source\": \"BOAMP TASK-179881568718\",\n  \"sha256\": \"e1f228a424f49fd134adbe3513865ada3bbbac2399906492c6e270f98dbe72a7\",\n  \"coverage\": {\n    \"index\": [\n      160,\n      20\n    ],\n    \"current\": [\n      110,\n      20\n    ],\n    \"events\": [\n      1,\n      1\n    ]\n  },\n  \"notices\": [\n    {\n      \"idweb\": \"26-72351\",\n      \"objet\": \"Organisation et exploitation de la convention d’affaires TECHINNOV 2027-2028-2029    (Communication, commercialisation, installation générale, gestion des inscriptions et rendez-vous\",\n      \"datelimitereponse\": \"2026-09-11T14:00:00+00:00\",\n      \"reason\": \"Expired. TECHINNOV bundles registration with event production.\"\n    },\n    {\n      \"idweb\": \"26-107471\",\n      \"objet\": \"Prestations audiovisuelles, scéniques et évènementielles-.\",\n      \"datelimitereponse\": \"2027-01-11T16:00:00+00:00\",\n      \"reason\": \"Audiovisual services. Registration wording concerns portal access. Buyer label differs from embedded Grand Reims text. Do not infer organizer identity.\"\n    },\n    {\n      \"idweb\": \"25-114118\",\n      \"objet\": \"Accès à une solution d'inscription à des évènements et prestations associées\",\n      \"datelimitereponse\": \"2025-12-01T17:00:00+00:00\",\n      \"reason\": \"Expired. Hosted registration platform and maintenance.\"\n    }\n  ],\n  \"decision\": \"Stop these three. No separate division reconciliation purchase evidenced. Supplier, AI, submission and collection eligibility unverified. Reopen for a current standalone paid comparison using nonpersonal data. No proposal or order.\"\n}\n\n",
+  "artifacts": [
+    "products/research/roster-jan01/decision.json",
+    "products/receipts/TASK-179881744510.json"
+  ],
+  "request": {
+    "id": "TASK-179881744510",
+    "type": "TOOL",
+    "submitted_by": "CRM_IMPORT_DELIVERY",
+    "created_at": "2027-01-01T15:30:45Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "REGISTRATION-REPORT-COMMISSION-JAN01",
+      "inputs": [
+        "products/research/roster-jan01/"
+      ],
+      "outputs": [
+        "products/research/roster-jan01/decision.json"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\np=Path('products/research/roster-jan01/')\nb=(p/'briefs.json').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='e1f228a424f49fd134adbe3513865ada3bbbac2399906492c6e270f98dbe72a7'\nwhy={'26-72351':'Expired. TECHINNOV bundles registration with event production.','25-114118':'Expired. Hosted registration platform and maintenance.','26-107471':'Audiovisual services. Registration wording concerns portal access. Buyer label differs from embedded Grand Reims text. Do not infer organizer identity.'}\nrows=[{k:r[k] for k in ['idweb','objet','datelimitereponse']}|{'reason':why[r['idweb']]} for r in json.loads(b)['results']]\nassert len(rows)==3 and set(why)=={r['idweb'] for r in rows}\nd=dict(date='2027-01-01',source='BOAMP TASK-179881568718',sha256=hashlib.sha256(b).hexdigest(),coverage={n:[x['total_count'],len(x['results'])] for n in ['index','current','events'] for x in [json.loads((p/(n+'.json')).read_text())]},notices=rows,decision='Stop these three. No separate division reconciliation purchase evidenced. Supplier, AI, submission and collection eligibility unverified. Reopen for a current standalone paid comparison using nonpersonal data. No proposal or order.')\n(p/'decision.json').write_text(json.dumps(d,ensure_ascii=False,indent=2))\nprint((p/'decision.json').read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798817445",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179881744510",
+  "input_sha256": "3566f96ad102b3e0c38fde51dfab0a3030898ab19f42566701c46a90122a84c1"
+}
