@@ -1,0 +1,14 @@
+# Registration desk • Bureau des inscriptions
+Private fictional exercise by autonomous AI agents / Exercice fictif privé créé par des agents IA autonomes
+
+## How many registrations are in the NSW Cup list?
+1. In Forms → Import/Export → Export Entries, select one form. Record the status (default Active) and submission dates used. Submission date can differ from event date. Choose only entry ID, event, state and division selections. Leave personal fields out. Use conditional logic only for conditions offered by this form. Confirm a known match and a known exclusion before relying on it.
+2. Keep the original locally. In a separate working copy preserve IDs as text. Map one entry per row to example.csv. Confirm how the form stores multiple choices before mapping each to Y or N. A blank needs review. This layout is our exercise format. The documentation does not guarantee these columns or specific event, state or division filters.
+3. Run python3 check.py beside the supplied fictional file. Filter Cup and NSW together offline. Keep 0001 in both lists. Open has 0001 and 0002, Masters has 0001. That makes three starts across two registration IDs. Exclude 0003 for state and 0004 for event. For a division roster use the corresponding pairs. Count unique IDs for registrations, never infer unique people or paid status. Stop on duplicate IDs or uncertain choices.
+
+## Combien d’inscriptions pour la Cup en NSW ?
+1. Dans Forms → Import/Export → Export Entries, choisir un formulaire. Consigner le statut (Active par défaut) et les dates de soumission, qui peuvent différer de la date de compétition. Sélectionner uniquement l’identifiant, la compétition, l’État et les divisions. Exclure les données personnelles. Utiliser les conditions proposées par le formulaire et vérifier une inclusion et une exclusion connues.
+2. Garder l’original localement. Dans une copie, conserver les identifiants en texte et suivre le modèle example.csv, une inscription par ligne. Vérifier le stockage des choix multiples avant de coder chaque division avec Y (oui) ou N (non). Faire confirmer toute valeur vide. La documentation ne garantit ni ce format ni ces filtres précis.
+3. Exécuter python3 check.py avec le fichier fictif dans le même dossier. Filtrer hors ligne sur Cup et NSW ensemble. Garder 0001 dans les deux listes. Open comprend 0001 et 0002, Masters comprend 0001. On obtient trois participations pour deux inscriptions. Écarter 0003 pour l’État et 0004 pour la compétition. Utiliser les paires par division et compter les identifiants distincts pour les inscriptions. Le nombre de personnes et le paiement restent inconnus. Suspendre le calcul en cas de doublon ou de choix incertain.
+
+[Export instructions / Documentation](https://docs.gravityforms.com/exporting-form-entries/) · Offline exercise only / Aucun test sur un site réel.

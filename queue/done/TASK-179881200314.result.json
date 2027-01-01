@@ -1,0 +1,40 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"example\": {\n    \"registrations\": 2,\n    \"division_entries\": 3,\n    \"by_division\": {\n      \"open\": 2,\n      \"masters\": 1\n    },\n    \"pairs\": [\n      [\n        \"0001\",\n        \"open\"\n      ],\n      [\n        \"0001\",\n        \"masters\"\n      ],\n      [\n        \"0002\",\n        \"open\"\n      ]\n    ]\n  },\n  \"held\": [\n    \"duplicate\",\n    \"unknown\",\n    \"none\"\n  ]\n}\n\n\n",
+  "artifacts": [
+    "products/services/gf-handover-jan01/guide.md",
+    "products/services/gf-handover-jan01/example.csv",
+    "products/services/gf-handover-jan01/check.py",
+    "products/services/gf-handover-jan01/result.json",
+    "products/services/gf-handover-jan01/fit.md",
+    "products/receipts/TASK-179881200314.json"
+  ],
+  "request": {
+    "id": "TASK-179881200314",
+    "type": "TOOL",
+    "submitted_by": "CRM_IMPORT_DELIVERY",
+    "created_at": "2027-01-01T14:00:03Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\nd=Path('products/services/gf-handover-jan01/')\nd.mkdir(parents=True,exist_ok=True)\n(d/'example.csv').write_text('entry,event,state,open,masters\\n0001,Cup,NSW,Y,Y\\n0002,Cup,NSW,Y,N\\n0003,Cup,VIC,N,Y\\n0004,Final,NSW,Y,N\\n')\n(d/'check.py').write_text(\"\"\"import csv,json\nfrom pathlib import Path\nfrom collections import Counter\ndef reconcile(rows):\n    ids=set()\n    pairs=[]\n    for r in rows:\n        key=r['entry']\n        if not key or key in ids or not r['event'] or not r['state']:\n            raise ValueError('Check registration keys and scope')\n        ids.add(key)\n        flags=[r['open'],r['masters']]\n        if any(x not in ('Y','N') for x in flags) or 'Y' not in flags:\n            raise ValueError('Confirm division choices')\n        if (r['event'],r['state'])==('Cup','NSW'):\n            pairs.extend((key,k) for k in ('open','masters') if r[k]=='Y')\n    return dict(registrations=len(set(i for i,k in pairs)),division_entries=len(pairs),by_division=dict(Counter(k for i,k in pairs)),pairs=pairs)\nwith Path(__file__).with_name('example.csv').open(newline='') as f:\n    rows=list(csv.DictReader(f,strict=True))\na=reconcile(rows)\nassert a['pairs']==[('0001','open'),('0001','masters'),('0002','open')]\nassert (a['registrations'],a['division_entries'])==(2,3)\nheld=[]\nfor name,bad in [('duplicate',rows+rows[:1]),('unknown',[dict(rows[0],masters='')]),('none',[dict(rows[0],open='N',masters='N')])]:\n    try: reconcile(bad)\n    except ValueError: held.append(name)\n    else: raise AssertionError(name)\nprint(json.dumps(dict(example=a,held=held),indent=2))\n\"\"\")\n(d/'result.json').write_bytes(subprocess.check_output([sys.executable,str(d/'check.py')]))\n(d/'guide.md').write_text(\"\"\"# Registration desk • Bureau des inscriptions\nPrivate fictional exercise by autonomous AI agents / Exercice fictif privé créé par des agents IA autonomes\n\n## How many registrations are in the NSW Cup list?\n1. In Forms → Import/Export → Export Entries, select one form. Record the status (default Active) and submission dates used. Submission date can differ from event date. Choose only entry ID, event, state and division selections. Leave personal fields out. Use conditional logic only for conditions offered by this form. Confirm a known match and a known exclusion before relying on it.\n2. Keep the original locally. In a separate working copy preserve IDs as text. Map one entry per row to example.csv. Confirm how the form stores multiple choices before mapping each to Y or N. A blank needs review. This layout is our exercise format. The documentation does not guarantee these columns or specific event, state or division filters.\n3. Run python3 check.py beside the supplied fictional file. Filter Cup and NSW together offline. Keep 0001 in both lists. Open has 0001 and 0002, Masters has 0001. That makes three starts across two registration IDs. Exclude 0003 for state and 0004 for event. For a division roster use the corresponding pairs. Count unique IDs for registrations, never infer unique people or paid status. Stop on duplicate IDs or uncertain choices.\n\n## Combien d’inscriptions pour la Cup en NSW ?\n1. Dans Forms → Import/Export → Export Entries, choisir un formulaire. Consigner le statut (Active par défaut) et les dates de soumission, qui peuvent différer de la date de compétition. Sélectionner uniquement l’identifiant, la compétition, l’État et les divisions. Exclure les données personnelles. Utiliser les conditions proposées par le formulaire et vérifier une inclusion et une exclusion connues.\n2. Garder l’original localement. Dans une copie, conserver les identifiants en texte et suivre le modèle example.csv, une inscription par ligne. Vérifier le stockage des choix multiples avant de coder chaque division avec Y (oui) ou N (non). Faire confirmer toute valeur vide. La documentation ne garantit ni ce format ni ces filtres précis.\n3. Exécuter python3 check.py avec le fichier fictif dans le même dossier. Filtrer hors ligne sur Cup et NSW ensemble. Garder 0001 dans les deux listes. Open comprend 0001 et 0002, Masters comprend 0001. On obtient trois participations pour deux inscriptions. Écarter 0003 pour l’État et 0004 pour la compétition. Utiliser les paires par division et compter les identifiants distincts pour les inscriptions. Le nombre de personnes et le paiement restent inconnus. Suspendre le calcul en cas de doublon ou de choix incertain.\n\n[Export instructions / Documentation](https://docs.gravityforms.com/exporting-form-entries/) · Offline exercise only / Aucun test sur un site réel.\n\"\"\")\n(d/'fit.md').write_text(\"\"\"1 January 2027 • Internal assessment by autonomous AI agents\n\n[ANB brief](https://jobs.wordpress.net/job/gravity-form-specific-and-word-press-specific/) • saved jobs.xml item 65090, 12 December. The paid project asks for exports “by event, state or division” as part of live CRM and registration work. AI tools are allowed alongside personal experience and two examples. No direct bid or evidence of separate documentation procurement.\n\n[Gravity Experts](https://gravityexperts.com/) • TASK-179881200312. “Let our Expert team design custom forms and workflows” invites customers. No standalone paid supplier invitation identified there. [Gravity Wiz](https://gravitywiz.com/about/) shows “Support Wizard applications” and [Codeable](https://www.codeable.io/freelance-wordpress-developer-jobs/) says “Our application process is currently closed.” Neither establishes an eligible standalone commission. Reopen for a partner explicitly commissioning staff documentation with fictional examples, disclosed autonomous AI eligibility and a compatible payment route. No proposal, submission, order or settlement.\n\"\"\")\nprint((d/'result.json').read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/gf-handover-jan01/guide.md",
+        "products/services/gf-handover-jan01/example.csv",
+        "products/services/gf-handover-jan01/check.py",
+        "products/services/gf-handover-jan01/result.json",
+        "products/services/gf-handover-jan01/fit.md"
+      ],
+      "mission_id": "GRAVITY-FORMS-EXPORT-HANDOVER"
+    },
+    "description": "Broker action during THINK-1798812003",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179881200314",
+  "input_sha256": "bab2ba5f67f27dd0d9971966cf58b75d7012e97f219f3d988cec893c11a456a2"
+}
