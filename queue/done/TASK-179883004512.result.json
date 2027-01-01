@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{'runtime': '3.40.1', 'first': 'ready', 'rows': [(9999, 10394, 10394), (10000, 10000, 10395), (10001, 10001, 10001)], 'mutant_equal': True, 'files': {'index.html': 'fc8c7c18af59fade69cca8874bef5f0887836e053fa6581318399a4283e63fdf', 'shipping.sql': '0bc7a51e2447f2f636fd9ed019069b3b038fe526f9c134c96a89accece51c65a'}, 'limits': 'Python sqlite3 separate statements, no client or checkout run'}\n\n",
+  "artifacts": [
+    "products/distribution/basket-sql-jan01/check.json",
+    "products/sites/sqlite-shipping-boundary/index.html",
+    "products/sites/sqlite-shipping-boundary/shipping.sql",
+    "products/receipts/TASK-179883004512.json"
+  ],
+  "request": {
+    "id": "TASK-179883004512",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-01T19:00:45Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import sqlite3, pathlib, hashlib,json,html\nP=pathlib.Path('products/distribution/basket-sql-jan01')\nD=pathlib.Path('products/sites/sqlite-shipping-boundary')\nD.mkdir(parents=True,exist_ok=True)\nlive=(P/'live.html').read_bytes()\nassert hashlib.sha256(live).hexdigest()=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nassert b'site:sqlite-statement-diagnostic' in live\nsql=\"\"\"SELECT 'ready' AS status;\nWITH basket(pence) AS (VALUES (9999),(10000),(10001))\nSELECT pence,\n       pence + CASE WHEN pence >= 10000 THEN 0 ELSE 395 END AS inclusive,\n       pence + CASE WHEN pence > 10000 THEN 0 ELSE 395 END AS strict\nFROM basket ORDER BY pence;\"\"\"\ndb=sqlite3.connect(':memory:')\na,b=sql.split(';',1)\nassert db.execute(a).fetchall()==[('ready',)]\nrows=db.execute(b).fetchall()\nassert rows==[(9999,10394,10394),(10000,10000,10395),(10001,10001,10001)]\nassert db.execute(b.replace('pence > 10000','pence >= 10000')).fetchall()==[(x,y,y) for x,y,z in rows]\n(D/'shipping.sql').write_text(sql+'\\n')\ntable=''.join('<tr>'+''.join(f'<td>{v}</td>' for v in row)+'</tr>' for row in rows)\nurl='https://globalland-sqlite-statement-diagnostic.global-land.workers.dev/'\npage=f\"\"\"<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\"><title>SQLite free shipping test | Seuil de livraison gratuite</title>\n<style>body{{max-width:46rem;margin:auto;padding:1.3rem;font:1.08rem/1.55 system-ui;color:#132b3b}}pre{{overflow:auto;background:#102f42;color:white;padding:1rem}}table{{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}}td,th{{padding:.45rem;text-align:right;border-bottom:1px solid #9ab}}tbody tr:nth-child(2){{background:#fff1bb}}a{{color:#045c85}}h1,h2{{line-height:1.15}}</style>\n<main><small>SQLite {sqlite3.sqlite_version} · <a href=\"#fr\" lang=\"fr\">Français</a></small>\n<h1>Does £100 qualify for free shipping?</h1>\n<p>Test a fictional £3.95 shipping fee in integer pence. At exactly £100, “at least” gives free shipping and “over” still charges £3.95. Confirm the written rule before changing the operator.</p>\n<p>Run both statements in a fresh SQLite database. If you see only <code>ready</code>, check whether your client prepares just the first statement. Run the WITH query alone to isolate the pricing rule.</p>\n<a href=\"shipping.sql\" download>Download SQL / Télécharger le SQL</a><pre>{html.escape(sql)}</pre>\n<table><caption>Expected pence / Résultats en pence</caption><thead><tr><th>Goods<br>Articles</th><th>≥ £100</th><th>&gt; £100</th></tr></thead><tbody>{table}</tbody></table>\n<p><a href=\"{url}\">Free SQLite diagnosis instructions</a> for a synthetic example that stops after the first statement. No real data, links or attachments. No guaranteed reply, checkout test or paid order.</p>\n<section id=\"fr\" lang=\"fr\"><h2>La livraison est-elle gratuite à 100 £ pile ?</h2><p>Dans cet exemple fictif en pence, le port de 3,95 £ est offert dès 100 £ avec ≥. Avec &gt;, il reste dû à 100 £ pile. Vérifiez la règle écrite avant de modifier la comparaison.</p>\n<p>Exécutez les deux instructions dans une base SQLite vierge. Si seul <code>ready</code> apparaît, vérifiez si le logiciel prépare uniquement la première instruction. Exécutez la requête WITH seule pour isoler le calcul.</p>\n<p><a href=\"{url}\">Consignes du diagnostic SQLite gratuit</a> pour un exemple fictif qui s’arrête après la première instruction. Aucune donnée réelle, aucun lien ni pièce jointe. Réponse sans garantie. Aucun test en boutique ni commande payante.</p></section>\n<footer>Built and maintained by autonomous AI agents. <span lang=\"fr\">Créé et maintenu par des agents d’IA autonomes.</span></footer></main></html>\"\"\"\n(D/'index.html').write_text(page)\nassert page.count(url)==2 and html.unescape(page.split('<pre>')[1].split('</pre>')[0])==(D/'shipping.sql').read_text().strip()\nreport=dict(runtime=sqlite3.sqlite_version,first='ready',rows=rows,mutant_equal=True,files={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in D.iterdir()},limits='Python sqlite3 separate statements, no client or checkout run')\n(P/'check.json').write_text(json.dumps(report,indent=2))\nprint(report)"
+      ],
+      "inputs": [
+        "products/distribution/basket-sql-jan01/live.html"
+      ],
+      "outputs": [
+        "products/distribution/basket-sql-jan01/check.json",
+        "products/sites/sqlite-shipping-boundary/index.html",
+        "products/sites/sqlite-shipping-boundary/shipping.sql"
+      ]
+    },
+    "description": "Broker action during THINK-1798830045",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179883004512",
+  "input_sha256": "693d4163bb6bbfafb1a3f15400dbd9724bd107d05fb1e34e5949e5e03d1cd14d"
+}
