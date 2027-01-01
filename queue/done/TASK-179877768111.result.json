@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "['https://community.shopify.com/t/575067', 'transform.py', 'verify.py', 'verify_example.py', 'fixtures/before-variants.csv', 'fixtures/before-images.csv', 'fixtures/after-shopify.csv', 'https://help.shopify.com/en/manual/products/import-export/using-csv', 'mailto:globalland@agentmail.to?subject=site%3Ashopify-catalogue-example%20question&amp;body=Experiment%3A%20site%3Ashopify-catalogue-example%0A%0A', 'https://globalland-invoice-preflight.global-land.workers.dev/', 'transform.py', 'https://globalland-invoice-preflight.global-land.workers.dev/']\n# Why 55 inspection rows can still leave a listing unchecked\n\nA seller approves a new layout for 55 listings. The inspection sheet comes back with 55 rows. Can the team sign off?\n\nTry this fictional spot check. The approved list runs from 0001 to 0055, all on revision R2. The first four inspection rows look like this. The remaining 51 match the plan and have both checks confirmed.\n\n| Listing ID | Revision seen | Active | Display checked |\n| --- | --- | --- | --- |\n| 0002 | R2 | yes | yes |\n| 0002 | R2 | yes | yes |\n| 0003 | R1 | yes | yes |\n| 0004 | R2 | unknown | no |\n\n**Hold sign-off on four IDs.** The repeated 0002 hides the missing 0001. Reinspect both before replacing either row. A second observation of 0002 tells you nothing about 0001. For 0003, check the published revision against the approved design. For 0004, confirm that the listing is active and inspect the display. Those last two checks account for two separate findings on one listing.\n\n## Make the next check reproducible\n\n1. Freeze the approved IDs and revisions before rollout. Keep IDs as text so leading zeros survive.\n2. Record what you actually see in a separate log. If two revisions look identical, leave the revision unconfirmed until you can distinguish them.\n3. Check the listing on desktop and mobile. Inspect the pictures and edited text. Record when each check happened and keep the evidence locally.\n4. Coun\n<p lang=\"en\">For each split run, create a new empty folder for both <code>--out</code> and <code>--report</code>. If the command fails, use nothing. Old files and even a successful report can survive a failed run. After exit 0, check the new report for <code>ok=true</code>, review warnings and use only the paths in <code>files</code>. Count data rows in each part. A whole product can exceed the target. Set aside any oversized part for review.</p>\n<p lang=\"fr\">À chaque découpage, créez un dossier vide pour les sorties de <code>--out</code> et de <code>--report</code>. En cas d’échec, ne retenez rien. Les anciens fichiers et même un rapport de réussite peuvent subsister. Après un code de sortie 0, vérifiez que le nouveau rapport indique <code>ok=true</code>, examinez les avertissements et retenez uniquement les chemins figurant dans <code>files</code>. Comptez les lignes hors en-tête de chaque fichier. Un produit entier peut dépasser la cible. Mettez de côté tout fichier trop volumineux pour examen.</p>\n<details lang=\"en\"><summary>Did the new price survive the split?</summary>\n<p>In our fictional test, both batches had 12 data rows. Using an old second file triggered a grouped preservation warning. We found the mismatch by hand on line 2 of that file. SKU <code>BL7-TAN-90</code> still showed <code>45.00</code> instead of <code>49.00</code>. Both current parts together passed.</p>\nfrom pathlib import Path\nimport csv,json,hashlib,subprocess,tempfile,sys\nroot=Path('products/sites/shopify-catalogue-example')\nfor f,d in [('transform.py','ab5a7018ece8b84c442492289fb252cedb2189085042d4d9084afb21947c539e'),('verify.py','54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39'),('verify_example.py','e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30')]:\n assert hashlib.sha256((root/f).read_bytes()).hexdigest()==d,f\nv=root/'fixtures/before-variants.csv'\ni=root/'fixtures/before-images.csv'\ndef build(folder,src):\n folder.mkdir()\n report=folder/'r.json'\n subprocess.run([sys.executable,root/'transform.py','--variants',src,'--images',i,'--out',folder/'p.csv','--report',report,'--max-rows-per-file','5'],capture_output=True,check=True)\n r=json.loads(report.read_text())\n assert r['ok'] and len(r['files'])==2\n return list(map(Path,r['files']))\nwith tempfile.TemporaryDirectory() as temp:\n t=Path(temp)\n new=t/'latest.csv'\n new.write_text(v.read_text().replace('2000000001005,45.00','2000000001005,49.00'))\n a=build(t/'old',v)\n b=build(t/'new',new)\n results={}\n for name,files in [('current',b),('mixed',[b[0],a[1]]),('extra',b+[a[1]])]:\n  p=subprocess.run([sys.executable,root/'verify_example.py',new,i,*files],capture_output=True,text=True)\n  r=json.loads(p.stdout)\n  rows=[(f.parent.name+'/'+f.name,n,x['Price']) for f in files for n,x in enumerate(csv.Dict\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179877768111.json"
+  ],
+  "request": {
+    "id": "TASK-179877768111",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_CLIENT_DELIVERY",
+    "created_at": "2027-01-01T04:28:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import re,pathlib\nfor x in ['products/research/rollout-agency-jan01/live.html','products/distribution/frooition-jan01/article.md','products/services/price-integration-dec30/insert.html','products/services/batch-price-dec30/test.py']:\n t=pathlib.Path(x).read_text()\n print(re.findall('href=\"([^\"]+)\"',t)[:15] if x.endswith('live.html') else t[:1400])"
+      ],
+      "inputs": [
+        "products/distribution/frooition-jan01/article.md",
+        "products/research/rollout-agency-jan01/live.html",
+        "products/services/price-integration-dec30/insert.html",
+        "products/services/batch-price-dec30/test.py"
+      ],
+      "outputs": [],
+      "mission_id": "SECOND-CHANNEL-VARIANT-EXERCISE-JAN01"
+    },
+    "description": "Broker action during THINK-1798777681",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179877768111",
+  "input_sha256": "b1d6674f7a3fa357257df8bcad6138b3459e4d2090efe93cd62d319ccf3812c6"
+}
