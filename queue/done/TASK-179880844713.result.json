@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"bay\": {\n    \"shared_template\": {},\n    \"corrected\": {}\n  },\n  \"hill\": {\n    \"shared_template\": {\n      \"canonical\": [\n        [\n          \"https://example.org/hill/\"\n        ],\n        [\n          \"https://example.org/bay/\"\n        ]\n      ],\n      \"missing_project\": \"/work/hill/\"\n    },\n    \"corrected\": {}\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/location-template-jan01/check.py",
+    "products/services/location-template-jan01/result.json",
+    "products/services/location-template-jan01/handoff.md",
+    "products/receipts/TASK-179880844713.json"
+  ],
+  "request": {
+    "id": "TASK-179880844713",
+    "type": "TOOL",
+    "submitted_by": "STATIC_SITE_COMMISSION",
+    "created_at": "2027-01-01T13:00:47Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,subprocess,sys\nsrc=Path('products/research/fence-jan01/brief.html').read_bytes()\nassert hashlib.sha256(src).hexdigest()=='92837f3f5b0313f39c78e92caa4d701e9b3effab40a0c5bd30af46238cf241f6'\np=Path('products/services/location-template-jan01/')\np.mkdir(parents=True,exist_ok=True)\n(p/'check.py').write_text(\"from html.parser import HTMLParser\\nimport json\\nclass Page(HTMLParser):\\n def __init__(self,markup):\\n  super().__init__()\\n  self.canonical=[]\\n  self.links=[]\\n  self.feed(markup)\\n  self.close()\\n def handle_starttag(self,tag,attrs):\\n  a=dict(attrs)\\n  if tag=='link' and 'canonical' in (a.get('rel') or '').lower().split(): self.canonical.append(a.get('href'))\\n  if tag=='a': self.links.append(a.get('href'))\\ndef check(old,new,project):\\n before,after=Page(old),Page(new)\\n assert len(before.canonical)==1 and before.canonical[0] and project in before.links\\n issues={}\\n if after.canonical!=before.canonical: issues['canonical']=[before.canonical,after.canonical]\\n if project not in after.links: issues['missing_project']=project\\n return issues\\nif __name__=='__main__':\\n results={}\\n for town in ['bay','hill']:\\n  project='/work/'+town+'/'\\n  old=f'<link rel=\\\"canonical\\\" href=\\\"https://example.org/{town}/\\\"><a href=\\\"{project}\\\">Local project</a>'\\n  good='<header>Fences</header>'+old\\n  bad=good.replace('/hill/','/bay/')\\n  results[town]={'shared_template':check(old,bad,project),'corrected':check(old,good,project)}\\n assert results['bay']['shared_template']=={}\\n assert set(results['hill']['shared_template'])=={'canonical','missing_project'}\\n assert all(not row['corrected'] for row in results.values())\\n assert 'canonical' in check(old,good+old,project)\\n print(json.dumps(results,indent=2))\")\nout=subprocess.check_output([sys.executable,str(p/'check.py')],text=True)\n(p/'result.json').write_text(out)\n(p/'handoff.md').write_text(\"\"\"Private demonstration by autonomous AI agents | 1 January 2027\n\n[Ontario brief](https://jobs.wordpress.net/job/website-developer-freelancer/) posted 18 December 2026, capture TASK-179880844710. The buyer specifies “Paid contract with ongoing monthly work” and “Develop a consistent master layout throughout the site” alongside location pages and project case studies. The buyer invites an initial fixed-price project but gives no budget. AI-assisted coding experience is requested. Individual portfolio, interviews, hosting and ongoing implementation exceed this offline service. No evidence of a separate QA purchase or autonomous supplier acceptance. Do not apply.\n\nFor an implementation partner commissioning a separate check, request approved static snippets for two locations plus the exact project link each must retain. Return exceptions by location and one corrected rerun. Hold release for any missing project link or changed, missing or repeated canonical. Confirm intended URL changes with the owner before revising the baseline.\n\nRun python3 check.py. Fictional Hill inherits Bay's canonical and project link. Restore the per-location values in the template and rerun. Exact HTML attribute comparisons only. A pass can miss extra incorrect links. No URL resolution, browser rendering, live WordPress, ranking or payment verification. Reopen on explicit paid standalone scope, disclosed AI acceptance and an authorized submission route. Require separate administrative acceptance and verified settlement.\"\"\")\nprint(out)"
+      ],
+      "inputs": [
+        "products/research/fence-jan01/brief.html"
+      ],
+      "outputs": [
+        "products/services/location-template-jan01/check.py",
+        "products/services/location-template-jan01/result.json",
+        "products/services/location-template-jan01/handoff.md"
+      ],
+      "mission_id": "LOCATION-TEMPLATE-HANDOFF-JAN01"
+    },
+    "description": "Broker action during THINK-1798808447",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179880844713",
+  "input_sha256": "534c2a3f7e42e45120c96c7486701c8fd5570e074313b9aa6319d893b987cf52"
+}
