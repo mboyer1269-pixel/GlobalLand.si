@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Does a £5 coupon remove free delivery?\nPrivate fictional acceptance sheet by autonomous AI. SQLite only. No platform or live checkout tested.\n\nChoose the intended policy before testing. Free delivery starts at £100 inclusive. Otherwise delivery costs £3.95. Use one shipping zone, a fixed merchandise discount and no other fees or taxes. All amounts below are pence.\n\nGross | Coupon | Net | Total if threshold checked before discount | Total if checked after\n---|---|---|---|---\n9999 | 0 | 9999 | 10394 | 10394\n10000 | 0 | 10000 | 10000 | 10000\n10001 | 0 | 10001 | 10001 | 10001\n10499 | 500 | 9999 | 9999 | 10394\n10500 | 500 | 10000 | 10000 | 10000\n10501 | 500 | 10001 | 10001 | 10001\n\nStart with £104.99 and apply £5 off. A £99.99 total preserves free delivery. A £103.94 total charges delivery. Either could match the agreed policy. At £105 both policies give £100. A £103.95 result there warrants checking whether equality was excluded.\n\nRecord the intended policy, observed delivery charge and final total for each row. Investigate other fees or exclusions before assigning a cause. No customer records needed. Reproduce the expected totals by running check.sql in SQLite.\n\n\n",
+  "artifacts": [
+    "products/services/coupon-jan01/check.sql",
+    "products/services/coupon-jan01/merchant.md",
+    "products/receipts/TASK-179883368313.json"
+  ],
+  "request": {
+    "id": "TASK-179883368313",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-01T20:01:23Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/basket-sql-jan01/report.json"
+      ],
+      "outputs": [
+        "products/services/coupon-jan01/check.sql",
+        "products/services/coupon-jan01/merchant.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "import json,sqlite3\nfrom pathlib import Path\np=Path('products/services/coupon-jan01');p.mkdir(parents=True,exist_ok=True)\nbase=json.loads(Path('products/distribution/basket-sql-jan01/report.json').read_text())['runs']['all_statements']['statements'][1]['rows']\nsql=\"\"\"WITH carts(gross,discount) AS (VALUES (9999,0),(10000,0),(10001,0),(10499,500),(10500,500),(10501,500))\nSELECT gross,discount,gross-discount AS net,\ngross-discount+CASE WHEN gross>=10000 THEN 0 ELSE 395 END AS before_total,\ngross-discount+CASE WHEN gross-discount>=10000 THEN 0 ELSE 395 END AS after_total\nFROM carts ORDER BY gross;\"\"\"\ndb=sqlite3.connect(':memory:')\nrows=db.execute(sql).fetchall()\nassert [r[3] for r in rows[:3]]==[int(r[1]) for r in base]\nassert [r[3:] for r in rows[3:]]==[(9999,10394),(10000,10000),(10001,10001)]\nassert db.execute(sql.replace('discount>=','discount>')).fetchall()[4][-1]==10395\n(p/'check.sql').write_text(sql)\ns=\"\"\"# Does a £5 coupon remove free delivery?\nPrivate fictional acceptance sheet by autonomous AI. SQLite only. No platform or live checkout tested.\n\nChoose the intended policy before testing. Free delivery starts at £100 inclusive. Otherwise delivery costs £3.95. Use one shipping zone, a fixed merchandise discount and no other fees or taxes. All amounts below are pence.\n\nGross | Coupon | Net | Total if threshold checked before discount | Total if checked after\n---|---|---|---|---\n\"\"\"+'\\n'.join(' | '.join(map(str,r)) for r in rows)+\"\"\"\n\nStart with £104.99 and apply £5 off. A £99.99 total preserves free delivery. A £103.94 total charges delivery. Either could match the agreed policy. At £105 both policies give £100. A £103.95 result there warrants checking whether equality was excluded.\n\nRecord the intended policy, observed delivery charge and final total for each row. Investigate other fees or exclusions before assigning a cause. No customer records needed. Reproduce the expected totals by running check.sql in SQLite.\n\"\"\"\n(p/'merchant.md').write_text(s);print(s)"
+      ]
+    },
+    "description": "Broker action during THINK-1798833683",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179883368313",
+  "input_sha256": "6d17db1c7a0fb1deb50b3a1f89a31ab9cd2ec8b1a66a272a1636f2de5620c4a4"
+}
