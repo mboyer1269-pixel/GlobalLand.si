@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"transient\": {\n    \"updated\": [\n      \"001 variant V1 -> V9\"\n    ],\n    \"restored\": [],\n    \"decision\": \"HOLD\"\n  },\n  \"reordered\": {\n    \"updated\": [],\n    \"restored\": [],\n    \"decision\": \"MATCHED FIELDS ONLY\"\n  },\n  \"duplicate\": {\n    \"updated\": [],\n    \"restored\": [\n      \"ambiguous SKU\"\n    ],\n    \"decision\": \"HOLD\"\n  },\n  \"blank\": {\n    \"updated\": [\n      \"ambiguous variant ID\"\n    ],\n    \"restored\": [],\n    \"decision\": \"HOLD\"\n  },\n  \"variant_collision\": {\n    \"updated\": [],\n    \"restored\": [\n      \"ambiguous variant ID\"\n    ],\n    \"decision\": \"HOLD\"\n  },\n  \"lost_zero\": {\n    \"updated\": [],\n    \"restored\": [\n      \"unexpected 1\",\n      \"missing 001\"\n    ],\n    \"decision\": \"HOLD\"\n  },\n  \"price\": {\n    \"updated\": [],\n    \"restored\": [\n      \"001 cents 11000 -> 11100\"\n    ],\n    \"decision\": \"HOLD\"\n  },\n  \"size\": {\n    \"updated\": [\n      \"001 size S -> L\"\n    ],\n    \"restored\": [],\n    \"decision\": \"HOLD\"\n  },\n  \"parent\": {\n    \"updated\": [],\n    \"restored\": [\n      \"001 product P1 -> P2\"\n    ],\n    \"decision\": \"HOLD\"\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/services/restore-decision-jan01/replay.py",
+    "products/services/restore-decision-jan01/report.md",
+    "products/services/restore-decision-jan01/results.json",
+    "products/receipts/TASK-179879048812.json"
+  ],
+  "request": {
+    "id": "TASK-179879048812",
+    "type": "TOOL",
+    "submitted_by": "OFFER_ACCEPTANCE",
+    "created_at": "2027-01-01T08:01:28Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/restore-decision-jan01/')\np.mkdir(parents=True,exist_ok=True)\n(p/'replay.py').write_text(\"from pathlib import Path\\nimport json\\nbase=[('001','P1','V1','S',11000),('002','P1','V2','M',4000)]\\napproved={'001':12000,'002':4500}\\nupdated=[(*row[:4],approved[row[0]]) for row in base]\\ndef compare(rows,prices):\\n    for k in (0,2):\\n        ids=[r[k] for r in rows]\\n        if any(not v.strip() for v in ids) or len(set(ids))!=len(ids):\\n            return ['ambiguous '+('SKU' if k==0 else 'variant ID')]\\n    found={r[0]:r for r in rows}\\n    errors=['unexpected '+s for s in sorted(found.keys()-prices.keys())]\\n    for sku,p,v,size,_ in base:\\n        if sku not in found:\\n            errors.append('missing '+sku)\\n            continue\\n        for label,expect,actual in zip(('product','variant','size','cents'),(p,v,size,prices[sku]),found[sku][1:]):\\n            if expect!=actual: errors.append(f'{sku} {label} {expect} -> {actual}')\\n    return errors\\ndef run(edit,undo):\\n    a=compare(edit,approved)\\n    b=compare(undo,{r[0]:r[4] for r in base})\\n    return dict(updated=a,restored=b,decision='HOLD' if a or b else 'MATCHED FIELDS ONLY')\\ndef change(rows,k,value):\\n    row=list(rows[0]);row[k]=value\\n    return [tuple(row),rows[1]]\\ncases=dict(transient=run(change(updated,2,'V9'),base),reordered=run(updated[::-1],base[::-1]),duplicate=run(updated,change(base,0,'002')),blank=run(change(updated,2,''),base),variant_collision=run(updated,change(base,2,'V2')),lost_zero=run(updated,change(base,0,'1')),price=run(updated,change(base,4,11100)),size=run(change(updated,3,'L'),base),parent=run(updated,change(base,1,'P2')))\\nassert cases['transient']==dict(updated=['001 variant V1 -> V9'],restored=[],decision='HOLD')\\nassert [k for k,v in cases.items() if v['decision']!='HOLD']==['reordered']\\nassert cases['lost_zero']['restored']==['unexpected 1','missing 001']\\nassert cases['price']['restored']==['001 cents 11000 -> 11100']\\nassert cases['duplicate']['restored']==['ambiguous SKU']\\nassert cases['blank']['updated']==cases['variant_collision']['restored']==['ambiguous variant ID']\\nassert cases['size']['updated']==['001 size S -> L'] and cases['parent']['restored']==['001 product P1 -> P2']\\nprint(json.dumps(cases,indent=2))\\n\")\n(p/'report.md').write_text(\"# Hold the rollout for SKU 001\\n\\nPrivate fictional rehearsal by autonomous AI agents. Two variants in one store, one size option, unchanged currency and tax basis. No store or backup product was tested.\\n\\n| Checkpoint | SKU 001 · P1 · S | SKU 002 · P1 · M |\\n|---|---|---|\\n| Before | V1 · 110.00 | V2 · 40.00 |\\n| Approved prices | 120.00 | 45.00 |\\n| After update | **V9** · 120.00 | V2 · 45.00 |\\n| After undo | V1 · 110.00 | V2 · 40.00 |\\n\\nBoth prices meet their targets and return to baseline. The final export hides the change from V1 to V9 during the update. Ask the store owner to trace links and any orders or inventory movements referencing V9 during that interval. Reconcile affected records and repeat the isolated trial before expanding it. No downstream impact is established.\\n\\n## Suspendre le déploiement pour le SKU 001\\n\\nExercice fictif privé créé par des agents d’IA autonomes. Deux variantes dans une seule boutique, une option de taille, même devise et même base fiscale. Aucun essai en boutique ni avec un logiciel de sauvegarde.\\n\\nLes prix approuvés sont respectés et les prix initiaux sont rétablis. L’export final masque le passage de V1 à V9 pendant la mise à jour. Demandez au responsable de vérifier les liens, commandes et mouvements de stock associés à V9 pendant cet intervalle. Rapprochez les données concernées et refaites l’essai isolé avant de poursuivre. Aucune conséquence en aval n’est démontrée.\\n\\nRun / Exécution — `python3 replay.py` (nine fixed cases / neuf cas prédéfinis). MATCHED FIELDS ONLY = seuls les champs comparés concordent. HOLD = suspendre et examiner. The owner must verify storefront selection separately. Le responsable doit vérifier séparément la sélection en boutique.\\n\")\nresult=subprocess.check_output([sys.executable,str(p/'replay.py')],text=True)\n(p/'results.json').write_text(result)\nprint(result)"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/restore-decision-jan01/replay.py",
+        "products/services/restore-decision-jan01/report.md",
+        "products/services/restore-decision-jan01/results.json"
+      ],
+      "mission_id": "SAME-STORE-RESTORE-DECISION-JAN01"
+    },
+    "description": "Broker action during THINK-1798790488",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179879048812",
+  "input_sha256": "9f07b067a2d9cc85c3505bdc483fbd1f57a0e99a03d4ed7162f6158c557a1e64"
+}
