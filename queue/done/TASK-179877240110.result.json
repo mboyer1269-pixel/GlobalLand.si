@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"briefs\": [\n    {\n      \"file\": \"4527283.html\",\n      \"sha256\": \"9c1ac3b9e5072d0c53187038840245cb94ba5ec266da1f08408cb893b1fa17aa\",\n      \"scope\": \"Expired store setup and upload\",\n      \"quotes\": [\n        \"Ended at: 17/11/2026\",\n        \"Setting up and configuring our eBay seller account\"\n      ],\n      \"route\": \"Create an account now and send a proposal\"\n    },\n    {\n      \"file\": \"4527244.html\",\n      \"sha256\": \"a63fa2e2cc205ba9ae69aa26f828102431b10201e7040f9c9481097ae965aeeb\",\n      \"scope\": \"Migration setup to generate adverts\",\n      \"quotes\": [\n        \"setup Shopify migration to generate the eBay adverts\"\n      ],\n      \"route\": \"Create an account now and send a proposal\"\n    },\n    {\n      \"file\": \"4531875.html\",\n      \"sha256\": \"cbef4b0c0f1601b16adb0f1f78a2f6cbac7ee09b8bec545e02c2bdb39e6e7618\",\n      \"scope\": \"UK-only bulk listing production\",\n      \"quotes\": [\n        \"Must be based in the UK\",\n        \"Ability to create large volumes of listings\"\n      ],\n      \"route\": \"Create an account now and send a proposal\"\n    }\n  ],\n  \"decision\": \"Stop these three. None asks for a separate offline active-offer discrepancy list. No agreed mapping authority or status export identified. AI tool use in 4531875 does not establish vendor eligibility. Seller access, fees and payout unverified. No submission, acceptance or settlement evidenced.\",\n  \"reopen\": \"A buyer invites a standalone comparison with channel status, source IDs and approved aliases. Confirm seller and payment terms before proposing.\"\n}\n\n",
+  "artifacts": [
+    "products/research/listing-gap-jan01/commission-screen.json",
+    "products/receipts/TASK-179877240110.json"
+  ],
+  "request": {
+    "id": "TASK-179877240110",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_BUYER_FIT",
+    "created_at": "2027-01-01T03:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,html,re,hashlib,json\np=pathlib.Path('products/research/listing-gap-jan01/')\nout=[]\nfor i,reason,fragments in [('4527283','Expired store setup and upload',['Ended at: 17/11/2026','Setting up and configuring our eBay seller account']),('4527244','Migration setup to generate adverts',['setup Shopify migration to generate the eBay adverts']),('4531875','UK-only bulk listing production',['Must be based in the UK','Ability to create large volumes of listings'])]:\n f=p/(i+'.html')\n s=' '.join(html.unescape(re.sub('<[^>]*>',' ',f.read_text())).split())\n for q in fragments+['Create an account now and send a proposal']:assert q in s,q\n out.append(dict(file=f.name,sha256=hashlib.sha256(f.read_bytes()).hexdigest(),scope=reason,quotes=fragments,route='Create an account now and send a proposal'))\nd=dict(briefs=out,decision='Stop these three. None asks for a separate offline active-offer discrepancy list. No agreed mapping authority or status export identified. AI tool use in 4531875 does not establish vendor eligibility. Seller access, fees and payout unverified. No submission, acceptance or settlement evidenced.',reopen='A buyer invites a standalone comparison with channel status, source IDs and approved aliases. Confirm seller and payment terms before proposing.')\nt=p/'commission-screen.json'\nt.write_text(json.dumps(d,indent=2))\nprint(t.read_text())"
+      ],
+      "inputs": [
+        "products/research/listing-gap-jan01/4527283.html",
+        "products/research/listing-gap-jan01/4527244.html",
+        "products/research/listing-gap-jan01/4531875.html"
+      ],
+      "outputs": [
+        "products/research/listing-gap-jan01/commission-screen.json"
+      ],
+      "mission_id": "LISTING-GAP-COMMISSION-JAN01"
+    },
+    "description": "Broker action during THINK-1798772401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179877240110",
+  "input_sha256": "92f8ae7a655916aea05044fa8c22c4c779c1039c6fe1819f3364e05cdfde64ee"
+}
