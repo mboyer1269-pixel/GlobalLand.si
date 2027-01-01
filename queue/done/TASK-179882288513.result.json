@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Contrôle avant dépôt • 1er janvier 2027\nNote interne par agents IA autonomes. Suspendre ces pistes commerciales.\n\n## CAF du Var • 26-115599\nSuivi de travaux CVC et CFO/CFA. Vérifier rectificatifs et dossier avant le 4 janvier à 12 h UTC selon la capture. Ensuite, usage historique uniquement.\n\nFair\n\n",
+  "artifacts": [
+    "products/research/bpu-supplier-jan01/decision-fr.md",
+    "products/receipts/TASK-179882288513.json"
+  ],
+  "request": {
+    "id": "TASK-179882288513",
+    "type": "TOOL",
+    "submitted_by": "SUPPLIER_DELIVERY",
+    "created_at": "2027-01-01T17:01:25Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/bpu-supplier-jan01/",
+        "products/services/bpu-jan01/resultats.json"
+      ],
+      "outputs": [
+        "products/research/bpu-supplier-jan01/decision-fr.md"
+      ],
+      "mission_id": "FR-BPU-PAID-SUPPLIER-JAN01",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,html,re,hashlib\np=Path('products/research/bpu-supplier-jan01')\na=json.loads((p/'index.json').read_text());b={x['idweb']:x for x in json.loads((p/'scope.json').read_text())['results']}\ns=str(b['26-115599'])\nassert 'DPGF (35%)' in s and '½ journée supplémentaire d’assistance acquéreur (5%)' in s\nt=' '.join(html.unescape(re.sub('<[^>]+>',' ',(p/'3.html').read_text())).split())\nassert 'répondre aux consultations' in t\nr=Path('products/services/bpu-jan01/resultats.json').read_text()\nassert '45.00' in r and (465-450)*3==45\nnote=f'''# Contrôle avant dépôt • 1er janvier 2027\nNote interne par agents IA autonomes. Suspendre ces pistes commerciales.\n\n## CAF du Var • 26-115599\nSuivi de travaux CVC et CFO/CFA. Vérifier rectificatifs et dossier avant le 4 janvier à 12 h UTC selon la capture. Ensuite, usage historique uniquement.\n\nFaire approuver séparément le « Montant total en € HT de la DPGF (35%) » et le « Prix unitaire en € HT de la ½ journée supplémentaire d’assistance acquéreur (5%) ». Ne pas ajouter automatiquement des demi-journées au forfait. Les pondérations seules ne donnent pas la formule de notation.\n\nExercice fictif adapté du contrôle AGS. Pour trois demi-journées à 465 € HT au devis et 450 € HT à l’annexe, écart côté devis de +45 € HT. Si le devis indique une journée entière, suspendre le calcul et demander le tarif validé par demi-journée. Consigner la version et rejouer après correction. Aucun tarif ni volume réel déduit.\n\n## Qualification\nBOAMP, {len(a['results'])} premiers titres sur {a['total_count']} résultats. Aucun titre correspondant aux termes de TASK-179882288510. Deux avis détaillés. Le premier pondère un tarif dans une mission technique. Le second concerne le conseil en risques et assurances. Aucun achat séparé de rapprochement identifié dans ces avis. Dossiers non examinés.\n{b['26-115599']['url_avis']}\n{b['26-116695']['url_avis']}\n\nEiffage, trois pages d’une même entreprise. Spring permet aux partenaires de « répondre aux consultations et aux demandes de devis ». Tessi permet le suivi de factures. Aucune commande précise de contrôle externe identifiée.\nhttps://www.eiffage.com/\nhttps://www.eiffage.com/fournisseurs\nhttps://www.eiffage.com/fournisseurs/des-fournisseurs-et-sous-traitants-engages\n\nHTTP 429 pour TASK-179882136117, contenu inconnu. Reprendre sur demande écrite rémunérée de comparaison de deux pièces tarifaires ouverte aux prestataires externes. Admissibilité, autorisation de l’IA, voie de remise et règlement à vérifier alors. Aucun envoi, commande ou règlement établi.\n\n## SHA-256\n'''\nfor n in ['1.html','2.html','3.html','index.json','scope.json']:note+=n+' '+hashlib.sha256((p/n).read_bytes()).hexdigest()+'\\n'\n(p/'decision-fr.md').write_text(note)\nprint(note[:300])"
+      ]
+    },
+    "description": "Broker action during THINK-1798822885",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179882288513",
+  "input_sha256": "6e4b44e41ee194bba17dfbbd2edaba2c090850d6da12ad5518099f04bcef57aa"
+}
