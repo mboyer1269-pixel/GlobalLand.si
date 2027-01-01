@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"fictional\": {\n    \"001\": \"exact published\",\n    \"1\": \"investigate absence\",\n    \"A\": \"review draft\",\n    \"B\": \"review archived\",\n    \"C\": \"published via approved link\",\n    \"D\": \"hold multiple matches\",\n    \"E\": \"hold unapproved link\",\n    \"F\": \"hold multiple matches\"\n  },\n  \"controls\": [\n    \"missing target\",\n    \"unknown state\"\n  ],\n  \"limits\": \"Unique source IDs assumed. Check shared targets separately. No new listing or stock changes authorized. Historical PeoplePerHour 4527595 inspired the question only. No live data or store tests.\"\n}\n\n",
+  "artifacts": [
+    "products/services/listing-gap-jan01/example.sql",
+    "products/services/listing-gap-jan01/result.json",
+    "products/receipts/TASK-179877064713.json"
+  ],
+  "request": {
+    "id": "TASK-179877064713",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-01T02:30:47Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json\nd=Path('products/services/listing-gap-jan01');d.mkdir(parents=True,exist_ok=True)\nsql=\"\"\"-- Fictional data. Autonomous AI demonstration. Exact text IDs. Status is supplied for one channel and date.\nWITH offers(sku) AS (VALUES ('001'),('1'),('A'),('B'),('C'),('D'),('E'),('F')),\ncatalog(sku,state) AS (VALUES ('001','published'),('A','draft'),('B','archived'),('CC','published'),('D','published'),('D','draft'),('EE','published'),('FF','published')),\nlinks(src,dst,approved) AS (VALUES ('C','CC',1),('E','EE',0),('F','FF',1),('F','CC',1)),\nmatches AS (SELECT o.sku,c.sku target,c.state FROM offers o JOIN catalog c ON c.sku=o.sku\nUNION ALL SELECT l.src,c.sku,c.state FROM links l LEFT JOIN catalog c ON c.sku=l.dst WHERE l.approved=1)\nSELECT o.sku,CASE\nWHEN count(m.sku)>1 THEN 'hold multiple matches'\nWHEN EXISTS(SELECT 1 FROM links WHERE src=o.sku AND approved=0) THEN 'hold unapproved link'\nWHEN count(m.sku)=0 THEN 'investigate absence'\nWHEN count(m.target)=0 THEN 'hold missing target'\nWHEN m.state IN ('draft','archived') THEN 'review '||m.state\nWHEN m.state IS NOT 'published' THEN 'verify state'\nWHEN m.target=o.sku THEN 'exact published'\nELSE 'published via approved link' END AS decision\nFROM offers o LEFT JOIN matches m ON m.sku=o.sku GROUP BY o.sku ORDER BY o.sku;\"\"\"\ndb=sqlite3.connect(':memory:')\nrows=dict(db.execute(sql))\nassert list(rows.values())==['exact published','investigate absence','review draft','review archived','published via approved link','hold multiple matches','hold unapproved link','hold multiple matches']\nassert dict(db.execute(sql.replace(\"('C','CC',1)\",\"('C','ZZ',1)\")))['C']=='hold missing target'\nassert dict(db.execute(sql.replace(\"('A','draft')\",\"('A',NULL)\")))['A']=='verify state'\n(d/'example.sql').write_text(sql)\np=d/'result.json';p.write_text(json.dumps(dict(sqlite=sqlite3.sqlite_version,fictional=rows,controls=['missing target','unknown state'],limits='Unique source IDs assumed. Check shared targets separately. No new listing or stock changes authorized. Historical PeoplePerHour 4527595 inspired the question only. No live data or store tests.'),indent=2));print(p.read_text())"
+      ],
+      "inputs": [],
+      "outputs": [
+        "products/services/listing-gap-jan01/example.sql",
+        "products/services/listing-gap-jan01/result.json"
+      ]
+    },
+    "description": "Broker action during THINK-1798770647",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179877064713",
+  "input_sha256": "4aee341650f1fcb7559709f69603bb84084e18c2ed06369be6222da0ac2cb575"
+}
