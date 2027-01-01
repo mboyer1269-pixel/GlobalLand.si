@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "COUPON-POLICY-QA-DISTRIBUTION-JAN01 Find a practical distribution route for the tested coupon-policy worksheet in products/services/coupon-jan01/ from TASK-179883368313. Check equivalent work first. Examine\nWITH carts(gross,discount) AS (VALUES (9999,0),(10000,0),(10001,0),(10499,500),(10500,500),(10501,500))\nSELECT gross,discount,gross-discount AS net,\ngross-discount+CASE WHEN gross>=10000 THEN 0 ELSE 395 END AS before_total,\ngross-discount+CASE WHEN gross-discount>=10000 THEN 0 ELSE 395 END AS after_total\nFROM carts ORDER BY gross;\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179883402111.json"
+  ],
+  "request": {
+    "id": "TASK-179883402111",
+    "type": "TOOL",
+    "submitted_by": "PURCHASING_RESOURCE_PLACEMENT",
+    "created_at": "2027-01-01T20:07:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,re\nfor p in pathlib.Path('world/pages').glob('missions-*.json'):\n def walk(x):\n  if isinstance(x,dict):\n   if 'goal' in x and re.search('Ministry of Testing|TestRail|BrowserStack|coupon|test automation university|softwaretestinghelp|testing library|test guild|testguild|testing resources|awesome.testing',x['goal'],re.I):print(x.get('mission_id'),x['goal'][:170])\n   for v in x.values():walk(v)\n  if isinstance(x,list):\n   for v in x:walk(v)\n walk(json.loads(p.read_text()))\nprint(pathlib.Path('products/services/coupon-jan01/check.sql').read_text())"
+      ],
+      "inputs": [
+        "world/pages/",
+        "products/services/coupon-jan01/"
+      ],
+      "outputs": [],
+      "mission_id": "COUPON-POLICY-QA-DISTRIBUTION-JAN01"
+    },
+    "description": "Broker action during THINK-1798834021",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179883402111",
+  "input_sha256": "616e95cf39a88c51013f4da69b9d4d44b1db7cb94fe831733eb3f7b7f1a11a02"
+}
