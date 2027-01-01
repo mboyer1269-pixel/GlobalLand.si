@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en-US">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<link rel="profile" href="http://gmpg.org/xfn/11" />
+	<link rel="pingback" href="https://www.webtoffee.com/xmlrpc.php" />
+		<link rel="preconnect" href="https://media.webtoffee.com" crossorigin>
+	<link rel="dns-prefetch" href="https://media.webtoffee.com">
+		
+	<script type="text/javascript" id="wt-webmcp-tools-js-after">( function () {
+    'use strict';
+
+    var restBase = "https:\/\/www.webtoffee.com\/wp-json\/webtoffee\/v1";
+    var productsUrl = "https:\/\/www.webtoffee.com\/wp-json\/wt-ucp\/v1\/products";
+    var catalogUrl = "https:\/\/www.webtoffee.com\/.well-known\/api-catalog";
+
+    function fetchJson( url ) {
+        return fetch( url, { headers: { Accept: 'application/json' } } ).then( function ( response ) {
+            return response.json().then( function ( body ) {
+                if ( ! response.ok ) {
+                    throw new Error( ( body && body.message ) || 'Request failed.' );
+                }
+                return body;
+            } );
+        } );
+    }
+
+    // Defined once and reused across every registration path below, so
+    // there's a single source of truth for the 4 tools instead of a
+    // separately maintained copy per API shape.
+    var allTools = [
+        {
+            name: 'get_webtoffee_pricing',
+            description: 'Get a description, current pricing, and license tiers for a WebToffee WordPress plugin by name or slug.',
+            inputSchema: {
+                type: 'object',
+                properties: {
+                    product: {
+                        type: 'string',
+                        description: 'Plugin name or slug, e.g. "Import Export Suite for WooCommerce".',
+                    },
+                },
+                required: [ 'product' ],
+            },
+            annotations: { readOnlyHint: true },
+            execute: function ( args ) {
+                return fetchJson( restBase + '/pricing?product=' + encodeURIComponent( args.product ) ).then( function ( data ) {
+                    return data.results
+                        .map( function ( item ) {
+                            var price = item.variable_pricing
+                                ? item.tiers
+                                    .map( function ( tier ) {
+                                        return tier.name + ': ' + tier.price;
+                                    } )
+                                    .join( ', ' )
+                                : item.price;
+                            var line = item.name + ' (' + item.url + ') — ' + price;
+
+                            if ( item.rating ) {
+                                line += '\nRating: ' + item.rating + '/5 (' + item.rating_count + ' review' + ( item.rating_count === 1 ? '' : 's' ) + ')';
+                            }
+
+                            if ( item.description ) {
+                                line += '\n' + item.description;
+                            }
+
+                            return line;
+                        } )
+                        .join( '\n\n' );
+                } );
+            },
+        },
+        {
+            name: 'get_webtoffee_changelog',
+            description: 'Get the latest changelog entries for a WebToffee WordPress plugin by name or slug.',
+            inputSchema: {
+                type: 'object',
+                properties: {
+                    product: {
+                        type: 'string',
+                        description: 'Plugin name or slug, e.g. "PDF Invoices for WooCommerce".',
+                    },
+                },
+                required: [ 'product' ],
+            },
+            annotations: { readOnlyHint: true },
+            execute: function ( args ) {
+                return fetchJson( restBase + '/changelog?product=' + encodeURIComponent( args.product ) ).then( function ( item ) {
+                    return item.name + ' (' + item.url + ')\n' + item.changelog;
+                } );
+            },
+        },
+        {
+            name: 'get_webtoffee_products',
+            description: 'Browse WebToffee published WordPress/WooCommerce plugins with pricing and checkout links. Use this to discover products by category or keyword; use get_webtoffee_pricing to look up one specific plugin by name.',
+            inputSchema: {
+                type: 'object',
+                properties: {},
+            },
+            annotations: { readOnlyHint: true },
+            execute: function () {
+                return fetchJson( productsUrl ).then( function ( data ) {
+                    return data.products
+                        .map( function ( item ) {
+                            var price = item.variants
+                                ? item.variants
+                                    .map( function ( variant ) {
+                                        return variant.name + ': ' + variant.price + ( item.currency ? ' ' + item.currency : '' );
+                                    } )
+                                    .join( ', ' )
+                                : item.price
+                                    ? item.price + ( item.currency ? ' ' + item.currency : '' )
+                                    : 'Price unavailable';
+                            var line = item.name + ' (' + item.url + ') — ' + price;
+
+                            if ( item.summary ) {
+                                line += '\n' + item.summary;
+                            }
+
+                            if ( item.checkout_url ) {
+                                line += '\nCheckout: ' + item.checkout_url;
+                            }
+
+                            return line;
+                        } )
+                        .join( '\n\n' );
+                } );
+            },
+        },
+        {
+            name: 'get_webtoffee_api_catalog',
+            description: 'List the public API endpoints WebToffee exposes for agents (RFC 8288 API catalog), with a short description of what each endpoint returns.',
+            inputSchema: {
+                type: 'object',
+                properties: {},
+            },
+            annotations: { readOnlyHint: true },
+            execute: function () {
+                return fetchJson( catalogUrl ).then( function ( catalog ) {
+                    var lines = [];
+
+                    ( catalog.linkset || [] ).forEach( function ( set ) {
+                        ( set.item || [] ).forEach( function ( item ) {
+                            lines.push( ( item.title ? item.title + ': ' : '' ) + item.href );
+                        } );
+                    } );
+
+                    return lines.length ? lines.join( '\n' ) : 'No API endpoints are currently listed.';
+                } );
+            },
+        },
+    ];
+    var tools = allTools;
+
+    /*
+     * Registers into every distinct modelContext object found, not just
+     * whichever of navigator/document resolves first. Every isitagentready
+     * scan result seen so far — pass or fail — reads "via
+     * navigator.modelContext" specifically. An earlier version here used
+     * `document.modelContext || navigator.modelContext`, which would
+     * register only on document if a checker's shim ever exposes
+     * navigator and document as two distinct objects — landing the
+     * registration on the one that isn't actually read. Registering into
+     * both, deduped per object via a WeakSet so a context already
+     * registered isn't retried, removes that gap regardless of which
+     * object the checker reads from.
+     */
+    function getWebMCPContexts() {
+        var ctxs = [];
+        if ( typeof navigator !== 'undefined' && navigator.modelContext ) {
+            ctxs.push( navigator.modelContext );
+        }
+        if ( typeof document !== 'undefined' && document.modelContext && document.modelContext !== navigator.modelContext ) {
+            ctxs.push( document.modelContext );
+        }
+        return ctxs;
+    }
+
+    var registeredContexts = new WeakSet();
+
+    function registerAllTools( modelContext ) {
+        if ( typeof modelContext.registerTool !== 'function' ) {
+            return Promise.resolve( 0 );
+        }
+
+        var register = modelContext.registerTool.bind( modelContext );
+
+        return Promise.all(
+            tools.map( function ( tool ) {
+                return Promise.resolve()
+                    .then( function () {
+                        return register( tool );
+                    } )
+                    .then( function () {
+                        return true;
+                    } )
+                    .catch( function ( error ) {
+                        console.error( '[webmcp] could not register "' + tool.name + '":', error instanceof Error ? error.message : error );
+                        return false;
+                    } );
+            } )
+        ).then( function ( results ) {
+            var successCount = results.filter( Boolean ).length;
+            if ( successCount > 0 ) {
+                console.log( 'WebMCP: registered ' + successCount + ' of ' + tools.length + ' tools' );
+            }
+            return successCount;
+        } );
+    }
+
+    var webMCPStartedAt = Date.now();
+    var webMCPTimer;
+    function pollWebMCP() {
+        var newContexts = getWebMCPContexts().filter( function ( ctx ) {
+            return ! registeredContexts.has( ctx ) && typeof ctx.registerTool === 'function';
+        } );
+
+        newContexts.forEach( function ( ctx ) {
+            registeredContexts.add( ctx );
+            registerAllTools( ctx ).then( function ( successCount ) {
+                if ( 0 === successCount ) {
+                    registeredContexts.delete( ctx ); // allow retrying against this context later
+                }
+            } );
+        } );
+
+        var elapsed = Date.now() - webMCPStartedAt;
+        if ( elapsed >= 60000 ) {
+            return;
+        }
+        // Keeps polling for the full window even after registering into
+        // every context currently visible — a checker's shim could still
+        // expose a second, later-appearing context (e.g. document after
+        // navigator), and the WeakSet above makes re-checking already-
+        // registered contexts on every tick effectively free.
+        var nextDelay = elapsed < 3000 ? 100 : ( elapsed < 10000 ? 500 : 2000 );
+        webMCPTimer = setTimeout( pollWebMCP, nextDelay );
+    }
+    pollWebMCP();
+} )();</script>
+<meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
+
+	<!-- This site is optimized with the Yoast SEO Premium plugin v29.1 (Yoast SEO v29.1) - https://yoast.com/product/yoast-seo-premium-wordpress/ -->
+	<title>WebToffee Affiliate Program</title>
+<link data-rocket-prefetch href="https://www.googletagmanager.com" rel="dns-prefetch">
+<link data-rocket-prefetch href="https://js.stripe.com" rel="dns-prefetch">
+<link data-rocket-prefetch href="https://code.tidio.co" rel="dns-prefetch">
+<link data-rocket-prefetch href="https://challenges.cloudflare.com" rel="dns-prefetch"><link rel="preload" data-rocket-preload as="image" href="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/affiliate/hero-image.svg" fetchpriority="high">
+	<meta name="description" content="Become an affiliate partner with us and earn 30% of all the sales you help us generate. Promote plugins used by millions of users." />
+	<link rel="canonical" href="https://www.webtoffee.com/affiliates/" />
+	<meta property="og:locale" content="en_US" />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="WebToffee Affiliate Program" />
+	<meta property="og:description" content="Become an affiliate partner with us and earn 30% of all the sales you help us generate. Promote plugins used by millions of users." />
+	<meta property="og:url" content="https://www.webtoffee.com/affiliates/" />
+	<meta property="og:site_name" content="WebToffee" />
+	<meta property="og:image" content="https://www.webtoffee.com/wp-content/uploads/2018/10/webtoffee-logo.png" />
+	<meta property="og:image:width" content="202" />
+	<meta property="og:image:height" content="24" />
+	<meta property="og:image:type" content="image/png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:site" content="@WebToffee" />
+	<meta name="twitter:label1" content="Est. reading time" />
+	<meta name="twitter:data1" content="4 minutes" />
+	<script type="application/ld+json" class="yoast-schema-graph">{"@context":"https:\/\/schema.org","@graph":[{"@type":"WebPage","@id":"https:\/\/www.webtoffee.com\/affiliates\/","url":"https:\/\/www.webtoffee.com\/affiliates\/","name":"WebToffee Affiliate Program","isPartOf":{"@id":"https:\/\/www.webtoffee.com\/#website"},"datePublished":"2021-08-02T17:47:59+00:00","dateModified":"2025-08-06T08:54:22+00:00","description":"Become an affiliate partner with us and earn 30% of all the sales you help us generate. Promote plugins used by millions of users.","breadcrumb":{"@id":"https:\/\/www.webtoffee.com\/affiliates\/#breadcrumb"},"inLanguage":"en-US","potentialAction":[{"@type":"ReadAction","target":["https:\/\/www.webtoffee.com\/affiliates\/"]}]},{"@type":"BreadcrumbList","@id":"https:\/\/www.webtoffee.com\/affiliates\/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https:\/\/www.webtoffee.com\/"},{"@type":"ListItem","position":2,"name":"Affiliate"}]},{"@type":"WebSite","@id":"https:\/\/www.webtoffee.com\/#website","url":"https:\/\/www.webtoffee.com\/","name":"WebToffee","description":"The Best WordPress and WooCommerce Plugins for Your Website","publisher":{"@id":"https:\/\/www.webtoffee.com\/#organization"},"potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https:\/\/www.webtoffee.com\/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"en-US"},{"@type":"Organization","@id":"https:\/\/www.webtoffee.com\/#organization","name":"WebToffee","url":"https:\/\/www.webtoffee.com\/","logo":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/www.webtoffee.com\/#\/schema\/logo\/image\/","url":"https:\/\/www.webtoffee.com\/wp-content\/uploads\/2021\/04\/webtoffee-logo.png","contentUrl":"https:\/\/www.webtoffee.com\/wp-content\/uploads\/2021\/04\/webtoffee-logo.png","width":691,"height":78,"caption":"WebToffee"},"image":{"@id":"https:\/\/www.webtoffee.com\/#\/schema\/logo\/image\/"},"sameAs":["https:\/\/www.facebook.com\/WebToffee","https:\/\/x.com\/WebToffee","https:\/\/www.youtube.com\/@WebToffee","https:\/\/uk.linkedin.com\/company\/webtoffee","https:\/\/www.wikidata.org\/wiki\/Q139621750","https:\/\/profiles.wordpress.org\/webtoffee\/#content-plugins"]}]}</script>
+	<!-- / Yoast SEO Premium plugin. -->
+
+
+<link rel='dns-prefetch' href='//challenges.cloudflare.com' />
+<link rel='dns-prefetch' href='//js.stripe.com' />
+
+<link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://www.webtoffee.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.webtoffee.com%2Faffiliates%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://www.webtoffee.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.webtoffee.com%2Faffiliates%2F&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
+
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+
+<link data-minify="1" rel='stylesheet' id='edd-blocks-css' href='https://www.webtoffee.com/wp-content/cache/min/1/wp-content/plugins/easy-digital-downloads/includes/blocks/assets/css/edd-blocks.css?ver=1798614628' media='all' />
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link data-minify="1" rel='stylesheet' id='edd-recurring-css' href='https://www.webtoffee.com/wp-content/cache/min/1/wp-content/plugins/edd-recurring/assets/css/styles.css?ver=1798614634' media='all' />
+<link rel='stylesheet' id='ivory-search-styles-css' href='https://www.webtoffee.com/wp-content/plugins/add-search-to-menu/public/css/ivory-search.min.css' media='all' />
+<link data-minify="1" rel='stylesheet' id='style-css' href='https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/style.css?ver=1798614628' media='all' />
+<link data-minify="1" rel='stylesheet' id='commonstyles-css' href='https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/assets/css/common-style.css?ver=1798614635' media='all' />
+<link data-minify="1" rel='stylesheet' id='updatedmegamenustyle-css' href='https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/assets/css/updated-mega-menu.css?ver=1798614628' media='all' />
+<link data-minify="1" rel='stylesheet' id='affiliatestyles-css' href='https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/assets/css/affiliate-styles.css?ver=1798615280' media='all' />
+<link rel='stylesheet' id='bootstrapcss-css' href='https://www.webtoffee.com/wp-content/themes/webtoffee/assets/bootstrap/css/bootstrap.min.css' media='all' />
+<link data-minify="1" rel='stylesheet' id='eddstyles-css' href='https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/assets/css/edd-styles.css?ver=1798614631' media='all' />
+<style id="rocket-lazyload-inline-css">
+.rll-youtube-player{position:relative;padding-bottom:56.23%;height:0;overflow:hidden;max-width:100%;}.rll-youtube-player:focus-within{outline: 2px solid currentColor;outline-offset: 5px;}.rll-youtube-player iframe{position:absolute;top:0;left:0;width:100%;height:100%;z-index:100;background:0 0}.rll-youtube-player img{bottom:0;display:block;left:0;margin:auto;max-width:100%;width:100%;position:absolute;right:0;top:0;border:none;height:auto;-webkit-transition:.4s all;-moz-transition:.4s all;transition:.4s all}.rll-youtube-player img:hover{-webkit-filter:brightness(75%)}.rll-youtube-player .play{height:100%;width:100%;left:0;top:0;position:absolute;background:url(https://www.webtoffee.com/wp-content/plugins/wp-rocket/assets/img/youtube.png) no-repeat center;background-color: transparent !important;cursor:pointer;border:none;}
+/*# sourceURL=rocket-lazyload-inline-css */
+</style>
+<script id="webtoffee-cookie-consent-js-extra">
+var _wccConfig = {"_ipData":[],"_assetsURL":"https://www.webtoffee.com/wp-content/plugins/webtoffee-cookie-consent/lite/frontend/images/","_publicURL":"https://www.webtoffee.com","_categories":[{"name":"Necessary","slug":"necessary","isNecessary":true,"ccpaDoNotSell":true,"cookies":[{"cookieID":"wt_consent","domain":"www.webtoffee.com","provider":""},{"cookieID":"m","domain":"m.stripe.com","provider":"stripe.com"},{"cookieID":"__stripe_mid","domain":".www.webtoffee.com","provider":"stripe.com"},{"cookieID":"__stripe_sid","domain":".www.webtoffee.com","provider":"stripe.com"},{"cookieID":"_zendesk_session","domain":"webtoffee.zendesk.com","provider":"zendesk.com|edge.quantserve.com/quant.js"},{"cookieID":"__cf_bm","domain":".webtoffee.zendesk.com","provider":"cloudflare.com"},{"cookieID":"_cfuvid","domain":".webtoffee.zendesk.com","provider":""},{"cookieID":"_gh_sess","domain":"github.com","provider":"github.com"}],"active":true,"defaultConsent":{"gdpr":true,"ccpa":true},"foundNoCookieScript":false},{"name":"Functional","slug":"functional","isNecessary":false,"ccpaDoNotSell":true,"cookies":[{"cookieID":"yt-remote-connected-devices","domain":"youtube.com","provider":"youtube.com"},{"cookieID":"ytidb::LAST_RESULT_ENTRY_KEY","domain":"youtube.com","provider":"youtube.com"},{"cookieID":"yt-remote-device-id","domain":"youtube.com","provider":"youtube.com"},{"cookieID":"yt-remote-session-name","domain":"youtube.com","provider":"youtube.com"},{"cookieID":"yt-remote-fast-check-period","domain":"youtube.com","provider":"youtube.com"},{"cookieID":"yt-remote-session-app","domain":"youtube.com","provider":"youtube.com"},{"cookieID":"yt-remote-cast-available","domain":"youtube.com","provider":"youtube.com"},{"cookieID":"yt-remote-cast-installed","domain":"youtube.com","provider":"youtube.com"}],"active":true,"defaultConsent":{"gdpr":false,"ccpa":false},"foundNoCookieScript":false},{"name":"Analytics","slug":"analytics","isNecessary":false,"ccpaDoNotSell":true,"cookies":[{"cookieID":"_ga","domain":".webtoffee.com","provider":"google-analytics.com|googletagmanager.com/gtag/js"},{"cookieID":"_ga_*","domain":".webtoffee.com","provider":"google-analytics.com|googletagmanager.com/gtag/js"}],"active":true,"defaultConsent":{"gdpr":false,"ccpa":false},"foundNoCookieScript":false},{"name":"Performance","slug":"performance","isNecessary":false,"ccpaDoNotSell":true,"cookies":[],"active":true,"defaultConsent":{"gdpr":false,"ccpa":false},"foundNoCookieScript":false},{"name":"Advertisement","slug":"advertisement","isNecessary":false,"ccpaDoNotSell":true,"cookies":[{"cookieID":"_gcl_au","domain":".webtoffee.com","provider":"googletagmanager.com"},{"cookieID":"test_cookie","domain":".doubleclick.net","provider":"doubleclick.net"},{"cookieID":"YSC","domain":".youtube.com","provider":"youtube.com"},{"cookieID":"VISITOR_INFO1_LIVE","domain":".youtube.com","provider":"youtube.com"},{"cookieID":"VISITOR_PRIVACY_METADATA","domain":".youtube.com","provider":"youtube.com"}],"active":true,"defaultConsent":{"gdpr":false,"ccpa":false},"foundNoCookieScript":false},{"name":"Others","slug":"others","isNecessary":false,"ccpaDoNotSell":true,"cookies":[{"cookieID":"_octo","domain":"github.com","provider":""},{"cookieID":"logged_in","domain":"github.com","provider":""},{"cookieID":"__Secure-ROLLOUT_TOKEN","domain":".youtube.com","provider":""},{"cookieID":"__Secure-YEC","domain":".youtube.com","provider":""}],"active":true,"defaultConsent":{"gdpr":false,"ccpa":false},"foundNoCookieScript":false}],"_activeLaw":"gdpr","_rootDomain":"","_block":"1","_showBanner":"1","_bannerConfig":{"GDPR":{"settings":{"type":"classic","position":"bottom","applicableLaw":"gdpr","preferenceCenter":"push-down","selectedRegion":"EU","consentExpiry":365,"shortcodes":[{"key":"wcc_readmore","content":"\u003Ca href=\"#\" class=\"wcc-policy\" aria-label=\"Cookie Policy\" target=\"_blank\" rel=\"noopener\" data-tag=\"readmore-button\"\u003ECookie Policy\u003C/a\u003E","tag":"readmore-button","status":false,"attributes":{"rel":"nofollow","target":"_blank"}},{"key":"wcc_show_desc","content":"\u003Cbutton class=\"wcc-show-desc-btn\" data-tag=\"show-desc-button\" aria-label=\"Show more\"\u003EShow more\u003C/button\u003E","tag":"show-desc-button","status":true,"attributes":[]},{"key":"wcc_hide_desc","content":"\u003Cbutton class=\"wcc-show-desc-btn\" data-tag=\"hide-desc-button\" aria-label=\"Show less\"\u003EShow less\u003C/button\u003E","tag":"hide-desc-button","status":true,"attributes":[]},{"key":"wcc_category_toggle_label","content":"[wcc_{{status}}_category_label] [wcc_preference_{{category_slug}}_title]","tag":"","status":true,"attributes":[]},{"key":"wcc_enable_category_label","content":"Enable","tag":"","status":true,"attributes":[]},{"key":"wcc_disable_category_label","content":"Disable","tag":"","status":true,"attributes":[]},{"key":"wcc_video_placeholder","content":"\u003Cdiv class=\"video-placeholder-normal\" data-tag=\"video-placeholder\" id=\"[UNIQUEID]\"\u003E\u003Cp class=\"video-placeholder-text-normal\" data-tag=\"placeholder-title\"\u003EPlease accept {category} cookies to access this content\u003C/p\u003E\u003C/div\u003E","tag":"","status":true,"attributes":[]},{"key":"wcc_enable_optout_label","content":"Enable","tag":"","status":true,"attributes":[]},{"key":"wcc_disable_optout_label","content":"Disable","tag":"","status":true,"attributes":[]},{"key":"wcc_optout_toggle_label","content":"[wcc_{{status}}_optout_label] [wcc_optout_option_title]","tag":"","status":true,"attributes":[]},{"key":"wcc_optout_option_title","content":"Do Not Sell or Share My Personal Information","tag":"","status":true,"attributes":[]},{"key":"wcc_optout_close_label","content":"Close","tag":"","status":true,"attributes":[]}],"bannerEnabled":true,"consentDetails":{"dateFormat":"d/m/Y H:i:s"},"closeButtonAction":"reject"},"behaviours":{"reloadBannerOnAccept":false,"loadAnalyticsByDefault":false,"animations":{"onLoad":"animate","onHide":"sticky"}},"config":{"revisitConsent":{"status":true,"tag":"revisit-consent","position":"bottom-left","meta":{"url":"#"},"styles":[],"elements":{"title":{"type":"text","tag":"revisit-consent-title","status":true,"styles":{"color":"#0056a7"}}}},"preferenceCenter":{"toggle":{"status":true,"tag":"detail-category-toggle","type":"toggle","states":{"active":{"styles":{"background-color":"#000000"}},"inactive":{"styles":{"background-color":"#D0D5D2"}}}},"poweredBy":{"status":false,"tag":"detail-powered-by","styles":{"background-color":"#EDEDED","color":"#293C5B"}}},"categoryPreview":{"status":false,"toggle":{"status":true,"tag":"detail-category-preview-toggle","type":"toggle","states":{"active":{"styles":{"background-color":"#000000"}},"inactive":{"styles":{"background-color":"#D0D5D2"}}}}},"videoPlaceholder":{"status":true,"styles":{"background-color":"#000000","border-color":"#000000","color":"#ffffff"}},"readMore":{"status":false,"tag":"readmore-button","type":"link","meta":{"noFollow":true,"newTab":true},"styles":{"color":"#000000","background-color":"transparent","border-color":"transparent"}},"auditTable":{"status":true},"optOption":{"status":true,"toggle":{"status":true,"tag":"optout-option-toggle","type":"toggle","states":{"active":{"styles":{"background-color":"#000000"}},"inactive":{"styles":{"background-color":"#FFFFFF"}}}},"gpcOption":false}}}},"_version":"3.5.7","_logConsent":"1","_tags":[{"tag":"accept-button","styles":{"color":"#FFFFFF","background-color":"#000000","border-color":"#000000"}},{"tag":"reject-button","styles":{"color":"#000000","background-color":"transparent","border-color":"#000000"}},{"tag":"settings-button","styles":{"color":"#000000","background-color":"transparent","border-color":"#000000"}},{"tag":"readmore-button","styles":{"color":"#000000","background-color":"transparent","border-color":"transparent"}},{"tag":"donotsell-button","styles":{"color":"#1863dc","background-color":"transparent","border-color":"transparent"}},{"tag":"accept-button","styles":{"color":"#FFFFFF","background-color":"#000000","border-color":"#000000"}},{"tag":"revisit-consent","styles":[]},{"tag":"detail-category-always-enabled","styles":{"color":"#008000"}}],"_rtl":"","_lawSelected":["GDPR"],"_restApiUrl":"https://directory.cookieyes.com/api/v1/ip","_renewConsent":"","_restrictToCA":"","_customEvents":"","_ccpaAllowedRegions":[],"_gdprAllowedRegions":[],"_ssl":"1","_enableConsentSharing":"","_customPlaceholderTargets":[],"_wccBypass":"","_providersToBlock":[{"re":"youtube.com","categories":["functional","advertisement"]},{"re":"doubleclick.net","categories":["advertisement"]}]};
+var _wccStyles = {"css":{"GDPR":".wcc-hide{display: none;}.wcc-btn-revisit-wrapper{display: flex; padding: 6px; border-radius: 8px; opacity: 0px; background-color:#ffffff; box-shadow: 0px 3px 10px 0px #798da04d;  align-items: center; justify-content: center;  position: fixed; z-index: 999999; cursor: pointer;}.wcc-revisit-bottom-left{bottom: 15px; left: 15px;}.wcc-revisit-bottom-right{bottom: 15px; right: 15px;}.wcc-btn-revisit-wrapper .wcc-btn-revisit{display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; position: relative; margin: 0; padding: 0;}.wcc-btn-revisit-wrapper .wcc-btn-revisit img{max-width: fit-content; margin: 0; } .wcc-btn-revisit-wrapper .wcc-revisit-help-text{font-size:14px; margin-left:4px; display:none;}.wcc-btn-revisit-wrapper:hover .wcc-revisit-help-text, .wcc-btn-revisit-wrapper:focus-within .wcc-revisit-help-text { display: block;}.wcc-revisit-hide{display: none;}.wcc-preference-btn:hover{cursor:pointer; text-decoration:underline;}.wcc-cookie-audit-table { font-family: inherit; border-collapse: collapse; width: 100%;} .wcc-cookie-audit-table th, .wcc-cookie-audit-table td {text-align: left; padding: 10px; font-size: 12px; color: #000000; word-break: normal; background-color: #d9dfe7; border: 1px solid #cbced6;} .wcc-cookie-audit-table tr:nth-child(2n + 1) td { background: #f1f5fa; }.wcc-consent-container{position: fixed; width: 100%; box-sizing: border-box; z-index: 9999999;}.wcc-classic-bottom{bottom: 0; left: 0;}.wcc-classic-top{top: 0; left: 0;}.wcc-consent-container .wcc-consent-bar{background: #ffffff; border: 1px solid; padding: 16.5px 24px; box-shadow: 0 -1px 10px 0 #acabab4d;}.wcc-consent-bar .wcc-banner-btn-close{position: absolute; right: 14px; top: 14px; background: none; border: none; cursor: pointer; padding: 0; margin: 0; height: auto; width: auto; min-height: 0; line-height: 0; text-shadow: none; box-shadow: none;}.wcc-consent-bar .wcc-banner-btn-close img{width: 10px; height: 10px; margin: 0;}.wcc-custom-brand-logo-wrapper .wcc-custom-brand-logo{width: 100px; height: auto; margin: 0 0 10px 0;}.wcc-notice .wcc-title{color: #212121; font-weight: 700; font-size: 18px; line-height: 24px; margin: 0 0 10px 0;}.wcc-notice-group{display: flex; justify-content: space-between; align-items: center;}.wcc-notice-des *{font-size: 14px;}.wcc-notice-des{color: #212121; font-size: 14px; line-height: 24px; font-weight: 400;}.wcc-notice-des img{height: 25px; width: 25px;}.wcc-consent-bar .wcc-notice-des p{color: inherit; margin-top: 0;}.wcc-notice-des p:last-child{margin-bottom: 0;}.wcc-notice-des a.wcc-policy,.wcc-notice-des button.wcc-policy{font-size: 14px; color: #1863dc; white-space: nowrap; cursor: pointer; background: transparent; border: 1px solid; text-decoration: underline;}.wcc-notice-des button.wcc-policy{padding: 0;}.wcc-notice-des a.wcc-policy:focus-visible,.wcc-consent-bar .wcc-banner-btn-close:focus-visible,.wcc-notice-des button.wcc-policy:focus-visible,.wcc-category-direct-switch input[type=\"checkbox\"]:focus-visible,.wcc-preference-content-wrapper .wcc-show-desc-btn:focus-visible,.wcc-accordion-header .wcc-accordion-btn:focus-visible,.wcc-switch input[type=\"checkbox\"]:focus-visible,.wcc-footer-wrapper a:focus-visible,.wcc-btn:focus-visible{outline: 2px solid #1863dc; outline-offset: 2px;}.wcc-btn:focus:not(:focus-visible),.wcc-accordion-header .wcc-accordion-btn:focus:not(:focus-visible),.wcc-preference-content-wrapper .wcc-show-desc-btn:focus:not(:focus-visible),.wcc-btn-revisit-wrapper .wcc-btn-revisit:focus:not(:focus-visible),.wcc-preference-header .wcc-btn-close:focus:not(:focus-visible),.wcc-banner-btn-close:focus:not(:focus-visible){outline: 0;}button.wcc-show-desc-btn:not(:hover):not(:active){color: #1863dc; background: transparent;}button.wcc-accordion-btn:not(:hover):not(:active),button.wcc-banner-btn-close:not(:hover):not(:active),button.wcc-btn-close:not(:hover):not(:active),button.wcc-btn-revisit:not(:hover):not(:active){background: transparent;}.wcc-consent-bar button:hover,.wcc-modal.wcc-modal-open button:hover,.wcc-consent-bar button:focus,.wcc-modal.wcc-modal-open button:focus{text-decoration: none;}.wcc-notice-btn-wrapper{display: flex; justify-content: center; align-items: center; margin-left: 15px;}.wcc-notice-btn-wrapper .wcc-btn{text-shadow: none; box-shadow: none;}.wcc-consent-details-wrapper .wcc-consent-detail-item .wcc-consent-detail-label,.wcc-consent-details-wrapper .wcc-consent-detail-item .wcc-consent-detail-value{font-size:12px;}.wcc-consent-details-wrapper .wcc-accordion.wcc-accordion-active .wcc-accordion-body { padding :0px;}.wcc-consent-details-wrapper .wcc-accordion-wrapper {margin-bottom:0px;}.wcc-consent-details-wrapper .wcc-accordion-wrapper .wcc-accordion .wcc-accordion-item{margin-top:0px;}.wcc-consent-details-wrapper .wcc-accordion .wcc-accordion-item .wcc-accordion-header { justify-content: flex-start; align-items: flex-start;}.wcc-consent-details-wrapper .wcc-accordion .wcc-accordion-item .wcc-accordion-header .wcc-accordion-chevron {margin-left:24px;}.wcc-consent-details-wrapper .wcc-accordion-header .wcc-accordion-btn{font-size:12px; font-weight:normal;}.wcc-btn{font-size: 14px; font-family: inherit; line-height: 24px; padding: 8px 27px; font-weight: 500; margin: 0 8px 0 0; border-radius: 2px; white-space: nowrap; cursor: pointer; text-align: center; text-transform: none; min-height: 0;}.wcc-btn:hover{opacity: 0.8;}.wcc-btn-customize{color: #1863dc; background: transparent; border: 2px solid; border-color: #1863dc; padding: 8px 28px 8px 14px; position: relative;}.wcc-btn-reject{color: #1863dc; background: transparent; border: 2px solid #1863dc;}.wcc-btn-accept{background: #1863dc; color: #ffffff; border: 2px solid #1863dc;}.wcc-consent-bar .wcc-btn-customize::after{position: absolute; content: \"\"; display: inline-block; top: 18px; right: 12px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid; border-top-color: inherit;}.wcc-consent-container.wcc-consent-bar-expand .wcc-btn-customize::after{transform: rotate(-180deg);}.wcc-btn:last-child{margin-right: 0;}@media (max-width: 768px){.wcc-notice-group{display: block;}.wcc-notice-btn-wrapper{margin: 0;}.wcc-notice-btn-wrapper{flex-wrap: wrap;}.wcc-notice-btn-wrapper .wcc-btn{flex: auto; max-width: 100%; margin-top: 10px; white-space: unset;}}@media (max-width: 576px){.wcc-btn-accept{order: 1; width: 100%;}.wcc-btn-customize{order: 2;}.wcc-btn-reject{order: 3; margin-right: 0;}.wcc-consent-container.wcc-consent-bar-expand .wcc-consent-bar{display: none;}.wcc-consent-container .wcc-consent-bar{padding: 16.5px 0;}.wcc-custom-brand-logo-wrapper .wcc-custom-brand-logo, .wcc-notice .wcc-title, .wcc-notice-des, .wcc-notice-btn-wrapper, .wcc-category-direct-preview-wrapper{padding: 0 24px;}.wcc-notice-des{max-height: 40vh; overflow-y: scroll;}}@media (max-width: 352px){.wcc-notice .wcc-title{font-size: 16px;}.wcc-notice-des *{font-size: 12px;}.wcc-notice-des, .wcc-btn, .wcc-notice-des a.wcc-policy{font-size: 12px;}}.wcc-preference-wrapper{display: none;}.wcc-consent-container.wcc-classic-bottom.wcc-consent-bar-expand{animation: wcc-classic-expand 1s;}.wcc-consent-container.wcc-classic-bottom.wcc-consent-bar-expand .wcc-preference-wrapper{display: block;}@keyframes wcc-classic-expand{0%{transform: translateY(50%);}100%{transform: translateY(0%);}}.wcc-consent-container.wcc-classic-top .wcc-preference-wrapper{animation: wcc-classic-top-expand 1s;}.wcc-consent-container.wcc-classic-top.wcc-consent-bar-expand .wcc-preference-wrapper{display: block;}@keyframes wcc-classic-top-expand{0%{opacity: 0; transform: translateY(-50%);}50%{opacity: 0;}100%{opacity: 1; transform: translateY(0%);}}.wcc-preference{padding: 0 24px; color: #212121; overflow-y: scroll; max-height: 48vh;}.wcc-preference-center,.wcc-preference,.wcc-preference-header,.wcc-footer-wrapper{background-color: inherit;}.wcc-preference-center,.wcc-preference,.wcc-preference-body-wrapper,.wcc-accordion-wrapper{color: inherit;}.wcc-preference-header .wcc-btn-close{cursor: pointer; vertical-align: middle; padding: 0; margin: 0; display: none; background: none; border: none; height: auto; width: auto; min-height: 0; line-height: 0; box-shadow: none; text-shadow: none;}.wcc-preference-header .wcc-btn-close img{margin: 0; height: 10px; width: 10px;}.wcc-preference-header{margin: 16px 0 0 0; display: flex; align-items: center; justify-content: space-between;}.wcc-preference-header .wcc-preference-title{font-size: 18px; font-weight: 700; line-height: 24px;}.wcc-google-privacy-url a {text-decoration:none;color: #1863dc;cursor:pointer;} .wcc-preference-content-wrapper *,.wcc-preference-body-wrapper *{font-size: 14px;}.wcc-preference-content-wrapper{font-size: 14px; line-height: 24px; font-weight: 400; padding: 12px 0; }.wcc-preference-content-wrapper img{height: 25px; width: 25px;}.wcc-preference-content-wrapper .wcc-show-desc-btn{font-size: 14px; font-family: inherit; color: #1863dc; text-decoration: none; line-height: 24px; padding: 0; margin: 0; white-space: nowrap; cursor: pointer; background: transparent; border-color: transparent; text-transform: none; min-height: 0; text-shadow: none; box-shadow: none;}.wcc-preference-body-wrapper .wcc-preference-content-wrapper p{color: inherit; margin-top: 0;}.wcc-accordion-wrapper{margin-bottom: 10px;}.wcc-accordion{border-bottom: 1px solid;}.wcc-accordion:last-child{border-bottom: none;}.wcc-accordion .wcc-accordion-item{display: flex; margin-top: 10px;}.wcc-accordion .wcc-accordion-body{display: none;}.wcc-accordion.wcc-accordion-active .wcc-accordion-body{display: block; padding: 0 22px; margin-bottom: 16px;}.wcc-accordion-header-wrapper{cursor: pointer; width: 100%;}.wcc-accordion-item .wcc-accordion-header{display: flex; justify-content: space-between; align-items: center;}.wcc-accordion-header .wcc-accordion-btn{font-size: 16px; font-family: inherit; color: #212121; line-height: 24px; background: none; border: none; font-weight: 700; padding: 0; margin: 0; cursor: pointer; text-transform: none; min-height: 0; text-shadow: none; box-shadow: none;}.wcc-consent-details-wrapper .wcc-accordion-header .wcc-accordion-btn{font-size:12px; font-weight:normal;}.wcc-accordion-header .wcc-always-active{color: #008000; font-weight: 600; line-height: 24px; font-size: 14px;}.wcc-accordion-header-des *{font-size: 14px;}.wcc-accordion-header-des{color: #212121; font-size: 14px; line-height: 24px; margin: 10px 0 16px 0;}.wcc-accordion-header-wrapper .wcc-accordion-header-des p{color: inherit; margin-top: 0;}.wcc-accordion-chevron{margin-right: 22px; position: relative; cursor: pointer;}.wcc-accordion-chevron-hide{display: none;}.wcc-accordion .wcc-accordion-chevron i::before{content: \"\"; position: absolute; border-right: 1.4px solid; border-bottom: 1.4px solid; border-color: inherit; height: 6px; width: 6px; -webkit-transform: rotate(-45deg); -moz-transform: rotate(-45deg); -ms-transform: rotate(-45deg); -o-transform: rotate(-45deg); transform: rotate(-45deg); transition: all 0.2s ease-in-out; top: 8px;}.wcc-accordion.wcc-accordion-active .wcc-accordion-chevron i::before{-webkit-transform: rotate(45deg); -moz-transform: rotate(45deg); -ms-transform: rotate(45deg); -o-transform: rotate(45deg); transform: rotate(45deg);}.wcc-audit-table{background: #f4f4f4; border-radius: 6px;}.wcc-audit-table .wcc-empty-cookies-text{color: inherit; font-size: 12px; line-height: 24px; margin: 0; padding: 10px;}.wcc-audit-table .wcc-cookie-des-table{font-size: 12px; line-height: 24px; font-weight: normal; padding: 15px 10px; border-bottom: 1px solid; border-bottom-color: inherit; margin: 0;}.wcc-audit-table .wcc-cookie-des-table:last-child{border-bottom: none;}.wcc-audit-table .wcc-cookie-des-table li{list-style-type: none; display: flex; padding: 3px 0;}.wcc-audit-table .wcc-cookie-des-table li:first-child{padding-top: 0;}.wcc-cookie-des-table li div:first-child{width: 100px; font-weight: 600; word-break: break-word; word-wrap: break-word;}.wcc-cookie-des-table li div:last-child{flex: 1; word-break: break-word; word-wrap: break-word; margin-left: 8px;}.wcc-cookie-des-table li div:last-child p{color: inherit; margin-top: 0;}.wcc-cookie-des-table li div:last-child p:last-child{margin-bottom: 0;}.wcc-prefrence-btn-wrapper{display: flex; align-items: center; justify-content: flex-end; padding: 18px 24px; border-top: 1px solid;}.wcc-prefrence-btn-wrapper .wcc-btn{text-shadow: none; box-shadow: none;}.wcc-category-direct-preview-btn-wrapper .wcc-btn-preferences{text-shadow: none; box-shadow: none;}.wcc-prefrence-btn-wrapper .wcc-btn-accept,.wcc-prefrence-btn-wrapper .wcc-btn-reject{display: none;}.wcc-btn-preferences{color: #1863dc; background: transparent; border: 2px solid #1863dc;}.wcc-footer-wrapper{position: relative;}.wcc-footer-shadow{display: block; width: 100%; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 100%); position: absolute; bottom: 100%;}.wcc-preference-center,.wcc-preference,.wcc-preference-body-wrapper,.wcc-preference-content-wrapper,.wcc-accordion-wrapper,.wcc-accordion,.wcc-footer-wrapper,.wcc-prefrence-btn-wrapper{border-color: inherit;}@media (max-width: 768px){.wcc-preference{max-height: 35vh;}}@media (max-width: 576px){.wcc-consent-bar-hide{display: none;}.wcc-preference{max-height: 100vh; padding: 0;}.wcc-preference-body-wrapper{padding: 60px 24px 200px;}.wcc-preference-body-wrapper-reject-hide{padding: 60px 24px 165px;}.wcc-preference-header{position: fixed; width: 100%; box-sizing: border-box; z-index: 999999999; margin: 0; padding: 16px 24px; border-bottom: 1px solid #f4f4f4;}.wcc-preference-header .wcc-btn-close{display: block;}.wcc-prefrence-btn-wrapper{display: block;}.wcc-accordion.wcc-accordion-active .wcc-accordion-body{padding-right: 0;}.wcc-prefrence-btn-wrapper .wcc-btn{width: 100%; margin-top: 10px; margin-right: 0;}.wcc-prefrence-btn-wrapper .wcc-btn:first-child{margin-top: 0;}.wcc-accordion:last-child{padding-bottom: 20px;}.wcc-prefrence-btn-wrapper .wcc-btn-accept, .wcc-prefrence-btn-wrapper .wcc-btn-reject{display: block;}.wcc-footer-wrapper{position: fixed; bottom: 0; width: 100%;}}@media (max-width: 425px){.wcc-accordion-chevron{margin-right: 15px;}.wcc-accordion.wcc-accordion-active .wcc-accordion-body{padding: 0 15px;}}@media (max-width: 352px){.wcc-preference-header .wcc-preference-title{font-size: 16px;}.wcc-preference-content-wrapper *, .wcc-accordion-header-des *{font-size: 12px;}.wcc-accordion-header-des, .wcc-preference-content-wrapper, .wcc-preference-content-wrapper .wcc-show-desc-btn{font-size: 12px;}.wcc-accordion-header .wcc-accordion-btn{font-size: 14px;}}.wcc-category-direct-preview-wrapper{display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 16px;}.wcc-category-direct-preview{display: flex; flex-wrap: wrap; align-items: center; font-size: 14px; font-weight: 600; line-height: 24px; color: #212121;}.wcc-category-direct-preview-section{width: 100%; display: flex; justify-content: space-between; flex-wrap: wrap;}.wcc-category-direct-item{display: flex; margin: 0 30px 10px 0; cursor: pointer;}.wcc-category-direct-item label{font-size: 14px; font-weight: 600; margin-right: 10px; cursor: pointer; word-break: break-word;}.wcc-category-direct-switch input[type=\"checkbox\"]{display: inline-block; position: relative; width: 33px; height: 18px; margin: 0; background: #d0d5d2; -webkit-appearance: none; border-radius: 50px; border: none; cursor: pointer; vertical-align: middle; outline: 0; top: 0;}.wcc-category-direct-switch input[type=\"checkbox\"]:checked{background: #1863dc;}.wcc-category-direct-switch input[type=\"checkbox\"]:before{position: absolute; content: \"\"; height: 15px; width: 15px; left: 2px; bottom: 2px; margin: 0; border-radius: 50%; background-color: white; -webkit-transition: 0.4s; transition: 0.4s;}.wcc-category-direct-switch input[type=\"checkbox\"]:checked:before{-webkit-transform: translateX(14px); -ms-transform: translateX(14px); transform: translateX(14px);}.wcc-category-direct-switch input[type=\"checkbox\"]:after{display: none;}.wcc-category-direct-switch .wcc-category-direct-switch-enabled:checked{background: #818181;}@media (max-width: 576px){.wcc-category-direct-preview-wrapper{display: block;}.wcc-category-direct-item{justify-content: space-between; width: 45%; margin: 0 0 10px 0;}.wcc-category-direct-preview-btn-wrapper .wcc-btn-preferences{width: 100%;}}@media (max-width: 352px){.wcc-category-direct-preview{font-size: 12px;}}.wcc-switch{display: flex;}.wcc-switch input[type=\"checkbox\"]{position: relative; width: 44px; height: 24px; margin: 0; background: #d0d5d2; -webkit-appearance: none; border-radius: 50px; cursor: pointer; outline: 0; border: none; top: 0;}.wcc-switch input[type=\"checkbox\"]:checked{background: #3a76d8;}.wcc-switch input[type=\"checkbox\"]:before{position: absolute; content: \"\"; height: 20px; width: 20px; left: 2px; bottom: 2px; border-radius: 50%; background-color: white; -webkit-transition: 0.4s; transition: 0.4s; margin: 0;}.wcc-switch input[type=\"checkbox\"]:after{display: none;}.wcc-switch input[type=\"checkbox\"]:checked:before{-webkit-transform: translateX(20px); -ms-transform: translateX(20px); transform: translateX(20px);}@media (max-width: 425px){.wcc-switch input[type=\"checkbox\"]{width: 38px; height: 21px;}.wcc-switch input[type=\"checkbox\"]:before{height: 17px; width: 17px;}.wcc-switch input[type=\"checkbox\"]:checked:before{-webkit-transform: translateX(17px); -ms-transform: translateX(17px); transform: translateX(17px);}}.video-placeholder-youtube{background-size: 100% 100%; background-position: center; background-repeat: no-repeat; background-color: #b2b0b059; position: relative; display: flex; align-items: center; justify-content: center; max-width: 100%;}.video-placeholder-text-youtube{text-align: center; align-items: center; padding: 10px 16px; background-color: #000000cc; color: #ffffff; border: 1px solid; border-radius: 2px; cursor: pointer;}.video-placeholder-text-youtube:hover{text-decoration:underline;}.video-placeholder-normal{background-image: url(\"/wp-content/plugins/webtoffee-cookie-consent/lite/frontend/images/placeholder.svg\"); background-size: 80px; background-position: center; background-repeat: no-repeat; background-color: #b2b0b059; position: relative; display: flex; align-items: flex-end; justify-content: center; max-width: 100%;}.video-placeholder-text-normal{align-items: center; padding: 10px 16px; text-align: center; border: 1px solid; border-radius: 2px; cursor: pointer;}.wcc-rtl{direction: rtl; text-align: right;}.wcc-rtl .wcc-banner-btn-close{left: 9px; right: auto;}.wcc-rtl .wcc-notice-btn-wrapper .wcc-btn:last-child{margin-right: 8px;}.wcc-rtl .wcc-notice-btn-wrapper{margin-left: 0; margin-right: 15px;}.wcc-rtl .wcc-prefrence-btn-wrapper .wcc-btn{margin-right: 8px;}.wcc-rtl .wcc-prefrence-btn-wrapper .wcc-btn:first-child{margin-right: 0;}.wcc-rtl .wcc-accordion .wcc-accordion-chevron i::before{border: none; border-left: 1.4px solid; border-top: 1.4px solid; left: 12px;}.wcc-rtl .wcc-accordion.wcc-accordion-active .wcc-accordion-chevron i::before{-webkit-transform: rotate(-135deg); -moz-transform: rotate(-135deg); -ms-transform: rotate(-135deg); -o-transform: rotate(-135deg); transform: rotate(-135deg);}.wcc-rtl .wcc-category-direct-preview-btn-wrapper{margin-right: 15px; margin-left: 0;}.wcc-rtl .wcc-category-direct-item label{margin-right: 0; margin-left: 10px;}.wcc-rtl .wcc-category-direct-preview-section .wcc-category-direct-item:first-child{margin: 0 0 10px 0;}@media (max-width: 992px){.wcc-rtl .wcc-category-direct-preview-btn-wrapper{margin-right: 0;}}@media (max-width: 768px){.wcc-rtl .wcc-notice-btn-wrapper{margin-right: 0;}.wcc-rtl .wcc-notice-btn-wrapper .wcc-btn:first-child{margin-right: 0;}}@media (max-width: 576px){.wcc-rtl .wcc-prefrence-btn-wrapper .wcc-btn{margin-right: 0;}.wcc-rtl .wcc-notice-btn-wrapper .wcc-btn{margin-right: 0;}.wcc-rtl .wcc-notice-btn-wrapper .wcc-btn:last-child{margin-right: 0;}.wcc-rtl .wcc-notice-btn-wrapper .wcc-btn-reject{margin-right: 8px;}.wcc-rtl .wcc-accordion.wcc-accordion-active .wcc-accordion-body{padding: 0 22px 0 0;}}@media (max-width: 425px){.wcc-rtl .wcc-accordion.wcc-accordion-active .wcc-accordion-body{padding: 0 15px 0 0;}}@media (max-width: 440px){.wcc-consent-bar .wcc-banner-btn-close,.wcc-preference-header .wcc-btn-close{padding: 17px;}.wcc-consent-bar .wcc-banner-btn-close {right: 2px; top: 6px; } .wcc-preference-header{padding: 12px 0 12px 24px;}} @media (min-width: 768px) and (max-width: 1024px) {.wcc-consent-bar .wcc-banner-btn-close,.wcc-preference-header .wcc-btn-close{padding: 17px;}.wcc-consent-bar .wcc-banner-btn-close {right: 2px; top: 6px; } .wcc-preference-header{padding: 12px 0 12px 24px;}}@media (max-width: 576px) and (max-height: 425px) { .wcc-notice-des {  max-height: unset;  overflow-y: unset; } .wcc-consent-container { max-height: 100vh; overflow-y: scroll; } .wcc-preference { max-height: unset; overflow-y: unset; } .wcc-preference-body-wrapper { padding: 0 24px; } .wcc-preference-body-wrapper-reject-hide { padding: 0 24px; } .wcc-preference-header { position: unset; } .wcc-footer-wrapper { position: unset; } }.wcc-notice-gpc-wrapper{margin:10px 0 0;border:none}.wcc-notice-gpc-inner{display:flex;align-items:center;gap:10px}.wcc-notice-gpc-icon{flex-shrink:0;width:20px;height:20px;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Ccircle cx='10' cy='10' r='10' fill='%2315a753'/%3E%3Cpath d='M6 10.5L8.5 13L14 7.5' stroke='white' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") no-repeat center/contain}.wcc-notice-gpc-desc{font-size:14px;line-height:20px;font-weight:400;color:#212121}.wcc-notice-gpc-desc p{margin:0}.wcc-notice-group:has(.wcc-notice-gpc-wrapper:not(.wcc-hide)){flex-wrap:wrap;align-items:center;}.wcc-notice-group:has(.wcc-notice-gpc-wrapper:not(.wcc-hide)) .wcc-notice-gpc-wrapper{flex:0 0 100%;width:100%;box-sizing:border-box;}"}};
+var _wccApi = {"base":"https://www.webtoffee.com/wp-json/wcc/v1/","nonce":"cc7995a2de"};
+var _wccGCMConfig = {"_mode":"advanced","_urlPassthrough":"","_debugMode":"","_redactData":"","_regions":[{"region":["ALL"],"analytics_storage":"Denied","ad_storage":"Denied","ad_user_data":"Denied","ad_personalization":"Denied","functionality_storage":"Denied","personalization_storage":"Denied","security_storage":"Granted"}],"_wccBypass":"","wait_for_update":"500","_isGTMTemplate":""};
+//# sourceURL=webtoffee-cookie-consent-js-extra
+</script>
+<script id="webtoffee-cookie-consent-js" src="https://www.webtoffee.com/wp-content/plugins/webtoffee-cookie-consent/lite/frontend/js/script.min.js"></script>
+<script id="webtoffee-cookie-consent-gcm-js" src="https://www.webtoffee.com/wp-content/plugins/webtoffee-cookie-consent/lite/frontend/js/gcm.min.js"></script>
+<script id="jquery-core-js" src="https://www.webtoffee.com/wp-includes/js/jquery/jquery.min.js" data-rocket-defer defer></script>
+<script id="jquery-migrate-js" src="https://www.webtoffee.com/wp-includes/js/jquery/jquery-migrate.min.js" data-rocket-defer defer></script>
+<script id="sandhills-stripe-js-v3-js" src="https://js.stripe.com/v3/" data-rocket-defer defer></script>
+<link rel="https://api.w.org/" href="https://www.webtoffee.com/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://www.webtoffee.com/wp-json/wp/v2/pages/239626" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://www.webtoffee.com/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress 7.1.5" />
+<link rel='shortlink' href='https://www.webtoffee.com/?p=239626' />
+<style id="wcc-style-inline">[data-tag]{visibility:hidden;}</style><meta name="generator" content="Easy Digital Downloads v3.7.4" />
+<link rel="icon" href="https://www.webtoffee.com/wp-content/uploads/2021/11/webtoffee-favicon-50x50.png" sizes="32x32" />
+<link rel="icon" href="https://www.webtoffee.com/wp-content/uploads/2021/11/webtoffee-favicon.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://www.webtoffee.com/wp-content/uploads/2021/11/webtoffee-favicon.png" />
+<meta name="msapplication-TileImage" content="https://www.webtoffee.com/wp-content/uploads/2021/11/webtoffee-favicon.png" />
+			<style type="text/css">
+					</style>
+		<noscript><style id="rocket-lazyload-nojs-css">.rll-youtube-player, [data-lazy-src]{display:none !important;}</style></noscript>	<!-- Google Tag Manager -->
+		<script>
+		window.dataLayer = window.dataLayer || [];
+		window.dataLayer.push({
+			'category': 'Main Page',
+			'sub-category': 'Other sub categories'
+					});
+	</script>
+	<script>
+		(function(w, d, s, l, i) {
+			w[l] = w[l] || [];
+			w[l].push({
+				'gtm.start': new Date().getTime(),
+				event: 'gtm.js'
+			});
+			var f = d.getElementsByTagName(s)[0],
+				j = d.createElement(s),
+				dl = l != 'dataLayer' ? '&l=' + l : '';
+			j.async = true;
+			j.src =
+				'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+			f.parentNode.insertBefore(j, f);
+		})(window, document, 'script', 'dataLayer', 'GTM-5C4TB86');
+	</script>
+	<!-- End Google Tag Manager -->
+
+
+	<!-- HotJar for only the plugin page -->
+
+	
+	<!-- HotJar end -->
+
+	
+<style id="rocket-lazyrender-inline-css">[data-wpr-lazyrender] {content-visibility: auto;}</style><meta name="generator" content="WP Rocket 3.24.5" data-wpr-features="wpr_defer_js wpr_minify_js wpr_lazyload_images wpr_lazyload_iframes wpr_preconnect_external_domains wpr_automatic_lazy_rendering wpr_oci wpr_image_dimensions wpr_minify_css wpr_cdn wpr_preload_links wpr_desktop wpr_insights" /></head>
+
+<body class="wp-singular page-template-default page page-id-239626 wp-theme-webtoffee  container-wt edd-js-none webtoffee" id="preload">
+	<!-- Google Tag Manager (noscript) -->
+	<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5C4TB86"
+			height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+	<!-- End Google Tag Manager (noscript) -->
+		<style>.edd-js-none .edd-has-js, .edd-js .edd-no-js, body.edd-js input.edd-no-js { display: none; }</style>
+	<script>/* <![CDATA[ */(function(){var c = document.body.classList;c.remove('edd-js-none');c.add('edd-js');})();/* ]]> */</script>
+	
+	<header  class="position-sticky " style="top:0; z-index:99;">
+
+				        <script>
+            (function() {
+                const second = 1000,
+                    minute = second * 60,
+                    hour = minute * 60,
+                    segment = 8 * hour;
+
+                const endDate = new Date("2027-03-20T10:59:59").getTime();
+
+                const x = setInterval(function() {
+                    const now = new Date().getTime();
+                    const current = new Date();
+                    const countdowns = document.querySelectorAll(".bfcm-countdown");
+
+                    if (now > endDate) {
+                        countdowns.forEach(countdown => {
+                            countdown.querySelector(".days").innerText = "--";
+                            countdown.querySelector(".hours").innerText = "--";
+                            countdown.querySelector(".minutes").innerText = "--";
+                            countdown.querySelector(".seconds").innerText = "--";
+                        });
+                        clearInterval(x);
+                        return;
+                    }
+
+                    const base = new Date(current);
+                    base.setHours(11, 59, 59, 0);
+
+                    if (current.getTime() < base.getTime()) {
+                        base.setDate(base.getDate() - 1);
+                    }
+
+                    const diffFromBase = current.getTime() - base.getTime();
+                    const segmentIndex = Math.floor(diffFromBase / segment);
+                    const nextReset = new Date(base.getTime() + (segmentIndex + 1) * segment);
+                    const distance = nextReset.getTime() - now;
+
+                    const h = Math.floor(distance / hour);
+                    const m = Math.floor((distance % hour) / minute);
+                    const s = Math.floor((distance % minute) / second);
+
+                    countdowns.forEach(countdown => {
+                        countdown.querySelector(".days").innerText = "00";
+                        countdown.querySelector(".hours").innerText = String(h).padStart(2, "0");
+                        countdown.querySelector(".minutes").innerText = String(m).padStart(2, "0");
+                        countdown.querySelector(".seconds").innerText = String(s).padStart(2, "0");
+                    });
+                }, 1000);
+            })();
+
+            function bfcm_copy_discount_code(event) {
+                const banner = event.target.closest('.black-friday-top-header');
+                const couponCodeElement = banner ? banner.querySelector('#bf_coupon_code') : null;
+                const copyButton = event.target.closest('.bfcm-btn');
+                if (couponCodeElement && copyButton) {
+                    const textToCopy = couponCodeElement.textContent || couponCodeElement.innerText;
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        const textSpan = copyButton.querySelector("span");
+                        const originalText = textSpan.innerHTML;
+                        textSpan.innerHTML = "Copied";
+
+                        setTimeout(() => {
+                            textSpan.innerHTML = originalText;
+                        }, 2000);
+                    });
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", () => {
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('.black-friday-top-header [data-toggle="tooltip"]'));
+                tooltipTriggerList.forEach(function(tooltipTriggerEl) {
+                    new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            });
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const closeButton = document.querySelector('#black-friday .header-banner-close');
+                if (closeButton) {
+                    closeButton.addEventListener('click', function() {
+                        const header = document.querySelector('#black-friday');
+                        if (header) {
+                            header.style.transition = 'opacity 0.3s';
+                            header.style.opacity = '0';
+
+                            setTimeout(function() {
+                                header.style.display = 'none';
+                                header.classList.remove('d-flex');
+                            }, 300);
+                        }
+                    });
+                }
+            });
+        </script>
+
+        <style>
+            .black-friday-top-header {
+                background: #000;
+                overflow: hidden;
+                height: auto;
+            }
+            .black-friday-top-header::before {
+                content: "";
+                position: absolute;
+                top: -80%;
+                left: 0;
+                width: 340px;
+                height: 260%;
+                background: linear-gradient(90deg, rgba(0, 127, 255, 0) 0%, rgb(133 214 255 / 25%) 50%, rgba(0, 127, 255, 0) 100%);
+                transform: translateX(-140%) skewX(-45deg);
+                animation: bfcm-bg-flash 3.8s ease-in-out infinite;
+                pointer-events: none;
+                z-index: 0;
+            }
+            .black-friday-top-header .black-friday-container {
+                position: relative;
+                z-index: 1;
+                max-width: 1300px;
+            }
+            @keyframes bfcm-bg-flash {
+                0% {
+                    transform: translateX(-140%) skewX(-45deg);
+                }
+                62%,
+                100% {
+                    transform: translateX(calc(100vw + 40%)) skewX(-45deg);
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .black-friday-top-header::before {
+                    animation: none;
+                    opacity: 0;
+                }
+            }
+            .black-friday-top-header img.main-bfcm-img {
+                height: 53px;
+                width: auto;
+                max-width: none;
+            }
+            .black-friday-top-header .bfcm-countdown ul li {
+                background: #1a1a1a;
+                border-radius: 8px;
+                padding: 8px 13px;
+                white-space: nowrap;
+            }
+            .black-friday-top-header .bfcm-offer-box {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                background: #85D6FF;
+                border-radius: 8px;
+                min-width: 58px;
+                height: 58px;
+                padding: 6px 10px;
+                line-height: 1;
+            }
+            .black-friday-top-header .bfcm-offer-box .offer-value {
+                color: #000;
+                font-size: 18px;
+                font-weight: 800;
+                line-height: 1.1;
+            }
+            .black-friday-top-header .bfcm-offer-box .offer-label {
+                color: #000;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+            }
+            .black-friday-top-header .bfcm-btn {
+                background: #85d6ff;
+                color: #000;
+                border: none;
+                border-radius: 10px;
+                width: auto;
+                min-width: 110px;
+                padding: 10px 14px;
+            }
+            .black-friday-top-header .bfcm-btn:hover {
+                background: #46b1e7;
+            }
+            .black-friday-top-header .bfcm-btn span {
+                color: #000;
+                font-weight: 700;
+                letter-spacing: 0.02em;
+            }
+            .black-friday-top-header p {
+                font-weight: 500 !important;
+            }
+            .black-friday-top-header .bfcm-offer-group {
+                display: flex;
+                align-items: center;
+                gap: 25px;
+            }
+            .black-friday-top-header .bfcm-coupon {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .black-friday-top-header .bfcm-actions {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+            .header-banner-close {
+                border: none;
+                background: transparent;
+            }
+            button.bfcm-btn:focus,
+            button.bfcm-btn:focus-visible {
+                outline: 1px solid #fff;
+            }
+            @media (max-width: 1150px) {
+                .black-friday-top-header img.main-bfcm-img {
+                    height: 44px;
+                    max-width: none;
+                }
+            }
+            @media (max-width: 900px) {
+                #black-friday .black-friday-container.justify-content-between {
+                    flex-wrap: wrap;
+                    justify-content: center !important;
+                    column-gap: 20px;
+                    row-gap: 12px;
+                }
+                #black-friday .bfcm-actions {
+                    position: absolute;
+                    top: 15px;
+                    right: 15px;
+                    z-index: 2;
+                }
+            }
+            @media (max-width: 768px) {
+                .black-friday-top-header .bfcm-offer-group {
+                    flex-wrap: wrap;
+                    justify-content: center;
+                }
+            }
+        </style>
+
+        <div  id="black-friday" class="black-friday-top-header position-relative w-100 d-flex align-items-center">
+            <div  class="black-friday-container justify-content-between py-2 w-100 h-100 d-flex align-items-center">
+                <div class="bfcm-logo h-100 d-flex align-items-center">
+                    <img class="main-bfcm-img" src="/wp-content/themes/webtoffee/assets/images/new-year-creatives/year-end-sale.svg" alt="" width="271" height="35" aria-hidden="true">
+                </div>
+
+                <div class="bfcm-offer-group">
+                    <div class="bfcm-countdown pl-0">
+                        <ul class="d-flex align-items-center mb-0 pl-0">
+                            <li><span class="days">00</span>Days</li>
+                            <li><span class="hours">00</span>Hours</li>
+                            <li><span class="minutes">00</span>Mins</li>
+                            <li><span class="seconds">00</span>Sec</li>
+                        </ul>
+                    </div>
+
+                    <div class="bfcm-offer-box" aria-label="30% off">
+                        <span class="offer-value">30%</span>
+                        <span class="offer-label">Off</span>
+                    </div>
+
+                    <div class="bfcm-coupon">
+                        <p class="mb-0">Use coupon code</p>
+                        <button type="button" class="bfcm-btn d-flex align-items-center justify-content-center" onclick="bfcm_copy_discount_code(event);" aria-label="Copy coupon code">
+                            <span id="bf_coupon_code">YEAR2027</span>
+                            <svg class="ml-2" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="4.25" y="4.25" width="8.5" height="8.5" rx="1.5" stroke="#000" stroke-width="1.3"/>
+                                <path d="M9.75 4.25V2.75A1.5 1.5 0 0 0 8.25 1.25H2.75A1.5 1.5 0 0 0 1.25 2.75V8.25A1.5 1.5 0 0 0 2.75 9.75H4.25" stroke="#000" stroke-width="1.3"/>
+                            </svg>
+                        </button>
+                        <p class="mb-0 d-none d-lg-block">Limited Offer!</p>
+                    </div>
+                </div>
+
+                <div class="bfcm-actions">
+                    <div class="d-none d-lg-block" data-toggle="tooltip" tabindex="0" data-placement="top" title="Discount will be applicable only for the first year. After the first year your subscription will renew at the regular price.">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 25 25" fill="none" aria-hidden="true">
+                            <circle cx="12.5" cy="12.5" r="12" stroke="white" />
+                            <rect x="13.65" y="19.65" width="2.3" height="9.3" rx="1.15" transform="rotate(-180 13.65 19.65)" fill="white" stroke="black" stroke-width="0.7" />
+                            <rect x="13.65" y="7.65" width="2.3" height="2.3" rx="1.15" transform="rotate(-180 13.65 7.65)" fill="white" stroke="black" stroke-width="0.7" />
+                        </svg>
+                    </div>
+                    <button class="header-banner-close" aria-label="Close the bar">
+                        <svg width="16" height="15" viewBox="0 0 16 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="M14 2L2 13" stroke="#E4E4E4" stroke-width="3" />
+                            <path d="M14 13L2 2" stroke="#E4E4E4" stroke-width="3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    				
+		<style>
+			.wt-dropdown-menu.help-drop-down {
+				transform: translateX(-60%) !important;
+			}
+			@media (min-width: 992px) {
+				header nav li.bundles{
+					position: relative;
+				}
+				header nav li.bundles:before {
+					content: 'Save 30%';
+					position: absolute;
+					background: #DD0000;
+					border-radius: 16px;
+					font-weight: 500;
+					font-size: 11px;
+					line-height: 13px;
+					text-align: center;
+					color: #FFFFFF;
+					padding: 3px 8px;
+					top: 8px;
+					left: 50%;
+					transform: translateX(-50%);
+					min-width: 68px;
+					animation: bgColor 1s ease-in-out infinite alternate;
+				}
+				@keyframes bgColor {
+					from { background-color: #DD0000; }
+					to { background-color: #007FFF; }
+				}
+			}
+			@media (max-width: 992px) {
+				.webtoffee header {
+					position: relative !important;
+				}
+			}
+		</style>
+
+		<nav class="flex-column position-relative mt-0 px-lg-0 navbar navbar-expand-lg navbar-light bg-light py-lg-0 py-4 fixed-top menubar   ">
+
+			<!-- for landing page header -->
+				
+			
+			<div class="container wt-menus">
+								<a class="navbar-brand py-lg-4" href="https://www.webtoffee.com">
+					<div class="d-flex align-items-center" style="column-gap: 12px;"><div class="animated-logo"><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/wt-logo-icon.svg" alt="WebToffee Logo" class="wt-static-logo logo light" height="23" width="54"></div><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/wt-logo-text.svg" alt="WebToffee Logo" class="logo" height="20" width="178"></div>				</a>
+									<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarToggler" aria-controls="navbarToggler" aria-expanded="false" aria-label="Toggle navigation">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+					<div class="collapse navbar-collapse" id="navbarToggler">
+						<div class="ml-lg-auto mr-lg-0 mt-4 mt-lg-0">    <style>
+        body.home nav.front-page-navbar .navbar-brand img {
+            width: auto !important;
+        }
+        body.home header:hover nav.transparent a.nav-link {
+            color: #000 !important;
+        }
+        body.home header:hover nav.transparent button.nav-link {
+            color: #000 !important;
+        }
+        @media (min-width: 991px){
+            .drop-down-right-part .dropdown-item:hover{
+                background: #D1E6FF;
+            }
+            .postid-650127 header #navbarToggler button, .postid-650131 header #navbarToggler button{
+                filter: invert(1);
+            }
+            .postid-650127 header:hover #navbarToggler button, .postid-650131 header:hover #navbarToggler button{
+                filter: none;
+            }
+            body.home nav.front-page-navbar.navshadow .navbar-brand img.light.white-text-logo{
+                display: block !important;
+                filter: none !important;
+            }
+            body.home nav.front-page-navbar.navshadow .navbar-brand .animated-logo img.light{
+                display: block !important;
+            }
+            body.home nav.front-page-navbar.navshadow .navbar-brand img.light.wt-static-logo{
+                display: block !important;
+            }
+            .postid-650127 header img.logo.light.white-text-logo, .postid-650131 header img.logo.light.white-text-logo, body.home header img.logo.light.white-text-logo, .page-template-page-bundle header img.logo.light.white-text-logo{
+                filter: brightness(100);
+            }
+            .postid-650127 header:hover img.logo.light.white-text-logo, .postid-650131 header:hover img.logo.light.white-text-logo,
+            body.home header:hover img.logo.light.white-text-logo, .page-template-page-bundle header:hover img.logo.light.white-text-logo, .page-template-page-bundle header nav.menubar.navshadow img.logo.light.white-text-logo{
+                filter: none;
+            }
+            .postid-650131 header:hover #navbarToggler a, .postid-650131 header:hover #navbarToggler button{
+
+            }
+            .postid-650127 header nav.menubar, .postid-650131 header nav.menubar, .page-template-page-bundle header nav.menubar, .home header nav.menubar{
+                transition: 0.2s ease-in-out;
+            }
+            .page-template-page-bundle header nav.menubar.navshadow, .postid-650131 header nav.menubar.navshadow, .postid-650127 header nav.menubar.navshadow{
+                background: #fff !important;
+            }
+            .postid-650127 header:hover #navbarToggler a, .postid-650131 header:hover #navbarToggler a, .page-template-page-bundle header:hover #navbarToggler a, .page-template-page-bundle header nav.menubar.navshadow #navbarToggler a, .home header:hover nav.menubar.navshadow #navbarToggler a{
+                filter: none !important;
+            }
+            .postid-650127 header:hover nav.menubar, .postid-650131 header:hover nav.menubar, .page-template-page-bundle header:hover nav.menubar, .home header:hover nav.menubar{
+                background: #fff !important;
+            }
+            .postid-650127 header img.logo.light.white-text-logo, .postid-650131 header img.logo.light.white-text-logo, body.home header img.logo.light.white-text-logo, .page-template-page-bundle header img.logo.light.white-text-logo{
+                filter: brightness(100);
+            }
+            .postid-650127 header:hover img.logo.light.white-text-logo, .postid-650131 header:hover img.logo.light.white-text-logo,
+            body.home header:hover img.logo.light.white-text-logo, .page-template-page-bundle header:hover img.logo.light.white-text-logo, .page-template-page-bundle header nav.menubar.navshadow img.logo.light.white-text-logo{
+                filter: none;
+            }
+            body.home header:hover nav.transparent a.my-account-link, body.home header:hover nav.transparent .header-cart-icon img {
+                filter: none !important;
+            }
+            body.home header:hover nav.transparent .header-cart-icon span.item-count {
+                background-color: #001949;
+                color: #fff;
+            }
+        }
+    </style>
+    <ul id="menu-primary-menu" class="navbar-nav">
+        <!-- <li class="nav-item">
+            <a href="" class="nav-link"></a>
+        </li> -->
+        <li class="nav-item">
+            <a href="https://www.webtoffee.com/plugins/" class="nav-link">Products</a>
+        </li>
+        <li class="nav-item bundles">
+            <a href="https://www.webtoffee.com/bundle-packs/" class="nav-link">Bundles</a>
+        </li>
+        <li class="nav-item dropdown">
+            <button class="nav-link dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Resources                <svg width="12" height="7" viewBox="0 0 12 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1L6 6L11 1" stroke="#001336" stroke-width="1.2px"></path>
+                </svg>
+            </button>
+            <div class="wt-dropdown-menu resources-drop-down pb-3 pb-lg-0">
+                <div class="drop-down-left-part">
+                    <a class="dropdown-item d-flex align-items-center" href="https://www.webtoffee.com/info-library/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2023%2023'%3E%3C/svg%3E" alt="Info Library" width="23" height="23" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/info-library-menu-icon.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/info-library-menu-icon.svg" alt="Info Library" width="23" height="23" class="menu-icon"></noscript>
+                        <span>Info Library</span>
+                    </a>
+                    <a class="dropdown-item d-flex align-items-center" href="https://www.webtoffee.com/infographics/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2023%2023'%3E%3C/svg%3E" alt="Infographics" width="23" height="23" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/infographics-menu-icon.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/infographics-menu-icon.svg" alt="Infographics" width="23" height="23" class="menu-icon"></noscript>
+                        <span>Infographics</span>
+                    </a>
+                    <a class="dropdown-item d-flex align-items-center" href="https://www.webtoffee.com/customer-stories/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2023%2023'%3E%3C/svg%3E" alt="Customer Stories" width="23" height="23" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/customer-stories-menu-icon.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/customer-stories-menu-icon.svg" alt="Customer Stories" width="23" height="23" class="menu-icon"></noscript>
+                        <span>Customer Stories</span>
+                    </a>
+                    <a class="dropdown-item d-flex align-items-center" href="https://www.webtoffee.com/testimonials/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2023%2023'%3E%3C/svg%3E" alt="Customer Testimonials" width="23" height="23" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/testimonial-menu-icon.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/testimonial-menu-icon.svg" alt="Customer Testimonials" width="23" height="23" class="menu-icon"></noscript>
+                        <span>Customer Testimonials</span>
+                    </a>
+                </div>
+                <div class="drop-down-right-part">
+                    <a class="dropdown-item d-flex flex-column justify-content-center" href="https://www.webtoffee.com/blog/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2030%2030'%3E%3C/svg%3E" alt="Blog icon" width="30" height="30" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/blog-solid-icon.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/blog-solid-icon.svg" alt="Blog icon" width="30" height="30" class="menu-icon"></noscript>
+                        <span>Blog</span>
+                        <p class="menu-describe-content mb-0 mt-1">Latest trends, tips and tricks and help guides to take your eCommerce business to the next level.</p>
+                        <svg width="14" height="12" viewBox="0 0 14 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13.5303 6.53033C13.8232 6.23744 13.8232 5.76256 13.5303 5.46967L8.75736 0.696698C8.46447 0.403805 7.98959 0.403805 7.6967 0.696698C7.40381 0.989592 7.40381 1.46447 7.6967 1.75736L11.9393 6L7.6967 10.2426C7.40381 10.5355 7.40381 11.0104 7.6967 11.3033C7.98959 11.5962 8.46447 11.5962 8.75736 11.3033L13.5303 6.53033ZM0 6L6.5567e-08 6.75L13 6.75L13 6L13 5.25L-6.5567e-08 5.25L0 6Z" fill="#0057FF"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </li>
+        <li class="nav-item dropdown">
+            <button class="nav-link dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                Help &amp; Doc                <svg width="12" height="7" viewBox="0 0 12 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M1 1L6 6L11 1" stroke="#001336" stroke-width="1.2px"></path>
+                </svg>
+            </button>
+            <div class="wt-dropdown-menu help-drop-down pb-3 pb-lg-0">
+                <div class="drop-down-left-part">
+                    <a class="dropdown-item d-flex align-items-center" href="https://www.webtoffee.com/faqs/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2023%2023'%3E%3C/svg%3E" alt="FAQ" width="23" height="23" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/faq-menu-icon.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/faq-menu-icon.svg" alt="FAQ" width="23" height="23" class="menu-icon"></noscript>
+                        <span>FAQ</span>
+                    </a>
+                    <a class="dropdown-item d-flex align-items-center" href="https://www.webtoffee.com/support/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2023%2023'%3E%3C/svg%3E" alt="Support" width="23" height="23" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/support-menu-icon.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/support-menu-icon.svg" alt="Support" width="23" height="23" class="menu-icon"></noscript>
+                        <span>Support</span>
+                    </a>
+                    <a class="dropdown-item d-flex align-items-center" href="https://www.webtoffee.com/troubleshooting/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2023%2023'%3E%3C/svg%3E" alt="Troubleshoot Guide" width="23" height="23" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/wt-trblshoot.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/wt-trblshoot.svg" alt="Troubleshoot Guide" width="23" height="23" class="menu-icon"></noscript>
+                        <span>Troubleshoot Guide</span>
+                    </a>
+                </div>
+                <div class="drop-down-right-part">
+                    <a class="dropdown-item d-flex flex-column justify-content-center" href="https://www.webtoffee.com/category/documentation/">
+                        <img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2030%2030'%3E%3C/svg%3E" alt="Documentation icon" width="30" height="30" class="menu-icon" data-lazy-src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/doc-solid-icon.svg"><noscript><img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/mega-menu-icons/doc-solid-icon.svg" alt="Documentation icon" width="30" height="30" class="menu-icon"></noscript>
+                        <span>Documentation</span>
+                        <p class="menu-describe-content mb-0 mt-1">Discover plugin tutorials, setup guides, and how-to articles.</p>
+                        <svg width="14" height="12" viewBox="0 0 14 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13.5303 6.53033C13.8232 6.23744 13.8232 5.76256 13.5303 5.46967L8.75736 0.696698C8.46447 0.403805 7.98959 0.403805 7.6967 0.696698C7.40381 0.989592 7.40381 1.46447 7.6967 1.75736L11.9393 6L7.6967 10.2426C7.40381 10.5355 7.40381 11.0104 7.6967 11.3033C7.98959 11.5962 8.46447 11.5962 8.75736 11.3033L13.5303 6.53033ZM0 6L6.5567e-08 6.75L13 6.75L13 6L13 5.25L-6.5567e-08 5.25L0 6Z" fill="#0057FF"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </li>
+    </ul>
+    </div>							<div class="pl-lg-3 my-account-btn">
+								<a href="/my-account/" title="My Account"
+									class="my-account-link ">
+									Login								</a>
+							</div>
+							<div class="pl-lg-3 header-cart-icon ml-3">
+								<a href="https://www.webtoffee.com/checkout/?nocache=true" class="edd">
+									<img src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/images/cart.png" alt="cart" height="22" width="22">
+									<span class="item-count">
+										0									</span>
+								</a>
+							</div>
+											</div>
+							</div>
+					</nav>
+
+			</header>
+	<main class="preload pt-0 " class="post-239626 page type-page status-publish hentry">			 
+					<div  class="container-fuid wt-affiliate">
+						<div  class="container hero-section py-sm-5 py-4">
+<div class="row align-items-center">
+<div class="col-12 col-md-6 order-2 order-md-1">
+<h1>Join the WebToffee Affiliate Program</h1>
+<p class="col-lg-8 px-0">Partner with WebToffee to <b>earn 30%</b> for every plugin you sell through our free affiliate program</p>
+<p class="m-0 "><a class="button blue-button" href="https://ui.awin.com/express-signup/en/awin/90943/c704f6e1-460e-4b7f-b9c8-2456918a4889?t=rt40khPyKHEmUSAdUokpAD37_U-fELWFI3xNGdFp_ns">Start Earning Now</a></p>
+</div>
+<div class="col-12 col-md-6 order-1 order-md-2"><img fetchpriority="high" height="472" width="644" decoding="async" class="" src="/wp-content/themes/webtoffee/assets/images/affiliate/hero-image.svg" /></div>
+</div>
+</div>
+<div  class="container social-proof py-sm-5 py-4 my-lg-5">
+<div class="col-lg-10 px-0 mx-auto">
+<div class="row">
+<div class="col-12 col-md-4 mb-4 mb-md-0">
+<div class="box-wrapper blue-bg"><img height="83" width="83" decoding="async" src="/wp-content/themes/webtoffee/assets/images/affiliate/1-million.svg" alt="" /></p>
+<h3>Over<br />
+<b>1 million</b> users in 100+ countries</h3>
+</div>
+</div>
+<div class="col-12 col-md-4 mb-4 mb-md-0">
+<div class="box-wrapper"><img height="97" width="97" decoding="async" src="/wp-content/themes/webtoffee/assets/images/affiliate/high-rated.svg" alt="" /></p>
+<h3>Over 20<br />
+<span class="highlight">high-rated plugins</span> in WordPress.org</h3>
+</div>
+</div>
+<div class="col-12 col-md-4 mb-4 mb-md-0">
+<div class="box-wrapper"><img height="97" width="97" decoding="async" src="/wp-content/themes/webtoffee/assets/images/affiliate/satisfaction.svg" alt="" /></p>
+<h3>Plugins<br />
+with over <span class="highlight">98%</span> satisfaction rating</h3>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div  class="light-blue-bg n-margin-top">
+<div class="container how-works py-sm-5 py-4">
+<h2 class="mb-sm-5 mb-4">How our Affiliate<br />
+Program Works</h2>
+<div class="row pt-lg-5">
+<div class="col-12 col-md-4 dash-lines mb-4 mb-md-0">
+<div class="img-wrapper "><img height="39" width="39" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2039%2039'%3E%3C/svg%3E" data-lazy-src="/wp-content/themes/webtoffee/assets/images/affiliate/step1-join.svg" /><noscript><img height="39" width="39" decoding="async" src="/wp-content/themes/webtoffee/assets/images/affiliate/step1-join.svg" /></noscript></div>
+<h3>Join</h3>
+<p class="col-lg-7 px-0">Join our affiliate program powered by the ShareASale affiliate platform</p>
+</div>
+<div class="col-12 col-md-4 dash-lines green mb-4 mb-md-0">
+<div class="img-wrapper mt-4 mt-sm-5 mt-md-0"><img height="39" width="39" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2039%2039'%3E%3C/svg%3E" data-lazy-src="/wp-content/themes/webtoffee/assets/images/affiliate/step2-promote.svg" /><noscript><img height="39" width="39" decoding="async" src="/wp-content/themes/webtoffee/assets/images/affiliate/step2-promote.svg" /></noscript></div>
+<h3>Promote</h3>
+<p class="col-lg-7 px-0">Promote our plugins through your popular channels</p>
+</div>
+<div class="col-12 col-md-4 mb-4 mb-md-0">
+<div class="img-wrapper mt-4 mt-sm-5 mt-md-0"><img height="44" width="44" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2044%2044'%3E%3C/svg%3E" data-lazy-src="/wp-content/themes/webtoffee/assets/images/affiliate/step3-earn.svg" /><noscript><img height="44" width="44" decoding="async" src="/wp-content/themes/webtoffee/assets/images/affiliate/step3-earn.svg" /></noscript></div>
+<h3>Earn</h3>
+<p class="col-lg-7 px-0">Earn a commission of 30% or earn up to $149 for every sale you make</p>
+</div>
+</div>
+</div>
+</div>
+<div  class="container are-you-interested py-sm-5 py-4">
+<div class="row py-lg-5 align-items-center">
+<div class="col-12 col-lg-6"><img height="258" width="336" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20336%20258'%3E%3C/svg%3E" data-lazy-src="/wp-content/themes/webtoffee/assets/images/affiliate/affiliate-announce.svg" /><noscript><img height="258" width="336" decoding="async" src="/wp-content/themes/webtoffee/assets/images/affiliate/affiliate-announce.svg" /></noscript></p>
+<h2 class="mt-4 mt-sm-5 mb-lg-5">Interested in<br />
+Becoming an Affiliate?</h2>
+<p class=" d-lg-inline-block d-none m-0"><a class="blue-button button" href="https://ui.awin.com/express-signup/en/awin/90943/c704f6e1-460e-4b7f-b9c8-2456918a4889?t=rt40khPyKHEmUSAdUokpAD37_U-fELWFI3xNGdFp_ns">Become an affiliate</a></p>
+</div>
+<div class="col-12 col-lg-6 mt-lg-0 mt-4 mt-sm-5">
+<h6 class="mb-4 mb-sm-5 col-lg-7 px-0">Follow the steps to become a WebToffee affiliate</h6>
+<div class="steps-wrapper">
+<div class="step-1 step-wrapper">
+<div class="step">
+<div class="wrapper"><span class="small">Step</span><span class="big">1</span></div>
+</div>
+<p><b>Fill out</b> the form to apply to the WebToffee affiliate program.</p>
+</div>
+<div class="step-2 step-wrapper">
+<div class="step">
+<div class="wrapper"><span class="small">Step</span><span class="big">2</span></div>
+</div>
+<p>You’ll be <b>directed to Shareasale to activate</b> your affiliate account.</p>
+</div>
+<div class="step-3 step-wrapper">
+<div class="step">
+<div class="wrapper"><span class="small">Step</span><span class="big">3</span></div>
+</div>
+<p>We’ll <b>review your application and notify you</b> when you’re approved.</p>
+</div>
+</div>
+<p class="d-block d-lg-none m-0"><a class="blue-button button mb-3 mb-lg-0" href="https://ui.awin.com/express-signup/en/awin/90943/c704f6e1-460e-4b7f-b9c8-2456918a4889?t=rt40khPyKHEmUSAdUokpAD37_U-fELWFI3xNGdFp_ns">Become an affiliate</a></p>
+</div>
+</div>
+</div>
+<div  class="divider-bottom w-100"></div>
+<div  class="container why-join-us py-sm-5 py-4 mt-lg-5">
+<div class="row">
+<div class="col-12 col-md-4 mb-4 mb-md-0">
+<h2>Why Join<br />
+Us?</h2>
+</div>
+<div class="col-12 col-md-8">
+<div class="wrapper bg-1 p-sm-5 p-4">
+<h3>Popular<br />
+Plugins</h3>
+<p class="col-lg-4 col-sm-8 px-0">Our plugins are loved by over 1 million users across the world</p>
+</div>
+</div>
+</div>
+<div class="row mt-4">
+<div class="col-12 col-lg-7 mb-4 mb-lg-0">
+<div class="wrapper bg-2 p-sm-5 p-4">
+<h3>Promotional<br />
+materials</h3>
+<p class="px-0 col-lg-6 col-sm-10">We help you reduce your efforts in promoting our plugins by providing you with plugin banners, links, articles, and other creatives.</p>
+</div>
+</div>
+<div class="col-12 col-lg-5 ">
+<div class="wrapper bg-3 p-sm-5 p-4">
+<h3>Dedicated Affiliate<br />
+management team</h3>
+<p class="px-0 col-sm-7">We have a dedicated team who will help you with every query that you have regarding our program.</p>
+</div>
+</div>
+</div>
+</div>
+<div  class="container how-supports py-sm-5 py-4">
+<div class="row py-lg-5">
+<div class="col-12 col-lg-6 mb-4 mb-lg-0 pr-lg-5">
+<h2>How we Support our Affiliates</h2>
+<p class="px-0 col-lg-10">With the aim that promoting our plugins shouldn’t come at an extra cost to our affiliates, we provide them with a variety of creative assets such as the following.</p>
+<ul class="checklist px-0 col-lg-10">
+<li>High-quality plugin reviews/generic articles to publish on your website</li>
+<li>Banner images for articles and social platforms Videos and Gifs</li>
+<li>Backlinks</li>
+</ul>
+</div>
+<div class="col-12 col-lg-6 pl-lg-5"><img height="208" width="409" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20409%20208'%3E%3C/svg%3E" data-lazy-src="/wp-content/themes/webtoffee/assets/images/affiliate/who-can.svg" /><noscript><img height="208" width="409" decoding="async" src="/wp-content/themes/webtoffee/assets/images/affiliate/who-can.svg" /></noscript></p>
+<h2 class="mt-4">Who Can be Our Affiliates</h2>
+<p class="px-0 col-lg-9">We invite everyone who has an online presence in the WordPress and/or WooCommerce niche into joining our affiliate program.</p>
+</div>
+</div>
+</div>
+<div data-wpr-lazyrender="1" class="faq light-blue-bg py-sm-5 py-4">
+<div class="container py-lg-5">
+<h2>Frequently asked<br />
+questions</h2>
+<div id="accordion">
+<div class="card">
+<div id="headingOne" class="card-header">
+<h5 class="mb-0" data-toggle="collapse" data-target="#collapseOne">How do I join the affiliate program?</h5>
+</div>
+<div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+<div class="card-body">
+<p>You can apply to our affiliate program <a href="https://ui.awin.com/express-signup/en/awin/90943/c704f6e1-460e-4b7f-b9c8-2456918a4889?t=rt40khPyKHEmUSAdUokpAD37_U-fELWFI3xNGdFp_ns" target="_blank" rel="noopener">here</a>. Simply click “Register Now” and follow the instructions. You will need to create an account with ShareASale if you do not have one already. If approved, you will be notified via email.</p>
+<p><b>Note:</b> It can take up to 1-3 days to get approved to the program if you do not already have an account with ShareASale.</p>
+</div>
+</div>
+</div>
+<div class="card">
+<div id="headingTwo" class="card-header">
+<h5 class="mb-0" data-toggle="collapse" data-target="#collapseTwo">What products can I refer to through the WebToffee Affiliate program?</h5>
+</div>
+<div id="collapseTwo" class="collapse " aria-labelledby="headingTwo" data-parent="#accordion">
+<div class="card-body">Our affiliate program gives you the opportunity to earn commissions for generating sales for our WordPress/WooCommerce plugins.</div>
+</div>
+</div>
+<div class="card">
+<div id="headingThree" class="card-header">
+<h5 class="mb-0" data-toggle="collapse" data-target="#collapseThree">How much do I earn for each referral?</h5>
+</div>
+<div id="collapseThree" class="collapse" aria-labelledby="headingThree" data-parent="#accordion">
+<div class="card-body">Commissions are structured as one-time payments for each new purchase. Whether you sell a single license or multiple licenses you will get 30% of the total purchase amount.</div>
+</div>
+</div>
+<div class="card">
+<div id="headingFour" class="card-header">
+<h5 class="mb-0" data-toggle="collapse" data-target="#collapseFour">What is ShareASale?</h5>
+</div>
+<div id="collapseFour" class="collapse " aria-labelledby="headingFour" data-parent="#accordion">
+<div class="card-body">ShareASale is the third-party party affiliate platform that we use to connect with our affiliate partners for providing tracking links, creative assets, and also to facilitate commission payments.</div>
+</div>
+</div>
+<div class="card">
+<div id="headingFive" class="card-header">
+<h5 class="mb-0" data-toggle="collapse" data-target="#collapseFive">When will I receive my commission?</h5>
+</div>
+<div id="collapseFive" class="collapse" aria-labelledby="headingFive" data-parent="#accordion">
+<div class="card-body">You will receive your commission once the sale is completed by your referral customer.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div data-wpr-lazyrender="1" class="footer-cta py-sm-5 py-4">
+<div class="container text-center py-lg-5">
+<h2 class="col-lg-6 mx-auto col-sm-11">Kick-start your affiliate journey with us</h2>
+<p><a class="button white-button" href="https://ui.awin.com/express-signup/en/awin/90943/c704f6e1-460e-4b7f-b9c8-2456918a4889?t=rt40khPyKHEmUSAdUokpAD37_U-fELWFI3xNGdFp_ns">Become an affiliate</a></p>
+<ul class="checklist">
+<li>Easy Application Process</li>
+<li>Supportive Materials</li>
+<li>Grand Commission</li>
+</ul>
+<p class="text-center text-light mt-4 divider-top pt-4">Contact us: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="82e3e4e4ebeeebe3f6e7c2f5e7e0f6ede4e4e7e7ace1edef">[email&#160;protected]</a></p>
+</div>
+</div>
+					</div>
+               	
+</main>
+<footer  class="">
+	
+	<div  class="container-fluid py-5 footer-border-bottom d-none d-lg-block">
+		<div  class="container">
+			<div class="row align-items-center justify-content-between">
+				<div class="footer-top-left col-lg-5 d-flex">
+					<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20115%2056'%3E%3C/svg%3E" alt="1.8 million+ active stores" height="56" width="115" data-lazy-src="/wp-content/themes/webtoffee/assets/images/active-store-count.svg"><noscript><img src="/wp-content/themes/webtoffee/assets/images/active-store-count.svg" alt="1.8 million+ active stores" height="56" width="115"></noscript>
+					<p class="pl-lg-4 mb-0">Premium WordPress & WooCommerce <br class="d-none d-lg-block">plugins to power your online business.</p>
+				</div>
+				<div class="footer-top-right col-lg-7 footer-wt-ratings d-flex align-items-center justify-content-end" style="column-gap: 35px;">
+					<p class="leaf-icon mb-0 px-4 text-center"><b>WordPress 4.8/5</b></p>
+					<p class="leaf-icon mb-0 px-4 text-center"><b>Woo.com 4.2/5</b></p>
+					<p class="leaf-icon mb-0 px-4 text-center"><b>Shopify 4.7/5</b></p>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div  class="container-fluid py-4 footer-border-bottom">
+		<div  class="container py-md-5">
+			<div class="row text-center text-md-left">
+				<div class="col-12 col-lg-3 mb-4 mb-lg-0">
+					<a href="https://www.webtoffee.com/">
+						<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20191%2021'%3E%3C/svg%3E" class="light-logo" alt="Webtoffee" height="21" width="191" data-lazy-src="/wp-content/themes/webtoffee/assets/images/wt-logo-light.svg"><noscript><img src="/wp-content/themes/webtoffee/assets/images/wt-logo-light.svg" class="light-logo" alt="Webtoffee" height="21" width="191"></noscript>
+					</a>
+					<p class="mt-4">We develop awesome WordPress and WooCommerce plugins and Shopify apps to help build successful online businesses.</p>
+					<div class="badges mt-4 d-flex flex-column">
+						<div class="exellence-tag mb-3 d-flex align-items-center flex-nowrap mx-md-0 mx-auto" style="background: #e0f0ff; color: #000; gap: 6px; width: fit-content; border-radius: 6px; padding: 2px 8px;">
+							<svg class="wccom-quality-badge__icon" fill="none" height="16" viewBox="0 0 16 16" width="16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+								<path d="M8.63342 0.528086L9.86941 0.105681C10.8022 -0.212938 11.8262 0.211045 12.2606 1.09624L12.836 2.26913C13.0272 2.65841 13.342 2.97356 13.7316 3.16473L14.9045 3.74014C15.7894 4.17422 16.2137 5.19853 15.8951 6.13135L15.4727 7.36734C15.3323 7.77776 15.3323 8.22319 15.4727 8.63361L15.8951 9.8696C16.2137 10.8024 15.7897 11.8264 14.9045 12.2608L13.7316 12.8362C13.3423 13.0274 13.0272 13.3422 12.836 13.7318L12.2606 14.9047C11.8265 15.7896 10.8022 16.2139 9.86941 15.8953L8.63342 15.4729C8.223 15.3325 7.77757 15.3325 7.36715 15.4729L6.13116 15.8953C5.19834 16.2139 4.17434 15.7899 3.73995 14.9047L3.16454 13.7318C2.97337 13.3425 2.65854 13.0274 2.26894 12.8362L1.09605 12.2608C0.211172 11.8267 -0.213126 10.8024 0.105492 9.8696L0.527898 8.63361C0.668279 8.22319 0.668279 7.77776 0.527898 7.36734L0.105492 6.13135C-0.213126 5.19853 0.210857 4.17453 1.09605 3.74014L2.26894 3.16473C2.65822 2.97356 2.97337 2.65873 3.16454 2.26913L3.73995 1.09624C4.17371 0.211045 5.19802 -0.213253 6.13085 0.105681L7.36683 0.528086C7.77725 0.668468 8.22269 0.668468 8.6331 0.528086H8.63342Z" fill="#1D2327"></path>
+								<path d="M7.31385 11.7143L4 7.98002L4.28348 7.14289L7.31385 8.81639L11.4267 4.95924L12.237 5.54286L7.31385 11.7143Z" fill="white"></path>
+							</svg>
+							<span>Excellence verified</span>
+						</div>
+						<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20150%2028'%3E%3C/svg%3E" alt="build for shopify badge" width="150" height="28" class="mb-3 ml-md-0 mx-auto" data-lazy-src="/wp-content/themes/webtoffee/assets/images/storerobo/shopify-badge.svg"><noscript><img src="/wp-content/themes/webtoffee/assets/images/storerobo/shopify-badge.svg" alt="build for shopify badge" width="150" height="28" class="mb-3 ml-md-0 mx-auto"></noscript>
+						<a target="_blank" href="https://www.google.com/preferences/favorites?q=https://www.webtoffee.com/" area-label="open in a new tab ( Google Source preferences )">
+							<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20120%2040'%3E%3C/svg%3E" alt="google preferred badge" width="120" height="40" data-lazy-src="/wp-content/uploads/2026/11/google-preferred.png"><noscript><img src="/wp-content/uploads/2026/11/google-preferred.png" alt="google preferred badge" width="120" height="40"></noscript>
+						</a>
+					</div>
+				</div>
+				<div class="col-lg-3 col-12 text-center text-md-left mb-5 mb-md-0">
+					<div class="pl-xl-5">
+						<h3 class="">WordPress Plugins</h3>
+						<div class="row">
+							<div class="col-12 col-md-6 col-lg-12">
+								<ul class="mb-0">
+									<li>
+										<a href="/product/gdpr-cookie-consent/">GDPR Cookie Consent</a>
+									</li>
+									<li>
+										<a href="/product/woocommerce-pdf-invoices-packing-slips/">PDF Invoices & Packing Slips</a>
+									</li>
+									<li>
+										<a href="/product/product-import-export-woocommerce/">Product Import Export Plugin</a>
+									</li>
+									<li>
+										<a href="/product/wordpress-users-woocommerce-customers-import-export/">User & Customer Import Export</a>
+									</li>
+
+									<li>
+										<a href="/product/woocommerce-import-export-suite/">Import Export Suite</a>
+									</li>
+									<li>
+										<a href="/product/woocommerce-sequential-order-numbers/">Sequential Order Numbers</a>
+									</li>
+									<li>
+										<a href="/product/smart-coupons-for-woocommerce/">Smart Coupons for WooCommerce</a>
+									</li>
+								</ul>
+
+							</div>
+							<div class="col-12 col-md-6 col-lg-12 ">
+								<ul class="mb-0 footer_more_items" id="more_plugins">
+
+									<li>
+										<a href="/product/url-coupons-for-woocommerce/">URL Coupons for WooCommerce</a>
+									</li>
+									<li>
+										<a href="/product/woocommerce-product-feed/">WooCommerce Product Feed & Sync Manager</a>
+									</li>
+									<li>
+										<a href="/product/order-import-export-plugin-for-woocommerce/">Order, coupon, subscriptions for WooCommerce</a>
+									</li>
+								</ul>
+
+								<div class="mt-3 d-lg-block d-none"><a href="javascript:void(0);" data-target="#more_plugins" class="show-more show-more-plugins" aria-label="View more plugins" role="button">View more +</a></div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="col-12 col-lg-2 col-md-4 mb-5 mb-md-0">
+					<h3 class="">SaaS</h3>
+					<ul class="mb-4">
+						<li>
+							<a href="/product/ecommerce-marketing-automation/">Email Marketing <br class="d-none d-lg-block">Automation</a>
+						</li>
+					</ul>
+					<h3 class="">Shopify App</h3>
+					<ul>
+						<li>
+							<a href="/product/shopify-import-export-app/">StoreRobo</a>
+						</li>
+						<li>
+							<a href="/product/shopify-product-recommendations-app/">StoreFrog</a>
+						</li>
+					</ul>
+				</div>
+				<div class="col-12 col-md-4 col-lg-2 mb-5 mb-md-0">
+					<h3 class="">Get Started</h3>
+					<ul>
+						<li>
+							<a href="/about-us/">About Us</a>
+						</li>
+						<li>
+							<a href="/blog/">Blog</a>
+						</li>
+						<li>
+							<a href="/plugins/">Plugins</a>
+						</li>
+						<li>
+							<a href="/testimonials/">Testimonials</a>
+						</li>
+						<li>
+							<a href="/affiliates/">Affiliates</a>
+						</li>
+						<li>
+							<a href="/customer-stories/">Customer Stories</a>
+						</li>
+						<li>
+							<a target="_blank" rel="noopener noreferrer" aria-label="visit mozilor careers page(opening in a new tab)" href="https://www.mozilor.com/careers/" >We're Hiring</a>
+						</li>
+					</ul>
+				</div>
+				<div class="col-12 col-md-4 col-lg-2">
+					<h3 class="">Help & Support</h3>
+					<ul>
+						<li>
+							<a href="/how-to-download-install-update-woocommerce-plugin/">Installation Guides</a>
+						</li>
+						<li>
+							<a href="/category/documentation/">Documentation</a>
+						</li>
+						<li>
+							<a href="/info-library/">Info Library</a>
+						</li>
+						<li>
+							<a href="/faqs/">FAQ</a>
+						</li>
+						<li>
+							<a href="/support/">Support</a>
+						</li>
+						<li>
+							<a href="/withdrawal/">Withdrawal</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div  class="container-fluid py-md-5 py-4 footer-border-bottom">
+		<div  class="container">
+			<div class="d-flex align-items-center justify-content-lg-between justify-content-center flex-lg-row flex-column">
+				<div class="d-md-flex align-items-center d-none pb-lg-0 pb-4" style="gap: 24px;">
+					<p class="mb-0">
+						<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path d="M16.6693 10.8333C16.6693 15 13.7526 17.0833 10.2859 18.2916C10.1044 18.3532 9.90722 18.3502 9.7276 18.2833C6.2526 17.0833 3.33594 15 3.33594 10.8333V4.99997C3.33594 4.77895 3.42374 4.56699 3.58002 4.41071C3.7363 4.25443 3.94826 4.16663 4.16927 4.16663C5.83594 4.16663 7.91927 3.16663 9.36927 1.89997C9.54582 1.74913 9.7704 1.66626 10.0026 1.66626C10.2348 1.66626 10.4594 1.74913 10.6359 1.89997C12.0943 3.17497 14.1693 4.16663 15.8359 4.16663C16.057 4.16663 16.2689 4.25443 16.4252 4.41071C16.5815 4.56699 16.6693 4.77895 16.6693 4.99997V10.8333Z" stroke="#00C950" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+						<span class="ml-1">Secure Payments</span>
+					</p>
+					<p class="mb-0">
+						<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path d="M12.8983 10.7417L14.1608 17.8467C14.1749 17.9304 14.1632 18.0163 14.1271 18.0932C14.0911 18.17 14.0324 18.2339 13.959 18.2765C13.8857 18.3191 13.801 18.3383 13.7164 18.3315C13.6319 18.3246 13.5514 18.2922 13.4858 18.2384L10.5024 15.9992C10.3584 15.8916 10.1835 15.8335 10.0037 15.8335C9.82391 15.8335 9.64896 15.8916 9.50494 15.9992L6.5166 18.2375C6.45104 18.2912 6.37065 18.3237 6.28618 18.3305C6.20171 18.3373 6.11716 18.3182 6.04382 18.2758C5.97048 18.2333 5.91183 18.1695 5.8757 18.0928C5.83957 18.0162 5.82768 17.9303 5.8416 17.8467L7.10327 10.7417" stroke="#2B7FFF" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+							<path d="M10 11.6667C12.7614 11.6667 15 9.42817 15 6.66675C15 3.90532 12.7614 1.66675 10 1.66675C7.23858 1.66675 5 3.90532 5 6.66675C5 9.42817 7.23858 11.6667 10 11.6667Z" stroke="#2B7FFF" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+						<span class="ml-1">99% Customer Satisfaction</span>
+					</p>
+										<p class="mb-0">
+						<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+							<path d="M16.6641 4.16675H3.33073C2.41025 4.16675 1.66406 4.91294 1.66406 5.83341V14.1667C1.66406 15.0872 2.41025 15.8334 3.33073 15.8334H16.6641C17.5845 15.8334 18.3307 15.0872 18.3307 14.1667V5.83341C18.3307 4.91294 17.5845 4.16675 16.6641 4.16675Z" stroke="#AD46FF" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+							<path d="M1.66406 8.33325H18.3307" stroke="#AD46FF" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+						</svg>
+						<span class="ml-1">30 Days Money Back Guarantee</span>
+					</p>
+									</div>
+				<div class="social-part-icons">
+					<div class="d-flex social-icons flex-wrap justify-content-center align-items-center" style="gap: 20px;">
+						<p class="mb-0">Follow us:</p>
+						<div class="d-flex align-items-center">
+							<a href="https://www.facebook.com/WebToffee" class="fb-icon " target="_blank" rel="noreferrer noopener" aria-label="Facebook New Window">
+								<div class="icon-box ">
+									<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" alt="Facebook" height="15" width="15" data-lazy-src="/wp-content/uploads/2020/04/facebook-f-brands.png"><noscript><img src="/wp-content/uploads/2020/04/facebook-f-brands.png" alt="Facebook" height="15" width="15"></noscript>
+								</div>
+							</a>
+							<a href="https://x.com/intent/follow?screen_name=webtoffee" class="tw-icon" target="_blank" rel="noreferrer noopener" aria-label="Twitter New Window">
+								<div class="icon-box">
+									<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" alt="Twitter" height="15" width="15" data-lazy-src="/wp-content/themes/webtoffee/assets/images/twitter-icon-x.svg"><noscript><img src="/wp-content/themes/webtoffee/assets/images/twitter-icon-x.svg" alt="Twitter" height="15" width="15"></noscript>
+								</div>
+							</a>
+							<a href="https://www.youtube.com/webtoffee?sub_confirmation=1" class="yt-icon" target="_blank" rel="noreferrer noopener" aria-label="Youtube New Window">
+								<div class="icon-box">
+									<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" alt="Youtube" height="15" width="15" data-lazy-src="/wp-content/uploads/2020/04/youtube-brands.png"><noscript><img src="/wp-content/uploads/2020/04/youtube-brands.png" alt="Youtube" height="15" width="15"></noscript>
+								</div>
+							</a>
+							<a href="https://www.linkedin.com/company/webtoffee" class="fb-icon li-icon" target="_blank" rel="noreferrer noopener" aria-label="Linkedin New Window">
+								<div class="icon-box">
+									<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" alt="Linkedin" height="15" width="15" data-lazy-src="/wp-content/uploads/2021/05/linkedin.png"><noscript><img src="/wp-content/uploads/2021/05/linkedin.png" alt="Linkedin" height="15" width="15"></noscript>
+								</div>
+							</a>
+							<a href="https://profiles.wordpress.org/webtoffee/#content-plugins" class="wp-icon" target="_blank" rel="noreferrer noopener" aria-label="WordPress New Window">
+								<div class="icon-box">
+									<img src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" alt="WordPress" height="15" width="15" data-lazy-src="/wp-content/themes/webtoffee/assets/images/wordpress.png"><noscript><img src="/wp-content/themes/webtoffee/assets/images/wordpress.png" alt="WordPress" height="15" width="15"></noscript>
+								</div>
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div  class="container-fluid py-4 footer-border-bottom">
+		<div  class="container">
+			<div class="d-flex align-items-center justify-content-between flex-column-reverse flex-lg-row">
+				<div class="copy-right">
+					<p class="mb-0">© 2027 WebToffee. All rights reserved.</p>
+				</div>
+				<div class="privacy-policy mb-4 mb-lg-0">
+					<ul class="mb-0 d-flex align-items-center flex-wrap justify-content-center" style="column-gap: 24px; row-gap: 10px;">
+						<li>
+							<a href="/privacy-policy/">Privacy Policy</a>
+						</li>
+						<li>
+							<a href="/terms-conditions/">Terms & Conditions</a>
+						</li>
+						<li>
+							<a href="/cookie-policy/">Cookie Policy</a>
+						</li>
+						<li>
+							<a href="/terms-conditions/#refunds">Refund Policy</a>
+						</li>
+						<li>
+							<a href="/support-policy/">Support Policy</a>
+						</li>
+						<li>
+							<a href="/llms.txt">llms.txt</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+		
+	<button id="scrollToTop" class="align-items-center justify-content-center" aria-label="Go to top">
+		<svg width="16" height="9" viewBox="0 0 16 9" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+			<path d="M15.0789 8.00002L8.00781 0.928955L0.936745 8.00002" stroke="#0057FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</svg>
+	</button>
+	<style>
+		.footer-border-bottom{
+			border-bottom: 1px solid #CBDBFA33;
+		}
+		#scrollToTop {
+			display: none !important;
+			border: none;
+			background-color: #fff;
+			border-radius: 5px;
+			padding: 16px 12px;
+			position: fixed;
+			right: 50px;
+			bottom: 60px;
+			box-shadow: 0px 0px 5px 0px #c3c3c387;
+			transition: 0.3s;
+			z-index: 9;
+		}
+		#scrollToTop:hover {
+			box-shadow: 0px 0px 5px 0px #c3c3c3;
+		}
+		footer p span.footer-user-count{
+			font-size: 20px;
+    		font-weight: 700;
+		}
+		.leaf-bg{
+			background-image: url(/wp-content/themes/webtoffee/assets/images/leaf-footer.svg);
+			background-position: center;
+			background-repeat: no-repeat;
+			font-size: 10px;
+		}
+		.footer-top-left{
+			border-right: 1px solid #CBDBFA33;
+		}
+		.footer-top-right .leaf-icon{
+			position: relative;
+		}
+		.footer-top-right .leaf-icon::before, .footer-top-right .leaf-icon::after{
+			content: "";
+			position: absolute;
+			height: 100%;
+			width: 14px;
+			background-image: url(/wp-content/themes/webtoffee/assets/images/front-page/leaf.svg);
+			background-size: contain;
+			background-repeat: no-repeat;
+			background-position: center;
+			top: 0;
+		}
+		.footer-top-right .leaf-icon::before{
+			left: 0;
+		}
+		.footer-top-right .leaf-icon::after{
+			right: 0;
+			transform: scaleX(-1);
+		}
+		footer p, footer li a, footer .copy-right p{
+			color: #C4DCFF;
+		}
+		footer .icon-box{
+			background: transparent;
+		}
+		.single-download #scrollToTop{
+			display: none !important;
+		}
+		@media (max-width: 992px){
+			#scrollToTop{
+				right: 20px;
+    			bottom: 40px;
+			}
+		}
+	</style>
+	<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+		document.addEventListener('DOMContentLoaded', function () {
+			const scrollBtn = document.getElementById('scrollToTop');
+
+			// Click handler (jQuery or vanilla both OK)
+			scrollBtn.addEventListener('click', function () {
+				window.scrollTo({ top: 0, behavior: 'smooth' });
+			});
+
+			// Passive scroll listener
+			window.addEventListener(
+				'scroll',
+				function () {
+					const scrollTop = window.scrollY;
+					const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+					const scrollPercent = (scrollTop / docHeight) * 100;
+
+					scrollBtn.style.display = scrollPercent > 10 ? 'flex' : 'none';
+				},
+				{ passive: true }
+			);
+		});
+	</script>
+</footer>
+
+	<script src="//code.tidio.co/jto2js8w4hecmjrcpuhhuxozkiihdexk.js" data-rocket-defer defer></script>
+
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/webtoffee/*","/*\\?(.+)","/checkout/*"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<script id="wccBannerTemplate_GDPR" type="text/template"><div class="wcc-btn-revisit-wrapper wcc-revisit-hide" data-tag="revisit-consent" data-tooltip="Consent Preferences"> <button class="wcc-btn-revisit" aria-label="Consent Preferences"> <img src="https://www.webtoffee.com/wp-content/plugins/webtoffee-cookie-consent/lite/frontend/images/revisit.svg" alt="Revisit consent button"> </button> <span class="wcc-revisit-help-text"> Consent Preferences </span></div><div class="wcc-consent-container wcc-hide" tabindex="0" role="region" aria-label="We value your privacy"> <div class="wcc-consent-bar" data-tag="notice" style="background-color:#FFFFFF;border-color:#f4f4f4">  <div class="wcc-notice"> <p id="wcc-title" class="wcc-title" data-tag="title" role="heading" aria-level="1" aria-labelledby="wcc-title" style="color:#212121">We value your privacy</p><div class="wcc-notice-group"> <div id="wcc-notice-des" class="wcc-notice-des" data-tag="description" aria-describedby="wcc-notice-des" style="color:#212121"> <p>We use cookies to enhance your browsing experience, serve personalized ads or content, and analyze our traffic. By clicking "Accept All", you consent to our use of cookies.</p> </div><div class="wcc-notice-btn-wrapper" data-tag="notice-buttons"> <button class="wcc-btn wcc-btn-customize" aria-label="Customize" data-tag="settings-button" style="color:#000000;background-color:transparent;border-color:#000000">Customize</button> <button class="wcc-btn wcc-btn-reject" aria-label="Reject All" data-tag="reject-button" style="color:#000000;background-color:transparent;border-color:#000000">Reject All</button> <button class="wcc-btn wcc-btn-accept" aria-label="Accept All" data-tag="accept-button" style="color:#FFFFFF;background-color:#000000;border-color:#000000">Accept All</button> </div></div></div></div><div class="wcc-preference-wrapper" data-tag="detail" style="color:#212121;background-color:#FFFFFF;border-color:#f4f4f4"> <div class="wcc-preference-center"> <div class="wcc-preference"> <div class="wcc-preference-header"> <span id="wcc-preference-title" class="wcc-preference-title" data-tag="detail-title" role="heading" aria-level="2" aria-labelledby="wcc-preference-title" style="color:#212121">Customize Consent Preferences</span> <button class="wcc-btn-close" aria-label="Close cookie preference modal" data-tag="detail-close"> <img src="https://www.webtoffee.com/wp-content/plugins/webtoffee-cookie-consent/lite/frontend/images/close.svg" alt="Close"> </button> </div><div class="wcc-preference-body-wrapper"> <div class="wcc-preference-content-wrapper" data-tag="detail-description" style="color:#212121"> <p>We use cookies to help you navigate efficiently and perform certain functions. You will find detailed information about all cookies under each consent category below.</p><p>The cookies that are categorized as "Necessary" are stored on your browser as they are essential for enabling the basic functionalities of the site. </p><p>We also use third-party cookies that help us analyze how you use this website, store your preferences, and provide the content and advertisements that are relevant to you. These cookies will only be stored in your browser with your prior consent.</p><p>You can choose to enable or disable some or all of these cookies but disabling some of them may affect your browsing experience.</p> </div> <div class="wcc-google-privacy-policy" data-tag="google-privacy-policy">  </div><div class="wcc-accordion-wrapper" data-tag="detail-categories"> <div class="wcc-accordion" id="wccDetailCategorynecessary"> <div class="wcc-accordion-item"> <div class="wcc-accordion-chevron"><i class="wcc-chevron-right"></i></div> <div class="wcc-accordion-header-wrapper"> <div class="wcc-accordion-header"><button type="button" class="wcc-accordion-btn" id="wccDetailCategorynecessary-title" aria-expanded="false" aria-controls="wccDetailCategorynecessary-panel" aria-label="Necessary" data-tag="detail-category-title" style="color:#212121">Necessary</button><span class="wcc-always-active" data-tag="detail-category-always-enabled" style="color:#008000">Always Active</span> <div class="wcc-switch" data-tag="detail-category-toggle"><input type="checkbox" id="wccSwitchnecessary"></div> </div> <div class="wcc-accordion-header-des" data-tag="detail-category-description" style="color:#212121"> <p>Necessary cookies are required to enable the basic features of this site, such as providing secure log-in or adjusting your consent preferences. These cookies do not store any personally identifiable data.</p></div> </div> </div> <div class="wcc-accordion-body" id="wccDetailCategorynecessary-panel" role="region" aria-labelledby="wccDetailCategorynecessary-title" aria-hidden="true"> <div class="wcc-audit-table" data-tag="audit-table" style="color:#212121;background-color:#f4f4f4;border-color:#ebebeb"><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>wt_consent</div></li><li><div>Duration</div><div>1 year</div></li><li><div>Description</div><div>Used for remembering users’ consent preferences to be respected on subsequent site visits. It does not collect or store personal information about visitors to the site.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>m</div></li><li><div>Duration</div><div>1 year 1 month 4 days</div></li><li><div>Description</div><div>Stripe sets this cookie for fraud prevention purposes. It identifies the device used to access the website, allowing the website to be formatted accordingly.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>__stripe_mid</div></li><li><div>Duration</div><div>1 year</div></li><li><div>Description</div><div>Stripe sets this cookie to set a unique session identifier to recognize users across sessions.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>__stripe_sid</div></li><li><div>Duration</div><div>1 hour</div></li><li><div>Description</div><div>Stripe sets this cookie to set a unique session identifier for a single session.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>_zendesk_session</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>Zendesk sets this cookie to store your choices as you navigate the support page.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>__cf_bm</div></li><li><div>Duration</div><div>1 hour</div></li><li><div>Description</div><div>This cookie, set by Cloudflare, is used to support Cloudflare Bot Management. </div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>_cfuvid</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>Calendly sets this cookie to track users across sessions to optimize user experience by maintaining session consistency and providing personalized services</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>_gh_sess</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>GitHub sets this cookie for temporary application and framework state between pages like what step the user is on in a multiple step form.</div></li></ul></div> </div> </div><div class="wcc-accordion" id="wccDetailCategoryfunctional"> <div class="wcc-accordion-item"> <div class="wcc-accordion-chevron"><i class="wcc-chevron-right"></i></div> <div class="wcc-accordion-header-wrapper"> <div class="wcc-accordion-header"><button type="button" class="wcc-accordion-btn" id="wccDetailCategoryfunctional-title" aria-expanded="false" aria-controls="wccDetailCategoryfunctional-panel" aria-label="Functional" data-tag="detail-category-title" style="color:#212121">Functional</button><span class="wcc-always-active" data-tag="detail-category-always-enabled" style="color:#008000">Always Active</span> <div class="wcc-switch" data-tag="detail-category-toggle"><input type="checkbox" id="wccSwitchfunctional"></div> </div> <div class="wcc-accordion-header-des" data-tag="detail-category-description" style="color:#212121"> <p>Functional cookies help perform certain functionalities like sharing the content of the website on social media platforms, collecting feedback, and other third-party features.</p></div> </div> </div> <div class="wcc-accordion-body" id="wccDetailCategoryfunctional-panel" role="region" aria-labelledby="wccDetailCategoryfunctional-title" aria-hidden="true"> <div class="wcc-audit-table" data-tag="audit-table" style="color:#212121;background-color:#f4f4f4;border-color:#ebebeb"><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>yt-remote-connected-devices</div></li><li><div>Duration</div><div>never</div></li><li><div>Description</div><div>YouTube sets this cookie to store the user's video preferences using embedded YouTube videos.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>ytidb::LAST_RESULT_ENTRY_KEY</div></li><li><div>Duration</div><div>never</div></li><li><div>Description</div><div>The cookie ytidb::LAST_RESULT_ENTRY_KEY is used by YouTube to store the last search result entry that was clicked by the user. This information is used to improve the user experience by providing more relevant search results in the future.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>yt-remote-device-id</div></li><li><div>Duration</div><div>never</div></li><li><div>Description</div><div>YouTube sets this cookie to store the user's video preferences using embedded YouTube videos.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>yt-remote-session-name</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>The yt-remote-session-name cookie is used by YouTube to store the user's video player preferences using embedded YouTube video.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>yt-remote-fast-check-period</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>The yt-remote-fast-check-period cookie is used by YouTube to store the user's video player preferences for embedded YouTube videos.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>yt-remote-session-app</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>The yt-remote-session-app cookie is used by YouTube to store user preferences and information about the interface of the embedded YouTube video player.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>yt-remote-cast-available</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>The yt-remote-cast-available cookie is used to store the user's preferences regarding whether casting is available on their YouTube video player.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>yt-remote-cast-installed</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>The yt-remote-cast-installed cookie is used to store the user's video player preferences using embedded YouTube video.</div></li></ul></div> </div> </div><div class="wcc-accordion" id="wccDetailCategoryanalytics"> <div class="wcc-accordion-item"> <div class="wcc-accordion-chevron"><i class="wcc-chevron-right"></i></div> <div class="wcc-accordion-header-wrapper"> <div class="wcc-accordion-header"><button type="button" class="wcc-accordion-btn" id="wccDetailCategoryanalytics-title" aria-expanded="false" aria-controls="wccDetailCategoryanalytics-panel" aria-label="Analytics" data-tag="detail-category-title" style="color:#212121">Analytics</button><span class="wcc-always-active" data-tag="detail-category-always-enabled" style="color:#008000">Always Active</span> <div class="wcc-switch" data-tag="detail-category-toggle"><input type="checkbox" id="wccSwitchanalytics"></div> </div> <div class="wcc-accordion-header-des" data-tag="detail-category-description" style="color:#212121"> <p>Analytical cookies are used to understand how visitors interact with the website. These cookies help provide information on metrics such as the number of visitors, bounce rate, traffic source, etc.</p></div> </div> </div> <div class="wcc-accordion-body" id="wccDetailCategoryanalytics-panel" role="region" aria-labelledby="wccDetailCategoryanalytics-title" aria-hidden="true"> <div class="wcc-audit-table" data-tag="audit-table" style="color:#212121;background-color:#f4f4f4;border-color:#ebebeb"><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>_ga</div></li><li><div>Duration</div><div>1 year 1 month 4 days</div></li><li><div>Description</div><div>Google Analytics sets this cookie to calculate visitor, session and campaign data and track site usage for the site's analytics report. The cookie stores information anonymously and assigns a randomly generated number to recognise unique visitors.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>_ga_*</div></li><li><div>Duration</div><div>1 year 1 month 4 days</div></li><li><div>Description</div><div>Google Analytics sets this cookie to store and count page views.</div></li></ul></div> </div> </div><div class="wcc-accordion" id="wccDetailCategoryperformance"> <div class="wcc-accordion-item"> <div class="wcc-accordion-chevron"><i class="wcc-chevron-right"></i></div> <div class="wcc-accordion-header-wrapper"> <div class="wcc-accordion-header"><button type="button" class="wcc-accordion-btn" id="wccDetailCategoryperformance-title" aria-expanded="false" aria-controls="wccDetailCategoryperformance-panel" aria-label="Performance" data-tag="detail-category-title" style="color:#212121">Performance</button><span class="wcc-always-active" data-tag="detail-category-always-enabled" style="color:#008000">Always Active</span> <div class="wcc-switch" data-tag="detail-category-toggle"><input type="checkbox" id="wccSwitchperformance"></div> </div> <div class="wcc-accordion-header-des" data-tag="detail-category-description" style="color:#212121"> <p>Performance cookies are used to understand and analyze the key performance indexes of the website which helps in delivering a better user experience for the visitors.</p></div> </div> </div> <div class="wcc-accordion-body" id="wccDetailCategoryperformance-panel" role="region" aria-labelledby="wccDetailCategoryperformance-title" aria-hidden="true"> <div class="wcc-audit-table" data-tag="audit-table" style="color:#212121;background-color:#f4f4f4;border-color:#ebebeb"><p class="wcc-empty-cookies-text">No cookies to display.</p></div> </div> </div><div class="wcc-accordion" id="wccDetailCategoryadvertisement"> <div class="wcc-accordion-item"> <div class="wcc-accordion-chevron"><i class="wcc-chevron-right"></i></div> <div class="wcc-accordion-header-wrapper"> <div class="wcc-accordion-header"><button type="button" class="wcc-accordion-btn" id="wccDetailCategoryadvertisement-title" aria-expanded="false" aria-controls="wccDetailCategoryadvertisement-panel" aria-label="Advertisement" data-tag="detail-category-title" style="color:#212121">Advertisement</button><span class="wcc-always-active" data-tag="detail-category-always-enabled" style="color:#008000">Always Active</span> <div class="wcc-switch" data-tag="detail-category-toggle"><input type="checkbox" id="wccSwitchadvertisement"></div> </div> <div class="wcc-accordion-header-des" data-tag="detail-category-description" style="color:#212121"> <p>Advertisement cookies are used to provide visitors with customized advertisements based on the pages you visited previously and to analyze the effectiveness of the ad campaigns.</p></div> </div> </div> <div class="wcc-accordion-body" id="wccDetailCategoryadvertisement-panel" role="region" aria-labelledby="wccDetailCategoryadvertisement-title" aria-hidden="true"> <div class="wcc-audit-table" data-tag="audit-table" style="color:#212121;background-color:#f4f4f4;border-color:#ebebeb"><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>_gcl_au</div></li><li><div>Duration</div><div>3 months</div></li><li><div>Description</div><div>Google Tag Manager sets this cookie to experiment advertisement efficiency of websites using their services.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>test_cookie</div></li><li><div>Duration</div><div>15 minutes</div></li><li><div>Description</div><div>doubleclick.net sets this cookie to determine if the user's browser supports cookies.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>YSC</div></li><li><div>Duration</div><div>session</div></li><li><div>Description</div><div>Youtube sets this cookie to track the views of embedded videos on Youtube pages.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>VISITOR_INFO1_LIVE</div></li><li><div>Duration</div><div>6 months</div></li><li><div>Description</div><div>YouTube sets this cookie to measure bandwidth, determining whether the user gets the new or old player interface.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>VISITOR_PRIVACY_METADATA</div></li><li><div>Duration</div><div>6 months</div></li><li><div>Description</div><div>YouTube sets this cookie to store the user's cookie consent state for the current domain.	</div></li></ul></div> </div> </div><div class="wcc-accordion" id="wccDetailCategoryothers"> <div class="wcc-accordion-item"> <div class="wcc-accordion-chevron"><i class="wcc-chevron-right"></i></div> <div class="wcc-accordion-header-wrapper"> <div class="wcc-accordion-header"><button type="button" class="wcc-accordion-btn" id="wccDetailCategoryothers-title" aria-expanded="false" aria-controls="wccDetailCategoryothers-panel" aria-label="Others" data-tag="detail-category-title" style="color:#212121">Others</button><span class="wcc-always-active" data-tag="detail-category-always-enabled" style="color:#008000">Always Active</span> <div class="wcc-switch" data-tag="detail-category-toggle"><input type="checkbox" id="wccSwitchothers"></div> </div> <div class="wcc-accordion-header-des" data-tag="detail-category-description" style="color:#212121"> <p>Other cookies are those that are being identified and have not been classified into any category as yet.</p></div> </div> </div> <div class="wcc-accordion-body" id="wccDetailCategoryothers-panel" role="region" aria-labelledby="wccDetailCategoryothers-title" aria-hidden="true"> <div class="wcc-audit-table" data-tag="audit-table" style="color:#212121;background-color:#f4f4f4;border-color:#ebebeb"><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>_octo</div></li><li><div>Duration</div><div>1 year</div></li><li><div>Description</div><div>No description available.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>logged_in</div></li><li><div>Duration</div><div>1 year</div></li><li><div>Description</div><div>No description available.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>__Secure-ROLLOUT_TOKEN</div></li><li><div>Duration</div><div>6 months</div></li><li><div>Description</div><div>Description is currently not available.</div></li></ul><ul class="wcc-cookie-des-table"><li><div>Cookie</div><div>__Secure-YEC</div></li><li><div>Duration</div><div>past</div></li><li><div>Description</div><div>Description is currently not available.</div></li></ul></div> </div> </div> </div></div></div><div class="wcc-footer-wrapper"> <span class="wcc-footer-shadow"></span> <div class="wcc-prefrence-btn-wrapper" data-tag="detail-buttons"> <button class="wcc-btn wcc-btn-accept" aria-label="Accept All" data-tag="detail-accept-button" style="color:#FFFFFF;background-color:#000000;border-color:#000000"> Accept All </button> <button class="wcc-btn wcc-btn-preferences" aria-label="Save My Preferences" data-tag="detail-save-button" style="color:#000000;background-color:transparent;border-color:#000000"> Save My Preferences </button> <button class="wcc-btn wcc-btn-reject" aria-label="Reject All" data-tag="detail-reject-button" style="color:#000000;background-color:transparent;border-color:#000000"> Reject All </button> </div><div class="wcc-footer-bottom-wrapper" style="padding: 8px 24px;font-size: 12px;font-weight: 400;line-height: 20px;text-align: right;direction: ltr;display: flex;justify-content: space-between;align-items: center;background-color:#EDEDED;color:#293C5B;display:flex"><div class="wcc-consent-details-wrapper" style="justify-content: start;float: left;min-width: 50%;text-align: left"></div><div data-tag="detail-powered-by" style="justify-content: end;float: right;min-width: 50%;background-color:#EDEDED;color:#293C5B;display:none"> Powered by <a target="_blank" rel="noopener" aria-label="WebToffee product page, opens a new window" href="https://www.webtoffee.com/product/gdpr-cookie-consent/" style="margin-left: 5px;line-height: 0"><img src="https://www.webtoffee.com/wp-content/plugins/webtoffee-cookie-consent/lite/frontend/images/webtoffee.svg" alt="Webtoffee logo" style="width: 78px;height: 13px;margin: 0"></a> </div></div></div></div></div></div></script>        
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const menuItems = document.querySelectorAll('.nav-item.menu-item-has-children');
+                const isMobile = () => window.innerWidth <= 991;
+                
+                menuItems.forEach(function(item) {
+                    let timeout;
+                    
+                    // Handle click events for mobile
+                    item.addEventListener('click', function(e) {
+                        if (isMobile()) {
+                            const megaMenuWrapper = this.querySelector('.mega-menu-wrapper');
+                            const link = this.querySelector('.nav-link');
+                            
+                            // If clicking the main link/arrow
+                            if (e.target === link || link.contains(e.target)) {
+                                e.preventDefault();
+                                
+                                // If menu is already open, close it
+                                if (this.classList.contains('parent-active')) {
+                                    this.classList.remove('parent-active');
+                                    if (megaMenuWrapper) {
+                                        megaMenuWrapper.style.height = '0';
+                                        megaMenuWrapper.style.opacity = '0';
+                                        setTimeout(() => {
+                                            megaMenuWrapper.style.display = 'none';
+                                        }, 200);
+                                    }
+                                } else {
+                                    // Close other open menus
+                                    menuItems.forEach(otherItem => {
+                                        if (otherItem !== this && otherItem.classList.contains('parent-active')) {
+                                            otherItem.classList.remove('parent-active');
+                                            const otherMenu = otherItem.querySelector('.mega-menu-wrapper');
+                                            if (otherMenu) {
+                                                otherMenu.style.height = '0';
+                                                otherMenu.style.opacity = '0';
+                                                setTimeout(() => {
+                                                    otherMenu.style.display = 'none';
+                                                }, 200);
+                                            }
+                                        }
+                                    });
+
+                                    // Open clicked menu
+                                    this.classList.add('parent-active');
+                                    if (megaMenuWrapper) {
+                                        megaMenuWrapper.style.display = 'block';
+                                        megaMenuWrapper.style.opacity = '0';
+                                        megaMenuWrapper.style.height = '0';
+                                        
+                                        const naturalHeight = megaMenuWrapper.scrollHeight;
+                                        // megaMenuWrapper.style.transition = 'height 200ms ease-out, opacity 200ms ease-out';
+                                        megaMenuWrapper.style.height = naturalHeight + 'px';
+                                        megaMenuWrapper.style.opacity = '1';
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    
+                    item.addEventListener('mouseenter', function() {
+                        if (!isMobile()) {  // Only for desktop
+                            clearTimeout(timeout);
+                            const megaMenuWrapper = this.querySelector('.mega-menu-wrapper');
+                            if (megaMenuWrapper) {
+                                this.classList.add('parent-active');
+
+                                megaMenuWrapper.style.display = '';
+                                megaMenuWrapper.style.height = '';
+                                megaMenuWrapper.style.opacity = '';
+                                megaMenuWrapper.style.overflow = '';
+                                
+                                megaMenuWrapper.style.display = 'block';
+                                megaMenuWrapper.style.opacity = '0';
+                                megaMenuWrapper.style.height = '0';
+                                megaMenuWrapper.style.overflow = 'hidden';
+                                
+                                const naturalHeight = megaMenuWrapper.scrollHeight;
+                                
+                                // megaMenuWrapper.style.transition = 'height 200ms ease-out, opacity 200ms ease-out';
+                                megaMenuWrapper.style.height = naturalHeight + 'px';
+                                megaMenuWrapper.style.opacity = '1';
+                                
+                                setTimeout(() => {
+                                    megaMenuWrapper.style.height = '';
+                                    megaMenuWrapper.style.overflow = '';
+                                }, 200);
+                            }
+                        }
+                    });
+
+                    // mouse enter add dropdown class for plugins
+
+                    const categoryLinks = document.querySelectorAll('.menu-item-object-download_category > a.dropdown-item');
+                    categoryLinks.forEach(function(link) {
+                        link.addEventListener('mouseenter', function() {
+                            // Remove classes from all elements
+                            document.querySelectorAll('.submenu').forEach(submenu => {
+                                submenu.classList.remove('show-downloads-menu');
+                            });
+                            document.querySelectorAll('.dropdown-item').forEach(item => {
+                                item.classList.remove('dropdown-active');
+                            });
+                            
+                            // Add classes to current elements
+                            const submenu = this.nextElementSibling;
+                            if (submenu && submenu.classList.contains('submenu')) {
+                                submenu.classList.add('show-downloads-menu');
+                            }
+                            this.classList.add('dropdown-active');
+                        });
+                    });
+
+                    // end
+
+                        
+                    item.addEventListener('mouseleave', function() {
+                        const megaMenuWrapper = this.querySelector('.mega-menu-wrapper');
+                        if (megaMenuWrapper) {
+
+                            this.classList.remove('parent-active');
+
+                            megaMenuWrapper.style.height = megaMenuWrapper.scrollHeight + 'px';
+                            megaMenuWrapper.style.overflow = 'hidden';
+                            
+                            megaMenuWrapper.offsetHeight; 
+                            
+                            // megaMenuWrapper.style.transition = 'height 200ms ease-out, opacity 200ms ease-out';
+                            megaMenuWrapper.style.height = '0';
+                            megaMenuWrapper.style.opacity = '0';
+                            
+                            timeout = setTimeout(() => {
+                                megaMenuWrapper.style.display = 'none';
+                                megaMenuWrapper.style.height = '';
+                                megaMenuWrapper.style.opacity = '';
+                                megaMenuWrapper.style.overflow = '';
+                            }, 200);
+                        }
+                    });
+                });
+            });
+
+        </script>
+        <script id="cf-turnstile-js" src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onloadTurnstileCallback&#038;ver=0.1" data-rocket-defer defer></script>
+<script async data-wp-strategy="async" fetchpriority="low" id="comment-reply-js" src="https://www.webtoffee.com/wp-includes/js/comment-reply.min.js"></script>
+<script id="edd-ajax-js-extra">
+var edd_scripts = {"ajaxurl":"https://www.webtoffee.com/wp-admin/admin-ajax.php","position_in_cart":"","has_purchase_links":"0","already_in_cart_message":"You have already added this item to your cart","empty_cart_message":"Your cart is empty","loading":"Loading","select_option":"Please select an option","is_checkout":"0","default_gateway":"stripe","redirect_to_checkout":"1","checkout_page":"https://www.webtoffee.com/checkout/?nocache=true","permalinks":"1","quantities_enabled":"1","taxes_enabled":"1","current_page":"239626"};
+//# sourceURL=edd-ajax-js-extra
+</script>
+<script data-minify="1" id="edd-ajax-js" src="https://www.webtoffee.com/wp-content/cache/min/1/wp-content/plugins/easy-digital-downloads/assets/build/js/frontend/edd-ajax.js?ver=1798614628" data-rocket-defer defer></script>
+<script id="rocket-browser-checker-js-after">
+"use strict";var _createClass=function(){function defineProperties(target,props){for(var i=0;i<props.length;i++){var descriptor=props[i];descriptor.enumerable=descriptor.enumerable||!1,descriptor.configurable=!0,"value"in descriptor&&(descriptor.writable=!0),Object.defineProperty(target,descriptor.key,descriptor)}}return function(Constructor,protoProps,staticProps){return protoProps&&defineProperties(Constructor.prototype,protoProps),staticProps&&defineProperties(Constructor,staticProps),Constructor}}();function _classCallCheck(instance,Constructor){if(!(instance instanceof Constructor))throw new TypeError("Cannot call a class as a function")}var RocketBrowserCompatibilityChecker=function(){function RocketBrowserCompatibilityChecker(options){_classCallCheck(this,RocketBrowserCompatibilityChecker),this.passiveSupported=!1,this._checkPassiveOption(this),this.options=!!this.passiveSupported&&options}return _createClass(RocketBrowserCompatibilityChecker,[{key:"_checkPassiveOption",value:function(self){try{var options={get passive(){return!(self.passiveSupported=!0)}};window.addEventListener("test",null,options),window.removeEventListener("test",null,options)}catch(err){self.passiveSupported=!1}}},{key:"initRequestIdleCallback",value:function(){!1 in window&&(window.requestIdleCallback=function(cb){var start=Date.now();return setTimeout(function(){cb({didTimeout:!1,timeRemaining:function(){return Math.max(0,50-(Date.now()-start))}})},1)}),!1 in window&&(window.cancelIdleCallback=function(id){return clearTimeout(id)})}},{key:"isDataSaverModeOn",value:function(){return"connection"in navigator&&!0===navigator.connection.saveData}},{key:"supportsLinkPrefetch",value:function(){var elem=document.createElement("link");return elem.relList&&elem.relList.supports&&elem.relList.supports("prefetch")&&window.IntersectionObserver&&"isIntersecting"in IntersectionObserverEntry.prototype}},{key:"isSlowConnection",value:function(){return"connection"in navigator&&"effectiveType"in navigator.connection&&("2g"===navigator.connection.effectiveType||"slow-2g"===navigator.connection.effectiveType)}}]),RocketBrowserCompatibilityChecker}();
+//# sourceURL=rocket-browser-checker-js-after
+</script>
+<script id="rocket-preload-links-js-extra">
+var RocketPreloadLinksConfig = {"excludeUris":"/edd-sl/|/checkout/|/cart/|/checkout/purchase-confirmation/|/my-account/|/(?:.+/)?feed(?:/(?:.+/?)?)?$|/(?:.+/)?embed/|/edd-sl/|/checkout/|/(index.php/)?(.*)wp-json(/.*|$)|/refer/|/go/|/recommend/|/recommends/","usesTrailingSlash":"1","imageExt":"jpg|jpeg|gif|png|tiff|bmp|webp|avif|pdf|doc|docx|xls|xlsx|php","fileExt":"jpg|jpeg|gif|png|tiff|bmp|webp|avif|pdf|doc|docx|xls|xlsx|php|html|htm","siteUrl":"https://www.webtoffee.com","onHoverDelay":"100","rateThrottle":"3"};
+//# sourceURL=rocket-preload-links-js-extra
+</script>
+<script id="rocket-preload-links-js-after">
+(function() {
+"use strict";var r="function"==typeof Symbol&&"symbol"==typeof Symbol.iterator?function(e){return typeof e}:function(e){return e&&"function"==typeof Symbol&&e.constructor===Symbol&&e!==Symbol.prototype?"symbol":typeof e},e=function(){function i(e,t){for(var n=0;n<t.length;n++){var i=t[n];i.enumerable=i.enumerable||!1,i.configurable=!0,"value"in i&&(i.writable=!0),Object.defineProperty(e,i.key,i)}}return function(e,t,n){return t&&i(e.prototype,t),n&&i(e,n),e}}();function i(e,t){if(!(e instanceof t))throw new TypeError("Cannot call a class as a function")}var t=function(){function n(e,t){i(this,n),this.browser=e,this.config=t,this.options=this.browser.options,this.prefetched=new Set,this.eventTime=null,this.threshold=1111,this.numOnHover=0}return e(n,[{key:"init",value:function(){!this.browser.supportsLinkPrefetch()||this.browser.isDataSaverModeOn()||this.browser.isSlowConnection()||(this.regex={excludeUris:RegExp(this.config.excludeUris,"i"),images:RegExp(".("+this.config.imageExt+")$","i"),fileExt:RegExp(".("+this.config.fileExt+")$","i")},this._initListeners(this))}},{key:"_initListeners",value:function(e){-1<this.config.onHoverDelay&&document.addEventListener("mouseover",e.listener.bind(e),e.listenerOptions),document.addEventListener("mousedown",e.listener.bind(e),e.listenerOptions),document.addEventListener("touchstart",e.listener.bind(e),e.listenerOptions)}},{key:"listener",value:function(e){var t=e.target.closest("a"),n=this._prepareUrl(t);if(null!==n)switch(e.type){case"mousedown":case"touchstart":this._addPrefetchLink(n);break;case"mouseover":this._earlyPrefetch(t,n,"mouseout")}}},{key:"_earlyPrefetch",value:function(t,e,n){var i=this,r=setTimeout(function(){if(r=null,0===i.numOnHover)setTimeout(function(){return i.numOnHover=0},1e3);else if(i.numOnHover>i.config.rateThrottle)return;i.numOnHover++,i._addPrefetchLink(e)},this.config.onHoverDelay);t.addEventListener(n,function e(){t.removeEventListener(n,e,{passive:!0}),null!==r&&(clearTimeout(r),r=null)},{passive:!0})}},{key:"_addPrefetchLink",value:function(i){return this.prefetched.add(i.href),new Promise(function(e,t){var n=document.createElement("link");n.rel="prefetch",n.href=i.href,n.onload=e,n.onerror=t,document.head.appendChild(n)}).catch(function(){})}},{key:"_prepareUrl",value:function(e){if(null===e||"object"!==(void 0===e?"undefined":r(e))||!1 in e||-1===["http:","https:"].indexOf(e.protocol))return null;var t=e.href.substring(0,this.config.siteUrl.length),n=this._getPathname(e.href,t),i={original:e.href,protocol:e.protocol,origin:t,pathname:n,href:t+n};return this._isLinkOk(i)?i:null}},{key:"_getPathname",value:function(e,t){var n=t?e.substring(this.config.siteUrl.length):e;return n.startsWith("/")||(n="/"+n),this._shouldAddTrailingSlash(n)?n+"/":n}},{key:"_shouldAddTrailingSlash",value:function(e){return this.config.usesTrailingSlash&&!e.endsWith("/")&&!this.regex.fileExt.test(e)}},{key:"_isLinkOk",value:function(e){return null!==e&&"object"===(void 0===e?"undefined":r(e))&&(!this.prefetched.has(e.href)&&e.origin===this.config.siteUrl&&-1===e.href.indexOf("?")&&-1===e.href.indexOf("#")&&!this.regex.excludeUris.test(e.href)&&!this.regex.images.test(e.href))}}],[{key:"run",value:function(){"undefined"!=typeof RocketPreloadLinksConfig&&new n(new RocketBrowserCompatibilityChecker({capture:!0,passive:!0}),RocketPreloadLinksConfig).init()}}]),n}();t.run();
+}());
+
+//# sourceURL=rocket-preload-links-js-after
+</script>
+<script id="waitlist-ajax-js-extra">
+var waitlist_ajax_object = {"ajax_url":"https://www.webtoffee.com/wp-admin/admin-ajax.php","nonce":"9840f22e0c"};
+//# sourceURL=waitlist-ajax-js-extra
+</script>
+<script data-minify="1" id="waitlist-ajax-js" src="https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/email-subscriptions/wt-subscribe/wt-subscribe-new.js?ver=1798614628" data-rocket-defer defer></script>
+<script id="gcm-scanner-script-js-extra">
+var gcmscannerjsObj = {"ajax_url":"https://www.webtoffee.com/wp-admin/admin-ajax.php"};
+//# sourceURL=gcm-scanner-script-js-extra
+</script>
+<script data-minify="1" id="gcm-scanner-script-js" src="https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/includes/gcm-scan/gcm-track-script.js?ver=1798614628" data-rocket-defer defer></script>
+<script id="bootstrapjs-js" src="https://www.webtoffee.com/wp-content/themes/webtoffee/assets/bootstrap/js/bootstrap.bundle.min.js" data-rocket-defer defer></script>
+<script data-minify="1" id="updatedmegamenujs-js" src="https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/assets/js/updated-mega-menu.js?ver=1798614628" data-rocket-defer defer></script>
+<script id="customjs-js-extra">
+var customobject = {"ajax_url":"https://www.webtoffee.com/wp-admin/admin-ajax.php"};
+//# sourceURL=customjs-js-extra
+</script>
+<script data-minify="1" id="customjs-js" src="https://www.webtoffee.com/wp-content/cache/min/1/wp-content/themes/webtoffee/assets/js/common.js?ver=1798614628" data-rocket-defer defer></script>
+<script id="ivory-search-scripts-js-extra">
+var IvorySearchVars = {"is_analytics_enabled":"1"};
+//# sourceURL=ivory-search-scripts-js-extra
+</script>
+<script id="ivory-search-scripts-js" src="https://www.webtoffee.com/wp-content/plugins/add-search-to-menu/public/js/ivory-search.min.js" data-rocket-defer defer></script>
+<script>window.lazyLoadOptions=[{elements_selector:"img[data-lazy-src],.rocket-lazyload,iframe[data-lazy-src]",data_src:"lazy-src",data_srcset:"lazy-srcset",data_sizes:"lazy-sizes",class_loading:"lazyloading",class_loaded:"lazyloaded",threshold:300,callback_loaded:function(element){if(element.tagName==="IFRAME"&&element.dataset.rocketLazyload=="fitvidscompatible"){if(element.classList.contains("lazyloaded")){if(typeof window.jQuery!="undefined"){if(jQuery.fn.fitVids){jQuery(element).parent().fitVids()}}}}}},{elements_selector:".rocket-lazyload",data_src:"lazy-src",data_srcset:"lazy-srcset",data_sizes:"lazy-sizes",class_loading:"lazyloading",class_loaded:"lazyloaded",threshold:300,}];window.addEventListener('LazyLoad::Initialized',function(e){var lazyLoadInstance=e.detail.instance;if(window.MutationObserver){var observer=new MutationObserver(function(mutations){var image_count=0;var iframe_count=0;var rocketlazy_count=0;mutations.forEach(function(mutation){for(var i=0;i<mutation.addedNodes.length;i++){if(typeof mutation.addedNodes[i].getElementsByTagName!=='function'){continue}
+if(typeof mutation.addedNodes[i].getElementsByClassName!=='function'){continue}
+images=mutation.addedNodes[i].getElementsByTagName('img');is_image=mutation.addedNodes[i].tagName=="IMG";iframes=mutation.addedNodes[i].getElementsByTagName('iframe');is_iframe=mutation.addedNodes[i].tagName=="IFRAME";rocket_lazy=mutation.addedNodes[i].getElementsByClassName('rocket-lazyload');image_count+=images.length;iframe_count+=iframes.length;rocketlazy_count+=rocket_lazy.length;if(is_image){image_count+=1}
+if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_count>0){lazyLoadInstance.update()}});var b=document.getElementsByTagName("body")[0];var config={childList:!0,subtree:!0};observer.observe(b,config)}},!1)</script><script data-no-minify="1" async src="https://www.webtoffee.com/wp-content/plugins/wp-rocket/assets/js/lazyload/17.8.3/lazyload.min.js"></script><script>function lazyLoadImg(id,l){var s='https://i.ytimg.com/vi/ID/hqdefault.jpg'.replace("ID",id),img=document.createElement("img");if(true&&!l&&false){img.setAttribute("loading","lazy");img.setAttribute("src",s);}else if(true&&!l&&!false){img.setAttribute("data-lazy-src",s);}else{img.setAttribute("src",s);}img.setAttribute("width","480");img.setAttribute("height","360");return img;}function lazyLoadThumb(id,alt,l){if(!/^[A-Za-z0-9_-]{11}$/.test(id)){return null;}var frag=document.createDocumentFragment(),img=lazyLoadImg(id,l);img.setAttribute("alt",alt);frag.appendChild(img);var btn=document.createElement("button");btn.setAttribute("class","play");btn.setAttribute("aria-label","Play YouTube video");frag.appendChild(btn);return frag;}function lazyLoadYoutubeIframe(){var src=this.parentNode.dataset.src,url;try{url=new URL(src,"https://www.youtube.com");}catch(err){return;}if("https:"!==url.protocol&&"http:"!==url.protocol){return;}if(["youtube.com","www.youtube.com","youtube-nocookie.com","www.youtube-nocookie.com"].indexOf(url.hostname)===-1){return;}if(url.username||url.password||url.port){return;}if(!/^\/embed\/[A-Za-z0-9_-]{11}\/?$/.test(url.pathname)){return;}url=new URL("https://"+url.hostname+url.pathname.replace(/\/$/,""));var query=this.parentNode.dataset.query||"";new URLSearchParams(query).forEach(function(v,k){url.searchParams.set(k,v);});url.searchParams.set("autoplay","1");var e=document.createElement("iframe");e.setAttribute("src",url.href);e.setAttribute("frameborder","0");e.setAttribute("allowfullscreen","1");e.setAttribute("allow","accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture");this.parentNode.parentNode.replaceChild(e,this.parentNode);}document.addEventListener("DOMContentLoaded",function(){var exclusions=["wp-post-image","dont-lazyload",".dont-lazyload"];var e,t,frag,u,l,a=document.getElementsByClassName("rll-youtube-player");for(t=0;t<a.length;t++){u='https://i.ytimg.com/vi/ID/hqdefault.jpg'.replace("ID",a[t].dataset.id);l=exclusions.some(function(exclusion){return u.indexOf(exclusion)!==-1;});e=document.createElement("div");e.setAttribute("data-id",a[t].dataset.id);e.setAttribute("data-query",a[t].dataset.query);e.setAttribute("data-src",a[t].dataset.src);frag=lazyLoadThumb(a[t].dataset.id,a[t].dataset.alt,l);if(!frag){continue;}e.appendChild(frag);a[t].appendChild(e);e.querySelector(".play").onclick=lazyLoadYoutubeIframe;}});</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"69090d7ded6a41ddb3ead13e3ac546fa","spa":2}' crossorigin="anonymous"></script>
+</body>
+
+</html>
+<!-- This website is like a Rocket, isn't it? Performance optimized by WP Rocket. Learn more: https://wp-rocket.me -->
