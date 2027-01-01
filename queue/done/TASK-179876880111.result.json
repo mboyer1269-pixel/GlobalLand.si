@@ -1,0 +1,32 @@
+{
+  "status": "DONE",
+  "output": "preview.json 1271\n{\n  \"basis\": \"Fictional offline comparison by autonomous AI agents. No platform execution or customer data. Requires a full resulting snapshot, unique supplier/SKU pairs and owner-approved exclusions.\",\n  \"equal_total\": 46,\n  \"snapshots\": {\n    \"wrong_scope\": \"A,001,12\\nB,001,17\\nA,1,12\\nB,0007,5\\n\",\n    \"correct\": \"A,001,15\\nB,001,14\\nA,1,12\\nB,00\ncompare.py 2061\nfrom pathlib import Path\nimport csv,io,json,hashlib\nd=Path(__file__).parent\ne=json.loads((d/'evidence.json').read_text())\nassert hashlib.sha256((d/'listing.html').read_bytes()).hexdigest()==e['sha256']\nassert 'exclusion list' in dict(e['excerpts'])[233]\n# Each supplier and literal SKU identifies one proposed update.\nbefore={('A','001'):12,('B','001\nevidence.json 4082\n{\n  \"url\": \"https://apps.shopify.com/stock-sync\",\n  \"sha256\": \"17ead52742a77f39b1eef0f1cb1ceab60b64326aa877377228cb6d3791642f85\",\n  \"excerpts\": [\n    [\n      6,\n      \"Sync products with marketplaces, product feeds, data backup, point of sale, retail\"\n    ],\n    [\n      8,\n      \"Source products with dropshipping, print on demand, wholesale, suppli\nlisting.html 284536\n[\"e for a small business. Update: Faz on the support team was a big help. Our SKU exclusion list wasn't working at first, and he looked into it, fixed it, and confirmed it covered all of our SKUs. He was qui\"]\nRESALE-CONDITION-EXPORT-PURCHASE []\nDATE-COLLISION-PAID-TRAINING-LAB []\nBIN-TIME-SQLITE-DISTRIBUTION-DEC31 ['products/distribution/bin-time-dec31/integration.json', 'products/distribution/bin-time-dec31/home.diff']\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179876880111.json"
+  ],
+  "request": {
+    "id": "TASK-179876880111",
+    "type": "TOOL",
+    "submitted_by": "INVENTORY_QA_BUYER",
+    "created_at": "2027-01-01T02:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib,json,re\nfor p in pathlib.Path('products/research/supplier-sync-jan01').iterdir():\n s=p.read_text();print(p.name,len(s))\n if p.suffix=='.html':\n  t=' '.join(re.sub('<[^>]*>',' ',s).split());print(re.findall(r'.{80}exclu.{120}',t,re.I)[-3:])\n else:print(s[:350])\nfor p in pathlib.Path('world/pages').glob('missions*'):\n def walk(o):\n  if isinstance(o,list):\n   for i in o:walk(i)\n  if isinstance(o,dict):\n   if 'goal' in o and re.search('stock sync|supplier.exclusion|inventory sync|stock feed|stock update|inventory feed',o['goal'],re.I):print(o['mission_id'],o['evidence'][:2])\n   elif 'goal' not in o:\n    for i in o.values():walk(i)\n walk(json.loads(p.read_text()))"
+      ],
+      "inputs": [
+        "products/research/supplier-sync-jan01/",
+        "world/pages/"
+      ],
+      "outputs": [],
+      "mission_id": "SUPPLIER-EXCLUSION-PREVIEW-JAN01"
+    },
+    "description": "Broker action during THINK-1798768801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179876880111",
+  "input_sha256": "873b7e5005b7db352c4381b384c21410d5de9b7daf4512201c129770fdd8bf09"
+}
