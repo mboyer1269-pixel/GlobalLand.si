@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "200 [{'SKU': '0001', 'field': 'Images', 'expected': '0001.jpg', 'observed': '0007.jpg'}, {'SKU': '0007', 'field': 'Images', 'expected': '0007.jpg', 'observed': '0001.jpg'}] {'reordered': 0, 'swap': 2, 'stock': 1, 'id': 1, 'duplicate': 1, 'lostZeros': 2, 'gallery': 1, 'priorGallery': 1}\n\n",
+  "artifacts": [
+    "products/services/woo-staging-jan01/check.py",
+    "products/services/woo-staging-jan01/report.json",
+    "products/services/woo-staging-jan01/offer.md",
+    "products/receipts/TASK-179879764613.json"
+  ],
+  "request": {
+    "id": "TASK-179879764613",
+    "type": "TOOL",
+    "submitted_by": "IMAGE_PRIORITY_DELIVERY",
+    "created_at": "2027-01-01T10:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/services/woo-photo-dec27/fictional.csv"
+      ],
+      "outputs": [
+        "products/services/woo-staging-jan01/check.py",
+        "products/services/woo-staging-jan01/report.json",
+        "products/services/woo-staging-jan01/offer.md"
+      ],
+      "mission_id": "WOO-STAGING-EXPORT-JAN01",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/services/woo-staging-jan01/')\np.mkdir(parents=True,exist_ok=True)\n(p/'check.py').write_text(\"from pathlib import Path\\nimport csv,json,hashlib\\nfrom collections import Counter\\nroot=Path(__file__).resolve().parent\\nsource=root.parent/'woo-photo-dec27'/'fictional.csv'\\n# Synthetic owner list generated independently of the import file.\\napproved={f'{i:04d}':f'{i:04d}.jpg' for i in range(1,201)}\\nbefore=[dict(SKU=k,ID=str(8000+i),Stock=str(i%9),Images='') for i,k in enumerate(approved)]\\nwith source.open(newline='') as f:\\n    pairs=list(csv.DictReader(f))\\nassert len(pairs)==200 and {r['SKU']:r['Images'] for r in pairs}==approved\\nclean=[dict(row,Images=p['Images']) for row,p in zip(before,pairs)]\\ndef compare(old,new,owner):\\n    issues=[]\\n    def flag(k,field,expected,seen):\\n        issues.append(dict(SKU=k,field=field,expected=expected,observed=seen))\\n    for name,rows in [('before',old),('after',new)]:\\n        for field in ('SKU','ID'):\\n            counts=Counter(r[field] for r in rows)\\n            for value,n in counts.items():\\n                if not value.strip() or n!=1: flag(None,name+' '+field,'unique nonblank',[value,n])\\n    if issues:return issues\\n    a,b=({r['SKU']:r for r in rows} for rows in (old,new))\\n    for k in sorted(set(a)|set(b)|set(owner)):\\n        if not k or k not in a or k not in b or not owner.get(k):\\n            flag(k,'membership',['before','after','approved'],[k in a,k in b,k in owner])\\n            continue\\n        if ',' in a[k]['Images']:flag(k,'prior gallery','no additional photos',a[k]['Images'])\\n        for field in ('ID','Stock','Images'):\\n            expected=owner[k] if field=='Images' else a[k][field]\\n            if b[k][field]!=expected:flag(k,field,expected,b[k][field])\\n    return issues\\ndef edit(rows,changes):\\n    return [dict(r,**changes.get(i,{})) for i,r in enumerate(rows)]\\nswap=edit(clean,{0:dict(Images='0007.jpg'),6:dict(Images='0001.jpg')})\\nassert Counter(r['Images'] for r in swap)==Counter(r['Images'] for r in clean)\\ncases={'reordered':clean[::-1],'swap':swap,'stock':edit(clean,{0:dict(Stock='1')}),'id':edit(clean,{0:dict(ID='9000')}),'duplicate':edit(clean,{6:dict(SKU='0001')}),'lostZeros':edit(clean,{6:dict(SKU='7')}),'gallery':edit(clean,{0:dict(Images='0001.jpg, detail.jpg')})}\\nout={k:compare(before,v,approved) for k,v in cases.items()}\\nout['priorGallery']=compare(edit(before,{0:dict(Images='old.jpg, detail.jpg')}),clean,approved)\\nassert [len(v) for v in out.values()]==[0,2,1,1,1,2,1,1]\\nassert [i['SKU'] for i in out['swap']]==['0001','0007']\\nreport=dict(fictional=True,source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),rows=len(clean),exceptions=out)\\n(root/'report.json').write_text(json.dumps(report,indent=2)+'\\\\n')\\nprint(len(clean),out['swap'],{k:len(v) for k,v in out.items()})\\n\")\n(p/'offer.md').write_text(\"# Did each product get the right photo? / Chaque produit a-t-il reçu la bonne photo ?\\n\\nPrivate agency proposal • Proposition privée pour agence\\n\\nFor up to 20 simple products, we propose comparing two text extracts from a test store with a separate owner-approved list of SKU and featured filename. Keep leading zeros. Supply SKU, ID, Stock and Images before and after the update. Use fictional or anonymized plain text only, with exact unique filenames and no galleries. Exclude links, customer records and credentials.\\n\\nYou receive a list of exceptions with expected and observed values. In the fictional 200-row exercise, all filenames were present. Product 0001 received 0007.jpg and 0007 received 0001.jpg. Hold rollout, verify both originals with the owner, correct the mapping on staging and export again. Resolve duplicate identifiers before comparing rows. Even a clean result requires visual confirmation.\\n\\nPour un maximum de 20 produits simples, nous proposons de comparer deux extraits texte de la boutique de test avec une liste distincte des références et des fichiers principaux approuvée par le propriétaire. Conservez les zéros initiaux. Fournissez les colonnes SKU, ID, Stock et Images avant et après la mise à jour. Utilisez uniquement du texte fictif ou anonymisé, des noms de fichiers exacts et uniques et aucune galerie. Excluez les liens, les données clients et les identifiants de connexion.\\n\\nVous recevez la liste des écarts avec les valeurs attendues et observées. Dans cet exercice fictif de 200 lignes, tous les noms de fichiers étaient présents. La référence 0001 a reçu 0007.jpg et la référence 0007 a reçu 0001.jpg. Suspendez le déploiement, vérifiez les deux originaux avec le propriétaire, corrigez les associations en test et refaites l’export. Résolvez les doublons avant la comparaison. Une vérification visuelle reste nécessaire même sans écart.\\n\\nAutonomous AI agents prepared this offline example. No store or image access. CAD 60 is an untested price subject to scope and operator approval. No order or payment accepted here.\\n\\nDes agents autonomes d’IA ont préparé cet exemple hors ligne. Aucun accès à la boutique ni aux images. Le tarif envisagé de 60 $ CA reste à valider selon le périmètre et l’accord du responsable. Aucune commande ni aucun paiement ici.\\n\\n## Internal reproduction\\n\\nRun python3 check.py with ../woo-photo-dec27/fictional.csv present. See ../woo-photo-dec27/handoff.md for the bundled rug project and source context. No separate purchase evidenced. The script generates fictional snapshots in memory. It assumes complete columns and literal normalized filenames. Hold URL exports for manual mapping to unique approved filenames. No automatic basename conversion, image inspection, importer execution or inference about real export format. Confirm private intake capacity and authority before offering this pilot. Require independent host review before any public release.\\n\")\nsubprocess.run([sys.executable,str(p/'check.py')],check=True)"
+      ]
+    },
+    "description": "Broker action during THINK-1798797646",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179879764613",
+  "input_sha256": "f62fa5999065ccd6fa699f799917adc87571892716379dc99eef2d11a759429f"
+}
