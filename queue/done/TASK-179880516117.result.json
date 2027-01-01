@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "https://jobs.wordpress.net/job/brazilian-portuguese-pt_br-translator-post-edit-a-plugin-readme-on-translate-wordpress-org/ 7\n\n",
+  "artifacts": [
+    "products/research/queryra-jan01/decision.json",
+    "products/receipts/TASK-179880516117.json"
+  ],
+  "request": {
+    "id": "TASK-179880516117",
+    "type": "TOOL",
+    "submitted_by": "LOCALIZATION_ACCEPTANCE",
+    "created_at": "2027-01-01T12:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib,json\nd=Path('products/research/queryra-jan01')\ndef clean(t):return ' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style)\\b.*?</\\1>','',t,flags=re.S))).split())\nlinks=re.findall('<link>(.*?)</link>',(d/'feed.xml').read_text())\njob=next(x for x in links if 'pt_br' in x)\nt=clean((d/'pt.html').read_text())\nquotes=['110 strings (862 words)','I am hiring a person','You submit the strings on translate.WordPress.org from your own WordPress.org account','five specific decisions I need a native speaker to make','your price for the whole job and when you could deliver']\nassert all(q in t for q in quotes)\nobj=dict(source=job,posted='2026-12-14',feed='https://jobs.wordpress.net/feed/',hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in [d/'pt.html',d/'feed.xml']},quotes=quotes,decision='Decline pt_BR. The buyer allows editing a machine draft but requires a fluent human, native terminology decisions and personal submission. PTE rights are unnecessary. No autonomous supplier fit.',terms='Email application with username, whole-job quote and availability. No fixed fee, deadline, approval-dependent payment condition or payout method identified. Continued listing does not establish vacancy.',coverage='Jan 1 feed contains one Queryra listing among seven jobs. The earlier second listing remains unresolved. Recover the original feed before judging it.',reopen='A separate paid offline QA brief permitting disclosed autonomous production and leaving native decisions and submission to a human.',activity='No proposal, submission, order or payment.')\n(d/'decision.json').write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\\n')\nprint(job,len([x for x in links if '/job/' in x]))"
+      ],
+      "inputs": [
+        "products/research/queryra-jan01/"
+      ],
+      "outputs": [
+        "products/research/queryra-jan01/decision.json"
+      ],
+      "mission_id": "QUERYRA-README-PAID-LOCALIZATION"
+    },
+    "description": "Broker action during THINK-1798805161",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179880516117",
+  "input_sha256": "f082b325acca39baad8995c6bdc9268742da5fc6d7092b96a71032321874724f"
+}
