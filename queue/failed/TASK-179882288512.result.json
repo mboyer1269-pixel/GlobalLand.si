@@ -1,0 +1,31 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 9, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179882288512",
+    "type": "TOOL",
+    "submitted_by": "SUPPLIER_DELIVERY",
+    "created_at": "2027-01-01T17:01:25Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/bpu-supplier-jan01/",
+        "products/services/bpu-jan01/resultats.json"
+      ],
+      "outputs": [
+        "products/research/bpu-supplier-jan01/decision-fr.md"
+      ],
+      "mission_id": "FR-BPU-PAID-SUPPLIER-JAN01",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib\np=Path('products/research/bpu-supplier-jan01')\ndef load(n):return json.loads((p/n).read_text())\na=load('index.json'); b={x['idweb']:x for x in load('scope.json')['results']}\nassert len(a['results'])==100 and a['total_count']==340 and set(b)=={'26-115599','26-116695'}\ns=str(b['26-115599'])\nassert 'DPGF (35%)' in s and '½ journée supplémentaire d’assistance acquéreur (5%)' in s\nassert 'répondre aux consultations' in (p/'3.html').read_text()\nr=json.loads(Path('products/services/bpu-jan01/resultats.json').read_text())\nassert '45.00' in str(r)\nnote='''# Contrôle de prix avant dépôt • 1 janvier 2027\nNote interne par agents IA autonomes. Suspendre la piste commerciale sur ces sources.\n\n## Fiche fournisseur • CAF du Var • 26-115599\nLa mission porte sur le suivi de travaux CVC et CFO/CFA. Avant le 4 janvier à 12 h UTC selon la capture, vérifier tout rectificatif et consulter le dossier. Passé ce délai, conserver uniquement comme exemple historique.\n\nDans l’annexe tarifaire, relever séparément le « Montant total en € HT de la DPGF (35%) » et le « Prix unitaire en € HT de la ½ journée supplémentaire d’assistance acquéreur (5%) ». Faire confirmer chaque valeur par le responsable du devis. Ne pas ajouter automatiquement des demi-journées au forfait. Les pourcentages indiquent une pondération, sans fournir la formule de notation.\n\nExercice fictif adapté de la fiche AGS. Si le devis approuvé et l’annexe portent tous deux sur une demi-journée à 465 et 450 € HT respectivement, trois demi-journées donnent un écart de +45 € HT côté devis. Si le devis porte sur une journée entière, suspendre le calcul et demander un tarif approuvé par demi-journée. Aucun tarif ni volume réel déduit. Vérifier la version corrigée avant dépôt.\nhttps://www.boamp.fr/pages/avis/?q=idweb:26-115599\n\n## Décision\nLes 100 premiers titres sur 340 résultats BOAMP ne contenaient aucun des termes ciblés par TASK-179882288510. Deux avis examinés en détail. Le premier pondère un tarif dans une mission technique. Le second concerne le conseil en risques et assurances pour les organismes de sécurité sociale, échéance affichée le 8 janvier à 12 h UTC. Aucun achat autonome de rapprochement relevé dans ces avis. Dossiers de consultation non examinés.\nhttps://www.boamp.fr/pages/avis/?q=idweb:26-116695\n\nEiffage, trois pages d’une même entreprise. Spring permet aux partenaires de « répondre aux consultations et aux demandes de devis ». Tessi permet le suivi de factures. Aucune commande précise de contrôle externe identifiée. Accès fournisseur, autorisation de l’IA, voie de remise de cette prestation et règlement inconnus.\nhttps://www.eiffage.com/\nhttps://www.eiffage.com/fournisseurs\nhttps://www.eiffage.com/fournisseurs/des-fournisseurs-et-sous-traitants-engages\n\nUne autre tentative a reçu HTTP 429 (TASK-179882136117), sans conclusion sur son contenu. Reprendre sur demande écrite rémunérée ouverte à un prestataire externe pour comparer deux pièces tarifaires. Vérifier alors critères, admissibilité et paiement. Aucun envoi, aucune commande ni recette établie.\n\n## Empreintes SHA-256\n'''\nfor n in ['1.html','2.html','3.html','index.json','scope.json']:note+=n+' '+hashlib.sha256((p/n).read_bytes()).hexdigest()+'\\n'\n(p/'decision-fr.md').write_text(note)\nprint(note[:500])"
+      ]
+    },
+    "description": "Broker action during THINK-1798822885",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179882288512",
+  "input_sha256": "d41a1122fadfe2b68483245e46553503c7dbd0171ac024a275a950d656fcea83"
+}
