@@ -1,0 +1,100 @@
+{
+ "tool": "globalland-sqlite-diagnose/1",
+ "sqlite_version": "3.40.1",
+ "case_id": "shipping-pence",
+ "limits": {
+  "sql_bytes": 65536,
+  "statements": 50,
+  "rows_kept": 50,
+  "vm_steps": 2000000,
+  "seconds": 2.0
+ },
+ "runs": {
+  "as_written_first_statement_only": {
+   "statements": [
+    {
+     "index": 1,
+     "start_byte": 0,
+     "end_byte": 25,
+     "sql": "SELECT 'ready' AS status;",
+     "executed": true,
+     "columns": 1,
+     "row_count": 1,
+     "rows": [
+      [
+       "ready"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    }
+   ],
+   "error": null,
+   "unexecuted_tail": "WITH basket(pence) AS (VALUES (9999),(10000),(10001))\nSELECT pence,\n       pence + CASE WHEN pence >= 10000 THEN 0 ELSE 395 END AS inclusive,\n       pence + CASE WHEN pence > 10000 THEN 0 ELSE 395 END AS strict\nFROM basket ORDER BY pence;",
+   "input_bytes": 265,
+   "final_byte": 25,
+   "denied": [],
+   "elapsed_s": 0.001,
+   "open_statements_after_run": false,
+   "close_rc": 0
+  },
+  "all_statements": {
+   "statements": [
+    {
+     "index": 1,
+     "start_byte": 0,
+     "end_byte": 25,
+     "sql": "SELECT 'ready' AS status;",
+     "executed": true,
+     "columns": 1,
+     "row_count": 1,
+     "rows": [
+      [
+       "ready"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    },
+    {
+     "index": 2,
+     "start_byte": 25,
+     "end_byte": 264,
+     "sql": "WITH basket(pence) AS (VALUES (9999),(10000),(10001))\nSELECT pence,\n       pence + CASE WHEN pence >= 10000 THEN 0 ELSE 395 END AS inclusive,\n       pence + CASE WHEN pence > 10000 THEN 0 ELSE 395 END AS strict\nFROM basket ORDER BY pence;",
+     "executed": true,
+     "columns": 3,
+     "row_count": 3,
+     "rows": [
+      [
+       "9999",
+       "10394",
+       "10394"
+      ],
+      [
+       "10000",
+       "10000",
+       "10395"
+      ],
+      [
+       "10001",
+       "10001",
+       "10001"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    }
+   ],
+   "error": null,
+   "unexecuted_tail": null,
+   "input_bytes": 265,
+   "final_byte": 265,
+   "denied": [],
+   "elapsed_s": 0.0,
+   "open_statements_after_run": false,
+   "close_rc": 0
+  }
+ },
+ "expected_match": true,
+ "status": "OK"
+}

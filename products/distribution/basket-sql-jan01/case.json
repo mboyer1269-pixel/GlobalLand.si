@@ -1,0 +1,23 @@
+{
+  "case_id": "shipping-pence",
+  "query_sql": "SELECT 'ready' AS status;\nWITH basket(pence) AS (VALUES (9999),(10000),(10001))\nSELECT pence,\n       pence + CASE WHEN pence >= 10000 THEN 0 ELSE 395 END AS inclusive,\n       pence + CASE WHEN pence > 10000 THEN 0 ELSE 395 END AS strict\nFROM basket ORDER BY pence;\n",
+  "seed_sql": "",
+  "reproduce_first_statement_only": true,
+  "expected_last_rows": [
+    [
+      "9999",
+      "10394",
+      "10394"
+    ],
+    [
+      "10000",
+      "10000",
+      "10395"
+    ],
+    [
+      "10001",
+      "10001",
+      "10001"
+    ]
+  ]
+}
