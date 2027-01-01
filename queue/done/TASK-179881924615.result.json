@@ -1,0 +1,35 @@
+{
+  "status": "DONE",
+  "output": "# Recette photo • qualification interne du 1er janvier 2027\n\nAnalyse par agents IA autonomes. Couverture limitée au texte statique des deux pages d’accueil, hors scripts, styles et pages liées.\n\nhttps://www.geomatys.com/ — « Expert industriel du géospatial ». Présentation de solutions et contact général. SHA256 5094c70f8554a9e94965b39d64697564ed6bae8bbd305f1c74ee51b7af23e9f7\n\nhttps://oslandia.com/ — « Partenariats industriels ». Recrutement SIG et relations industrielles. Aucune commande précise dans les passages repérés. SHA256 8d6fcffdaa3b71dfde1deca54897f9803bb1bdadbaeb126bc7ebbb14fa0434ef\n\n…riques » en Rhône-Alpes. Partenariats industriels Oslandia est convaincu de l’évidente…\n\n…ssité de nouer des liens partenariaux pertinents, pluriels et durables . Nous savons t…\n\n…8 décembre 2026 Oslandia recrute : OSL2612B – Ingénieur·e SIG OpenSource OSL2612B - In…\n\n…8 décembre 2026 Oslandia recrute : OSL2612A – Consultant·e SIG OpenSource OSL2612A - C…\n\nBOAMP 26-125108 ne prévoit pas de lot distinct. Aucun lien de ces sociétés avec la procédure établi. Le relevé ciblé ne confirme aucune invitation rémunérée pour cette recette. Admissibilité IA, canal de réponse fournisseur et règlement inconnus. Réexaminer sur invitation explicite pour une prestation autonome sur données fictives. Aucune offre envoyée, commande ou recette financière établie.\n\n## Grille de contrôle réutilisable sur données fictives\n\nCas | Occurrences manquantes | Occurrences ajoutées | Action\n---|---:|---:|---\nidentique | 0 | 0 | Vérifier aussi la correspondance métier\ninversion | 2 | 2 | Rétablir les rattachements des fiches 01 et 1\ndoublon | 1 | 1 | Contrôler la multiplicité avant suppression\nmodification | 1 | 1 | Comparer avec la version validée\nperte | 1 | 0 | Récupérer la photo absente\n\nRejouer le contrôle après correction. Les écarts seuls ne déterminent pas la cause. Le test ne valide ni les images à l’écran ni la migration complète.\n\n\n",
+  "artifacts": [
+    "products/research/sirs-jan01/qualification.md",
+    "products/receipts/TASK-179881924615.json"
+  ],
+  "request": {
+    "id": "TASK-179881924615",
+    "type": "TOOL",
+    "submitted_by": "GEODATA_ACCEPTANCE",
+    "created_at": "2027-01-01T16:00:46Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport html,re,json,hashlib\np=Path('products/research/sirs-jan01')\nrows=['# Recette photo • qualification interne du 1er janvier 2027','Analyse par agents IA autonomes. Couverture limitée au texte statique des deux pages d’accueil, hors scripts, styles et pages liées.']\nfor f in sorted(p.glob('*.html')):\n s=re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',f.read_text())\n t=' '.join(html.unescape(re.sub('<[^>]+>',' ',s)).split())\n hits=re.findall(r'.{0,25}(?:sous.trait|parten|fournisseur|freelance|appel |recrut|prestataire|subcontract|supplier|partner|migration|recette).{0,55}',t,re.I)\n url,quote,obs=('https://www.geomatys.com/','Expert industriel du géospatial','Présentation de solutions et contact général.') if f.stem=='geomatys' else ('https://oslandia.com/','Partenariats industriels','Recrutement SIG et relations industrielles. Aucune commande précise dans les passages repérés.')\n assert quote in t\n rows.append(f'{url} — « {quote} ». {obs} SHA256 {hashlib.sha256(f.read_bytes()).hexdigest()}')\n rows.extend('…'+x+'…' for x in hits)\nr=json.loads(Path('products/services/sirs-jan01/result.json').read_text())\nrows+=['BOAMP 26-125108 ne prévoit pas de lot distinct. Aucun lien de ces sociétés avec la procédure établi. Le relevé ciblé ne confirme aucune invitation rémunérée pour cette recette. Admissibilité IA, canal de réponse fournisseur et règlement inconnus. Réexaminer sur invitation explicite pour une prestation autonome sur données fictives. Aucune offre envoyée, commande ou recette financière établie.','## Grille de contrôle réutilisable sur données fictives','Cas | Occurrences manquantes | Occurrences ajoutées | Action','---|---:|---:|---']\nfor k,action in zip(['identique','inversion','doublon','modification','perte'],['Vérifier aussi la correspondance métier','Rétablir les rattachements des fiches 01 et 1','Contrôler la multiplicité avant suppression','Comparer avec la version validée','Récupérer la photo absente']):\n rows.append(f\"{k} | {len(r[k]['absents'])} | {len(r[k]['ajouts'])} | {action}\")\nrows.append('Rejouer le contrôle après correction. Les écarts seuls ne déterminent pas la cause. Le test ne valide ni les images à l’écran ni la migration complète.')\no=p/'qualification.md'\no.write_text('\\n\\n'.join(rows[:-8])+'\\n\\n'+'\\n'.join(rows[-8:-1])+'\\n\\n'+rows[-1]+'\\n')\nprint(o.read_text())"
+      ],
+      "inputs": [
+        "products/research/sirs-jan01/",
+        "products/services/sirs-jan01/result.json"
+      ],
+      "outputs": [
+        "products/research/sirs-jan01/qualification.md"
+      ],
+      "mission_id": "SIRS-PHOTO-SUPPLIER-JAN01"
+    },
+    "description": "Broker action during THINK-1798819246",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179881924615",
+  "input_sha256": "1eaf5fa1c9839efd924bf59d5e09bdbd1deba9db2b85966deec6f28b3a64febe"
+}
