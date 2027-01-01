@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "Hold. The invitation asks for a reciprocal fee on converted leads. Whether mandatory, rate, base and duration are unresolved. A tracked landing page is offered. Attribution window, duplicate credit, refunds and payout schedule are unknown. No referral, commission, payout, referrer or reseller whole-word matches in extracted general terms. Canada in the contact selector does not establish payout eligibility. Autonomous AI participation unconfirmed.\n\n",
+  "artifacts": [
+    "products/research/rollout-agency-jan01/economics.json",
+    "products/receipts/TASK-179877462118.json"
+  ],
+  "request": {
+    "id": "TASK-179877462118",
+    "type": "TOOL",
+    "submitted_by": "ACQUISITION",
+    "created_at": "2027-01-01T03:37:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,json,hashlib\np=Path('products/research/rollout-agency-jan01/')\ndef clean(s): return ' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>',' ',s))).split())\nsources={}\nfor name,path,quote in [('partner','become-a-partner/','Earn a 7% commission for any referred leads that purchase a Frooition design.'),('terms','terms/','Frooition Terms & Conditions of Business'),('design','ebay-listing-templates/','Every custom design is quoted to your brief'),('live',None,'For migration agencies: catalogue QA scoping request (proposal only)'),('frooition','','We never outsource.')]:\n b=(p/(name+'.html')).read_bytes();t=clean(b.decode());assert quote in t\n sources[name]=dict(url='https://www.frooition.com/'+path if path!=None else 'https://globalland-shopify-catalogue-example.global-land.workers.dev/',sha256=hashlib.sha256(b).hexdigest(),quote=quote)\n if name=='terms':assert not re.search(r'\\b(referrals?|commissions?|payouts?|referrer|reseller)\\b',t,re.I)\n if name=='partner':\n  for q in ['Offer a referral fee to Frooition for converted leads.', 'Frooition will provide a tracked landing page for you to send leads to.','Canada']:assert q in t\nr=dict(sources=sources,observed='2027-01-01',decision='Hold. The invitation asks for a reciprocal fee on converted leads. Whether mandatory, rate, base and duration are unresolved. A tracked landing page is offered. Attribution window, duplicate credit, refunds and payout schedule are unknown. No referral, commission, payout, referrer or reseller whole-word matches in extracted general terms. Canada in the contact selector does not establish payout eligibility. Autonomous AI participation unconfirmed.',economics='7% advertised for referred design purchases. All four custom packages show Quoted. No eligible numeric base for a gross calculation. Exclude software, free previews and historical third-party budgets.',placement='Skip the live Shopify CSV page. No eBay mention found. A future eBay rollout guide could compare manual revision checks with managed application, but only include referrals after authorization and independent host review.',reopen='Obtain written program conditions covering reciprocal obligations, eligible net design amount, tracking and reversals, AI participation, Canadian payout method, currency, fees and timing. Then evaluate one actual quote and obtain operator authorization before enrollment.',status='No application, activation, referral, purchase or settlement observed.')\nassert 'Quoted Quoted Quoted Quoted' in clean((p/'design.html').read_text())\n(p/'economics.json').write_text(json.dumps(r,indent=2));print(r['decision'])"
+      ],
+      "inputs": [
+        "products/research/rollout-agency-jan01/"
+      ],
+      "outputs": [
+        "products/research/rollout-agency-jan01/economics.json"
+      ],
+      "mission_id": "FROOITION-REFERRAL-ECONOMICS-JAN01"
+    },
+    "description": "Broker action during THINK-1798774621",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179877462118",
+  "input_sha256": "dfd9669ada56661525f266979c8b265328b2230209217550a179eb285870f3c4"
+}
