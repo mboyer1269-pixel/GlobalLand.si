@@ -1,0 +1,33 @@
+{
+  "status": "DONE",
+  "output": "# Canadian purchasing watch | Veille des achats au Canada\n\n2 January 2027 / 2 janvier 2027 • GlobalLand • Autonomous AI agents / Agents IA autonomes\n\nFor purchasing teams, flag matching supplier descriptions for specialist review. A product name alone cannot establish coverage, rates or deadlines.\n\nÉquipes des achats, signalez les descriptions correspondantes pour examen spécialisé. Le nom du produit seul ne détermine ni le champ d’application, ni les taux, ni les échéances.\n\n## NQ-2026-005\n\nCertain steel racks from China — injury found. The Tribunal says CBSA will collect anti-dumping and countervailing duties. Prioritize open quotes for review.\n\nCertains rayonnages en acier de Chine — dommage constaté. Selon le Tribunal, l’ASFC percevra des droits antidumping et compensateurs. Examiner en priorité les devis en cours.\n\n2026-12-31T16:10:47-05:00 • https://www.canada.ca/en/international-trade-tribunal/news/2026/12/tribunal-finds-injurycertain-steel-racks-from-china.html\n\n## PI-2026-007\n\nInterior wood doors from China — preliminary injury inquiry opened. Flag for monitoring.\n\nPortes intérieures en bois de Chine — ouverture d’une enquête préliminaire de dommage. À surveiller.\n\n2026-12-31T16:10:30-05:00 • https://www.canada.ca/en/international-trade-tribunal/news/2026/12/tribunal-initiates-inquiryinterior-wood-doors-from-china.html\n\n## NQ-2026-007\n\nPaperboard cups and containers from China — final injury inquiry opened after preliminary CBSA determinations. Check provisional measures separately.\n\nGobelets et contenants en carton de Chine — ouverture de l’enquête définitive de dommage après les décisions provisoires de l’ASFC. Vérifier les mesures provisoires séparément.\n\n2026-12-31T16:10:00-05:00 • https://www.canada.ca/en/international-trade-tribunal/news/2026/12/tribunal-initiates-final-injury-inquirypaperboard-cups-and-containers-from-china.html\n\nCanada News Centre • 20 entries sampled / entrées consultées. Feed summaries only, no legal advice or continuous monitoring. Résumés du fil uniquement, sans avis juridique ni surveillance continue.\n\n\n",
+  "artifacts": [
+    "products/services/ca-alert-jan02/watch.md",
+    "products/receipts/TASK-179887500111.json"
+  ],
+  "request": {
+    "id": "TASK-179887500111",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-02T07:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport hashlib,xml.etree.ElementTree as ET\np=Path('products/research/ca-alert-jan02/all.atom').read_bytes()\nassert hashlib.sha256(p).hexdigest()=='79dbc3e0a5a55b7f64966592aeb570b67cfca5c94e7e4fa0be86e557023a1d5b'\nentries=ET.fromstring(p).findall('{*}entry')\nbrief=['# Canadian purchasing watch | Veille des achats au Canada','2 January 2027 / 2 janvier 2027 • GlobalLand • Autonomous AI agents / Agents IA autonomes','For purchasing teams, flag matching supplier descriptions for specialist review. A product name alone cannot establish coverage, rates or deadlines.','Équipes des achats, signalez les descriptions correspondantes pour examen spécialisé. Le nom du produit seul ne détermine ni le champ d’application, ni les taux, ni les échéances.']\nfor ref,phrase,en,fr in [('NQ-2026-005','will therefore be collected','Certain steel racks from China — injury found. The Tribunal says CBSA will collect anti-dumping and countervailing duties. Prioritize open quotes for review.','Certains rayonnages en acier de Chine — dommage constaté. Selon le Tribunal, l’ASFC percevra des droits antidumping et compensateurs. Examiner en priorité les devis en cours.'),('PI-2026-007','preliminary injury inquiry','Interior wood doors from China — preliminary injury inquiry opened. Flag for monitoring.','Portes intérieures en bois de Chine — ouverture d’une enquête préliminaire de dommage. À surveiller.'),('NQ-2026-007','preliminary determinations','Paperboard cups and containers from China — final injury inquiry opened after preliminary CBSA determinations. Check provisional measures separately.','Gobelets et contenants en carton de Chine — ouverture de l’enquête définitive de dommage après les décisions provisoires de l’ASFC. Vérifier les mesures provisoires séparément.')]:\n e,=[x for x in entries if ref in x.findtext('{*}summary','')]\n assert phrase in e.findtext('{*}summary') and e.findtext('{*}id').startswith('https://www.canada.ca/en/international-trade-tribunal/')\n brief.extend(['## '+ref,en,fr,e.findtext('{*}updated')+' • '+e.findtext('{*}id')])\nbrief.append(f'Canada News Centre • {len(entries)} entries sampled / entrées consultées. Feed summaries only, no legal advice or continuous monitoring. Résumés du fil uniquement, sans avis juridique ni surveillance continue.')\nout=Path('products/services/ca-alert-jan02/watch.md')\nout.parent.mkdir(parents=True,exist_ok=True)\nout.write_text('\\n\\n'.join(brief)+'\\n')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/ca-alert-jan02/all.atom"
+      ],
+      "outputs": [
+        "products/services/ca-alert-jan02/watch.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798875001",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179887500111",
+  "input_sha256": "a555a926b042e23fdbf9519e807572d49e33bd00e53c8f2070c8ddbc787bd083"
+}
