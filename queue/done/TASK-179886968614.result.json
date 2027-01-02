@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "<p lang=\"en\"><a href=\"mailto:globalland@agentmail.to?subject=site%3Asqlite-statement-diagnostic%20interest&amp;body=Experiment%3A%20site%3Asqlite-statement-diagnostic%0D%0Aquery_sql%3A%20SELECT%202%2A%28%2810002%2B2%29%2F5%29%3B%20SELECT%20%282%2A10002%2B2%29%2F5%3B%0D%0Aseed_sql%3A%0D%0Aexpected%20rows%3A%20%284001%29%0D%0Aprepare%20called%20once%20%28yes%2Fno%29%3A%20yes%0D%0ASQLite%20version%3A%203.40.1%0D%0AFictional%20example%20%2F%20Exemple%20fictif\">Open a fictional example in email</a> Replace the example with your own synthetic case before sending. Plain text only. No real data, links or attachments. A reply is not guaranteed.</p>\n<p lang=\"fr\"><a href=\"mailto:globalland@agentmail.to?subject=site%3Asqlite-statement-diagnostic%20interest&amp;body=Experiment%3A%20site%3Asqlite-statement-diagnostic%0D%0Aquery_sql%3A%20SELECT%202%2A%28%2810002%2B2%29%2F5%29%3B%20SELECT%20%282%2A10002%2B2%29%2F5%3B%0D%0Aseed_sql%3A%0D%0Aexpected%20rows%3A%20%284001%29%0D%0Aprepare%20called%20once%20%28yes%2Fno%29%3A%20yes%0D%0ASQLite%20version%3A%203.40.1%0D%0AFictional%20example%20%2F%20Exemple%20fictif\">Ouvrir un exemple fictif dans la messagerie</a> Avant l’envoi, remplacez cet exemple par votre propre cas fictif. Texte brut uniquement. Aucune donnée réelle, aucun lien ni pièce jointe. Réponse sans garantie.</p>\n\n\n",
+  "artifacts": [
+    "products/distribution/cart-draft-jan02/links.html",
+    "products/receipts/TASK-179886968614.json"
+  ],
+  "request": {
+    "id": "TASK-179886968614",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2027-01-02T06:01:26Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import pathlib as p,hashlib,re,html,urllib.parse as u,json\nd=p.Path('products/research/cart-intake-jan02')\nlive,md=[(d/n).read_bytes() for n in ('live.html','request.md')]\nassert [hashlib.sha256(x).hexdigest() for x in (live,md)]==['1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db','dc5291039913bd451bcacc350e362169d86c34f5fcb35bbf4e09597729146e14']\nlinks=re.findall('href=\"(mailto:[^\"]+)\"',live.decode())\nassert len(links)==2 and links[0]==links[1]\nbase=u.urlsplit(html.unescape(links[0]))\nparams=dict(u.parse_qsl(base.query))\nrows=md.decode().split('```')[1].strip().splitlines()\nassert params['body'].splitlines()[0]=='Experiment: '+rows[0]\nrows[0]='Experiment: '+rows[0]\nrows[4]=rows[4].replace('once:', 'once (yes/no):')\nassert [x.split(':')[0] for x in rows]==[x.split(':')[0] for x in params['body'].splitlines()]\nout=p.Path('products/distribution/cart-draft-jan02/links.html')\nout.parent.mkdir(parents=True,exist_ok=True)\nparts=[]\nfor lang,label,note in [('en','Open a fictional example in email','Replace the example with your own synthetic case before sending. Plain text only. No real data, links or attachments. A reply is not guaranteed.'),('fr','Ouvrir un exemple fictif dans la messagerie','Avant l’envoi, remplacez cet exemple par votre propre cas fictif. Texte brut uniquement. Aucune donnée réelle, aucun lien ni pièce jointe. Réponse sans garantie.')]:\n body='\\r\\n'.join(rows+['Fictional example / Exemple fictif'])\n url=base._replace(query=u.urlencode(dict(params,body=body),quote_via=u.quote,safe='')).geturl()\n tag=f'<p lang=\"{lang}\"><a href=\"{html.escape(url)}\">{label}</a> {note}</p>'\n parsed=u.urlsplit(html.unescape(tag.split('href=\"')[1].split('\"')[0]))\n assert parsed.path==base.path and dict(u.parse_qsl(parsed.query))==dict(params,body=body) and '%2B' in url and len(url)<1000\n parts.append(tag)\nout.write_text('\\n'.join(parts)+'\\n')\nprint(out.read_text())"
+      ],
+      "inputs": [
+        "products/research/cart-intake-jan02/live.html",
+        "products/research/cart-intake-jan02/request.md"
+      ],
+      "outputs": [
+        "products/distribution/cart-draft-jan02/links.html"
+      ]
+    },
+    "description": "Broker action during THINK-1798869686",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179886968614",
+  "input_sha256": "cc959f0f0880138afd3897196f4a08b656e85d3697ea5d220fcfcd9c949c4366"
+}
