@@ -1,0 +1,31 @@
+{
+  "status": "DONE",
+  "output": "### 🎯 Context & Objective\nCreate export endpoints enabling ecosystem researchers to download complete CSV and JSON snapshots of tracked repositories, bounties, and contributor rankings.\n\n### 🏆 Complexity Tier & Bounty\n- **Tier**: Medium (150 pts)\n- **Scope**: Analytics & Data Export\n\n### 📋 Scope of Work\n- Implement `GET /export/repos` and `GET /export/contributors` with format query parameter (`format=csv` or `format=json`).\n- Stream large dataset responses efficiently without memory bloat using StreamingResponse.\n- Include proper Content-Disposition headers for browser downloads.\n\n### ✅ Acceptance Criteria\n- [ ] CSV output contains valid headers and sanitized field values.\n- [ ] JSON export returns validated schema records.\n- [ ] Integration tests cover endpoint contract and file generation. ecksums, row counts)\n\n### Acceptance Criteria\n- [ ] Exports all listed data types\n- [ ] Date range filtering works\n- [ ] CSV output is valid (proper escaping, headers)\n- [ ] JSON output matches API response formats\n- [ ] Handles large datasets without running out of memory\n- [ ] README with usage examples\n- [ ] Works without direct database access (API-only mode)\n\n## Payout\n**25 RTC**\n\n## Resources\n- Node API: `GET /api/miners`, `GET /wallet/balance?miner_id=X`, `GET /epoch`\n- Database schema: see CLAUDE.md in main repo for table definitions\n- Key tables: `miner_attest_recent`, `balances`, `epoch_state`, `epoch_rewards`, `ledger`\n\n## AI Agent Notes\nTwo modes: API mode (works remotely, limited data) and DB mode (needs SSH access to node, full data). The API mode is sufficient for most use cases. Use streaming/pagination for large exports.\n\n### Mautic Series\n\n7.2.x series (not supported)\n\n### Mautic installed version\n\n7.2.1\n\n### Way of installing\n\nI installed with composer using https://github.com/mautic/recommended-project\n\n### PHP version\n\n8.4.27\n\n### What browsers are you seeing the problem on?\n\nNot relevant\n\n### What happened?\n\nMeasured on 7.2.1 with MySQL 8.4. The lines that cause it are the same on the `7.3` branch (the current series) and on `8.x`; I have read that code, not run it.\n\nThe scheduled contact export (Contacts, Export, then `mautic:contacts:scheduled_export`) reads the contacts in pages of `contact_export_batch_size`. When the list is larger than one page, the file can hold some contacts more than once and miss others. The number of rows is right, the job ends with exit code 0 and nothing is logged, so the user cannot tell that the file is wrong.\n\n**Cause.** `ContactExportSchedulerModel::prepareData()` takes the sort column of the contact list from the session (default `l.last_active`, `DESC`) and store\n\n",
+  "artifacts": [
+    "products/receipts/TASK-179890388111.json"
+  ],
+  "request": {
+    "id": "TASK-179890388111",
+    "type": "TOOL",
+    "submitted_by": "PAID_PILOT",
+    "created_at": "2027-01-02T15:31:21Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,hashlib,re\np=Path('products/research/export-sponsor-jan02')\nb=(p/'issues.json').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='1803ff721f4fba065413a2f62167d80557982c3bf0e2577249670ede20b505a1'\na=json.loads(b)['items']\nprint(a[30]['body'][:2400],a[13]['body'][-850:]);print(a[6]['body'][:1000])"
+      ],
+      "inputs": [
+        "products/research/export-sponsor-jan02/"
+      ],
+      "outputs": [],
+      "mission_id": "CSV-EXPORT-SPONSOR-JAN02"
+    },
+    "description": "Broker action during THINK-1798903881",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179890388111",
+  "input_sha256": "79855976eea2f72f2300576c8b87140ce44c5653eb6fdff30bf46fff6aa0d86c"
+}
