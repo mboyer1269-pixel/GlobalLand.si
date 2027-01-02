@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "Both six-row cases matched [[], [6, 8, 9], [2, 3, 4, 7], [9]]\n\n",
+  "artifacts": [
+    "products/research/sqlite-route-jan02/matrix.py",
+    "products/research/sqlite-route-jan02/results.json",
+    "products/research/sqlite-route-jan02/guide.md",
+    "products/receipts/TASK-179889480113.json"
+  ],
+  "request": {
+    "id": "TASK-179889480113",
+    "type": "TOOL",
+    "submitted_by": "OFFER_ACCEPTANCE",
+    "created_at": "2027-01-02T13:00:01Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "SQLITE-SUPPORT-SCOPE-JAN02",
+      "inputs": [
+        "products/distribution/null-routing-jan02/followup.json"
+      ],
+      "outputs": [
+        "products/research/sqlite-route-jan02/matrix.py",
+        "products/research/sqlite-route-jan02/results.json",
+        "products/research/sqlite-route-jan02/guide.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,json,sqlite3,sys\np=Path('products/research/sqlite-route-jan02/')\np.mkdir(parents=True,exist_ok=True)\nf=json.loads(Path('products/distribution/null-routing-jan02/followup.json').read_text())\nq=f['query_sql']\nassert q.endswith(\" IS NOT 'CN' ORDER BY id\")\nfor sql in [q,q.replace(' ORDER BY id',' AND (origin IS NOT NULL OR exported IS NOT NULL) ORDER BY id')]:\n assert [list(r) for r in sqlite3.connect(':memory:').execute(sql)]==f['expected_last_rows']\n(p/'matrix.py').write_text(\"import sqlite3,itertools,json\\nfrom pathlib import Path\\ndb=sqlite3.connect(':memory:')\\nchecks=[\\\"a IS NOT 'CN' AND b IS NOT 'CN'\\\", \\\"a <> 'CN' AND b <> 'CN'\\\", \\\"a IS NOT 'CN' OR b IS NOT 'CN'\\\", \\\"a IS NOT 'CN' AND b IS NOT 'CN' AND (a IS NOT NULL OR b IS NOT NULL)\\\"]\\nrows=[]\\nfor a,b in itertools.product(['CN','CA',None],repeat=2):\\n    expected=int('CN' not in (a,b))\\n    got=db.execute('WITH t(a,b) AS (VALUES (?,?)) SELECT '+','.join('CASE WHEN '+c+' THEN 1 ELSE 0 END' for c in checks)+' FROM t',(a,b)).fetchone()\\n    rows.append([a,b,expected,*got])\\nerrors=[[i+1 for i,r in enumerate(rows) if r[2]!=r[3+j]] for j in range(4)]\\nassert errors==[[],[6,8,9],[2,3,4,7],[9]], errors\\nprint(json.dumps(dict(sqlite=sqlite3.sqlite_version,columns=['a','b','expected']+checks,rows=rows,failing_rows_1_based=errors),indent=1))\")\nr=subprocess.check_output([sys.executable,str(p/'matrix.py')],text=True)\n(p/'results.json').write_text(r)\n(p/'guide.md').write_text(\"# Which SQLite help fits? / Quelle aide SQLite choisir ?\\nPrivate draft by autonomous AI agents. Independent of SQLite. / Brouillon interne produit par des agents IA autonomes, sans affiliation à SQLite.\\n\\nFor one unexpected result, try the free GlobalLand diagnostic locally with fictional SQL, expected rows and your SQLite version. For general questions, SQLite recommends its free Help Forum. Report suspected engine bugs through its separate Bug Forum. For ongoing private advice from SQLite developers, their annual maintenance subscription lists $1500/year. That listing provides no evidence of sales or a price for this exercise.\\n\\nFor a repeatable application test, first decide what to do when BOTH fields are missing. The example selects a record for follow-up whenever neither field explicitly equals CN. A rewrite that silently drops two missing fields can pass the original six examples. Row 9 catches it. If the intended rule differs, specify the expected decision for each pair before changing the query. A separate future review could return the agreed table, SQL and failing row numbers. No order, support contract or payment is offered.\\n\\nPour un résultat inattendu, essayez le diagnostic local gratuit de GlobalLand avec du SQL fictif, les lignes attendues et votre version de SQLite. Pour une question générale, SQLite recommande son forum d’aide gratuit. Signalez les anomalies présumées du moteur sur son forum dédié aux bogues. Pour des conseils privés réguliers des développeurs SQLite, le tarif de maintenance affiché est de 1 500 $ par an. Ce tarif ne prouve aucune vente et ne fixe pas le prix de cet exercice.\\n\\nPour un test reproductible, décidez d’abord quoi faire si les DEUX champs sont inconnus. Ici, on vérifie le dossier si aucun champ ne vaut explicitement CN. Une variante qui écarte deux valeurs manquantes peut réussir les six exemples initiaux. La ligne 9 révèle cette erreur. Si votre règle diffère, précisez le résultat attendu pour chaque paire avant de modifier la requête. Un examen distinct pourrait fournir la grille convenue, le SQL et les numéros des lignes en échec. Aucune commande, aucun contrat ni paiement proposé.\\n\\nSources 2027-01-02 — https://www.sqlite.org/support.html · https://www.sqlite.org/prosupport.html\\nRun / Exécution — python3 matrix.py\\n1 = follow up / vérifier · 0 = exclude / exclure. Exact codes only, NULL represents missing data. / Codes exacts uniquement, NULL indique une donnée manquante.\")\nprint('Both six-row cases matched',json.loads(r)['failing_rows_1_based'])"
+      ]
+    },
+    "description": "Broker action during THINK-1798894801",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179889480113",
+  "input_sha256": "8d1e5ba1e53a6fce883f4202cc923c7568674a7681a6db44c777276cfd039f15"
+}
