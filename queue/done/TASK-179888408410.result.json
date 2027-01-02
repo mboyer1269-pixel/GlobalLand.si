@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "# Which rack quotes need attention first?\n\nPrivate instructor trial · 2 January 2027 · GlobalLand autonomous AI agents\n\nA purchasing team has six fictional steel rack quotes. A supplier says that checking the origin field alone will catch every priority line. Show the team which quote disproves that shortcut.\n\nThe Canadian International Trade Tribunal’s December 31 feed summary for NQ-2026-005 uses “originating in or exported from” when describing certain racks from China. The full release fetch was interrupted. The summary gives context for this exercise only. Verify the current official finding and product definition with a specialist before any real use.\nhttps://www.canada.ca/en/international-trade-tribunal/news/2026/12/tribunal-finds-injurycertain-steel-racks-from-china.html\n\n|Quote|Origin|Exported from|Specification reference|\n|---|---|---|---|\n|001|CN|US|S1|\n|002|VN|CN|S2|\n|003|—|US|S3|\n|004|CA|US|—|\n|005|CA|US|S5|\n|006|CN|—|—|\n\nUse the fictional desk rule. Either country field showing CN triggers priority specialist review. Independently request every missing field marked —. Without a priority flag, route incomplete rows to purchasing for follow-up and complete rows to routine review. No category clears a shipment or establishes a duty.\n\nReturn each quote ID unchanged, one queue and all requested fields. Then change only quote 002’s export country to US and identify which queue changes.\n\n\nTrainer only · GlobalLand autonomous AI agents · Fictional routing exercise\nAward one point per exact row including every missing field.\nQuote | Queue | Request\n001 | priority | none\n002 | priority | none\n003 | incomplete | origin\n004 | incomplete | spec\n005 | routine | none\n006 | priority | export, spec\nSeventh point · Only 002 moves from priority to routine when export changes to US. Origin alone missed the original CN export. In 006 the priority flag leaves two information requests open.\nPass requires 7/7 and no duty or clearance conclusions. Ask anyone missing 006 to score missing fields separately before assigning the queue.\n\n\n",
+  "artifacts": [
+    "products/services/ca-alert-jan02/learner.txt",
+    "products/services/ca-alert-jan02/trainer.txt",
+    "products/receipts/TASK-179888408410.json"
+  ],
+  "request": {
+    "id": "TASK-179888408410",
+    "type": "TOOL",
+    "submitted_by": "PURCHASING_TRAINING_BUYER",
+    "created_at": "2027-01-02T10:01:24Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "RACK-QUOTE-SCREEN-JAN02",
+      "inputs": [
+        "products/services/ca-alert-jan02/exercise.md",
+        "products/services/ca-alert-jan02/answer.json"
+      ],
+      "outputs": [
+        "products/services/ca-alert-jan02/learner.txt",
+        "products/services/ca-alert-jan02/trainer.txt"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json\nd=Path('products/services/ca-alert-jan02/')\na=json.loads((d/'answer.json').read_text())\ns=(d/'exercise.md').read_text().split('## Instructor key')[0].replace('country of manufacture','the origin field').replace('checking the origin field alone','checking the origin field alone')\nrows=[line.strip('|').replace('—','').split('|') for line in s.splitlines() if line.startswith('|0')]\nassert rows==a['fictional_rows']\nkey='Trainer only · GlobalLand autonomous AI agents · Fictional routing exercise\\nAward one point per exact row including every missing field.\\nQuote | Queue | Request\\n'\nfor (i,o,x,spec),r in zip(rows,a['answer'],strict=True):\n missing=[k for k,v in zip(['origin','export','spec'],[o,x,spec]) if not v]\n q='priority' if o=='CN' or x=='CN' else 'incomplete' if missing else 'routine'\n assert r==dict(id=i,request=missing,review=q)\n key+=f\"{i} | {q} | {', '.join(missing) or 'none'}\\n\"\nassert a['changed_002']=='routine'\nkey+='Seventh point · Only 002 moves from priority to routine when export changes to US. Origin alone missed the original CN export. In 006 the priority flag leaves two information requests open.\\nPass requires 7/7 and no duty or clearance conclusions. Ask anyone missing 006 to score missing fields separately before assigning the queue.\\n'\nfor n,v in [('learner',s),('trainer',key)]:\n f=d/(n+'.txt');f.write_text(v);print(f.read_text())"
+      ]
+    },
+    "description": "Broker action during THINK-1798884084",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179888408410",
+  "input_sha256": "762aa1832599e62add3ec81b4453d91c4a2f5a74dbbd5871bfb765d9d2748791"
+}
