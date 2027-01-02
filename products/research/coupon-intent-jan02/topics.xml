@@ -1,0 +1,1031 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<rss version="2.0"
+		xmlns:content="http://purl.org/rss/1.0/modules/content/"
+		xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+		xmlns:dc="http://purl.org/dc/elements/1.1/"
+		xmlns:atom="http://www.w3.org/2005/Atom"
+
+			>
+
+	<channel>
+
+		<title>WordPress.org Forums &#187; [Advanced Coupons for WooCommerce – BOGO, Store Credit &amp; WooCommerce Coupons] Support</title>
+		<atom:link href="https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free/feed/" rel="self" type="application/rss+xml" />
+		<link>https://wordpress.org/support/plugin/advanced-coupons-for-woocommerce-free/feed/</link>
+		<description></description>		<lastBuildDate>Fri, 01 Jan 2027 23:58:19 +0000</lastBuildDate>
+		<generator>https://bbpress.org/?v=2.7.0-alpha-4</generator>
+		<language>en-US</language>
+
+		
+		
+			
+				<item>
+					<guid>https://wordpress.org/support/topic/fatal-error-on-update-when-coupled-with-jetpack-scan/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Fatal Error on. Update when coupled with Jetpack Scan</title>
+					<link>https://wordpress.org/support/topic/fatal-error-on-update-when-coupled-with-jetpack-scan/</link>
+					<pubDate>Mon, 07 Dec 2026 13:59:33 +0000</pubDate>
+					<dc:creator>Aaron Ware</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">We noticed a fatal happening on maintenance for a few sites<br /><br />Cause:<br />In Models/Bootstrap.php, plugin_settings_action_link() at line 759:</p>
+
+
+
+<p class="wp-block-paragraph">is_plugin_active() only reads the active_plugins option. It doesn&#8217;t mean the premium plugin&#8217;s code is running in the current request. When the premium plugin is listed as active but hasn&#8217;t loaded, ACFWP() is undefined and the request dies:</p>
+
+
+
+<p class="wp-block-paragraph">if ( $this-&gt;_helper_functions-&gt;is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ) &amp;&amp; version_compare( ACFWP()-&gt;Plugin_Constants-&gt;VERSION, &#8216;2.2&#8217;, &#8216;&lt;&#8216; ) ) {</p>
+
+
+
+<p class="wp-block-paragraph">is_plugin_active() only reads the active_plugins option. It doesn&#8217;t mean the premium plugin&#8217;s code is running in the current request. When the premium plugin is listed as active but hasn&#8217;t loaded, ACFWP() is undefined and the request dies:<br /><br />Example error</p>
+
+
+
+<p class="wp-block-paragraph">PHP Fatal error: Uncaught Error: Call to undefined function ACFWF\Models\ACFWP() in &#8230;/advanced-coupons-for-woocommerce-free/Models/Bootstrap.php:759<br />#0 wp-includes/class-wp-hook.php(355): ACFWF\Models\Bootstrap-&gt;plugin_settings_action_link(Array)<br />#1 wp-includes/plugin.php(206): WP_Hook-&gt;apply_filters(Array, Array)<br />#2 jetpack/jetpack_vendor/automattic/jetpack-sync/src/modules/class-callables.php(423): apply_filters(&#8216;plugin_action_l&#8230;&#8217;, Array, &#8216;advanced-coupon&#8230;&#8217;, Array, &#8216;all&#8217;)<br />#3 &#8230; Automattic\Jetpack\Sync\Modules\Callables-&gt;set_plugin_action_links(Object(WP_Screen))<br />&#8230; (Jetpack Sync, from wp-cron.php)<br /><br />I think this happens based on how jetpack queues up active plugins on shutdown for reporting. It can be fixed with a check to make sure a function exists in your premium checks,<br /></p>
+
+
+
+<p class="wp-block-paragraph">How to fake it to. reproduce w/o a full setup.</p>
+
+
+
+<p class="wp-block-paragraph">1. Activate WooCommerce and Advanced Coupons Free 4.7.7.<br />2. Create a fake advanced-coupons-for-woocommerce/advanced-coupons-for-woocommerce.php containing only a plugin header (Plugin Name, Version: 4.1.0, etc) and activate it. This stands in for the premium plugin being listed active without having loaded.<br />3. Run: wp eval &#8216;apply_filters( &#8220;plugin_action_links_advanced-coupons-for-woocommerce-free/advanced-coupons-for-woocommerce-free.php&#8221;, array() );&#8217;<br /><br />1 Line fix when looking for the version:<br />if ( function_exists( &#8216;ACFWP&#8217; ) &amp;&amp; $this-&gt;_helper_functions-&gt;is_plugin_active( Plugin_Constants::PREMIUM_PLUGIN ) &amp;&amp; version_compare( ACFWP()-&gt;Plugin_Constants-&gt;VERSION, &#8216;2.2&#8217;, &#8216;&lt;&#8216; ) ) {</p>
+
+
+
+<p class="wp-block-paragraph">Other places with the same pattern found in a quicks scan</p>
+
+
+
+<p class="wp-block-paragraph">Several other places in 4.7.7 check is_plugin_active( PREMIUM_PLUGIN ) and then call ACFWP() without a function_exists() check, so they can fail the same way:</p>
+
+
+
+<p class="wp-block-paragraph">&#8211; Helpers/Helper_Functions.php:211, is_acfwp_older_than()<br />&#8211; Models/Usage.php:125-127<br />&#8211; Models/REST_API/API_Reports.php:466, _get_premium_plugin_license_status(), after the is_plugin_active() check at line 402</p>
+
+
+
+<p class="wp-block-paragraph">Edit_Coupon.php and License_Key_Notice::_get_premium_license_key() already use function_exists( &#8216;ACFWP&#8217; ), which looks like the right pattern for all of these.<br /><br />We put in a work around on our side for the time being so no rush on it if you can get to it.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/analytics-coupons/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Analytics &#062; Coupons</title>
+					<link>https://wordpress.org/support/topic/analytics-coupons/</link>
+					<pubDate>Thu, 19 Nov 2026 13:42:07 +0000</pubDate>
+					<dc:creator>brendajredding</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hi, I’m trying the free version of Advanced Coupons and noticed that when a coupon is used, the discount amount isn’t reflected in Analytics &gt; Coupons.</p>
+
+
+
+<p class="wp-block-paragraph">Could you please check whether this is expected behavior or if there’s a setting I may be missing?</p>
+
+
+
+<p class="wp-block-paragraph">Thanks!</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/store-credits-function-but-page-not-found/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] store credits function but &#8220;page not found&#8221;</title>
+					<link>https://wordpress.org/support/topic/store-credits-function-but-page-not-found/</link>
+					<pubDate>Wed, 30 Sep 2026 20:02:11 +0000</pubDate>
+					<dc:creator>aidan356</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">I&#8217;m having an error with the plugin where the store credits function and are shown and usable at checkout but on my user&#8217;s account page the store credit link goes to a page that comes up at &#8220;page not found&#8221;, I&#8217;ve tried disabling and re-enabling store credits in the plugin, deactivating and reactivating the plugin and deleting and reinstalling the plugin and no luck. Any suggestions on things to try or fixes?</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/free-plugin-is-broken-and-that-breaks-the-premium-version/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Free plugin is broken and that breaks the premium version.</title>
+					<link>https://wordpress.org/support/topic/free-plugin-is-broken-and-that-breaks-the-premium-version/</link>
+					<pubDate>Fri, 07 Aug 2026 15:25:50 +0000</pubDate>
+					<dc:creator>Wudman</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">We have owned the premium version of Advanced Coupons for two days. In that time we have had two issues, one minor that we were able to work around and another a massive fail. <br /><br />The fail is that all our current Expiry dates vanished on over 100 plugins. Fitra, from Advanced Coupons wrote in an email yesterday, August 6, 2026, that this was a new problem, thanking me for pointing that out and assuring me it would be fixed in an upcoming update.<br /><br />Well my due diligence failed on this plugin. I should have come here first where <strong>I would have seen the Expiry issue we just had, was reported FOUR months ago.</strong> <br /><br />We have owned the plugin two days and already had two issues where Advanced Coupon responded with a snippet of code to be added to our functions.php. <strong>There is no way I am stacking snippets of PHP in our functions.php page, especially if the developer hasn&#8217;t been honest about the issue. </strong><br /><br />We jumped on the Premium version since my client&#8217;s site is a heavy user of coupons. This plugin looked absolutely awesome. Even so, I asked a detailed list of questions, which &#8220;Fitra&#8221; and the response was amazing.<br /><br />Then we installed the Premium version which requires the free plugin to be installed. Immediately there was an issue with the Dashboard not showing the Premium license &#8220;Active&#8221;. Advanced Coupons responded with a snippet of code and a detailed explanation of the &#8220;new&#8221; issue. <br /><br />Then I started to look over how the plugin integrated with our existing coupons and the only Expiry dates that showed were those that had expired! I punched another ticket and the response was a thank you for pointing out the issue, another piece of code to add to our functions.php file.<br /><br />At this point, two days in, we decided to seek a refund as provided in our subscription. I cleared the license and then both the free and premium plugin were disabled. I then walked my client through the Refund process via a Zoom screen share. He complied with requesting a refund via &#8220;Premium Support&#8221;. <br /><br />Advanced Coupons Plugin/Rymera Web Co. then added a demand that we take a screenshot to show the plugins were removed. Remember the fail is with the FREE Advanced Coupons plugin, which breaks the Premium version. Apparently this company cannot disable a license, but not a big deal to delete the plugin that was breaking our existing coupon functions.<br /><br />Then I get a message from the client that the brand new, (2 day old password) isn&#8217;t working! So now my client has to reset the password, submit an image of the plugin&#8217;s deletion and wait to see what drops next. <br /><br />At this point my advice would be to avoid the FREE and PREMIUM version of this plugin. I would absolutely not add any php code to your site forwarded by Advanced Coupons. They haven&#8217;t fixed the Expiry issue reported four months ago and claim it is a new issue as of August 6, 2026.<br /><br />I am also reporting this plugin to WordPress.org. <br /><br />We are 2 days into the 14 day period where Refunds are authorized, but the company is putting up roadblocks and adding conditions.<br /><br /><strong>This is an easy AVOID recommendation.</strong><br /></p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/how-to-exclude-specific-products-from-percentage-discount-coupons/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] How to exclude specific products from Percentage Discount coupons?</title>
+					<link>https://wordpress.org/support/topic/how-to-exclude-specific-products-from-percentage-discount-coupons/</link>
+					<pubDate>Wed, 29 Jul 2026 20:25:21 +0000</pubDate>
+					<dc:creator>Eduardo Reis</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hi everyone,</p>
+
+
+
+<p class="wp-block-paragraph">I want to create a coupon that grants a <strong>percentage discount</strong> on the cart total, but I need to <strong>exclude specific products</strong> (or product categories) from being discounted.</p>
+
+
+
+<p class="wp-block-paragraph">Currently, the option to exclude products seems to only work as expected when using a <em>Fixed Cart Discount</em>. When applying a <em>Percentage Discount</em>, the discount is either taking the excluded items into account for the calculation or the restriction isn&#8217;t behaving as anticipated.</p>
+
+
+
+<ol start="1">
+<li>Is there a specific configuration in Advanced Coupons (via <em>Cart Conditions</em> or <em>Usage Restrictions</em>) to calculate a percentage discount <strong>only on the eligible items subtotal</strong>, completely ignoring excluded products?</li>
+
+
+
+<li>Do I need a specific add-on or a custom hook/filter to achieve product exclusion with percentage discounts?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Any advice or workflow examples would be greatly appreciated!</p>
+
+
+
+<p class="wp-block-paragraph">Thanks in advance!</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/coupon-entry-box-missing/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] coupon entry box missing</title>
+					<link>https://wordpress.org/support/topic/coupon-entry-box-missing/</link>
+					<pubDate>Wed, 17 Jun 2026 08:03:01 +0000</pubDate>
+					<dc:creator>homefarmcornwall</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 3						</p>
+						<p class="wp-block-paragraph">when I or my customers come to checkout and apply a coupon code, it shows the link &#8216;<strong>click here to enter your code&#8217; </strong>but no text box is then shown for any code to be applied. therefore my customers can not use their code &#8211; this is hugely frustrating for me and creating a lot more admin time, keeping my customers happy.</p>
+
+
+
+<p class="wp-block-paragraph">I have tried deactivating the advanced coupons plugin, refreshing the screen then reactivating it.  it still does not work. </p>
+
+
+
+<p class="wp-block-paragraph">Please can you help??</p>
+
+
+<ul id="bbp-topic-revision-log-18940687" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-18940687-item-18940688" class="bbp-topic-revision-log-item">
+		This topic was modified 6 months, 2 weeks ago by <a href="https://wordpress.org/support/users/homefarmcornwall/" title="View homefarmcornwall&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">homefarmcornwall</span></a>.
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/store-credits-triggers-repeated-balance-queries-on-cart-page/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Store Credits triggers repeated balance queries on Cart page</title>
+					<link>https://wordpress.org/support/topic/store-credits-triggers-repeated-balance-queries-on-cart-page/</link>
+					<pubDate>Thu, 11 Jun 2026 22:42:59 +0000</pubDate>
+					<dc:creator>Eduardo Reis</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hi everyone,</p>
+
+
+
+<p class="wp-block-paragraph">I&#8217;m analyzing the performance of a WooCommerce store&#8217;s shopping cart using Query Monitor and I&#8217;ve identified that the Store Credits module is executing repeated database queries during cart loading, even when the customer isn&#8217;t using credits for the purchase.</p>
+
+
+
+<p class="wp-block-paragraph">The queries below are being executed 4 times each in a single request:</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://ibb.co/spFnkrqH" rel="nofollow ugc">https://ibb.co/spFnkrqH</a></p>
+
+
+
+<p class="wp-block-paragraph">In the Query Monitor, they appear associated with:</p>
+
+
+
+<p class="wp-block-paragraph">ACFWF\Models\Store_Credits\Calculate-&gt;_get_entries_sum()</p>
+
+
+
+<p class="wp-block-paragraph">and are called multiple times during cart loading.</p>
+
+
+
+<p class="wp-block-paragraph">From the stack trace I analyzed, the calls seem to occur through the Store Credits routines linked to the &#8220;My Account&#8221; menu, even when the user is only viewing the cart.</p>
+
+
+
+<p class="wp-block-paragraph">I would like to know:</p>
+
+
+
+<ol>
+<li>Is there any configuration to prevent the calculation of the credit balance on pages like Cart and Checkout?</li>
+
+
+
+<li>Is there any way to completely disable the Store Credits module without disabling the other features of Advanced Coupons?</li>
+
+
+
+<li>Is there any official recommendation to avoid repeated Store Credits queries in high-traffic WooCommerce environments?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Thank you.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<p class="wp-block-paragraph"></p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/cart-message-with-link-displayed-incorrectly/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Cart message with link displayed incorrectly</title>
+					<link>https://wordpress.org/support/topic/cart-message-with-link-displayed-incorrectly/</link>
+					<pubDate>Tue, 26 May 2026 11:39:43 +0000</pubDate>
+					<dc:creator>mkovcu</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">We use Astra theme and non-block cart/checkout. </p>
+
+
+
+<p class="wp-block-paragraph">Cart message is broken &#8211; html is shown. <a href="https://prnt.sc/hdI96p_62dDo" rel="ugc">https://prnt.sc/hdI96p_62dDo</a><br />I found its the case because you use htmlentities2 if woocommerce version is greater than 9.4 (pl version is 4.7.2, Models/Cart_conditions.php line 546 <a href="https://prnt.sc/Bbc5YkGgY23L" rel="ugc">https://prnt.sc/Bbc5YkGgY23L</a>) <br />Can you please add filter for this or change behaviour? Thanks in advance. <br /><br /></p>
+
+
+<ul id="bbp-topic-revision-log-18919352" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-18919352-item-18919357" class="bbp-topic-revision-log-item">
+		This topic was modified 7 months, 1 week ago by <a href="https://wordpress.org/support/users/mkovcu/" title="View mkovcu&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">mkovcu</span></a>. Reason: Add image of broken message
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/auto-select-free-shipping-method/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Auto select free shipping method</title>
+					<link>https://wordpress.org/support/topic/auto-select-free-shipping-method/</link>
+					<pubDate>Thu, 21 May 2026 23:23:00 +0000</pubDate>
+					<dc:creator>servatordesign</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">We have a free shipping coupon for orders over 150 when the address is in a specific zone. The coupon will auto apply but it does not select the only free shipping method in the zone so customers have to manually choose the free shipping method that now appears. We recall that it did auto select the free shipping method in the past but we can&#8217;t recall when so we don&#8217;t know when it stopped working. We have verified that the methods, zones and coupons are all setup correctly. How do we get this to work?</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/expiry-date-not-showing-in-coupons-overview/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Expiry date not showing in coupons overview</title>
+					<link>https://wordpress.org/support/topic/expiry-date-not-showing-in-coupons-overview/</link>
+					<pubDate>Tue, 24 Mar 2026 15:20:19 +0000</pubDate>
+					<dc:creator>igornr1</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 7						</p>
+						<p class="wp-block-paragraph">Hi,<br />I have noticed that the expiry date are no longer showing in the coupon list overview.<br />Expiry date for older coupons (also that has expired) still shows, but if I create a new code the expiry date isn&#8217;t showing in the overview.<br />So the column for expiry date is showing, but not the end date.<br />I can see the expiry date if I edit a coupon, but it&#8217;s really time consuming to check every coupon individually. Is this a bug or just an error on my end? </p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/how-can-i-cancel-my-subscription-3/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] How can i cancel my subscription?</title>
+					<link>https://wordpress.org/support/topic/how-can-i-cancel-my-subscription-3/</link>
+					<pubDate>Mon, 02 Mar 2026 11:53:28 +0000</pubDate>
+					<dc:creator>Jan Fichter</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">I can`t cancel my subscription of a Loyalty Program (Single Site). I can see this order on my cart as &#8220;on hold&#8221; <a href="https://advancedcouponsplugin.com/" rel="ugc">https://advancedcouponsplugin.com/</a> It was baught 1 year ago, i dont need it anymore. But The plugin is trying to charge money from the card. I clicked the Cancel button 4 times and the order is still there. How to cancel it?</p>
+
+
+<ul id="bbp-topic-revision-log-18838138" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-18838138-item-18838140" class="bbp-topic-revision-log-item">
+		This topic was modified 10 months ago by <a href="https://wordpress.org/support/users/fichter/" title="View Jan Fichter&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">Jan Fichter</span></a>.
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/auto-apply-breaks-other-plugins-that-dynamically-set-product-prices/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Auto Apply breaks other plugins that dynamically set product prices.</title>
+					<link>https://wordpress.org/support/topic/auto-apply-breaks-other-plugins-that-dynamically-set-product-prices/</link>
+					<pubDate>Tue, 24 Feb 2026 21:19:40 +0000</pubDate>
+					<dc:creator>Justin</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">If I enable &#8220;Enable auto apply for this coupon.&#8221; On a coupon, then any other plug-in that dynamically sets the price of a product shows as $0 in the cart after it is added. And the coupon doesn&#8217;t have to apply to that product; it just has to be any coupon that has that enabled, which will override the price of a product that&#8217;s set dynamically by a plugin. For example, the WC Donations product shows $0 in the cart. Another example is the Yith Pre-Orders plugin. If in the pre-order setting you set the product price to be discounted by a certain amount, then when you add it to the cart it&#8217;s $0 rather than the discounted amount. However, if you leave this setting off, pre-order works fine. But if I go into that coupon and I turn off the Auto Apply, then both plugins work correctly again. It seems like Auto Apply is somehow messing up the hook that these other plugins are using to dynamically alter the product&#8217;s price when added to the cart.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/refund-to-store-credits/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Refund to Store Credits</title>
+					<link>https://wordpress.org/support/topic/refund-to-store-credits/</link>
+					<pubDate>Mon, 08 Dec 2025 12:06:28 +0000</pubDate>
+					<dc:creator>jpsdi</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hello!</p>
+
+
+
+<p class="wp-block-paragraph">I am testing this plugin for Store Credit feature. The store credits get applied at checkout properly and works fine. However, the refund to store credit is not working. It shows me an error: &#8220;Invalid refund amount&#8221;.</p>
+
+
+
+<p class="wp-block-paragraph">I think the issue is that “Total available to Refund” is showing up as 0. Possibly because Store Credit is showing up as a voucher so the amount using store credit is not available for refund. Do I need to change a setting somewhere that I might be missing? </p>
+
+
+
+<p class="wp-block-paragraph">Here are the screenshots:</p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://image2url.com/images/1765005432291-fb97dcbe-f877-4644-9de7-aca451789a39.png" rel="ugc">https://image2url.com/images/1765005432291-fb97dcbe-f877-4644-9de7-aca451789a39.png</a></p>
+
+
+
+<p class="wp-block-paragraph"><a href="https://image2url.com/images/1765005479547-8747dfc0-2e23-4fef-b4ac-6a15448660a1.png" rel="ugc">https://image2url.com/images/1765005479547-8747dfc0-2e23-4fef-b4ac-6a15448660a1.png</a></p>
+
+
+
+<p class="wp-block-paragraph">Please help. Thanks!</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/set-a-max-dollar-value-on-percentage-coupon/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Set a max dollar value on percentage coupon</title>
+					<link>https://wordpress.org/support/topic/set-a-max-dollar-value-on-percentage-coupon/</link>
+					<pubDate>Fri, 05 Dec 2025 20:57:43 +0000</pubDate>
+					<dc:creator>acquamarina</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hi, love the new version, well done!</p>
+
+
+
+<p class="wp-block-paragraph">I am looking to set a max dollar amount for a percentage coupon. For example, 20% off with a max of $100.00 discount. In this case, any order above $500.00 would receive a $100.00 discount.</p>
+
+
+
+<p class="wp-block-paragraph">Is that possible and how, please? I did not find it in the help files.</p>
+
+
+
+<p class="wp-block-paragraph">Thanks!</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/store-credits-page-not-found/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Store Credits Page Not Found</title>
+					<link>https://wordpress.org/support/topic/store-credits-page-not-found/</link>
+					<pubDate>Fri, 05 Dec 2025 12:19:14 +0000</pubDate>
+					<dc:creator>jpsdi</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 5						</p>
+						<p class="wp-block-paragraph">Hello! I have tried this plugin and using Store Credits feature. I have made some test transactions and I can see that store credits can be increased, decreased (by admin) and used (by customer) just fine but when a user goes to My Account -&gt; Store Credits, instead of the store credit balance, I get Page Not Found. I have included the page link. Please help. Thanks!</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/coupon-has-an-expiry-date-even-though-the-scheduler-is-disabled/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Coupon has an expiry date even though the scheduler is disabled</title>
+					<link>https://wordpress.org/support/topic/coupon-has-an-expiry-date-even-though-the-scheduler-is-disabled/</link>
+					<pubDate>Tue, 25 Nov 2025 10:00:15 +0000</pubDate>
+					<dc:creator>davidecho</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">As the title says I have a coupon that expired in 18th of October but the Scheduler is disabled. It should not have an expiry date.</p>
+
+
+
+<p class="wp-block-paragraph">Please see screenshots for reference:<br /><a href="https://imgur.com/a/a5nGoG8" rel="nofollow ugc">https://imgur.com/a/a5nGoG8</a></p>
+
+
+
+<p class="wp-block-paragraph">Could you please let me know.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/refund-to-store-credits-is-not-working/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Refund to Store Credits is not working</title>
+					<link>https://wordpress.org/support/topic/refund-to-store-credits-is-not-working/</link>
+					<pubDate>Thu, 20 Nov 2025 01:02:47 +0000</pubDate>
+					<dc:creator>rudolfl</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 8						</p>
+						<p class="wp-block-paragraph">Hi</p>
+
+
+
+<p class="wp-block-paragraph">I am trying to to refund an order via Store Credits and option is not there anymore. Plugin is v 4.7, everything is at the latest version.</p>
+
+
+
+<p class="wp-block-paragraph">Any pointers on how to debug?</p>
+
+
+
+<p class="wp-block-paragraph">Thank you</p>
+
+
+
+<p class="wp-block-paragraph">Rudolf</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/my-account-store-credit-endpoint-404/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] my-account store-credit endpoint 404</title>
+					<link>https://wordpress.org/support/topic/my-account-store-credit-endpoint-404/</link>
+					<pubDate>Tue, 11 Nov 2025 02:34:13 +0000</pubDate>
+					<dc:creator>steveni1963</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hi, I add store credit to a test customer and I can see the menu in my-account has the Store Credit link.  When I click on the link I get a 404 to /my-account/store-credit/</p>
+
+
+
+<p class="wp-block-paragraph">Nothing in the logs. </p>
+
+
+
+<p class="wp-block-paragraph">I tried saving permalinks but still get 404. I have checked .htaccess and no issues there. I can add an endpoint in functions.php and it works so not sure why it is not working with your plugin.</p>
+
+
+<ul id="bbp-topic-revision-log-18714523" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-18714523-item-18714524" class="bbp-topic-revision-log-item">
+		This topic was modified 1 year, 1 month ago by <a href="https://wordpress.org/support/users/steveni1963/" title="View steveni1963&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">steveni1963</span></a>.
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/automatically-apply-coupon-if-customer-subscribed-to-emails/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Automatically apply coupon if customer subscribed to emails</title>
+					<link>https://wordpress.org/support/topic/automatically-apply-coupon-if-customer-subscribed-to-emails/</link>
+					<pubDate>Thu, 09 Oct 2025 21:21:41 +0000</pubDate>
+					<dc:creator>premiumejuice</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">I would really love to have the ability to automatically apply a coupon to a customer&#8217;s order if that customer has subscribed to receive emails. This coupon would be automatically applied to their orders if the email subscription status is true, not just when they subscribe. If a customer ever unsubscribes, the coupon should no longer be applied to their orders.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/bogo-products/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] BOGO &#8211; Products</title>
+					<link>https://wordpress.org/support/topic/bogo-products/</link>
+					<pubDate>Mon, 06 Oct 2025 09:16:24 +0000</pubDate>
+					<dc:creator>Axel DUCORON</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">I have a question about how BOGO offers work.<br />I am currently offering product A for €60 (min).<br />If my cart total rises to €80 and product A was in cart A, it drops to €0.<br />In my case, I would prefer to add a second product rather than dropping the first one to €0.<br />Is that possible?</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/orders-paid-with-store-credits-not-showing-up-as-revenue-on-my-analytics-reports/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Orders paid with store credits not showing up as revenue on my analytics reports</title>
+					<link>https://wordpress.org/support/topic/orders-paid-with-store-credits-not-showing-up-as-revenue-on-my-analytics-reports/</link>
+					<pubDate>Fri, 03 Oct 2025 03:38:14 +0000</pubDate>
+					<dc:creator>cleanskins77</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Orders paid by store credits display a $0 balance on the payment.  And my analytics report doesn&#8217;t include amounts paid by orders store credits.  How can I see these payments in my reports and orders.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/coupon-applied-abaove-maximum-discount-value/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Coupon applied above maximum discount value</title>
+					<link>https://wordpress.org/support/topic/coupon-applied-abaove-maximum-discount-value/</link>
+					<pubDate>Tue, 30 Sep 2025 05:57:28 +0000</pubDate>
+					<dc:creator>vmpetsmart</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 3						</p>
+						<p class="wp-block-paragraph">I have created a percentage disocunt coupon of 10% with cap value of maximumum discount value as 149. but when the user applied the coupon with order value 2299 he redeemed 230 as the discount . How ?</p>
+
+
+<ul id="bbp-topic-revision-log-18661590" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-18661590-item-18661596" class="bbp-topic-revision-log-item">
+		This topic was modified 1 year, 3 months ago by <a href="https://wordpress.org/support/users/vmpetsmart/" title="View vmpetsmart&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">vmpetsmart</span></a>.
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/store-credit-fetch-command/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Store Credit Fetch Command</title>
+					<link>https://wordpress.org/support/topic/store-credit-fetch-command/</link>
+					<pubDate>Fri, 26 Sep 2025 07:02:16 +0000</pubDate>
+					<dc:creator>Muzammil Shaikh</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hi,</p>
+
+
+
+<p class="wp-block-paragraph">I&#8217;m making customization to the Account page and want to create an overview of the account. One of the items in the overview is showing available store credit. I have tried so many times but couldn&#8217;t figure out how to fetch store credit.</p>
+
+
+
+<p class="wp-block-paragraph">Here is the code I&#8217;m using: <a href="https://pastebin.com/steEYhBD" rel="ugc">https://pastebin.com/steEYhBD</a></p>
+
+
+
+<p class="wp-block-paragraph">If you can help me to point out the mistake I am making to fetch the store credit, it will be very helpful</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/store-credit-amounts-resetting/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Store Credit Amounts Resetting</title>
+					<link>https://wordpress.org/support/topic/store-credit-amounts-resetting/</link>
+					<pubDate>Mon, 04 Aug 2025 19:19:32 +0000</pubDate>
+					<dc:creator>titlest</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">I have the Advanced Coupons &#8211; free plugin installed on three sites. I am using the store credit function of the app with customers. I am having a problem with the store credits resetting to the previous year billing cycle value for some users after I have updated the store credit to the new amount. Plugin and wordpress are both current versions. Any thoughts on how to debug this issue?</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/can-i-replace-coupon-with-a-specific-product/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Can I replace coupon with a specific product?</title>
+					<link>https://wordpress.org/support/topic/can-i-replace-coupon-with-a-specific-product/</link>
+					<pubDate>Mon, 28 Jul 2025 07:29:29 +0000</pubDate>
+					<dc:creator>lughnguyen</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hello, I found this below infomation from your description of this Plugin:</p>
+
+
+
+<p class="wp-block-paragraph">For example:<br />* Only apply a coupon when products from a particular category are in the cart<br />* Only apply a coupon after a subtotal has been reached<br />* Only apply a coupon when a specific product is in the cart in a specific quantity<br />* Only apply a coupon on their first use (check their total spend is zero!)</p>
+
+
+
+<p class="wp-block-paragraph">Here are my questions:</p>
+
+
+
+<p class="wp-block-paragraph">Is this feature avalable for free version or paid version?<br />Can I replace a coupon with a specific product?</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/bogo-code-only-works-once/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] BOGO code only works once</title>
+					<link>https://wordpress.org/support/topic/bogo-code-only-works-once/</link>
+					<pubDate>Tue, 22 Jul 2025 13:24:13 +0000</pubDate>
+					<dc:creator>kashgolani</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hi,</p>
+
+
+
+<p class="wp-block-paragraph">I have a BOGO 50% OFF code &#8220;summer25&#8221; and I have enabled the setting to use this code &#8220;repeatedly&#8221; However it only works once so if the customer orders 4 items, it only applies the 50% discount once on the cheapest item. How do I fix this so the 50% off discount will apply repeatedly on multiple items.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/mass-error-logs-ac4wc-free-v4-6-7-reading-post_content-on-null/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Mass error logs: AC4WC Free v4.6.7 reading post_content on null</title>
+					<link>https://wordpress.org/support/topic/mass-error-logs-ac4wc-free-v4-6-7-reading-post_content-on-null/</link>
+					<pubDate>Sun, 13 Jul 2025 10:55:07 +0000</pubDate>
+					<dc:creator>Mindas22</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">We got masssive error log related to advanced-coupons-for-woocommerce-free v4.6.7<br />Also installed other related plugins: <strong>Advanced Coupons for WooCommerce Premium</strong> v4.0.3<br /><strong>Advanced Gift Cards for WooCommerce</strong> <br /><br />2025/07/13 13:45:07 [error] 3802133#3802133: *10322135 FastCGI sent in stderr: &#8220;PHP message: PHP Warning: Attempt to read property &#8220;post_content&#8221; on null in /wp-content/plugins/advanced-coupons-for-woocommerce-free/Models/Script_Loader.php on line 468&#8243; while reading response header from upstream, client: 52.167.144.225,  request: &#8220;GET /en/?s=transamerica+customer+service HTTP/2.0&#8221;, upstream: &#8220;fastcgi://unix:/var/run/php/php8.1-fpm.sock:&#8221;, host: &#8220;www.<br /><br />2025/07/13 13:45:17 [error] 3802134#3802134: *10322155 FastCGI sent in stderr: &#8220;PHP message: PHP Warning: Attempt to read property &#8220;post_content&#8221; on null in /wp-content/plugins/advanced-coupons-for-woocommerce-free/Models/Script_Loader.php on line 468&#8243; while reading response header from upstream, client: 40.77.167.45, , request: &#8220;GET /en/?s=AVH-09UXCSAA+UNITA%5C%27+INT.+INCASSO+2%2C8+kW HTTP/2.0&#8221;, upstream: &#8220;fastcgi://unix:/var/run/php/php8.1-fpm.sock:&#8221;, host: &#8220;www.<br /><br />Any ideas why?<br /></p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/inquiry-about-promotion-rules-supported-by-the-plugin-2/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Inquiry About Promotion Rules Supported by the Plugin</title>
+					<link>https://wordpress.org/support/topic/inquiry-about-promotion-rules-supported-by-the-plugin-2/</link>
+					<pubDate>Thu, 10 Jul 2025 14:43:25 +0000</pubDate>
+					<dc:creator>turkgolen1</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">I’m planning to use your plugin for a B2B WooCommerce site, and I wanted to ask something before proceeding.</p>
+
+
+
+<p class="wp-block-paragraph">I would like to offer our wholesale customers a promotion like this:</p>
+
+
+
+<ul>
+<li>If a customer adds 50,000₺ worth of products to their cart,</li>
+
+
+
+<li>They should automatically receive <strong>free products equal to 20% of the total quantity</strong> in the cart.<br /><br />If a customer spends <strong>₺30,000</strong>, they should get <strong>10% worth of extra products for free</strong>, and so on.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Is this kind of rule possible with your plugin?</p>
+
+
+
+<p class="wp-block-paragraph">Thank you in advance for your help!</p>
+
+
+
+<p class="wp-block-paragraph">Best regards,</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/apply-button-not-working-with-fluid-checkout-plugin/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Store Credit &#8216;Apply&#8217; button not working with Fluid Checkout plugin</title>
+					<link>https://wordpress.org/support/topic/apply-button-not-working-with-fluid-checkout-plugin/</link>
+					<pubDate>Sun, 06 Jul 2025 18:53:19 +0000</pubDate>
+					<dc:creator>galaxyiptvgroup</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Is there anyone using the Fluid Checkout plugin that has been able to get the Advanced Coupon plugin Store Credit &#8216;Apply&#8217; button to work? I saw that the Fluid Checkout dev requested the Advanced Coupon dev&#8217;s implement a fix so that it would work with Fluid Checkout, but that was 8 months ago and it still doesn&#8217;t seem to work with Fluid Checkout (<a href="https://wordpress.org/support/topic/compatibility-with-fluid-checkout-4/" rel="ugc">https://wordpress.org/support/topic/compatibility-with-fluid-checkout-4/</a>). We enjoy Fluid Checkout plugin but also want to utilize Advanced Coupon&#8217;s Store Credit feature&#8230;</p>
+
+
+
+<p class="wp-block-paragraph">If anyone has a work around for this, please let me know! Thanks in advance.</p>
+
+
+<ul id="bbp-topic-revision-log-18543339" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-18543339-item-18543342" class="bbp-topic-revision-log-item">
+		This topic was modified 1 year, 5 months ago by <a href="https://wordpress.org/support/users/galaxyiptvgroup/" title="View galaxyiptvgroup&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">galaxyiptvgroup</span></a>.
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/compatibility-issue-87/</guid>
+					<title>[Advanced Coupons for WooCommerce – BOGO, Store Credit &#038; WooCommerce Coupons] Compatibility issue</title>
+					<link>https://wordpress.org/support/topic/compatibility-issue-87/</link>
+					<pubDate>Sat, 28 Jun 2025 13:58:53 +0000</pubDate>
+					<dc:creator>haseebwp91</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">This plugin is not compatible with woocommerce version 9.9.5. After update the Woocommerce to version 9.9.5 the coupon disappear not working in the cart/checkout and orders. </p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+							
+		
+	</channel>
+	</rss>
+
