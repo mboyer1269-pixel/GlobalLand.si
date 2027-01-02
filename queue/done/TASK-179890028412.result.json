@@ -1,0 +1,36 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"synthetic\": true,\n  \"clean\": [],\n  \"exact_duplicate\": [\n    \"row 9: empty or repeated output\",\n    \"Fewer than eight distinct labels or output bodies\"\n  ],\n  \"newline_duplicate\": [],\n  \"distinct_after_universal_newlines\": 7\n}\n\n\n",
+  "artifacts": [
+    "products/research/cognitive-jan02/replay.py",
+    "products/research/cognitive-jan02/replay.json",
+    "products/receipts/TASK-179890028412.json"
+  ],
+  "request": {
+    "id": "TASK-179890028412",
+    "type": "TOOL",
+    "submitted_by": "COMMISSION_EVIDENCE",
+    "created_at": "2027-01-02T14:31:24Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport subprocess,sys\np=Path('products/research/cognitive-jan02/')\ns=p/'replay.py'\ns.write_text(\"from pathlib import Path\\nimport tempfile,csv,json,subprocess,sys\\nbase=Path(__file__).resolve().parent\\nfields=json.loads((base/'test.json').read_text())['header']\\nwith tempfile.TemporaryDirectory() as d:\\n root=Path(d)\\n raw=root/'raw_outputs'\\n raw.mkdir()\\n rows=[[f'fixture-{i}','synthetic','2027-01-02',f'{i}.txt']+['fixture']*11 for i in range(8)]\\n for i,row in enumerate(rows): (raw/row[3]).write_bytes(f'fixture {i}\\\\nline two'.encode())\\n def run():\\n  with (root/'comparison.csv').open('w',newline='') as f:\\n   w=csv.writer(f);w.writerow(fields);w.writerows(rows)\\n  r=subprocess.run([sys.executable,str(base/'check.py'),d],capture_output=True,text=True)\\n  assert r.returncode in (0,1),r.stderr\\n  return json.loads(r.stdout)\\n clean=run()\\n last=raw/'7.txt'\\n last.write_bytes((raw/'0.txt').read_bytes())\\n exact=run()\\n last.write_bytes(last.read_bytes().replace(b'\\\\n',b'\\\\r\\\\n'))\\n converted=run()\\n normalized=len({f.read_text(encoding='utf-8-sig').strip() for f in raw.iterdir()})\\n assert not clean and exact and normalized==7\\n print(json.dumps(dict(synthetic=True,clean=clean,exact_duplicate=exact,newline_duplicate=converted,distinct_after_universal_newlines=normalized),indent=2))\")\nout=subprocess.check_output([sys.executable,str(s)],text=True)\n(p/'replay.json').write_text(out)\nprint(out)"
+      ],
+      "inputs": [
+        "products/research/cognitive-jan02/"
+      ],
+      "outputs": [
+        "products/research/cognitive-jan02/replay.py",
+        "products/research/cognitive-jan02/replay.json"
+      ],
+      "mission_id": "RESEARCH-PACKET-ACCEPTANCE-JAN02"
+    },
+    "description": "Broker action during THINK-1798900284",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179890028412",
+  "input_sha256": "8e8b466a0e60117ae6b38d49e7d45b7437c5c216df0567259b9f9e0daa056d3d"
+}
