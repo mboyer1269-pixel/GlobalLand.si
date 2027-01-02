@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\"fictional\": true, \"frozen\": [\"001\", \"002\", \"003\", \"004\", \"SH100-BRO-41\", \"SH100-BRO-42\", \"BL7-TAN-90\", \"BL7-TAN-100\"], \"tests\": {\"changed_tie_order\": {\"exit\": 1, \"failed\": [\"sku_unique\", \"identifiers_preserved_sku_barcode_color_size_price\"], \"checks\": 12, \"variants\": 8, \"missing\": [\"003\", \"004\"], \"extra\": [\"001\", \"002\"]}, \"stable_snapshot\": {\"exit\": 0, \"failed\": [], \"checks\": 12, \"variants\": 8, \"missing\": [], \"extra\": []}, \"between_page_edit\": {\"exit\": 1, \"failed\": [\"sku_unique\", \"identifiers_preserved_sku_barcode_color_size_price\"], \"checks\": 12, \"variants\": 8, \"missing\": [\"004\"], \"extra\": [\"002\"]}, \"output_omission\": {\"exit\": 1, \"failed\": [\"identifiers_preserved_sku_barcode_color_size_price\"], \"checks\": 12, \"variants\": 7, \"missing\": [\"BL7-TAN-100\"], \"extra\": []}, \"shared_omission\": {\"exit\": 0, \"failed\": [], \"checks\": 12, \"variants\": 7, \"missing\": [\"BL7-TAN-100\"], \"extra\": []}}}\n\n",
+  "artifacts": [
+    "products/services/export-count-jan02/test.py",
+    "products/services/export-count-jan02/results.json",
+    "products/receipts/TASK-179890568411.json"
+  ],
+  "request": {
+    "id": "TASK-179890568411",
+    "type": "TOOL",
+    "submitted_by": "CATALOGUE_IMPORT_CONTROL",
+    "created_at": "2027-01-02T16:01:24Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport runpy\np=Path('products/services/export-count-jan02/test.py');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(\"from pathlib import Path\\nfrom collections import Counter\\nimport csv,json,sys,hashlib,subprocess,tempfile\\nbase=Path('products/distribution/variant-jan01')\\nfor f,h in [('verify.py','54d4d53e8656fdb7e7e7416477247039a584469520f2078b095bcdb915ae4d39'),('verify_example.py','e7d92cc23e2f181a590a301b96e178511d94f44626eb58252a041428962f0b30')]:\\n assert hashlib.sha256((base/f).read_bytes()).hexdigest()==h\\ncases=json.loads(Path('products/research/export-sponsor-jan02/results.json').read_text())['cases']\\ndef read(f):\\n with (base/f).open(newline='') as fp:return list(csv.DictReader(fp))\\ndef save(f,rows):\\n with f.open('w',newline='') as fp:\\n  w=csv.DictWriter(fp,fieldnames=list(rows[0]),lineterminator='\\\\n')\\n  w.writeheader()\\n  w.writerows(rows)\\nV=read('before-variants.csv')\\nO=read('after-shopify.csv')\\nfor n in range(4):V[n]['sku']=O[n]['SKU']=f'{n+1:03}'\\nfrozen=tuple(x['sku'] for x in V)\\nassert len(set(frozen))==len(frozen)==8\\nresult={'fictional':True,'frozen':frozen,'tests':{}}\\ndef run(name,v,o):\\n with tempfile.TemporaryDirectory() as d:\\n  a,b=Path(d)/'v.csv',Path(d)/'o.csv'\\n  save(a,v)\\n  save(b,o)\\n  p=subprocess.run([sys.executable,base/'verify_example.py',a,base/'before-images.csv',b],capture_output=True,text=True,timeout=5)\\n  r=json.loads(p.stdout)\\n  actual=Counter(x['SKU'] for x in o if x['SKU'])\\n  missing=list((Counter(frozen)-actual).elements())\\n  extra=list((actual-Counter(frozen)).elements())\\n  result['tests'][name]=dict(exit=p.returncode,failed=r['failed'],checks=len(r['checks']),variants=actual.total(),missing=missing,extra=extra)\\n  assert len(r['checks'])==12 and p.returncode==int(bool(r['failed']))\\n  return missing,extra,r['failed']\\nfor name,c in cases.items():\\n o=[x.copy() for x in O]\\n for x,k in zip(o,c['ids']):x['SKU']=k\\n m,e,f=run(name,V,o)\\n assert sorted(m)==sorted(c['missing']) and sorted(e)==sorted(c['extra']) and bool(e)==('sku_unique' in f)\\no=[x.copy() for x in O]\\nfor k in ('SKU','Barcodes','Option1 name','Option1 value','Option2 name','Option2 value','Price','Variant image URL'):o[-1][k]=''\\nassert run('output_omission',V,o)[2]\\nassert run('shared_omission',V[:-1],o)==(['BL7-TAN-100'],[],[])\\nPath(__file__).with_name('results.json').write_text(json.dumps(result,indent=2)+'\\\\n')\\nprint(json.dumps(result))\\n\");runpy.run_path(str(p))"
+      ],
+      "inputs": [
+        "products/distribution/variant-jan01/",
+        "products/research/export-sponsor-jan02/results.json"
+      ],
+      "outputs": [
+        "products/services/export-count-jan02/test.py",
+        "products/services/export-count-jan02/results.json"
+      ],
+      "mission_id": "CATALOGUE-EXPORT-COMPLETENESS-JAN02"
+    },
+    "description": "Broker action during THINK-1798905684",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179890568411",
+  "input_sha256": "72d803b665bf508fb292a4ea3cc4e8c42a2a6928e7dd1161ee9e63631b8877a5"
+}
