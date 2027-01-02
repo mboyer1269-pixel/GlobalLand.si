@@ -1,0 +1,35 @@
+{
+  "status": "FAILED",
+  "output": "Process failed: 1\nstderr:\nTraceback (most recent call last):\n  File \"<string>\", line 7, in <module>\nAssertionError\n\nstdout:\n",
+  "request": {
+    "id": "TASK-179885889012",
+    "type": "TOOL",
+    "submitted_by": "SQLITE_EXAMPLE_DISTRIBUTION",
+    "created_at": "2027-01-02T03:01:30Z",
+    "action": "EXEC",
+    "args": {
+      "mission_id": "CART-ROUNDING-DIAGNOSIS-JAN02",
+      "inputs": [
+        "products/distribution/cart-rounding-jan02/served.py",
+        "products/services/cart-rounding-jan02/",
+        "products/services/coupon-cap-jan02/results.json",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py"
+      ],
+      "outputs": [
+        "products/distribution/cart-rounding-jan02/case.json",
+        "products/distribution/cart-rounding-jan02/report.json",
+        "products/distribution/cart-rounding-jan02/handoff.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path as P\nimport hashlib,json,subprocess\nd=P('products/distribution/cart-rounding-jan02/')\ns=P('products/services/cart-rounding-jan02')\nb=(d/'served.py').read_bytes()\nassert hashlib.sha256(b).hexdigest()=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nassert b==P('products/sites/sqlite-statement-diagnostic/local/diagnose.py').read_bytes()\nrows=json.loads((s/'results.json').read_text())['fictional_cents']\nassert [[a,b,c,e] for a,b,c,_,e,_,_ in rows if not a.startswith('round_')]==json.loads(P('products/services/coupon-cap-jan02/results.json').read_text())['rows']\nassert [r[-2:] for r in rows]==[[0,0],[0,0],[0,0],[-1,0],[1,0],[0,0],[0,2000]]\ncase=dict(case_id='cart-rounding',query_sql=(s/'diagnosis.sql').read_text(),seed_sql='',expected_last_rows=[list(map(str,r)) for r in rows])\n(d/'case.json').write_text(json.dumps(case,indent=2))\nsubprocess.run(['python3','-I','served.py','case.json','report.json'],cwd=d,check=True,stdout=subprocess.DEVNULL)\nreport=json.loads((d/'report.json').read_text())\nassert report['expected_match']\n(d/'handoff.md').write_text('Private release handoff for BUYER_PATH_RELEASE. Keep pending staging unchanged. The basket example compares shipping thresholds. This case isolates discount arithmetic. Five original cart totals and both discount columns agree with coupon-cap-jan02/results.json. Require fresh independent host review before release. Track explicit rounding SQL inquiries separately from orders and verified settlement.\\n\\nLinux, libsqlite3.so.0 (SQLite 3.38+). Save the local diagnostic as diagnose.py beside case.json. / Placez le diagnostic local sous le nom diagnose.py à côté de case.json.\\n\\n    python3 -I diagnose.py case.json report.json\\n\\nLook for expected_match=true and seven rows. Last two columns show the effect of line rounding, then the effect of moving the cap. / Vérifiez expected_match=true et sept lignes. Les deux dernières colonnes isolent l’effet de l’arrondi par ligne puis celui du déplacement du plafond.\\n\\n'+(s/'note.md').read_text().replace('Run diagnosis.sql in SQLite.', 'Read the query_sql field in case.json.').replace('Exécutez diagnosis.sql dans SQLite.', 'Consultez le champ query_sql de case.json.'))\nprint(report)"
+      ]
+    },
+    "description": "Broker action during THINK-1798858890",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179885889012",
+  "input_sha256": "eb13cc35b8cad8c98c9f9893a2845ddbd256324fbb1d18734360c242b4b4dde5"
+}
