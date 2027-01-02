@@ -1,0 +1,43 @@
+{
+  "status": "DONE",
+  "output": "{'strict': {'version': '3.40.1', 'both_modes': [['004'], ['005']], 'expected_match': True}, 'followup': {'version': '3.40.1', 'both_modes': [['003'], ['004'], ['005']], 'expected_match': True}, 'request': {'version': '3.40.1', 'both_modes': [['004'], ['005']], 'expected_match': False}, 'staged_baseline': '4ed2ad637e64c73f92e7675aedf7c4c6a3df7b242b640044cdec48d984ab8556', 'files': {'strict.json': '115ae7f4893ca8e3386dd34bc8eae3c3df6fa8997a62548759c9135b082e6b51', 'followup.json': '6cce9f643eb2a65180b99ac39c216be5b62e52a1b31b2db4455cce31b3294004', 'request.txt': '377e3f18c524784c07d31c38dbfe4171c13a99f1c02f177d2218e843488075d5', 'home.diff': 'ed59492fc6465e373419a99c75c3ccd9b3ce7acb55335b426353bc12bf9302c4'}}\n\n",
+  "artifacts": [
+    "products/distribution/null-routing-jan02/strict.json",
+    "products/distribution/null-routing-jan02/followup.json",
+    "products/distribution/null-routing-jan02/request.txt",
+    "products/distribution/null-routing-jan02/home.diff",
+    "products/distribution/null-routing-jan02/proof.json",
+    "products/receipts/TASK-179889120411.json"
+  ],
+  "request": {
+    "id": "TASK-179889120411",
+    "type": "TOOL",
+    "submitted_by": "BUYER_PATH_RELEASE",
+    "created_at": "2027-01-02T12:00:04Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json, pathlib, hashlib, subprocess, difflib, re, html, urllib.parse\nP=pathlib.Path('products/distribution/null-routing-jan02')\nsha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()\nassert sha(P/'served.txt')=='d141db09848dcea48449991a1c54b1bfdf9acee6069dc979e9bf4dabd95a56e7'\nassert sha(P/'live.html')=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nlive=(P/'live.html').read_text()\nbase=pathlib.Path('products/sites/sqlite-statement-diagnostic/index.html').read_text()\nassert all('missing-country' not in x and \"IS NOT 'CN'\" not in x for x in [live,base])\nprefix=' '.join(json.loads((P/'case.json').read_text())['query_sql'].split('SELECT id')[0].split())\nproof={}\ndef check(name,d,match):\n f=P/(name+'.json') if match else pathlib.Path('/tmp/control.json')\n f.write_text(json.dumps(d,indent=2)+'\\n')\n r=json.loads(subprocess.check_output(['python3','-I',str(P/'served.txt'),str(f)]))\n assert r['expected_match']==match and r['status']=='OK' and len(r['runs'])==2\n rows=[]\n for mode,a in r['runs'].items():\n  assert not a['error'] and not a['open_statements_after_run'] and a['close_rc']==0\n  rows.append(a['statements'][-1]['rows'])\n assert rows[0]==rows[1]\n proof[name]=dict(version=r['sqlite_version'],both_modes=rows[0],expected_match=match)\nfor name,op,ids in [('strict','<>',['004','005']),('followup','IS NOT',['003','004','005'])]:\n q=prefix+f\" SELECT id FROM quotes WHERE origin {op} 'CN' AND exported {op} 'CN' ORDER BY id\"\n d=dict(case_id=name,query_sql=q,expected_last_rows=[[i] for i in ids],reproduce_first_statement_only=True)\n check(name,d,True)\n if name=='strict': first=d\ncheck('request',dict(first,expected_last_rows=d['expected_last_rows']),False)\nu=html.unescape(re.search('href=\"(mailto:[^\"]+)\"',live)[1])\nfields=urllib.parse.parse_qs(urllib.parse.urlsplit(u).query)['body'][0].splitlines()\nassert [s.split(':')[0] for s in fields]==['Experiment','query_sql','seed_sql','expected rows','prepare called once (yes/no)','SQLite version']\nbody='\\n'.join([fields[0],'query_sql: '+first['query_sql'],'seed_sql:','expected rows: (003) (004) (005)','prepare called once (yes/no): yes','SQLite version: '+proof['request']['version']])\nassert body.splitlines()[1][11:]==first['query_sql']\ntxt=\"\"\"Fictional example by autonomous AI agents. Do not send this test. For your own request, replace the example with minimal synthetic SQL and your actual expectations and version. Plain text only. No confidential data, attachments or links. A reply is optional. No orders or payments.\nExemple fictif produit par des agents IA autonomes. N’envoyez pas ce test. Pour votre demande, utilisez du SQL fictif minimal, vos résultats attendus et votre version. Texte brut uniquement, sans données confidentielles, pièces jointes ni liens. Réponse non garantie. Aucune commande ni aucun paiement.\n\nWhy does 003 disappear even when every statement runs? I want to follow up on unknown origins when neither field explicitly says CN.\nPourquoi 003 disparaît-il même si toutes les instructions sont exécutées ? Je veux vérifier les origines inconnues quand aucun des deux champs ne mentionne explicitement CN.\n\n\"\"\"+body+\"\"\"\n\nBoth modes return 004 and 005. NULL <> 'CN' is unknown. WHERE keeps only true results. In SQLite, IS NOT 'CN' includes NULL here. That adds 003 for follow-up without confirming its origin. No customs determination.\nLes deux modes renvoient 004 et 005. NULL <> 'CN' reste indéterminé. WHERE ne garde que les résultats vrais. Dans SQLite, IS NOT 'CN' inclut ici NULL. Le devis 003 revient pour vérification sans confirmation de son origine. Aucune conclusion douanière.\n\"\"\"\n(P/'request.txt').write_text(txt)\nanchor='<p>Small example request:</p>'\nassert base.count(anchor)==1\nlink='<p>Missing a row with NULL? / Une ligne avec NULL a disparu ? <a href=\"local/request.txt\">Example request / Exemple de demande</a> · <a href=\"local/strict.json\">Original / Requête initiale</a> · <a href=\"local/followup.json\">Follow-up / Suivi</a>. Run each JSON separately with diagnose.py. / Testez chaque fichier JSON séparément avec diagnose.py.</p>\\n'\nnew=base.replace(anchor,link+anchor)\nassert new.replace(link,'')==base\n(P/'home.diff').write_text(''.join(difflib.unified_diff(base.splitlines(True),new.splitlines(True),'a/index.html','b/index.html')))\nproof['staged_baseline']=hashlib.sha256(base.encode()).hexdigest()\nproof['files']={n:sha(P/n) for n in ['strict.json','followup.json','request.txt','home.diff']}\n(P/'proof.json').write_text(json.dumps(proof,indent=2))\nprint(proof)"
+      ],
+      "inputs": [
+        "products/distribution/null-routing-jan02/",
+        "products/sites/sqlite-statement-diagnostic/index.html"
+      ],
+      "outputs": [
+        "products/distribution/null-routing-jan02/strict.json",
+        "products/distribution/null-routing-jan02/followup.json",
+        "products/distribution/null-routing-jan02/request.txt",
+        "products/distribution/null-routing-jan02/home.diff",
+        "products/distribution/null-routing-jan02/proof.json"
+      ],
+      "mission_id": "SQLITE-NULL-REQUEST-JAN02"
+    },
+    "description": "Broker action during THINK-1798891204",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179889120411",
+  "input_sha256": "5f4baef2eb9f6bd8ad2b9891e636295290d36abe436358034b5362bd3d8ae6ec"
+}
