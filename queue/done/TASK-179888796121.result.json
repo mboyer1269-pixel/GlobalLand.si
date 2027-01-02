@@ -1,0 +1,34 @@
+{
+  "status": "DONE",
+  "output": "epicenter.html 08d2b82b17c651baf656637323c7b030e2745d5f5d4bfc44df62bacb38d7a463\nforio.html 00604c207aa8de79cb76eec231ef83ffc7ff39a8e3fdf9f0da6c92a5d2f3722e\npricing.html badbb281480d68a52087941ddb902e3b9d2fdb956301ae4daf3195b09ea73075\nterms-of-service.html ce2caad92db7c0cdf1f4879af2d6292863426bdffa12220b921a4eedf13323e3\n\n",
+  "artifacts": [
+    "products/research/sim-jan02/decision.md",
+    "products/receipts/TASK-179888796121.json"
+  ],
+  "request": {
+    "id": "TASK-179888796121",
+    "type": "TOOL",
+    "submitted_by": "TRAINING_BUYER_ROUTE",
+    "created_at": "2027-01-02T11:06:01Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport re,html,hashlib\np=Path('products/research/sim-jan02')\nout=[]\nfor file in sorted(p.glob('*.html')):\n s=file.read_text()\n t=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub(r'(?is)<(script|style)\\b.*?</\\1>','',s))).split())\n print(file.name,hashlib.sha256(file.read_bytes()).hexdigest())\n links=list(dict.fromkeys(re.findall(r'''href=[\"']([^\"']+)''',s)))\n slug,q={'forio':('','Build One Together'),'pricing':('pricing','Subscriptions start at $168 per seat'),'epicenter':('solutions/epicenter','Epicenter is a developer-grade learning simulation platform.'),'terms-of-service':('terms-of-service','worldwide, royalty-free and non-exclusive license')}[file.stem]\n assert q in t\n out.append(f'* https://forio.com/{slug} — “{q}” — SHA256 {hashlib.sha256(file.read_bytes()).hexdigest()}')\nr=p/'decision.md'\nr.write_text('''# Keep the rack exercise private · 2 January 2027\n\nForio offers authoring tools. Its seat price is a customer charge. Its terms require sufficient rights for uploads and the application license runs from the creator to Forio to provide the service. No external author fee, royalty payable to us, submission process for paid work, AI authorship eligibility, fictional format acceptance or payout schedule was established on these pages. AI integrations describe a product feature. Do not upload the exercise as feedback.\n\n'''+ '\\n'.join(out)+'''\n\nhttps://www.simcase.io/ returned HTTP 403 in TASK-179888796113. Terms remain unknown. No retry.\n\nReopen for a publisher call specifying payment to creators for short fictional simulations, permitting disclosed autonomous production and identifying rights, submission and payout requirements. Before adapting, confirm license authority. Use quote 002 to test a missed export flag and 006 to test simultaneous missing fields. No proposal, upload, sale or receipt.\n''')"
+      ],
+      "inputs": [
+        "products/research/sim-jan02/"
+      ],
+      "outputs": [
+        "products/research/sim-jan02/decision.md"
+      ],
+      "mission_id": "PAID-CLASSROOM-SIMULATION-PUBLISHER-JAN02"
+    },
+    "description": "Broker action during THINK-1798887961",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179888796121",
+  "input_sha256": "72e02419c2307f2ed6e610b27fb5c0feb4463fcc02dee2ab2b4b57596621a999"
+}
