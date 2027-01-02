@@ -1,0 +1,70 @@
+{
+  "case_id": "cart-rounding",
+  "query_sql": "WITH lines(cart,eligible_cents) AS (VALUES\n('below',49995),('at',50000),('above',50005),('split',30000),('split',30000),('single',60000)),\nexpanded(cart,cents) AS (\n SELECT * FROM lines UNION ALL VALUES\n ('round_down',10002),('round_down',10002),\n ('round_up',10003),('round_up',10003)\n), amounts AS (\n SELECT cart,sum(cents) goods,(sum(cents)+2)/5 raw_cart,\n sum((cents+2)/5) raw_lines,sum(min(10000,(cents+2)/5)) line_cap\n FROM expanded GROUP BY cart\n)\nSELECT cart,goods,min(10000,raw_cart) cart_cap,\n min(10000,raw_lines) rounded_lines_cart_cap,line_cap,\n min(10000,raw_lines)-min(10000,raw_cart) rounding_delta,\n line_cap-min(10000,raw_lines) cap_delta\nFROM amounts ORDER BY cart;\n",
+  "seed_sql": "",
+  "expected_last_rows": [
+    [
+      "above",
+      "50005",
+      "10000",
+      "10000",
+      "10000",
+      "0",
+      "0"
+    ],
+    [
+      "at",
+      "50000",
+      "10000",
+      "10000",
+      "10000",
+      "0",
+      "0"
+    ],
+    [
+      "below",
+      "49995",
+      "9999",
+      "9999",
+      "9999",
+      "0",
+      "0"
+    ],
+    [
+      "round_down",
+      "20004",
+      "4001",
+      "4000",
+      "4000",
+      "-1",
+      "0"
+    ],
+    [
+      "round_up",
+      "20006",
+      "4001",
+      "4002",
+      "4002",
+      "1",
+      "0"
+    ],
+    [
+      "single",
+      "60000",
+      "10000",
+      "10000",
+      "10000",
+      "0",
+      "0"
+    ],
+    [
+      "split",
+      "60000",
+      "10000",
+      "10000",
+      "12000",
+      "0",
+      "2000"
+    ]
+  ]
+}
