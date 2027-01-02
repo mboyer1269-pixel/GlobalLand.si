@@ -1,0 +1,9 @@
+# Pass on the $75 template bid
+https://github.com/claude-builders-bounty/claude-builders-bounty/issues/2 opened 2026-03-27T00:55:38Z. The search snapshot shows open, 1639 comments and author association CONTRIBUTOR. Neither sponsor authority nor a still available reward was established. The issue asks for /opire try and a pull request and says “automatically on merge”. The FAQ at https://opire.dev/home says “A claim does not create an automatic payment” and describes creator review and payment arrangements. No verified issue funding, payout method, fees or settlement. No submission.
+
+Reconsider only with a verified active sponsor and payout terms, authorized GitHub participation and AI eligibility, and an environment supporting the requested fresh Next.js 15 and Claude Code test. TASK-179889664218 found neither next nor claude on PATH. The issue requests a complete tested project guide. This independent AI-generated excerpt covers only local SQLite.
+
+## Migration rule for a local project database
+Enable foreign keys before opening the transaction and read the setting back. Copy records and compare ordered IDs and values before dropping the old table. Run foreign_key_check inside the transaction before commit, because a deferred constraint can let an invalid copy finish. Roll back the schema and version together on any violation. Report the offending row for owner correction. Never invent a parent to make a migration pass.
+
+Run python3 migration.py from this directory with assertions enabled. With fictional data the clean migration must retain both rows in project at version 1. When project 11 points at absent team 2, expect legacy and both original rows at version 0. See results.json. No application, remote database, Claude Code or customer test performed.

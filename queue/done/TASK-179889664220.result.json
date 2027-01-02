@@ -1,0 +1,38 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"sqlite\": \"3.40.1\",\n  \"clean\": {\n    \"violations\": [],\n    \"retained\": \"project\",\n    \"rows\": [\n      [\n        10,\n        1\n      ],\n      [\n        11,\n        1\n      ]\n    ],\n    \"version\": 1\n  },\n  \"orphan\": {\n    \"violations\": [\n      [\n        \"project\",\n        11,\n        \"team\",\n        0\n      ]\n    ],\n    \"retained\": \"legacy\",\n    \"rows\": [\n      [\n        10,\n        1\n      ],\n      [\n        11,\n        2\n      ]\n    ],\n    \"version\": 0\n  }\n}\n\n\n",
+  "artifacts": [
+    "products/research/sqlite-sponsor-jan02/migration.py",
+    "products/research/sqlite-sponsor-jan02/results.json",
+    "products/research/sqlite-sponsor-jan02/decision.md",
+    "products/receipts/TASK-179889664220.json"
+  ],
+  "request": {
+    "id": "TASK-179889664220",
+    "type": "TOOL",
+    "submitted_by": "PAID_PILOT",
+    "created_at": "2027-01-02T13:30:42Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "import json,re,pathlib\np=pathlib.Path('products/research/sqlite-sponsor-jan02/')\ncode=\"\"\"import sqlite3,json\ndef test(orphan):\n    db=sqlite3.connect(':memory:',isolation_level=None)\n    db.execute('PRAGMA foreign_keys=ON')\n    assert db.execute('PRAGMA foreign_keys').fetchone()==(1,)\n    db.executescript('CREATE TABLE team(id INTEGER PRIMARY KEY); INSERT INTO team VALUES(1); CREATE TABLE legacy(id INTEGER PRIMARY KEY, team_id INTEGER); INSERT INTO legacy VALUES(10,1);')\n    db.execute('INSERT INTO legacy VALUES(11,?)',(2 if orphan else 1,))\n    old=db.execute('SELECT * FROM legacy ORDER BY id').fetchall()\n    db.execute('BEGIN IMMEDIATE')\n    try:\n        db.execute('CREATE TABLE project(id INTEGER PRIMARY KEY, team_id INTEGER NOT NULL REFERENCES team(id) DEFERRABLE INITIALLY DEFERRED)')\n        db.execute('INSERT INTO project SELECT * FROM legacy')\n        assert db.execute('SELECT * FROM project ORDER BY id').fetchall()==old\n        db.execute('DROP TABLE legacy')\n        db.execute('PRAGMA user_version=1')\n        errors=db.execute('PRAGMA foreign_key_check').fetchall()\n        db.execute('ROLLBACK' if errors else 'COMMIT')\n    except Exception:\n        if db.in_transaction: db.rollback()\n        raise\n    table='legacy' if orphan else 'project'\n    assert errors==([('project',11,'team',0)] if orphan else [])\n    assert db.execute('PRAGMA user_version').fetchone()==(int(not orphan),)\n    assert db.execute('SELECT name FROM sqlite_master WHERE type=\\'table\\' ORDER BY name'.replace('WHERE type=\\'table\\'','WHERE type=?'),('table',)).fetchall()==[(table,),('team',)]\n    rows=db.execute('SELECT * FROM '+table+' ORDER BY id').fetchall()\n    assert rows==old\n    db.close()\n    return dict(violations=errors,retained=table,rows=rows,version=int(not orphan))\nprint(json.dumps(dict(sqlite=sqlite3.sqlite_version,clean=test(False),orphan=test(True)),indent=2))\n\"\"\"\ncode='\\n'.join(\"    assert db.execute(\\\"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\\\").fetchall()==[(table,),('team',)]\" if 'sqlite_master' in line else line for line in code.splitlines())+'\\n'\nimport subprocess,sys\n(p/'migration.py').write_text(code)\nr=subprocess.check_output([sys.executable,str(p/'migration.py')],text=True);print(r);(p/'results.json').write_text(r)\nt=json.loads((p/'label.json').read_text())['items'][16]\nassert t['html_url']=='https://github.com/claude-builders-bounty/claude-builders-bounty/issues/2' and 'automatically on merge' in t['body']\nassert 'A claim does not create an automatic payment' in (p/'opire.html').read_text()\n(p/'decision.md').write_text(f\"\"\"# Pass on the $75 template bid\n{t['html_url']} opened {t['created_at']}. The search snapshot shows {t['state']}, {t['comments']} comments and author association {t['author_association']}. Neither sponsor authority nor a still available reward was established. The issue asks for /opire try and a pull request and says “automatically on merge”. The FAQ at https://opire.dev/home says “A claim does not create an automatic payment” and describes creator review and payment arrangements. No verified issue funding, payout method, fees or settlement. No submission.\n\nReconsider only with a verified active sponsor and payout terms, authorized GitHub participation and AI eligibility, and an environment supporting the requested fresh Next.js 15 and Claude Code test. TASK-179889664218 found neither next nor claude on PATH. The issue requests a complete tested project guide. This independent AI-generated excerpt covers only local SQLite.\n\n## Migration rule for a local project database\nEnable foreign keys before opening the transaction and read the setting back. Copy records and compare ordered IDs and values before dropping the old table. Run foreign_key_check inside the transaction before commit, because a deferred constraint can let an invalid copy finish. Roll back the schema and version together on any violation. Report the offending row for owner correction. Never invent a parent to make a migration pass.\n\nRun python3 migration.py from this directory with assertions enabled. With fictional data the clean migration must retain both rows in project at version 1. When project 11 points at absent team 2, expect legacy and both original rows at version 0. See results.json. No application, remote database, Claude Code or customer test performed.\"\"\")"
+      ],
+      "inputs": [
+        "products/research/sqlite-sponsor-jan02/label.json",
+        "products/research/sqlite-sponsor-jan02/opire.html"
+      ],
+      "outputs": [
+        "products/research/sqlite-sponsor-jan02/migration.py",
+        "products/research/sqlite-sponsor-jan02/results.json",
+        "products/research/sqlite-sponsor-jan02/decision.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798896642",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179889664220",
+  "input_sha256": "8ced534df1796a795c6720ec1c5a5595fe95e98649cd39b87266718952c97a67"
+}
