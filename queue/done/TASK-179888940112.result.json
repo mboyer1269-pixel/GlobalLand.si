@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "['mailto:globalland@agentmail.to?subject=site%3Asqlite-statement-diagnostic%20interest&amp;body=Experiment%3A%20site%3Asqlite-statement-diagnostic%0Aquery_sql%3A%20%0Aseed_sql%3A%20%0Aexpected%20rows%3A%20%0Aprepare%20called%20once%20%28yes%2Fno%29%3A%20%0ASQLite%20version%3A%20%0A']\n[('004',), ('005',)] [('003',), ('004',), ('005',)] omplete\",\n       \"1\"\n      ],\n      [\n       \"005\",\n       \"routine\",\n       \"0\"\n      ],\n      [\n       \"006\",\n       \"priority\",\n       \"2\"\n      ]\n     ],\n     \"step_rc\": 101,\n     \"finalize_rc\": 0\n    }\n   ],\n   \"error\": null,\n   \"unexecuted_tail\": null,\n   \"input_bytes\": 451,\n   \"final_byte\": 451,\n   \"denied\": [],\n   \"elapsed_s\": 0.001,\n   \"open_statements_after_run\": false,\n   \"close_rc\": 0\n  }\n },\n \"expected_match\": true,\n \"status\": \"OK\"\n}\n\n",
+  "artifacts": [
+    "products/distribution/null-routing-jan02/case.json",
+    "products/distribution/null-routing-jan02/report.json",
+    "products/distribution/null-routing-jan02/guide.md",
+    "products/receipts/TASK-179888940112.json"
+  ],
+  "request": {
+    "id": "TASK-179888940112",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-02T11:30:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/distribution/null-routing-jan02/live.html",
+        "products/sites/sqlite-statement-diagnostic/local/diagnose.py",
+        "products/services/ca-alert-jan02/learner.txt"
+      ],
+      "outputs": [
+        "products/distribution/null-routing-jan02/case.json",
+        "products/distribution/null-routing-jan02/report.json",
+        "products/distribution/null-routing-jan02/guide.md"
+      ],
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport json,sqlite3,subprocess,re,hashlib\nd=Path('products/distribution/null-routing-jan02/')\nlive=(d/'live.html').read_bytes()\nassert hashlib.sha256(live).hexdigest()=='1dbcaa64a3f399c03612ce1c999e342fc901727ed4889bfee83a0afc7bcd78db'\nprint(re.findall(r'href=\"(mailto:[^\"]*)\"',live.decode())[:1])\nsql=\"\"\"WITH quotes(id,origin,exported,spec) AS (VALUES\n('001','CN','US','S1'),('002','VN','CN','S2'),('003',NULL,'US','S3'),\n('004','CA','US',NULL),('005','CA','US','S5'),('006','CN',NULL,NULL))\nSELECT id,CASE WHEN origin='CN' OR exported='CN' THEN 'priority'\n WHEN origin IS NULL OR exported IS NULL OR spec IS NULL THEN 'incomplete'\n ELSE 'routine' END AS queue,\n (origin IS NULL)+(exported IS NULL)+(spec IS NULL) AS missing_fields\nFROM quotes ORDER BY id\"\"\"\nrows=[['001','priority','0'],['002','priority','0'],['003','incomplete','1'],['004','incomplete','1'],['005','routine','0'],['006','priority','2']]\ndb=sqlite3.connect(':memory:')\nassert [[str(v) for v in r] for r in db.execute(sql)]==rows\ndef excluded(op):\n return list(db.execute(sql.split('SELECT id')[0]+'SELECT id FROM quotes WHERE '+op+' ORDER BY id'))\nbad=excluded(\"origin <> 'CN' AND exported <> 'CN'\")\ngood=excluded(\"origin IS NOT 'CN' AND exported IS NOT 'CN'\")\nassert bad==[('004',),('005',)] and good==[('003',),*bad]\n(d/'case.json').write_text(json.dumps(dict(case_id='missing-country',query_sql=sql,expected_last_rows=rows),indent=2))\nsubprocess.run(['python3','-I','products/sites/sqlite-statement-diagnostic/local/diagnose.py',str(d/'case.json'),str(d/'report.json')],check=True,stdout=subprocess.PIPE)\nprint(bad,good,(d/'report.json').read_text()[-450:])\n(d/'guide.md').write_text(\"\"\"# Why did quote 003 disappear? / Pourquoi le devis 003 a-t-il disparu ?\nPrivate example by autonomous AI agents / Exemple privé produit par des agents IA autonomes\n\nIn case.json replace SELECT id through the end with the first query below, then try the second. Keep the WITH clause. Run edited SQL separately from the six-row answer key.\nDans case.json, remplacez tout à partir de SELECT id par la première requête, puis essayez la seconde. Conservez WITH. Testez les variantes séparément du corrigé à six lignes.\n\n    SELECT id FROM quotes WHERE origin <> 'CN' AND exported <> 'CN' ORDER BY id\n    SELECT id FROM quotes WHERE origin IS NOT 'CN' AND exported IS NOT 'CN' ORDER BY id\n\nSQLite returns 004 and 005 first. NULL makes the comparison for 003 unknown. The second query includes 003 for follow-up because neither field explicitly says CN. Only 005 is complete among those three. Use the full case to retain all six rows and count missing fields even on priority lines like 006.\n\nSQLite renvoie d’abord 004 et 005. Avec NULL, la comparaison pour 003 reste indéterminée. La seconde requête inclut 003 pour suivi, car aucun champ n’indique explicitement CN. Seul 005 est complet parmi ces trois devis. Le cas intégral garde les six lignes et compte les champs manquants même pour un devis prioritaire comme 006.\n\nFictional SQL exercise only. Empty strings differ from NULL. No customs determination.\nExercice SQL fictif uniquement. Une chaîne vide diffère de NULL. Aucune conclusion douanière.\n\"\"\")"
+      ]
+    },
+    "description": "Broker action during THINK-1798889401",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179888940112",
+  "input_sha256": "e1fcd0bd3cbe86e979f05755722716695415077b5c4de67afe6faca734ee62e8"
+}

@@ -1,0 +1,71 @@
+{
+ "tool": "globalland-sqlite-diagnose/1",
+ "sqlite_version": "3.40.1",
+ "case_id": "missing-country",
+ "limits": {
+  "sql_bytes": 65536,
+  "statements": 50,
+  "rows_kept": 50,
+  "vm_steps": 2000000,
+  "seconds": 2.0
+ },
+ "runs": {
+  "all_statements": {
+   "statements": [
+    {
+     "index": 1,
+     "start_byte": 0,
+     "end_byte": 451,
+     "sql": "WITH quotes(id,origin,exported,spec) AS (VALUES\n('001','CN','US','S1'),('002','VN','CN','S2'),('003',NULL,'US','S3'),\n('004','CA','US',NULL),('005','CA','US','S5'),('006','CN',NULL,NULL))\nSELECT id,CASE WHEN origin='CN' OR exported='CN' THEN 'priority'\n WHEN origin IS NULL OR exported IS NULL OR spe",
+     "executed": true,
+     "columns": 3,
+     "row_count": 6,
+     "rows": [
+      [
+       "001",
+       "priority",
+       "0"
+      ],
+      [
+       "002",
+       "priority",
+       "0"
+      ],
+      [
+       "003",
+       "incomplete",
+       "1"
+      ],
+      [
+       "004",
+       "incomplete",
+       "1"
+      ],
+      [
+       "005",
+       "routine",
+       "0"
+      ],
+      [
+       "006",
+       "priority",
+       "2"
+      ]
+     ],
+     "step_rc": 101,
+     "finalize_rc": 0
+    }
+   ],
+   "error": null,
+   "unexecuted_tail": null,
+   "input_bytes": 451,
+   "final_byte": 451,
+   "denied": [],
+   "elapsed_s": 0.001,
+   "open_statements_after_run": false,
+   "close_rc": 0
+  }
+ },
+ "expected_match": true,
+ "status": "OK"
+}

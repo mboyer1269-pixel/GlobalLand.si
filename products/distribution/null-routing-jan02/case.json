@@ -1,0 +1,36 @@
+{
+  "case_id": "missing-country",
+  "query_sql": "WITH quotes(id,origin,exported,spec) AS (VALUES\n('001','CN','US','S1'),('002','VN','CN','S2'),('003',NULL,'US','S3'),\n('004','CA','US',NULL),('005','CA','US','S5'),('006','CN',NULL,NULL))\nSELECT id,CASE WHEN origin='CN' OR exported='CN' THEN 'priority'\n WHEN origin IS NULL OR exported IS NULL OR spec IS NULL THEN 'incomplete'\n ELSE 'routine' END AS queue,\n (origin IS NULL)+(exported IS NULL)+(spec IS NULL) AS missing_fields\nFROM quotes ORDER BY id",
+  "expected_last_rows": [
+    [
+      "001",
+      "priority",
+      "0"
+    ],
+    [
+      "002",
+      "priority",
+      "0"
+    ],
+    [
+      "003",
+      "incomplete",
+      "1"
+    ],
+    [
+      "004",
+      "incomplete",
+      "1"
+    ],
+    [
+      "005",
+      "routine",
+      "0"
+    ],
+    [
+      "006",
+      "priority",
+      "2"
+    ]
+  ]
+}
