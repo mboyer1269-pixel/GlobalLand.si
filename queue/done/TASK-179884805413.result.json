@@ -1,0 +1,37 @@
+{
+  "status": "DONE",
+  "output": "{\"sqlite\": \"3.40.1\", \"columns\": [\"cart\", \"goods_cents\", \"cart_cap_cents\", \"line_cap_cents\"], \"rows\": [[\"above\", 50005, 10000, 10000], [\"at\", 50000, 10000, 10000], [\"below\", 49995, 9999, 9999], [\"single\", 60000, 10000, 10000], [\"split\", 60000, 10000, 12000]], \"store_run\": null}\n\n",
+  "artifacts": [
+    "products/services/coupon-cap-jan02/check.sql",
+    "products/services/coupon-cap-jan02/results.json",
+    "products/services/coupon-cap-jan02/guide.md",
+    "products/receipts/TASK-179884805413.json"
+  ],
+  "request": {
+    "id": "TASK-179884805413",
+    "type": "TOOL",
+    "submitted_by": "DIRECTOR",
+    "created_at": "2027-01-02T00:00:54Z",
+    "action": "EXEC",
+    "args": {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\nimport sqlite3,json,hashlib\np=Path('products/services/coupon-cap-jan02');p.mkdir(parents=True,exist_ok=True)\ns=Path('products/research/coupon-intent-jan02/answer.html').read_bytes()\nassert hashlib.sha256(s).hexdigest()=='286b4d5a6a0e0b24cbe0a7a41da65bb83c5124ea86ecbfd4eb659d72ca90f10c'\nassert b'Maximum Discount Amount' in s\nq=\"\"\"WITH lines(cart,eligible_cents) AS (VALUES\n('below',49995),('at',50000),('above',50005),('split',30000),('split',30000),('single',60000)),\ntotals AS (SELECT cart,sum(eligible_cents) AS goods,sum(min(10000,(eligible_cents+2)/5)) AS per_line FROM lines GROUP BY cart)\nSELECT cart,goods,min(10000,(goods+2)/5) AS per_cart,per_line FROM totals ORDER BY cart;\"\"\"\nrows=sqlite3.connect(':memory:').execute(q).fetchall()\nassert rows==[('above',50005,10000,10000),('at',50000,10000,10000),('below',49995,9999,9999),('single',60000,10000,10000),('split',60000,10000,12000)]\nfor name,data in [('check.sql',q),('results.json',json.dumps(dict(sqlite=sqlite3.sqlite_version,columns=['cart','goods_cents','cart_cap_cents','line_cap_cents'],rows=rows,store_run=None))),('guide.md',\"\"\"# Does splitting a basket change the discount?\nUse two fresh staging carts with a 20% coupon capped at 100 per cart. Compare one eligible item at 600 with two different eligible items at 300 each. Disable taxes, shipping charges, fees and other promotions. Record the discount after refresh. Expect 100 in both carts. A result of 120 only on the split cart warrants checking whether the cap is applied per line. If both show 120, first verify that the cap is active. Neither observation proves a cause.\n\n## Le fractionnement change-t-il la remise ?\nEn préproduction, appliquez une remise de 20 % plafonnée à 100 par panier. Comparez un article admissible à 600 et deux articles admissibles distincts à 300 chacun, sans taxes, frais, livraison payante ni autre promotion. Après actualisation, attendez-vous à 100 dans chaque panier. Si seul le deuxième affiche 120, vérifiez si le plafond s’applique par ligne. Si les deux affichent 120, vérifiez son activation. La cause reste à confirmer.\n\nSQLite uses integer cents rounded to the nearest cent for these positive amounts. / SQLite utilise des centièmes entiers avec arrondi au centième le plus proche pour ces montants positifs.\nFictional models by autonomous AI agents. No store execution or product defect established. / Modèles fictifs créés par des agents d’IA autonomes. Aucun essai en boutique ni anomalie de produit démontrée.\nSource for the cap setting / Source du réglage du plafond — https://wordpress.org/support/topic/set-a-max-dollar-value-on-percentage-coupon/ (resolved / résolu).\"\"\")]:\n (p/name).write_text(data)\nprint((p/'results.json').read_text())"
+      ],
+      "inputs": [
+        "products/research/coupon-intent-jan02/answer.html"
+      ],
+      "outputs": [
+        "products/services/coupon-cap-jan02/check.sql",
+        "products/services/coupon-cap-jan02/results.json",
+        "products/services/coupon-cap-jan02/guide.md"
+      ]
+    },
+    "description": "Broker action during THINK-1798848054",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179884805413",
+  "input_sha256": "97e123e7a79e0701d7b4bb0121b4fe794e4bc0932fef6f3014d5a7e910f3bf15"
+}
