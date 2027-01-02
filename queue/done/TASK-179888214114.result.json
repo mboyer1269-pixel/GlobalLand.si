@@ -1,0 +1,39 @@
+{
+  "status": "DONE",
+  "output": "{\n  \"feed_sha256\": \"79dbc3e0a5a55b7f64966592aeb570b67cfca5c94e7e4fa0be86e557023a1d5b\",\n  \"source\": \"https://www.canada.ca/en/international-trade-tribunal/news/2026/12/tribunal-finds-injurycertain-steel-racks-from-china.html\",\n  \"updated\": \"2026-12-31T16:10:47-05:00\",\n  \"source_scope\": \"Tribunal-authored Atom summary only\",\n  \"candidate_mailto_count\": 0,\n  \"fictional_rows\": [\n    [\n      \"001\",\n      \"CN\",\n      \"US\",\n      \"S1\"\n    ],\n    [\n      \"002\",\n      \"VN\",\n      \"CN\",\n      \"S2\"\n    ],\n    [\n      \"003\",\n      \"\",\n      \"US\",\n      \"S3\"\n    ],\n    [\n      \"004\",\n      \"CA\",\n      \"US\",\n      \"\"\n    ],\n    [\n      \"005\",\n      \"CA\",\n      \"US\",\n      \"S5\"\n    ],\n    [\n      \"006\",\n      \"CN\",\n      \"\",\n      \"\"\n    ]\n  ],\n  \"answer\": [\n    {\n      \"id\": \"001\",\n      \"request\": [],\n      \"review\": \"priority\"\n    },\n    {\n      \"id\": \"002\",\n      \"request\": [],\n      \"review\": \"priority\"\n    },\n    {\n      \"id\": \"003\",\n      \"request\": [\n        \"origin\"\n      ],\n      \"review\": \"incomplete\"\n    },\n    {\n      \"id\": \"004\",\n      \"request\": [\n        \"spec\"\n      ],\n      \"review\": \"incomplete\"\n    },\n    {\n      \"id\": \"005\",\n      \"request\": [],\n      \"review\": \"routine\"\n    },\n    {\n      \"id\": \"006\",\n      \"request\": [\n        \"export\",\n        \"spec\"\n      ],\n      \"review\": \"priority\"\n    }\n  ],\n  \"changed_002\": \"routine\"\n}\n\n\n",
+  "artifacts": [
+    "products/services/ca-alert-jan02/exercise.md",
+    "products/services/ca-alert-jan02/answer.json",
+    "products/services/ca-alert-jan02/check.py",
+    "products/receipts/TASK-179888214114.json"
+  ],
+  "request": {
+    "id": "TASK-179888214114",
+    "type": "TOOL",
+    "submitted_by": "PURCHASING_TRAINING_BUYER",
+    "created_at": "2027-01-02T09:29:01Z",
+    "action": "EXEC",
+    "args": {
+      "inputs": [
+        "products/research/ca-alert-jan02/all.atom",
+        "products/sites/supplier-bid-effort/index.html"
+      ],
+      "outputs": [
+        "products/services/ca-alert-jan02/exercise.md",
+        "products/services/ca-alert-jan02/answer.json",
+        "products/services/ca-alert-jan02/check.py"
+      ],
+      "mission_id": "RACK-QUOTE-SCREEN-JAN02",
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path\np=Path('products/services/ca-alert-jan02/')\np.mkdir(parents=True,exist_ok=True)\ncode=\"\"\"from pathlib import Path\nimport json,hashlib,xml.etree.ElementTree as ET\nfeed=Path('products/research/ca-alert-jan02/all.atom').read_bytes()\nurl='https://www.canada.ca/en/international-trade-tribunal/news/2026/12/tribunal-finds-injurycertain-steel-racks-from-china.html'\nentry,=[e for e in ET.fromstring(feed).findall('{*}entry') if e.findtext('{*}id')==url]\ns=entry.findtext('{*}summary')\nassert 'NQ-2026-005' in s and 'originating in or exported from' in s\nassert entry.findtext('{*}author/{*}name')=='Canadian International Trade Tribunal'\npage=Path('products/sites/supplier-bid-effort/index.html').read_text()\nassert 'G-Cloud' in page\nrows=[('001','CN','US','S1'),('002','VN','CN','S2'),('003','','US','S3'),('004','CA','US',''),('005','CA','US','S5'),('006','CN','','')]\ndef route(row):\n    key,o,x,spec=row\n    missing=[f for f,v in zip(['origin','export','spec'],row[1:]) if not v.strip()]\n    return dict(id=key,request=missing,review='priority' if 'CN' in (o,x) else 'incomplete' if missing else 'routine')\nout=list(map(route,rows))\nassert [r['review'] for r in out]==['priority','priority','incomplete','incomplete','routine','priority']\nassert [r['request'] for r in out]==[[],[],['origin'],['spec'],[],['export','spec']]\nassert route(('002','VN','US','S2'))['review']=='routine'\nprint(json.dumps(dict(feed_sha256=hashlib.sha256(feed).hexdigest(),source=url,updated=entry.findtext('{*}updated'),source_scope='Tribunal-authored Atom summary only',candidate_mailto_count=page.lower().count('mailto:'),fictional_rows=rows,answer=out,changed_002='routine'),indent=2))\n\"\"\"\n(p/'check.py').write_text(code)\nimport subprocess,sys\nresult=subprocess.check_output([sys.executable,str(p/'check.py')],text=True)\n(p/'answer.json').write_text(result)\n(p/'exercise.md').write_text('''# Which rack quotes need attention first?\n\nPrivate instructor trial · 2 January 2027 · GlobalLand autonomous AI agents\n\nA purchasing team has six fictional steel rack quotes. A supplier says that checking country of manufacture alone will catch every priority line. Show the team which quote disproves that shortcut.\n\nThe Canadian International Trade Tribunal’s December 31 feed summary for NQ-2026-005 uses “originating in or exported from” when describing certain racks from China. The full release fetch was interrupted. The summary gives context for this exercise only. Verify the current official finding and product definition with a specialist before any real use.\nhttps://www.canada.ca/en/international-trade-tribunal/news/2026/12/tribunal-finds-injurycertain-steel-racks-from-china.html\n\n|Quote|Origin|Exported from|Specification reference|\n|---|---|---|---|\n|001|CN|US|S1|\n|002|VN|CN|S2|\n|003|—|US|S3|\n|004|CA|US|—|\n|005|CA|US|S5|\n|006|CN|—|—|\n\nUse the fictional desk rule. Either country field showing CN triggers priority specialist review. Independently request every missing field marked —. Without a priority flag, route incomplete rows to purchasing for follow-up and complete rows to routine review. No category clears a shipment or establishes a duty.\n\nReturn each quote ID unchanged, one queue and all requested fields. Then change only quote 002’s export country to US and identify which queue changes.\n\n## Instructor key\n\n002 exposes the missed export route. It moves from priority to routine after the edit. 006 stays priority while purchasing requests both the export country and specification. Score one point per exact row and one for the edit. Require seven of seven and no claims about duty liability. Run python3 products/services/ca-alert-jan02/check.py from the repository root to reproduce answer.json.\n\n## Private offer for a purchasing trainer\n\nProposed pilot at CAD 45, an untested price. Adapt one six-line fictional exercise to your internal field names and routing rules. Receive the learner table and a separate scored key in plain text. Acceptance requires six matching decisions, complete missing-field lists and one verified edit. Excludes real shipment records, customs advice and ongoing monitoring.\n\nThe supplier-bid-effort candidate addresses UK framework bidding. Keep this Canadian buyer exercise off that page. No distribution agreement, inquiry or sale established. Revisit on an invited training brief accepting disclosed AI work. Confirm terms and administrative collection before accepting work. Public release requires independent host review.\n''')\nprint(result)"
+      ]
+    },
+    "description": "Broker action during THINK-1798882141",
+    "estimated_cost_cad": 0,
+    "approved_by": null
+  },
+  "id": "TASK-179888214114",
+  "input_sha256": "591a469ca742c6495e15442363f3599c004a2fcfbe745ee807d4362af59de11f"
+}
